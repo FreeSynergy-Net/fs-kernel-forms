@@ -79,6 +79,21 @@ pub fn offered(form: &Form) -> (Vec<String>, Vec<String>) {
     (on_record, on_set)
 }
 
+/// The key a command channel is declared under: the channel itself when it is a command key (`card.move`), else `<kind>.<channel>` with
+/// the kind in lower case (`Task` -> `task.create`): a command key has no upper case and needs a dot.
+///
+/// # Panics
+/// Never for a channel name of a sample form and a kind name; a name that makes no key is a fault of the sample description.
+#[must_use]
+pub fn command_key_of(kind_word: &str, channel: &str) -> CommandKey {
+    CommandKey::parse(channel)
+        .or_else(|_| {
+            KindKey::parse(&kind_word.to_ascii_lowercase())
+                .and_then(|kind| CommandKey::of(&kind, channel))
+        })
+        .expect("a command channel is a command key")
+}
+
 /// What the module declares (`ModuleRead::declared`): EVERY command channel of its forms, also one without an effect here, so that
 /// its refusal stays the module's `unsupported` and not the wrapper's `unknown-command`. A key that two forms have is declared
 /// once, by the first table. No command is for people only (a form does not say that) and none is a read word.
@@ -93,20 +108,12 @@ pub fn declaration(tables: &[Table]) -> Declaration {
             if channel.arts.first() != Some(&Art::Command) {
                 continue;
             }
-            // A channel name that is no command key yet (a bare word like `move`) is joined with the kind of its set: `bars.move`.
-            // The wire word of the invocation stays the channel name (CARD: dotted channel names in the sample forms).
             let kind_word = if table.kind.is_empty() {
                 &table.key
             } else {
                 &table.kind
             };
-            let key = CommandKey::parse(&channel.name)
-                .or_else(|_| {
-                    // The key of the kind is its lower-case form (`Task` -> `task`): a command key has no upper case.
-                    KindKey::parse(&kind_word.to_ascii_lowercase())
-                        .and_then(|kind| CommandKey::of(&kind, &channel.name))
-                })
-                .expect("a command channel is a command key");
+            let key = command_key_of(kind_word, &channel.name);
             if facts.iter().any(|f| f.key == key) {
                 continue;
             }

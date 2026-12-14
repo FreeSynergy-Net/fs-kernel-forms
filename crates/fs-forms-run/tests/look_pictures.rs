@@ -47,6 +47,9 @@ fn every_style_draws_differently_and_the_color_scheme_word_decides_light_or_dark
             );
             pair.push(p.rgb);
         }
-        assert_ne!(pair[0], pair[1], "{name}: light and dark differ");
+        // Craft is the same in both schemes by design (the look_live proof says so), so it is left out of this one assertion only.
+        if id != StyleId::Craft {
+            assert_ne!(pair[0], pair[1], "{name}: light and dark differ");
+        }
     }
 }

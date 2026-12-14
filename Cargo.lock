@@ -2005,7 +2005,8 @@ dependencies = [
 
 [[package]]
 name = "fs-components"
-version = "0.7.0"
+version = "0.7.1"
+source = "git+https://github.com/FreeSynergy-Net/fs-components?tag=v0.7.1#2bf1e2a840146130519fda9a8b93896a5cf9ddd1"
 dependencies = [
  "blinc_animation",
  "blinc_app",
@@ -2026,7 +2027,8 @@ dependencies = [
 
 [[package]]
 name = "fs-components-app"
-version = "0.7.0"
+version = "0.7.1"
+source = "git+https://github.com/FreeSynergy-Net/fs-components?tag=v0.7.1#2bf1e2a840146130519fda9a8b93896a5cf9ddd1"
 dependencies = [
  "blinc_app",
  "blinc_cn",
@@ -2055,7 +2057,8 @@ dependencies = [
 
 [[package]]
 name = "fs-components-calendar-grid"
-version = "0.7.0"
+version = "0.7.1"
+source = "git+https://github.com/FreeSynergy-Net/fs-components?tag=v0.7.1#2bf1e2a840146130519fda9a8b93896a5cf9ddd1"
 dependencies = [
  "blinc_cn",
  "blinc_core",
@@ -2075,7 +2078,8 @@ dependencies = [
 
 [[package]]
 name = "fs-components-catalog"
-version = "0.7.0"
+version = "0.7.1"
+source = "git+https://github.com/FreeSynergy-Net/fs-components?tag=v0.7.1#2bf1e2a840146130519fda9a8b93896a5cf9ddd1"
 dependencies = [
  "fs-components-contract",
  "fs-records",
@@ -2086,18 +2090,21 @@ dependencies = [
 
 [[package]]
 name = "fs-components-commands"
-version = "0.7.0"
+version = "0.7.1"
+source = "git+https://github.com/FreeSynergy-Net/fs-components?tag=v0.7.1#2bf1e2a840146130519fda9a8b93896a5cf9ddd1"
 dependencies = [
  "fs-types",
 ]
 
 [[package]]
 name = "fs-components-contract"
-version = "0.7.0"
+version = "0.7.1"
+source = "git+https://github.com/FreeSynergy-Net/fs-components?tag=v0.7.1#2bf1e2a840146130519fda9a8b93896a5cf9ddd1"
 
 [[package]]
 name = "fs-components-core"
-version = "0.7.0"
+version = "0.7.1"
+source = "git+https://github.com/FreeSynergy-Net/fs-components?tag=v0.7.1#2bf1e2a840146130519fda9a8b93896a5cf9ddd1"
 dependencies = [
  "blinc_cn",
  "blinc_core",
@@ -2115,11 +2122,13 @@ dependencies = [
 
 [[package]]
 name = "fs-components-editor"
-version = "0.7.0"
+version = "0.7.1"
+source = "git+https://github.com/FreeSynergy-Net/fs-components?tag=v0.7.1#2bf1e2a840146130519fda9a8b93896a5cf9ddd1"
 
 [[package]]
 name = "fs-components-fields"
-version = "0.7.0"
+version = "0.7.1"
+source = "git+https://github.com/FreeSynergy-Net/fs-components?tag=v0.7.1#2bf1e2a840146130519fda9a8b93896a5cf9ddd1"
 dependencies = [
  "blinc_core",
  "blinc_layout",
@@ -2135,7 +2144,8 @@ dependencies = [
 
 [[package]]
 name = "fs-components-form"
-version = "0.7.0"
+version = "0.7.1"
+source = "git+https://github.com/FreeSynergy-Net/fs-components?tag=v0.7.1#2bf1e2a840146130519fda9a8b93896a5cf9ddd1"
 dependencies = [
  "fs-components-commands",
  "fs-components-mf2",
@@ -2149,7 +2159,8 @@ dependencies = [
 
 [[package]]
 name = "fs-components-kanban"
-version = "0.7.0"
+version = "0.7.1"
+source = "git+https://github.com/FreeSynergy-Net/fs-components?tag=v0.7.1#2bf1e2a840146130519fda9a8b93896a5cf9ddd1"
 dependencies = [
  "blinc_cn",
  "blinc_core",
@@ -2167,7 +2178,8 @@ dependencies = [
 
 [[package]]
 name = "fs-components-lists"
-version = "0.7.0"
+version = "0.7.1"
+source = "git+https://github.com/FreeSynergy-Net/fs-components?tag=v0.7.1#2bf1e2a840146130519fda9a8b93896a5cf9ddd1"
 dependencies = [
  "blinc_cn",
  "blinc_core",
@@ -2182,7 +2194,8 @@ dependencies = [
 
 [[package]]
 name = "fs-components-measures"
-version = "0.7.0"
+version = "0.7.1"
+source = "git+https://github.com/FreeSynergy-Net/fs-components?tag=v0.7.1#2bf1e2a840146130519fda9a8b93896a5cf9ddd1"
 dependencies = [
  "blinc_cn",
  "blinc_core",
@@ -2196,7 +2209,8 @@ dependencies = [
 
 [[package]]
 name = "fs-components-mf2"
-version = "0.7.0"
+version = "0.7.1"
+source = "git+https://github.com/FreeSynergy-Net/fs-components?tag=v0.7.1#2bf1e2a840146130519fda9a8b93896a5cf9ddd1"
 dependencies = [
  "fs-components-words",
  "fs-types",
@@ -2211,7 +2225,8 @@ dependencies = [
 
 [[package]]
 name = "fs-components-overlays"
-version = "0.7.0"
+version = "0.7.1"
+source = "git+https://github.com/FreeSynergy-Net/fs-components?tag=v0.7.1#2bf1e2a840146130519fda9a8b93896a5cf9ddd1"
 dependencies = [
  "blinc_cn",
  "blinc_core",
@@ -2226,7 +2241,8 @@ dependencies = [
 
 [[package]]
 name = "fs-components-primitives"
-version = "0.7.0"
+version = "0.7.1"
+source = "git+https://github.com/FreeSynergy-Net/fs-components?tag=v0.7.1#2bf1e2a840146130519fda9a8b93896a5cf9ddd1"
 dependencies = [
  "blinc_cn",
  "blinc_core",
@@ -2238,7 +2254,8 @@ dependencies = [
 
 [[package]]
 name = "fs-components-render"
-version = "0.7.0"
+version = "0.7.1"
+source = "git+https://github.com/FreeSynergy-Net/fs-components?tag=v0.7.1#2bf1e2a840146130519fda9a8b93896a5cf9ddd1"
 dependencies = [
  "blinc_app",
  "blinc_cn",
@@ -2256,7 +2273,8 @@ dependencies = [
 
 [[package]]
 name = "fs-components-replay"
-version = "0.7.0"
+version = "0.7.1"
+source = "git+https://github.com/FreeSynergy-Net/fs-components?tag=v0.7.1#2bf1e2a840146130519fda9a8b93896a5cf9ddd1"
 dependencies = [
  "blinc_core",
  "blinc_recorder",
@@ -2266,7 +2284,8 @@ dependencies = [
 
 [[package]]
 name = "fs-components-styles"
-version = "0.7.0"
+version = "0.7.1"
+source = "git+https://github.com/FreeSynergy-Net/fs-components?tag=v0.7.1#2bf1e2a840146130519fda9a8b93896a5cf9ddd1"
 dependencies = [
  "blinc_css",
  "csscolorparser",
@@ -2277,7 +2296,8 @@ dependencies = [
 
 [[package]]
 name = "fs-components-timeline"
-version = "0.7.0"
+version = "0.7.1"
+source = "git+https://github.com/FreeSynergy-Net/fs-components?tag=v0.7.1#2bf1e2a840146130519fda9a8b93896a5cf9ddd1"
 dependencies = [
  "blinc_cn",
  "blinc_core",
@@ -2295,7 +2315,8 @@ dependencies = [
 
 [[package]]
 name = "fs-components-when"
-version = "0.7.0"
+version = "0.7.1"
+source = "git+https://github.com/FreeSynergy-Net/fs-components?tag=v0.7.1#2bf1e2a840146130519fda9a8b93896a5cf9ddd1"
 dependencies = [
  "blinc_layout",
  "fs-components-core",
@@ -2311,7 +2332,8 @@ dependencies = [
 
 [[package]]
 name = "fs-components-widgets"
-version = "0.7.0"
+version = "0.7.1"
+source = "git+https://github.com/FreeSynergy-Net/fs-components?tag=v0.7.1#2bf1e2a840146130519fda9a8b93896a5cf9ddd1"
 dependencies = [
  "blinc_cn",
  "blinc_core",
@@ -2336,7 +2358,8 @@ dependencies = [
 
 [[package]]
 name = "fs-components-words"
-version = "0.7.0"
+version = "0.7.1"
+source = "git+https://github.com/FreeSynergy-Net/fs-components?tag=v0.7.1#2bf1e2a840146130519fda9a8b93896a5cf9ddd1"
 dependencies = [
  "fs-types",
  "serde",
@@ -2345,7 +2368,8 @@ dependencies = [
 
 [[package]]
 name = "fs-components-workbenches"
-version = "0.7.0"
+version = "0.7.1"
+source = "git+https://github.com/FreeSynergy-Net/fs-components?tag=v0.7.1#2bf1e2a840146130519fda9a8b93896a5cf9ddd1"
 dependencies = [
  "blinc_app",
  "blinc_cn",
@@ -2641,7 +2665,8 @@ dependencies = [
 
 [[package]]
 name = "fs-notification"
-version = "0.7.0"
+version = "0.7.1"
+source = "git+https://github.com/FreeSynergy-Net/fs-components?tag=v0.7.1#2bf1e2a840146130519fda9a8b93896a5cf9ddd1"
 dependencies = [
  "fs-components-commands",
  "fs-components-words",
@@ -2729,7 +2754,8 @@ dependencies = [
 
 [[package]]
 name = "fs-settings"
-version = "0.7.0"
+version = "0.7.1"
+source = "git+https://github.com/FreeSynergy-Net/fs-components?tag=v0.7.1#2bf1e2a840146130519fda9a8b93896a5cf9ddd1"
 dependencies = [
  "fs-components-words",
  "fs-interfaces",
@@ -8322,35 +8348,3 @@ dependencies = [
  "syn 3.0.10",
  "winnow 1.0.5",
 ]
-
-[[patch.unused]]
-name = "fs-admin-frontend"
-version = "0.7.0"
-
-[[patch.unused]]
-name = "fs-components-charts"
-version = "0.7.0"
-
-[[patch.unused]]
-name = "fs-components-filepicker"
-version = "0.7.0"
-
-[[patch.unused]]
-name = "fs-components-map"
-version = "0.7.0"
-
-[[patch.unused]]
-name = "fs-components-pictures"
-version = "0.7.0"
-
-[[patch.unused]]
-name = "fs-components-rich"
-version = "0.7.0"
-
-[[patch.unused]]
-name = "fs-components-sound"
-version = "0.7.0"
-
-[[patch.unused]]
-name = "fs-kernel-components-scene"
-version = "0.7.0"

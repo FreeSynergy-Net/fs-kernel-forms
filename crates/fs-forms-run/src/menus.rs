@@ -26,7 +26,9 @@ fn menu_entry(
     match item.state {
         MenuState::Hidden => None, // rights come before "coming": a command she may not run is not shown at all
         // one radio line per view of the window: the one shown is ticked
-        MenuState::Enabled if item.is_view() => {
+        MenuState::Enabled
+            if item.is_view() && !item.id.starts_with(crate::open_with::LINE_PREFIX) =>
+        {
             Some(MenuEntry::new(&item.id, &item.label).radio(views.ticked(&item.id)))
         }
         MenuState::Enabled => Some(MenuEntry::new(&item.id, &item.label)),

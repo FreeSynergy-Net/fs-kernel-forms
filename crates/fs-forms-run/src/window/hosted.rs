@@ -10,6 +10,7 @@ use fs_components_words::Locale;
 
 use crate::clock::{Clock, SystemClock};
 use crate::compose::Composition;
+use crate::open_with::Switch;
 use crate::panel_slot::PanelSlot;
 use crate::records::NoRecords;
 use crate::settings_open::SettingsOpener;
@@ -22,6 +23,7 @@ pub(crate) type Around = (
     Arc<dyn DateData>,
     Option<Arc<SettingsOpener>>,
     Arc<PanelSlot>,
+    Option<Arc<Switch>>,
 );
 
 /// [`super::app`] whose line `app.settings` opens the settings with `settings`; `None` keeps it locked.
@@ -47,6 +49,7 @@ pub fn app_hosted(
             Arc::new(NoDates),
             settings,
             Arc::default(),
+            None,
         ),
     )
     .map(|(widget, ..)| widget)

@@ -175,7 +175,8 @@ fn window(c: &Config, sources: &dyn Sources, frontend_places: &[PathBuf]) -> i32
             crate::settings_records::keep_actions(&mut view, &sources.window_settings_reach());
             if let Some(root) = &c.description {
                 let program = (c.extends.as_str(), locale.primary());
-                crate::other_views::add(&mut view, (root, frontend_places), program);
+                let open = sources.open_with().available();
+                crate::other_views::add(&mut view, (root, frontend_places), program, open);
             }
             misfit = view.lock_misfits(opened.records.as_ref());
             // the lane list that cannot be used is said in the place (a slot lock), never left out silently
@@ -196,6 +197,7 @@ fn window(c: &Config, sources: &dyn Sources, frontend_places: &[PathBuf]) -> i32
             (View::default(), failure(&e), none, system)
         }
     };
+    let switch = crate::open_with::Switch::of(sources.open_with(), &program);
     let program_style = std::sync::Arc::new(crate::style::StyleCell::new(
         c.style.unwrap_or(fs_components_styles::StyleId::Admin),
     ));
@@ -214,7 +216,7 @@ fn window(c: &Config, sources: &dyn Sources, frontend_places: &[PathBuf]) -> i32
         &comp,
         records,
         program_style,
-        (clock, sources.dates(), settings, panels),
+        (clock, sources.dates(), settings, panels, switch),
     ) {
         Ok((w, ..)) => w,
         Err(e) => {

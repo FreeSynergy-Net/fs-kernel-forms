@@ -14,6 +14,7 @@ use crate::clock::{Clock, FixedClock, SystemClock};
 use crate::described::Described;
 use crate::feed::Want;
 use crate::host_word::HostFill;
+use crate::open_with::{NoOpenWith, OpenWith};
 use crate::parts::line;
 use crate::records::{NoRecords, Records, Unavailable};
 use crate::settings_open::SettingsPort;
@@ -46,6 +47,12 @@ pub trait Sources: Send + Sync {
     /// settings program. Default: [`SettingsReach::read_only`], nothing can be changed.
     fn window_settings_reach(&self) -> SettingsReach {
         SettingsReach::read_only()
+    }
+
+    /// The way a window asks the process around it to open the program with another frontend (the lines "other frontend" of the
+    /// program menu). Default: [`NoOpenWith`], the lines stay locked "not finished yet".
+    fn open_with(&self) -> Arc<dyn OpenWith> {
+        Arc::new(NoOpenWith)
     }
 
     /// The host side of the line `app.settings`; default: none, the line stays locked.

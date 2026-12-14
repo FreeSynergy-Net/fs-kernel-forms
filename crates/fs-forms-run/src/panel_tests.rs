@@ -114,6 +114,7 @@ fn window(answer: Result<(), &'static str>) -> (AppWidget, Arc<Spy>) {
             Arc::new(NoDates),
             Some(Arc::new(opener)),
             slot,
+            None,
         ),
     )
     .expect("window");

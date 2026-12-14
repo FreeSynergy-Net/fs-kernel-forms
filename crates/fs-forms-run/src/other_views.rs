@@ -1,20 +1,24 @@
 //! The other frontends of a program as lines of the menu that holds the view of the open one, so the person sees that they exist (the
 //! timeline of a calendar). A window made from files cannot change its frontend yet (only the window owner, `HostWindows`, can), so
-//! each line is locked and says "not finished yet"; the starter's `--frontend ID` opens one.
+//! each line is locked and says "not finished yet"; the starter's `--frontend ID` opens one. A host that hands out an
+//! [`OpenWith`](crate::OpenWith) other than `NoOpenWith` (`Sources::open_with`) makes the lines real commands (`open_with`).
 //!
 //! Pattern: Null Object (a line that stands for a command that does not exist yet).
 
 use std::path::{Path, PathBuf};
 
 use crate::file::FileLink;
+use crate::open_with::LINE_PREFIX;
 use crate::view::{MenuItem, MenuState, View};
 
 /// Adds one locked line per other frontend of `extends`, named by its title, below the view line of the description. A description
 /// without a view line gets none (it has no menu for them), a frontend that cannot be read is left out (it says why when opened).
+/// `open`: the host can switch (`OpenWith::available`), the lines are enabled; else they stay locked.
 pub(crate) fn add(
     view: &mut View,
     (root, places): (&Path, &[PathBuf]),
     (extends, lang): (&str, &str),
+    open: bool,
 ) {
     let Some(at) = view.menu.iter().rposition(MenuItem::is_view) else {
         return;
@@ -29,7 +33,12 @@ pub(crate) fn add(
         .filter(|id| **id != view.frontend)
         .filter_map(|id| {
             let title = files.load(extends, id).ok()?.view.title;
-            let mut line = MenuItem::new(&format!("other-view-{id}"), &title, MenuState::Coming);
+            let state = if open {
+                MenuState::Enabled
+            } else {
+                MenuState::Coming
+            };
+            let mut line = MenuItem::new(&format!("{LINE_PREFIX}{id}"), &title, state);
             line.group.clone_from(&group);
             Some(line)
         })
@@ -55,7 +64,7 @@ mod tests {
             .load(extends, "calendar")
             .expect("calendar")
             .view;
-        super::add(&mut view, (&dir, &[]), (extends, "en"));
+        super::add(&mut view, (&dir, &[]), (extends, "en"), false);
         std::fs::remove_dir_all(&dir).expect("clean");
         let others: Vec<(&str, MenuState)> = view
             .menu

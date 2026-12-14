@@ -10,3 +10,4 @@ These are the open items for this repo, moved here from the program checklist.
 - [ ] The one-pane layout is blank without a notice when the source serves no grouped fields.
 - [ ] Forms offers the settings page as a template; fs-settings becomes a fill without copy.
 - [ ] State column filled from the value layer; lands with the next forms release and starter pin.
+- [ ] `--color-scheme`, `StyleInUse` and `LookFollow` (live re-style from `Sources::look_settings`) are on `unreviewed/look-scheme-fs-kernel-forms`; before landing: replace the DEV-ONLY `[patch]` by the new fs-components tag, then tag forms; not proven in a real window.

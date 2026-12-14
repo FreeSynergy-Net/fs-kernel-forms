@@ -55,6 +55,26 @@ impl StyleSource for StyleCell {
     }
 }
 
+/// The style IN USE by the process (`fs_components_styles::current_style`): what `StyleFollows` sets when a setting changes, so a
+/// running window draws the new style at its next drawing. Seed it with [`StyleInUse::start`] at the start.
+#[derive(Clone, Copy, Debug, Default)]
+pub struct StyleInUse;
+
+impl StyleInUse {
+    /// The source, with `id` as the style at the start (what `--style` said).
+    #[must_use]
+    pub fn start(id: StyleId) -> Self {
+        fs_components_styles::set_current_style(id);
+        Self
+    }
+}
+
+impl StyleSource for StyleInUse {
+    fn current(&self) -> StyleId {
+        fs_components_styles::current_style()
+    }
+}
+
 /// The style a description gets: `default` (or none) is the style set for the program; another word is the name of a style; a name
 /// that is no style is the style of the program too (the host says so: [`unknown`]).
 #[must_use]

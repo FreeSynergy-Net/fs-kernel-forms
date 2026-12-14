@@ -9,6 +9,8 @@ use std::path::PathBuf;
 use fs_components_styles::StyleId;
 use fs_types::{BasicValue, Reference};
 
+use crate::appearance::Appearance;
+
 /// The help text.
 pub const HELP: &str = "fs-forms-run (--description PATH | PATH | --frontend ID --extends APPSTREAM-ID [--forms-socket PATH]) [--socket PATH] [--scope AS2-ID] [--fresh | --resumed]\n\
     [--check] [--list-blocks] [--picture FILE.png [--size WIDTHxHEIGHT] [--screen PAGE] [--steps FILE.json]]\n\
@@ -24,6 +26,7 @@ The forms host: opens the window that the layout of a program describes. The sta
                      starter hands it on and the running host decides (switch, new window); a later start never copies the data
   --style NAME       the style set for the program: what a description that says `style = \"default\"` gets (admin, simple, apple,
                      windows, craft; the preset is admin); a description that names a style keeps its own
+  --color-scheme W   light or dark for the window (system: the desktop decides); the starter hands over what the setting `fs.look.scheme` says\n\
   --sample-now T     with --sample-data only: the view takes T (RFC 3339, e.g. 2026-11-25T09:00:00Z) as now instead of the moment of the\n\
                      sample data (pictures with another today). Without --sample-data it is an error, never a default\n\
   --sample-data      ask the data sources for sample records (the same port as real data; pictures, development; never a starter)\n\
@@ -67,6 +70,8 @@ pub struct Config {
     pub page: Option<String>,
     /// The style set for the program (`--style`); `None` is the preset, `admin`.
     pub style: Option<StyleId>,
+    /// The appearance told with `--color-scheme`; `None` (also `system`) leaves it to the desktop.
+    pub scheme: Option<Appearance>,
 }
 
 /// What to do.
@@ -137,6 +142,7 @@ pub fn parse(words: &[String]) -> Result<Command, String> {
                     format!("--style wants one of {}, not {name}", crate::style::names())
                 })?);
             }
+            "--color-scheme" => c.scheme = Appearance::parse(&value("--color-scheme")?)?,
             "--description" => c.description = Some(PathBuf::from(value("--description")?)),
             other if !other.starts_with('-') && c.description.is_none() => {
                 c.description = Some(PathBuf::from(other));

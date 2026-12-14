@@ -48,6 +48,12 @@ pub trait Sources: Send + Sync {
         SettingsReach::read_only()
     }
 
+    /// The opened settings of the person for the program of this window, or none: the window then follows the look settings
+    /// (`fs.look.style`, `fs.look.scheme`) while it runs ([`crate::LookFollow`]). Default: none, the look of the start stays.
+    fn look_settings(&self) -> Option<Arc<fs_settings::Settings>> {
+        None
+    }
+
     /// The host side of the line `app.settings`; default: none, the line stays locked.
     fn settings_port(&self) -> Option<Arc<dyn SettingsPort>> {
         None

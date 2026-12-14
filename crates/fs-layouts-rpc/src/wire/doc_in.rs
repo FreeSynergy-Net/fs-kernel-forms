@@ -151,6 +151,7 @@ pub(crate) fn read_doc(d: w::layout_doc::Reader<'_>, lim: &TreeLimits) -> R<Layo
         views,
         messages,
         sample: None,
+        form_by_kind: Vec::new(),
     })
 }
 

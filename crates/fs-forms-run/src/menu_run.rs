@@ -172,7 +172,11 @@ fn question(click: &Click, item: &MenuItem) -> Option<Question> {
         .records
         .naming_field(FormAt::unsaid(&form))
         .unwrap_or_default();
-    (declared || !field.is_empty()).then(|| Question {
+    let other = ctx
+        .records
+        .other_form(FormAt::new(item.source, &form), command, record.as_deref())
+        .is_some();
+    (declared || !field.is_empty() || other).then(|| Question {
         overlays: Arc::clone(&click.overlays),
         gate,
         action,

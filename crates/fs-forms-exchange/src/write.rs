@@ -130,7 +130,29 @@ pub(crate) fn layout_tree(l: &Layout, own_views: bool) -> Result<Tree, Coded<Lay
     if let Some(text) = &d.sample {
         p.push(("sample", sample_table(text)?));
     }
+    if !d.form_by_kind.is_empty() {
+        p.push(("form-by-kind", form_by_kind_table(&d.form_by_kind)));
+    }
     Ok(obj(p))
+}
+
+/// The section `[form-by-kind."<command>"]`: one table per command (in order of first appearance), its rows kind word = form text.
+fn form_by_kind_table(rows: &[fs_forms_layout::KindForm]) -> Tree {
+    let mut commands: Vec<(String, Vec<(String, Tree)>)> = Vec::new();
+    for row in rows {
+        let entry = (row.mark.clone(), Tree::s(&row.form));
+        match commands.iter_mut().find(|(c, _)| *c == row.command) {
+            Some((_, list)) => list.push(entry),
+            None => commands.push((row.command.clone(), vec![entry])),
+        }
+    }
+    Tree::Obj(
+        commands
+            .into_iter()
+            .map(|(c, list)| (c, Tree::Obj(list, 0)))
+            .collect(),
+        0,
+    )
 }
 
 /// The section `[sample]` as it was read: the text back to a tree, the table under its key.

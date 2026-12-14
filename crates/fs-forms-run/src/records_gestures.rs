@@ -13,7 +13,7 @@
 /// Pattern: Delegation (Decorator without a change: the wrapper forwards, the inner records answer); one macro so that the list of
 /// forwarded methods stands once. Deviation: a method added to the trait must be added here by hand (the trait keeps its defaults).
 #[macro_export]
-macro_rules! delegate_gestures {
+macro_rules! delegate_gestures_core {
     ($me:ident => $inner:expr) => {
         fn command_of(&self, at: $crate::FormAt<'_>, channel: &str) -> Option<String> {
             let $me = self;
@@ -138,6 +138,31 @@ macro_rules! delegate_gestures {
         fn names_port(&self) -> std::sync::Arc<dyn $crate::Names> {
             let $me = self;
             $inner.names_port()
+        }
+    };
+}
+
+/// [`delegate_gestures_core!`] plus the two questions of `[form-by-kind]` ([`crate::Records::other_form`], [`crate::Records::provider`]):
+/// what a wrapper that changes neither writes. A wrapper that answers `other_form` itself ([`crate::Records`] decorators of the host
+/// crate) takes the core list and says those two.
+///
+/// Pattern: Delegation (see the core macro).
+#[macro_export]
+macro_rules! delegate_gestures {
+    ($me:ident => $inner:expr) => {
+        $crate::delegate_gestures_core!($me => $inner);
+        fn other_form(
+            &self,
+            at: $crate::FormAt<'_>,
+            command: &str,
+            record: Option<&str>,
+        ) -> Option<$crate::OtherForm> {
+            let $me = self;
+            $inner.other_form(at, command, record)
+        }
+        fn provider(&self) -> Option<$crate::ProviderName> {
+            let $me = self;
+            $inner.provider()
         }
     };
 }

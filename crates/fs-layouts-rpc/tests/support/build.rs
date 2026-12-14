@@ -75,6 +75,7 @@ pub fn doc(frontend: &str) -> LayoutDoc {
             },
         )],
         sample: None,
+        form_by_kind: Vec::new(),
     }
 }
 

@@ -65,6 +65,7 @@ fn layout(p: PageDoc) -> LayoutDoc {
         views: vec![],
         messages: vec![],
         sample: None,
+        form_by_kind: vec![],
     }
 }
 fn r(kind: ElemKind, e: &str) -> ElemRef {

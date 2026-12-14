@@ -177,6 +177,7 @@ fn layout() -> Layout {
             ),
         ],
         sample: None,
+        form_by_kind: vec![],
     };
     doc.check(&OpenCatalog, &Limits::declared()).unwrap()
 }

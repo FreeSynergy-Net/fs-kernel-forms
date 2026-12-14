@@ -58,3 +58,4 @@ layout-error-fill-param-unknown = Zeile {$line}: Die Vorlage hat keinen Paramete
 layout-error-fill-word-unknown = Vorlage {$template}, Zeile {$line}: Das Wort {$word} ist nicht deklariert.
 layout-error-fill-op-conflict = Zeile {$line}: Änderung {$op} der Füllung lässt sich nicht anwenden ({$cause}).
 layout-error-fill-param-unused = Zeile {$line}: Der Wert für {$param} wird nicht gebraucht: Das Wort ist nach den Änderungen der Füllung nicht mehr da.
+layout-error-form-by-kind-invalid = {$command}: das Formular für die Art {$mark} passt nicht ({$cause}).

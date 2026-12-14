@@ -190,6 +190,9 @@ impl Records for FormRecords {
     fn clock(&self) -> Arc<dyn Clock> {
         self.clock.clone().unwrap_or_else(|| Arc::new(SystemClock))
     }
+    fn provider(&self) -> Option<fs_types::ProviderName> {
+        fs_types::ProviderName::parse(&self.provider).ok()
+    }
     fn is_sample(&self) -> bool {
         fs_interfaces::module::ProviderKind::of(&self.provider)
             == fs_interfaces::module::ProviderKind::Sample

@@ -23,6 +23,7 @@ pub struct Fill {
     pub(super) ops: Vec<Item<OpKind>>,
     pub(super) messages: Vec<Item<MessageDoc>>,
     pub(super) sample: Option<String>,
+    pub(super) form_by_kind: Vec<crate::doc::KindForm>,
 }
 
 impl Fill {
@@ -45,7 +46,15 @@ impl Fill {
             ops,
             messages,
             sample,
+            form_by_kind: Vec::new(),
         }
+    }
+
+    /// The same fill with the rows of its `[form-by-kind."<command>"]` (which module form a command opens for a kind of record).
+    #[must_use]
+    pub fn with_form_by_kind(mut self, rows: Vec<crate::doc::KindForm>) -> Self {
+        self.form_by_kind = rows;
+        self
     }
 
     /// Takes one line of `[param]` as written in the file.

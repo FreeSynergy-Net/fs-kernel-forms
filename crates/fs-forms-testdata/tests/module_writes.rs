@@ -3,6 +3,7 @@
 
 mod module_support;
 
+use fs_interfaces::object::Keyed as _;
 use fs_interfaces::forms::{self, Form};
 use module_support::{BARS, LANE, TITLE, apply, calendar, call, module, page, refused, run, text};
 
@@ -51,7 +52,7 @@ fn the_name_create_decides_nothing_a_create_that_writes_only_the_lane_changes_a_
     assert_eq!(text(&page(&m, BARS), &key, LANE), Some("x"));
     // Without a record it is refused: it does not make one just for its name.
     let r = refused(run(apply(&m, call("create", None, &[(LANE, "x")]))));
-    assert_eq!(r.kind, "bad-arguments");
+    assert_eq!(r.kind().key(), "bad-arguments");
 }
 
 #[test]
@@ -62,7 +63,7 @@ fn an_argument_for_a_channel_that_is_not_in_writes_is_refused_even_if_the_channe
     // `label` is a data channel of the form, but `shift` writes only `start! end!`.
     let args = [WHEN[0], WHEN[1], (TITLE, "sneaked")];
     let r = refused(run(apply(&m, call("shift", Some(&key), &args))));
-    assert_eq!((r.kind.as_str(), r.status), ("bad-arguments", 400));
+    assert_eq!((r.kind().key(), r.status().code()), ("bad-arguments", 400));
     assert_eq!(
         text(&page(&m, BARS), &key, TITLE),
         text(&before, &key, TITLE),

@@ -4,6 +4,7 @@
 //!
 //! Pattern: none (tests).
 
+use fs_types::CheckedName as _;
 use std::sync::{Arc, Mutex, PoisonError};
 
 use blinc_recorder::Headless;
@@ -152,7 +153,7 @@ fn a_command_that_does_not_ask_the_flag_gets_date_fields() {
     records
         .declared
         .iter_mut()
-        .find(|c| c.key == "event.update")
+        .find(|c| c.key.as_str() == "event.update")
         .expect("event.update")
         .params
         .retain(|p| p.name != "all-day");

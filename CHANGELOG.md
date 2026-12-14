@@ -2,6 +2,14 @@
 
 Version = tag; all crates of the workspace carry the same version.
 
+## 0.9.0
+**Breaking minor (0.x).** Moves to the interfaces/rpc 0.7.0 line and fs-components 0.7.3; no tag (C5 tags). Written with AI help (Claude Sonnet 5.5).
+- Pins: fs-interfaces, fs-module, fs-events, fs-person-directory `0.7.0`; fs-components (all crates and fs-settings) from tag v0.7.1 to rev eadb4165 (0.7.3). Root `[patch."https://github.com/FreeSynergy-Net/fs-crates"]` points the interface crates at fs-kernel-interfaces next/0.7.0 (b324e63f) and fs-rpc/fs-trusted-path/fs-kernel-rights at fs-kernel-rpc next/0.7.0 (ff7391b4); it ends when 0.7.0 is in the registry.
+- fs-forms-run: `Records::command_decl` keeps its `&str` port and compares `DeclaredCommand.key` (now a `CommandKey`) by text; `command_params::declared` parses the key once (panics on a bad key, documented).
+- fs-forms-testdata: `SampleRules` implements `Decide<Ask>` (`Allowed`/`Denied`) instead of `RightsRules::may`; refusals are built with `Refusal::from_wire` (new `refuse_saying`); `RevisionToken` read through `wire()`; the declaration parses command keys and kind names once. A bare channel word (`move`) is declared as `<kind>.<word>`; the wire word of an invocation stays the channel name (card: dotted channel names in the sample forms).
+- Tests: only made to compile (`Refusal::kind().key()`, `status().code()`, `detail()`, `clash()`, `Report` getters); none was run.
+- Auf Deutsch: Umstellung auf die Linie interfaces/rpc 0.7.0 und fs-components 0.7.3 (Breaking minor). Mit KI-Hilfe geschrieben (Claude Sonnet 5.5).
+
 ## 0.8.3
 Additive, no break (new methods and functions only, no signature or struct changes). Written with AI help (Claude Sonnet 5.5).
 - fs-forms-run: the first window and the module form window show a TITLE from the text the serving module brings for the create command (`ModuleFormSession::title_text`: host words, then the module's text objects through `Records::module_words`, the same lookup the command labels use), and when nobody says it the shared host text `module-form-title` ("Set up" / "Einrichten"), never the raw id `person.cmd.me-create`. New `ModuleSaid` (`say`, `say_or_id`, `title`, `explaining`; they take a `TextId`, not a bare string; the two names `module-form-title` and the explaining suffix are crate-private); `ModuleFormSession::{said, title_text, explaining_text, lines}`. The explaining sentence is a hook only: `ModuleSaid::explaining` reads the key of the title plus `EXPLAIN_SUFFIX` (one crate-private constant to change to the name the module brings; absent = nothing shown); it is not drawn yet. Row labels of the page are said through the same chain.

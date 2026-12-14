@@ -4,6 +4,7 @@
 //!
 //! Pattern: none (tests).
 
+use fs_types::CheckedName as _;
 use std::sync::{Arc, Mutex};
 
 use fs_components_app::{AskEnv, CommandDialog};
@@ -189,7 +190,7 @@ fn the_flag_and_the_ends_are_the_fields_the_module_maps_to_the_relation() {
     let update = records
         .declared
         .iter_mut()
-        .find(|c| c.key == "event.update")
+        .find(|c| c.key.as_str() == "event.update")
         .expect("event.update");
     for p in &mut update.params {
         p.name = match p.name.as_str() {

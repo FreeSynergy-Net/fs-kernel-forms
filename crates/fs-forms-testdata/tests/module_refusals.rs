@@ -2,8 +2,9 @@
 
 mod module_support;
 
+use fs_interfaces::object::Keyed as _;
 use fs_forms_testdata::Forbid;
-use fs_interfaces::module::{Ask, Invocation, ModuleRead, Refusal, StepRef};
+use fs_interfaces::module::{Ask, Invocation, ModuleRead, Refusal, RevisionToken, StepRef};
 use fs_types::Utc;
 use module_support::{
     BARS, MOVE, apply, at, bars_with_writes, board, calendar, calendar_module, call, cx, module,
@@ -21,7 +22,7 @@ fn what_the_declaration_does_not_say_is_refused_with_a_code_never_guessed() {
     let key = page(&plain, BARS).records[0].id.clone();
     let r = refused(run(apply(&plain, call("move", Some(&key), &MOVE))));
     assert_eq!(
-        (r.kind.as_str(), r.status, r.detail.as_str()),
+        (r.kind().key(), r.status().code(), r.detail()),
         ("unsupported", 501, "sample-error-writes-unknown")
     );
     // `remove` (empty writes) looks like `open`: no effect to run.
@@ -29,7 +30,7 @@ fn what_the_declaration_does_not_say_is_refused_with_a_code_never_guessed() {
     let card = page(&m, "cards-in-columns@1.1.0").records[0].id.clone();
     let r = refused(run(apply(&m, call("remove", Some(&card), &[]))));
     assert_eq!(
-        (r.kind.as_str(), r.detail.as_str()),
+        (r.kind().key(), r.detail()),
         ("unsupported", "sample-error-effect-unknown")
     );
 }
@@ -38,7 +39,7 @@ fn what_the_declaration_does_not_say_is_refused_with_a_code_never_guessed() {
 fn bad_calls_are_refusals_with_the_kinds_of_the_contract() {
     let m = calendar_module(Vec::new());
     let key = page(&m, BARS).records[0].id.clone();
-    let kind = |r: Refusal| (r.kind, r.status);
+    let kind = |r: Refusal| (r.kind().key().to_owned(), r.status().code());
     let go = |c: Invocation| kind(refused(run(apply(&m, c))));
     assert_eq!(
         go(call("nothing", None, &[])),
@@ -91,10 +92,10 @@ fn a_stale_expect_is_a_conflict_and_only_the_latest_change_of_a_record_is_taken_
         .change
         .unwrap();
     let mut stale = call("move", Some(&key), &MOVE);
-    stale.expect = Some("1".into());
+    stale.expect = RevisionToken::from_wire_text("1");
     let r = refused(run(apply(&m, stale)));
-    assert_eq!((r.kind.as_str(), r.status), ("conflict", 409));
-    assert_eq!(r.conflict.expect("typed").by.activity, first.activity);
+    assert_eq!((r.kind().key(), r.status().code()), ("conflict", 409));
+    assert_eq!(r.clash().expect("typed").by.activity, first.activity);
     let second = [
         ("start", "2026-05-13T10:00:00+02:00"),
         ("end", "2026-05-13T11:00:00+02:00"),
@@ -108,7 +109,7 @@ fn a_stale_expect_is_a_conflict_and_only_the_latest_change_of_a_record_is_taken_
         at(),
     )));
     assert_eq!(
-        (r.kind.as_str(), r.status),
+        (r.kind().key(), r.status().code()),
         ("conflict", 409),
         "a later change is in between"
     );
@@ -120,7 +121,8 @@ fn a_stale_expect_is_a_conflict_and_only_the_latest_change_of_a_record_is_taken_
             StepRef::default(),
             at()
         )))
-        .kind,
+        .kind()
+        .key(),
         "unknown-change"
     );
 }
@@ -138,8 +140,9 @@ fn rights_are_everything_except_what_the_spec_forbids() {
     let who = cx("p");
     let may = |cmd: &str, rec: Option<&str>| {
         m.rules()
-            .may(&Ask::new(&who, cmd, rec, Utc::from_millis(0)))
-            .is_allowed()
+            .decide(&Ask::new(&who, cmd, rec, Utc::from_millis(0)))
+            .granted()
+            .is_some()
     };
     assert!(!may("move", Some(&keys[1])));
     assert!(may("move", Some(&keys[0])));

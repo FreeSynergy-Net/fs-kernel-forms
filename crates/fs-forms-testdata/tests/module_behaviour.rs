@@ -3,6 +3,8 @@
 
 mod module_support;
 
+use fs_types::CheckedName as _;
+use fs_interfaces::object::Keyed as _;
 use fs_forms_testdata::SAMPLE_PROVIDER;
 use fs_interfaces::module::{ChangeKind, ModuleRead, ProviderKind, StepRef};
 use fs_types::Utc;
@@ -158,7 +160,7 @@ fn the_provider_says_test_data() {
     );
     assert_eq!(m.level(), 2);
     let r = refused(run(m.blob(&cx("p"), "x", "image")));
-    assert_eq!(r.kind, "unsupported");
+    assert_eq!(r.kind().key(), "unsupported");
 }
 
 #[test]

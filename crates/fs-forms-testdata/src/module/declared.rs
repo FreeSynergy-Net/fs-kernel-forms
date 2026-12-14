@@ -5,6 +5,8 @@
 
 use fs_interfaces::forms::{Art, Channel, Form};
 use fs_interfaces::module::{CommandFacts, Declaration};
+use fs_interfaces::object::{CommandKey, KindName};
+use fs_types::CheckedName as _;
 
 use crate::project::{Table, data_channels};
 
@@ -77,15 +79,22 @@ pub fn offered(form: &Form) -> (Vec<String>, Vec<String>) {
 /// once, by the first table. No command is for people only (a form does not say that) and none is a read word.
 ///
 /// # Panics
-/// Never: the keys are unique here, and kind and activity are not empty.
+/// Never: the channel names are command keys and the table kinds kind names (parsed here, once), the keys are unique here, and kind and activity are not empty.
 #[must_use]
 pub fn declaration(tables: &[Table]) -> Declaration {
     let mut facts: Vec<CommandFacts> = Vec::new();
     for table in tables {
         for channel in &table.form.channels {
-            if channel.arts.first() != Some(&Art::Command)
-                || facts.iter().any(|f| f.key == channel.name)
-            {
+            if channel.arts.first() != Some(&Art::Command) {
+                continue;
+            }
+            // A channel name that is no command key yet (a bare word like `move`) is joined with the kind of its set: `bars.move`.
+            // The wire word of the invocation stays the channel name (CARD: dotted channel names in the sample forms).
+            let kind_word = if table.kind.is_empty() { &table.key } else { &table.kind };
+            let key = CommandKey::parse(&channel.name)
+                .or_else(|_| CommandKey::parse(&format!("{kind_word}.{}", channel.name)))
+                .expect("a command channel is a command key");
+            if facts.iter().any(|f| f.key == key) {
                 continue;
             }
             let activity = match shape(&table.form, channel) {
@@ -100,7 +109,8 @@ pub fn declaration(tables: &[Table]) -> Declaration {
             } else {
                 &table.kind
             };
-            facts.push(CommandFacts::new(&channel.name, kind, activity));
+            let kind = KindName::parse(kind).expect("a table kind is a kind name");
+            facts.push(CommandFacts::new(key, kind, activity));
         }
     }
     Declaration::of(facts).expect("unique keys with a kind and an activity")

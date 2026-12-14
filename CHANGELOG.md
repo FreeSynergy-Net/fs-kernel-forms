@@ -8,7 +8,6 @@ Additive, no break (new methods and functions only, no signature or struct chang
 - fs-forms-run: NEW `ask_refused_said(why, say)` beside `ask_refused`: a refusal that reaches a command dialog (`Question::submit`) carries the host sentence of its code (`reason.<code>`, e.g. `host-reason-form-source-conflict`) instead of the raw code; a code with no sentence stays the code.
 - Texts: `module-form-title` (en, de).
 - Known, carded in CHECKLIST.md: keys, menu and theme swap in the first window and the dropdown by mouse need fs-components; the Value cell choice label and the other window's list refresh are open cards.
-- Auf Deutsch: Der Titel des ersten Fensters kommt aus dem Text des Moduls fuer den Befehl, sonst "Einrichten", nie die rohe Kennung; eine abgelehnte Aenderung zeigt den benannten Satz statt des Codes. Mit KI-Hilfe geschrieben (Claude Sonnet 5.5).
 
 ## 0.8.2
 Additive, no break (new types only; no existing signature, struct or trait changes). Written with AI help (Claude Sonnet 5.5).

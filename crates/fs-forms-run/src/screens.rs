@@ -25,6 +25,8 @@ pub(crate) fn screens_of(
     title: &str,
 ) -> (Vec<Screen>, Vec<(String, Arc<HostScope>)>) {
     let one_page = comp.screens.len() == 1;
+    // ONE watch for the window, shared by its pages
+    let watch = crate::frame_watch::FrameWatch::new(ctx.records.clone(), ctx.after_write.clone());
     let notice_lines: Vec<String> = comp.notices.iter().map(|c| line(texts, c)).collect();
     // one view choice for all pages: signed up once
     ctx.views.on_change(ctx.after_write.clone());
@@ -53,6 +55,7 @@ pub(crate) fn screens_of(
             frame: frame.to_owned(),
             parts,
             labels: labels.clone(),
+            watch: Arc::clone(&watch),
         })
     };
     let own_notices = !comp.notices.is_empty() && one_page;

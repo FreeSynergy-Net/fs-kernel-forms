@@ -40,6 +40,7 @@ fn the_six_weeks_of_the_month_end_inside_the_page() {
     // the main area alone: the small month of the side strip has the same id
     let page = Page {
         labels: states::Labels::for_locale(&ctx.locale),
+        watch: crate::frame_watch::FrameWatch::new(ctx.records.clone(), ctx.after_write.clone()),
         ctx,
         empty: String::new(),
         frame: "workbench".into(),

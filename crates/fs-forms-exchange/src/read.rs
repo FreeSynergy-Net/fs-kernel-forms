@@ -79,6 +79,7 @@ pub(crate) fn layout_doc(root: &Tree, cx: &mut Ctx<'_>) -> Option<LayoutDoc> {
     let mut doc = body(&mut f, cx, format, key);
     // `[sample]` is handed on as text; its keys are checked by its one reader (`fs-forms-testdata`), not here
     doc.sample = sample(&mut f, cx);
+    doc.form_by_kind = crate::read_kinds::form_by_kind(&mut f, cx);
     f.done(cx);
     Some(doc)
 }
@@ -147,6 +148,7 @@ pub(crate) fn body(
         views,
         messages: messages(f, cx),
         sample: None,
+        form_by_kind: Vec::new(),
     }
 }
 

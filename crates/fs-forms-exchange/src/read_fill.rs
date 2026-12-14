@@ -10,6 +10,7 @@ use fs_forms_layout::{
 
 use crate::fields::{Ctx, Fields};
 use crate::read::{body, messages, sample};
+use crate::read_kinds::form_by_kind;
 use crate::read_op::ops;
 use crate::tree::Tree;
 
@@ -115,8 +116,9 @@ pub(crate) fn fill(root: &Tree, cx: &mut Ctx<'_>) -> Option<Fill> {
     let ops = ops(&mut f, cx);
     let messages = messages(&mut f, cx);
     let sample = sample(&mut f, cx);
+    let kinds = form_by_kind(&mut f, cx);
     f.done(cx);
-    let mut fill = Fill::new(uses?, key, ops, messages, sample);
+    let mut fill = Fill::new(uses?, key, ops, messages, sample).with_form_by_kind(kinds);
     for (name, value) in values {
         fill.give(name, value);
     }

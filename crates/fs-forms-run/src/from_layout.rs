@@ -118,6 +118,7 @@ pub fn view_of(layout: &Layout, lang: &str) -> View {
     }
     notices.extend(crate::scope_template::notices(layout));
     notices.extend(crate::frame_run::notices(layout));
+    notices.extend(crate::KindForms::problems(layout));
     // an action of a block that is not drawn is offered to nobody
     let hidden: Vec<&str> = doc
         .pages

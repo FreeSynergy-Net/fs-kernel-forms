@@ -210,6 +210,9 @@ impl Records for SettingsRecords {
     fn revision(&self, at: FormAt<'_>, record: &str) -> Option<RevisionToken> {
         self.inner.revision(at, record)
     }
+    fn provider(&self) -> Option<crate::ProviderName> {
+        self.inner.provider()
+    }
     fn command_of(&self, at: FormAt<'_>, channel: &str) -> Option<String> {
         self.inner.command_of(at, channel)
     }

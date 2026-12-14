@@ -82,14 +82,18 @@ fn origin_word(o: Origin) -> &'static str {
     }
 }
 
-/// No column holds `[sample]` yet: refused, never dropped.
+/// No column holds `[sample]` or `[form-by-kind]` yet: refused, never dropped.
 fn refuse_sample(d: &fs_forms_layout::LayoutDoc) -> Result<(), Coded<LayoutCode>> {
-    match d.sample {
-        None => Ok(()),
-        Some(_) => Err(Coded::new(LayoutCode::ExportFailed)
-            .with("file", "")
-            .with("kind", "sample-not-supported-yet")),
-    }
+    let kind = if d.sample.is_some() {
+        "sample-not-supported-yet"
+    } else if !d.form_by_kind.is_empty() {
+        "form-by-kind-not-supported-yet"
+    } else {
+        return Ok(());
+    };
+    Err(Coded::new(LayoutCode::ExportFailed)
+        .with("file", "")
+        .with("kind", kind))
 }
 
 /// Rows of one layout, all tables of the description (not the overlay tables).

@@ -16,6 +16,7 @@ mod emit;
 mod fields;
 mod read;
 mod read_fill;
+mod read_kinds;
 mod read_op;
 mod read_place;
 mod scaffold;

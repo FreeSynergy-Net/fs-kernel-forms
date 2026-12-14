@@ -58,3 +58,4 @@ layout-error-fill-param-unknown = Line {$line}: the template has no parameter {$
 layout-error-fill-word-unknown = Template {$template}, line {$line}: the word {$word} is not declared.
 layout-error-fill-op-conflict = Line {$line}: change {$op} of the fill cannot be applied ({$cause}).
 layout-error-fill-param-unused = Line {$line}: the value for {$param} is not used: the word is gone after the changes of the fill.
+layout-error-form-by-kind-invalid = {$command}: the form for the kind {$mark} does not fit ({$cause}).

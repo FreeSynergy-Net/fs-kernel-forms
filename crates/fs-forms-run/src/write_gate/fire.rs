@@ -175,6 +175,12 @@ impl WriteGate {
         sent: &mut bool,
     ) -> Result<WriteDone, WriteRefused> {
         self.may_gesture(gesture, record)?;
+        // a command with a form of its own for this kind of record opens that form, nothing is sent to the module
+        for action in self.actions_of(gesture)? {
+            if let Some(other) = self.other_form_of(&action.command, record) {
+                return Self::open_other(&other);
+            }
+        }
         // an action that asks first is carried out only after the reader answered (`Gesture::answered`): never without the question
         if !gesture.answered && self.actions_of(gesture)?.iter().any(|a| self.asks_first(a)) {
             return Err(WriteRefused::new("confirm-needed"));

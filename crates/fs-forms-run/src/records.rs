@@ -6,7 +6,6 @@
 //! by [`Records::can_channel`] and carried out by [`Records::invoke`]; what is not said is locked.
 //!
 //! Pattern: Port (`Records`) with a null object and a fixture.
-//!
 //! History: `history`, `step_back` and `changed` default to "none" (locked), like `can`; `changed` is a counter ([`crate::ChangeCounter`]) a window compares ([`crate::ChangeWatch`]) to read again.
 
 use std::sync::Arc;
@@ -256,6 +255,19 @@ pub trait Records: Send + Sync {
     /// goes on; what depends on such a source (the heads of lanes) says so, never silently.
     fn source_problems(&self) -> Vec<(u32, Coded)> {
         Vec::new()
+    }
+    /// The module form `command` opens for `record` (`[form-by-kind]`, by the channel `mark`); default none.
+    fn other_form(
+        &self,
+        _at: FormAt<'_>,
+        _command: &str,
+        _record: Option<&str>,
+    ) -> Option<crate::OtherForm> {
+        None
+    }
+    /// The module of these records, if known.
+    fn provider(&self) -> Option<crate::ProviderName> {
+        None
     }
     /// The sentence that says why the data source the description names is not there (the window shows it as a problem in its
     /// status line); `None` when the records are what they claim to be.

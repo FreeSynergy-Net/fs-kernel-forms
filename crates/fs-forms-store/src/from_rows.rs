@@ -87,6 +87,7 @@ pub fn from_rows(rows: &Rows, id: &LayoutId) -> Result<Layout, Vec<Coded<LayoutC
         views: Vec::new(),
         messages: Vec::new(),
         sample: None,
+        form_by_kind: Vec::new(),
     };
     let mut walk = Walk::default();
     doc.pages = pages(rows, key, &mut walk);

@@ -137,6 +137,7 @@ pub fn layout(places: Vec<Item<PlaceNode>>, flat: Vec<Item<BlockDoc>>) -> Layout
         views: Vec::new(),
         messages: vec![msg("de"), msg("en")],
         sample: None,
+        form_by_kind: vec![],
     };
     doc.check(&OpenCatalog, &Limits::declared()).expect("check")
 }

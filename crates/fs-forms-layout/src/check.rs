@@ -6,6 +6,7 @@ use std::collections::HashSet;
 
 use crate::check_actions::check_actions;
 use crate::check_frontend::check_frontends;
+use crate::check_kinds::check_form_by_kind;
 use crate::check_places::check_tree;
 use crate::check_sources::check_binding_sources;
 use crate::codes::LayoutCode;
@@ -120,6 +121,7 @@ impl LayoutDoc {
         }
         check_frontends(&self, &mut out);
         check_actions(&self, catalog, &mut out);
+        check_form_by_kind(&self, &mut out);
         doc_rules(&self, limits, &mut out);
         if out.is_empty() {
             Ok(Layout::from_checked(self))

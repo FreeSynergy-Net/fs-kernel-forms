@@ -41,6 +41,11 @@ pub(crate) fn write_doc(mut out: w::layout_doc::Builder<'_>, d: &LayoutDoc) -> R
     if d.sample.is_some() {
         return Err(Coded::new(LayoutCode::ExportFailed).with("what", "sample-not-supported-yet"));
     }
+    if !d.form_by_kind.is_empty() {
+        return Err(
+            Coded::new(LayoutCode::ExportFailed).with("what", "form-by-kind-not-supported-yet")
+        );
+    }
     out.set_format(d.format);
     out.set_extends(&d.key.extends);
     out.set_frontend(&d.key.frontend);

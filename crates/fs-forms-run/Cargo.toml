@@ -29,6 +29,7 @@ fs-components-widgets = { git = "https://github.com/FreeSynergy-Net/fs-component
 fs-components-mf2 = { git = "https://github.com/FreeSynergy-Net/fs-components", tag = "v0.7.0", version = "0.7.0" }
 fs-components-kanban = { git = "https://github.com/FreeSynergy-Net/fs-components", tag = "v0.7.0", version = "0.7.0" }
 fs-components-fields = { git = "https://github.com/FreeSynergy-Net/fs-components", tag = "v0.7.0", version = "0.7.0" }
+fs-components-render = { git = "https://github.com/FreeSynergy-Net/fs-components", tag = "v0.7.0", version = "0.7.0" }
 fs-components-styles = { git = "https://github.com/FreeSynergy-Net/fs-components", tag = "v0.7.0", version = "0.7.0" }
 fs-components-words = { git = "https://github.com/FreeSynergy-Net/fs-components", tag = "v0.7.0", version = "0.7.0" }
 # What the blocks of the contract are (and what they accept and render): the host asks it, it has no table of its own.

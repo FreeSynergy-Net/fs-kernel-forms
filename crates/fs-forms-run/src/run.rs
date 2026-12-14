@@ -215,7 +215,10 @@ fn window(c: &Config, sources: &dyn Sources, frontend_places: &[PathBuf]) -> i32
             (View::default(), failure(&e), none, system)
         }
     };
-    let program_style = std::sync::Arc::new(crate::style::StyleCell::new(
+    // what the program was told (`--color-scheme`) goes ahead of the desktop; the window reads it at its start
+    fs_components_render::use_color_scheme(c.scheme.map(crate::Appearance::scheme));
+    // the style in use of the process: `StyleFollows` changes it when a setting does, the next drawing shows it
+    let program_style = std::sync::Arc::new(crate::style::StyleInUse::start(
         c.style.unwrap_or(fs_components_styles::StyleId::Admin),
     ));
     // the settings open as a panel of this window (a second window of one process gets no style sheet, no keys, no scrolling)
@@ -244,6 +247,11 @@ fn window(c: &Config, sources: &dyn Sources, frontend_places: &[PathBuf]) -> i32
     if let Some(page) = &c.page {
         widget.select(page);
     }
+    // a real window (no picture) follows the look settings while it runs; the guard ends the timer with the window
+    let _follow = (c.picture.is_none())
+        .then(|| sources.look_settings())
+        .flatten()
+        .map(|settings| crate::LookFollow::start(&widget, settings));
     let done = match (&c.picture, &plan) {
         (Some((path, size)), Some(plan)) => {
             if let Err((message, code)) =

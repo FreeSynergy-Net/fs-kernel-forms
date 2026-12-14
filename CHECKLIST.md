@@ -35,3 +35,4 @@ These are the open items for this repo, moved here from the program checklist.
 - [ ] Run 5 (C1): when the change-style dialog opens the text wraps letter by letter (no minimum width); the min-width/wrap card applies.
 - [ ] Run 5 (C1): the owner shows as a raw urn (`ref-no-owner`): `Membership.who` is not resolved for `me`; owner of the fix unknown (forms or module person).
 - [ ] Greyed Member menu (C4 diagnosis): `can_command` needs a FormData loaded AT the entry's source; nothing is loaded at `source = 3` (members of the selected group) when the menu is resolved. If run 6 confirms: load source 3 when the group is selected before the menu resolves, or bind the member entries to the source the record panel already loads.
+- [ ] Menu entries of a served command show the command label from the SERVING module's text object (no `label =` copy in the program description); the greyed/raw member entries of fs-groups need it if the host shows a raw key.

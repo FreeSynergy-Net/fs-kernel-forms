@@ -25,3 +25,4 @@ form-channel-unmapped = The module gives no field for the required channel “{$
 form-basic-mismatch = The field “{$field}” does not fit the channel “{$channel}” of the form “{$form}” (needs {$grundtyp}).
 form-channel-count = The channel “{$channel}” of the form “{$form}” takes another number of fields than its count allows ({$fields} given).
 form-no-component = No block draws the form “{$form}” yet; the fallback is shown.
+form-ref-invalid = “{$form}” is not a form reference: a name without “/”, “@” or spaces, then “@” and a version like 1.0 ({$why}).

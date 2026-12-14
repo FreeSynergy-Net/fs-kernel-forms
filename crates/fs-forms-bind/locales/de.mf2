@@ -25,3 +25,4 @@ form-channel-unmapped = Das Modul gibt kein Feld für den Pflichtkanal „{$chan
 form-basic-mismatch = Das Feld „{$field}“ passt nicht zum Kanal „{$channel}“ der Form „{$form}“ (verlangt {$grundtyp}).
 form-channel-count = Der Kanal „{$channel}“ der Form „{$form}“ nimmt eine andere Zahl Felder, als seine Anzahl erlaubt ({$fields} gegeben).
 form-no-component = Noch kein Baustein zeichnet die Form „{$form}“; es gilt der Rückfall.
+form-ref-invalid = „{$form}“ ist keine Formangabe: ein Name ohne „/“, „@“ und Leerzeichen, dann „@“ und eine Version wie 1.0 ({$why}).

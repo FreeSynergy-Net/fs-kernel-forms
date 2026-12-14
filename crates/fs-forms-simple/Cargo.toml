@@ -20,11 +20,11 @@ path = "src/main.rs"
 # ONLY the client and fs-components (ADR 0094 draft, item 6): never -core and never -server (a test checks `cargo tree`).
 fs-forms-client = { path = "../fs-forms-client", version = "0.9.0" }
 # One tag (v0.7.1) of fs-components for everything; Blinc comes only through it (`fs_components::blinc`), never as a dependency here.
-fs-components = { git = "https://github.com/FreeSynergy-Net/fs-components", rev = "eadb416578de403785f19034a93b81db0cae5a17", version = "0.7.3" }
-fs-components-app = { git = "https://github.com/FreeSynergy-Net/fs-components", rev = "eadb416578de403785f19034a93b81db0cae5a17", version = "0.7.3" }
-fs-components-widgets = { git = "https://github.com/FreeSynergy-Net/fs-components", rev = "eadb416578de403785f19034a93b81db0cae5a17", version = "0.7.3" }
-fs-components-mf2 = { git = "https://github.com/FreeSynergy-Net/fs-components", rev = "eadb416578de403785f19034a93b81db0cae5a17", version = "0.7.3" }
-fs-components-words = { git = "https://github.com/FreeSynergy-Net/fs-components", rev = "eadb416578de403785f19034a93b81db0cae5a17", version = "0.7.3" }
+fs-components = { git = "https://github.com/FreeSynergy-Net/fs-kernel-components", rev = "c746450c41d28a66ede450851870d7dd8fe43e27", version = "0.7.3" }
+fs-components-app = { git = "https://github.com/FreeSynergy-Net/fs-kernel-components", rev = "c746450c41d28a66ede450851870d7dd8fe43e27", version = "0.7.3" }
+fs-components-widgets = { git = "https://github.com/FreeSynergy-Net/fs-kernel-components", rev = "c746450c41d28a66ede450851870d7dd8fe43e27", version = "0.7.3" }
+fs-components-mf2 = { git = "https://github.com/FreeSynergy-Net/fs-kernel-components", rev = "c746450c41d28a66ede450851870d7dd8fe43e27", version = "0.7.3" }
+fs-components-words = { git = "https://github.com/FreeSynergy-Net/fs-kernel-components", rev = "c746450c41d28a66ede450851870d7dd8fe43e27", version = "0.7.3" }
 
 
 # The manifest of the frontend goes where the starter looks (`<XDG_DATA_DIRS>/freesynergy/frontends/<program>/<id>.metainfo.xml`):

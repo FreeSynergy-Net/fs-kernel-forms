@@ -83,22 +83,8 @@ pub fn tables(set: &SampleSet) -> Result<Vec<Table>, Failure> {
                 .iter()
                 .find(|d| same_form(d, &slice.form))
                 .map_or_else(Vec::new, |d| d.map.clone());
-            // A command channel is bound to the key the module declares for it (`move` -> `card.move`): that is what a window sends.
-            for channel in &form.channels {
-                if channel.arts.first() != Some(&fs_interfaces::forms::Art::Command) {
-                    continue;
-                }
-                let kind = if slice.data_type.is_empty() {
-                    &slice.form
-                } else {
-                    &slice.data_type
-                };
-                let key = crate::module::declared::command_key_of(kind, &channel.name).to_string();
-                match map.iter_mut().find(|(c, _)| *c == channel.name) {
-                    Some((_, fields)) => *fields = vec![key],
-                    None => map.push((channel.name.clone(), vec![key])),
-                }
-            }
+            // A command channel is bound to the key the module declares for it (`move` -> `task.move`): that is what a window sends.
+            crate::assemble::map_command_channels(&mut map, form, &slice.data_type);
             let recs = set
                 .rows(&slice.form)?
                 .into_iter()

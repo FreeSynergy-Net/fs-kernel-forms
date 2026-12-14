@@ -64,8 +64,9 @@ pub fn module(
     rows: Vec<FormRow>,
     writer: &Arc<Calls>,
 ) -> Arc<FormRecords> {
-    let mut data = FormData::read_only(declared.clone(), rows);
-    data.data_type = declared.data_type.clone();
+    let data_type = declared.data_type.clone();
+    let mut data = FormData::read_only(declared, rows);
+    data.data_type = data_type;
     data.commands = vec![command.key.clone()];
     data.may = vec![command.key.clone()];
     Arc::new(FormRecords {

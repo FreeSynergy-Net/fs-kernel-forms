@@ -182,7 +182,7 @@ fn t2_a_form_that_is_not_served_is_refused_and_nothing_opens() {
             ("version".to_owned(), "1.0".to_owned())
         ]
     );
-    assert!(fake.open_now().is_empty());
+    assert_eq!(fake.open_now(), vec![]);
     assert!(
         heard.outcomes().is_empty(),
         "nothing opened, nobody is told"

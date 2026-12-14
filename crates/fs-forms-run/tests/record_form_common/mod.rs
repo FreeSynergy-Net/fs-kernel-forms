@@ -97,7 +97,7 @@ impl Module {
         let mut row = FormRow::of(RECORD, &pairs);
         row.may.clone_from(&self.may);
         let mut data = FormData::read_only(self.form.clone(), vec![row]);
-        data.data_type = "Profile".to_owned();
+        "Profile".clone_into(&mut data.data_type);
         data.commands = self.commands.iter().map(|c| c.key.to_string()).collect();
         data.revisions = vec![(
             RECORD.to_owned(),

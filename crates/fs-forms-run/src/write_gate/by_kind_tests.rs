@@ -85,7 +85,7 @@ fn the_row_of_the_kind_opens_the_module_form_and_sends_nothing() {
         [(
             "tasks".to_owned(),
             "tasks.ai.settings".to_owned(),
-            first().to_string()
+            first().clone()
         )]
     );
     assert!(

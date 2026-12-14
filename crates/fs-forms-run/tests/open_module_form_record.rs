@@ -23,7 +23,7 @@ fn ai_settings_maps_the_four_fields_to_their_commands_and_holder_is_read_only() 
         page.revision.is_some(),
         "the page carries the record revision"
     );
-    assert!(page.notices.is_empty());
+    assert_eq!(page.notices.len(), 0);
     let mut names: Vec<&str> = page.rows.iter().map(|r| r.name.as_str()).collect();
     names.sort_unstable();
     let mut want = FIELDS.to_vec();
@@ -121,7 +121,7 @@ fn a_record_form_without_a_record_needs_one() {
     let err = fake.open_module_form(request(None)).unwrap_err();
     assert_eq!(err.code, MODULE_FORM_NEEDS_RECORD);
     assert!(err.params.contains(&("form".into(), "ai-settings".into())));
-    assert!(fake.open_now().is_empty());
+    assert_eq!(fake.open_now().len(), 0);
 }
 
 #[test]

@@ -164,6 +164,7 @@ fn mounted_by(parts: Vec<Part>, records: Arc<dyn Records>) -> usize {
         ),
     );
     let page = Page {
+        watch: crate::frame_watch::FrameWatch::new(ctx.records.clone(), ctx.after_write.clone()),
         ctx,
         empty: String::new(),
         frame: String::new(),

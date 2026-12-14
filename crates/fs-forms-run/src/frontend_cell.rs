@@ -114,12 +114,14 @@ pub(crate) fn root_page(
             lines,
         });
     }
+    let watch = crate::frame_watch::FrameWatch::new(ctx.records.clone(), ctx.after_write.clone());
     Page {
         ctx,
         empty: texts.plain("host-page-empty"),
         frame: first.map(|s| s.frame.clone()).unwrap_or_default(),
         parts: shown,
         labels: states::Labels::for_locale(locale),
+        watch,
     }
 }
 

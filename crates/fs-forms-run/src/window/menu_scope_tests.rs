@@ -58,8 +58,13 @@ fn window(
         ),
     );
     let labels = states::Labels::for_locale(&locale);
-    let (screens, scopes) =
-        crate::screens::screens_of(&words(&locale), &comp(pages), &ctx, &labels, "Window");
+    let (screens, scopes) = crate::screens::screens_of(
+        &words(&locale),
+        &comp(pages),
+        &ctx,
+        &labels,
+        ("Window", &[]),
+    );
     (
         ctx,
         AppWidget::new("Window", screens).expect("widget"),

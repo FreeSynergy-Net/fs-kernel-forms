@@ -15,6 +15,7 @@ use crate::draw::Ctx;
 use crate::page::Page;
 use crate::page_scope::HostScope;
 use crate::parts::{Part, line, parts};
+use crate::view::MenuItem;
 
 /// The screens for `comp`, in the order of its pages.
 pub(crate) fn screens_of(
@@ -22,7 +23,7 @@ pub(crate) fn screens_of(
     comp: &Composition,
     ctx: &Ctx,
     labels: &states::Labels,
-    title: &str,
+    (title, menu): (&str, &[MenuItem]),
 ) -> (Vec<Screen>, Vec<(String, Arc<HostScope>)>) {
     let one_page = comp.screens.len() == 1;
     // ONE watch for the window, shared by its pages
@@ -65,7 +66,11 @@ pub(crate) fn screens_of(
         .map(|s| {
             let page = page_of(&s.page, &s.frame, parts(texts, &s.nodes), own_notices);
             // a lone page carries the NAME of the window, never the raw page id
-            let label = if one_page { title } else { &s.page };
+            let label = if one_page {
+                title
+            } else {
+                page_label(menu, &s.page)
+            };
             Screen::new(s.page.clone(), label.to_owned(), page)
         })
         .collect();
@@ -81,4 +86,31 @@ pub(crate) fn screens_of(
         ));
     }
     (screens, scopes.into_inner())
+}
+
+/// What the list of screens shows for the page `page`: the words of the view line of the menu that names the same view (the description
+/// says them once, in its messages), else the page id.
+fn page_label<'a>(menu: &'a [MenuItem], page: &'a str) -> &'a str {
+    menu.iter()
+        .find(|m| m.id == page && m.is_view())
+        .map_or(page, |m| m.label.as_str())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::page_label;
+    use crate::file::FileLink;
+    use crate::link::LayoutLink;
+
+    #[test]
+    fn a_page_named_like_a_view_shows_the_words_of_the_view_not_its_id() {
+        let path = format!(
+            "{}/tests/fixtures/groups-views.toml",
+            env!("CARGO_MANIFEST_DIR")
+        );
+        let view = FileLink::new(path, "en").resolve("", "").expect("reads");
+        assert_eq!(page_label(&view.menu, "members"), "Members");
+        assert_eq!(page_label(&view.menu, "trash"), "Trash");
+        assert_eq!(page_label(&view.menu, "no-such-view"), "no-such-view");
+    }
 }

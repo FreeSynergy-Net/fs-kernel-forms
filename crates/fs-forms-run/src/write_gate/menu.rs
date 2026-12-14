@@ -46,7 +46,7 @@ impl WriteGate {
     }
 
     /// The word of the action: the message of the description when it has one, else the title the module declares, else the command.
-    fn word_of(&self, a: &ActionView, decl: Option<&DeclaredCommand>) -> String {
+    pub(crate) fn word_of(&self, a: &ActionView, decl: Option<&DeclaredCommand>) -> String {
         let given = !a.label.is_empty() && a.label != word_key(&a.command);
         if given {
             return a.label.clone();

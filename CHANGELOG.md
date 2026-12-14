@@ -2,6 +2,14 @@
 
 Version = tag; all crates of the workspace carry the same version.
 
+## 0.8.0
+**Breaking minor (0.x).** New public field `Config::scheme` on a struct that is not `#[non_exhaustive]` (semver-checks); a host that builds `Config` by struct literal adds `scheme` (default `system`). Otherwise additive. Pins fs-components v0.7.1 (was v0.7.0). Written with AI help (Claude Sonnet 5.5).
+- fs-forms-run: NEW `--color-scheme system|light|dark` (default `system`, follows the desktop) beside `--style`; the word decides light or dark, not the desktop. `Config::scheme` carries it.
+- fs-forms-run: NEW `StyleInUse` (the style and scheme a window draws with) and `LookFollow`: a running window follows the look settings (`fs.look.style`, `fs.look.scheme`) of the person and re-styles live (`follow_look`). The host offers the opened settings through the new `Sources::look_settings()` (default none: the look of the start stays, so nothing breaks).
+- Pin: fs-components (and fs-settings, fs-notification of the same repo) moved from tag v0.7.0 to v0.7.1.
+- Tests: `look_pictures` (pixel proof per style and scheme; skipped without a graphics adapter; Craft is the same in both schemes by design and is left out of the light-differs-from-dark assertion).
+- Auf Deutsch: Neues Kommandozeilenwort `--color-scheme system|light|dark`; ein laufendes Fenster folgt den Look-Einstellungen der Person und gestaltet sich live um. Neues Feld `Config::scheme` (Breaking minor). Mit KI-Hilfe geschrieben (Claude Sonnet 5.5).
+
 ## 0.7.1
 Additive, no break (semver-checks: the new `Sources::open_with` has a default; the changed types are crate-private). Pins unchanged; version 0.7.1 for all crates. Written with AI help (Claude Sonnet 5.5).
 - fs-forms-run: NEW optional port `OpenWith` (`open_with.rs`, additive; written with AI help, Claude Sonnet 5.5): `open_with(&ProgramRef, &FrontendRef) -> Result<(), Coded>` asks the host of the process to open the program with another frontend in place of the window (the old window stays on a refusal). Checked value objects `ProgramRef`, `FrontendRef` (`parse`, empty or blank = refused); Null Object `NoOpenWith` (refuses with `host-notice-frontend-switch-unavailable`); codes `FRONTEND_UNKNOWN` (`host-notice-frontend-unknown`, text existed), `PROGRAM_OTHER` (`host-notice-program-other`), `SWITCH_FAILED` (`host-notice-switch-failed`), `SWITCH_UNAVAILABLE`, texts en + de. New `Sources::open_with()` (default `NoOpenWith`, so nothing breaks): with a real port the lines `other-view-<id>` of the program menu are enabled commands, a click calls the port once, a refusal is the problem line of the window; with `NoOpenWith` they stay locked "not finished yet" as before. Tests `open_with::tests` and `open_with::window_tests`. NOT done here: the starter implements the port (no edge from fs-forms to fs-starter).

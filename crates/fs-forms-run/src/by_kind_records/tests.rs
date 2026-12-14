@@ -16,6 +16,8 @@ use crate::other_form::ModuleFormOpener;
 use crate::view::Coded;
 use crate::write::fixture::{FakeWriter, REMOVE, data, first, records, second};
 
+mod sources;
+
 struct Nothing;
 impl ModuleFormOpener for Nothing {
     fn open(&self, _: &ProviderName, _: &FormRef, _: &str) -> Result<(), Coded> {

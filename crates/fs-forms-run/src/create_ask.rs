@@ -140,7 +140,7 @@ impl Question {
                     selection.written(&*self.gate.records, &*self.scope, record);
                 }
             })
-            .map_err(|why| crate::write_gate::ask_refused(&why))
+            .map_err(|why| crate::write_gate::ask_refused_said(&why, &*self.gate.say))
     }
 }
 

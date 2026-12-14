@@ -202,12 +202,25 @@ impl WriteGate {
 /// `field` when a required parameter is empty, a module that refuses says nothing of fields yet).
 #[must_use]
 pub fn ask_refused(why: &WriteRefused) -> AskRefused {
+    ask_refused_said(why, &|code: &str| code.to_owned())
+}
+
+/// Like [`ask_refused`], with the reason as the host's sentence for the code (`reason.<code>`, the named refusal text such as
+/// `host-reason-form-source-conflict`); a code the host has no sentence for stays the code. `say` answers an id nobody says as itself.
+#[must_use]
+pub fn ask_refused_said(why: &WriteRefused, say: &dyn crate::module_words::SayWith) -> AskRefused {
+    let reason = format!("reason.{}", why.code);
+    let sentence = say.say(&reason);
     AskRefused {
         field: why
             .params
             .iter()
             .find(|(k, _)| k == "field")
             .map(|(_, v)| v.clone()),
-        reason: why.code.clone(),
+        reason: if sentence == reason {
+            why.code.clone()
+        } else {
+            sentence
+        },
     }
 }

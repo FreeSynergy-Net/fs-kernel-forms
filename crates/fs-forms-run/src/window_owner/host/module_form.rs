@@ -35,6 +35,7 @@ struct FormSurface {
     session: Arc<ModuleFormSession>,
     forms: Arc<ModuleForms>,
     texts: fs_components_mf2::Mf2Texts,
+    locale: fs_components_words::Locale,
     window: Cell,
     repaint: Arc<dyn Repaint>,
     /// Holds the connection of this window to its module while the window stands.
@@ -53,13 +54,9 @@ impl FormSurface {
 impl Surface for FormSurface {
     fn build(&self, _width: f32, _height: f32) -> Box<dyn Element> {
         let page = self.session.page();
-        let lines: Vec<String> = page
-            .rows
-            .iter()
-            .map(|r| format!("{}: {}", self.texts.plain(&r.label), r.value))
-            .chain(page.notice.iter().map(|c| self.texts.plain(&c.code)))
-            .collect();
-        let mut state = EmptyState::new(&self.texts.plain(&page.title)).id("module-form");
+        let lines = self.session.lines(&self.texts, &self.locale);
+        let mut state =
+            EmptyState::new(&self.session.title_text(&self.texts, &self.locale)).id("module-form");
         if !lines.is_empty() {
             state = state.text(&lines.join("\n"));
         }
@@ -147,6 +144,7 @@ impl HostWindows {
             session: Arc::clone(session),
             forms: Arc::clone(&self.forms),
             texts: words(&self.core.locale),
+            locale: self.core.locale.clone(),
             window: Arc::clone(&window),
             repaint: Arc::clone(&self.core.repaint),
             _grip: grip,
@@ -154,7 +152,7 @@ impl HostWindows {
         let failed = |_: fs_components_app::AppError| {
             Coded::new("host-notice-window-failed").with("id", id.as_str())
         };
-        let head = texts.plain(&session.page().title);
+        let head = session.title_text(&texts, &self.core.locale);
         let screen = Screen::new(SCREEN, SCREEN, Arc::new(surface));
         let app = AppWidget::new(head, vec![screen]).map_err(failed)?;
         *window.lock().unwrap_or_else(PoisonError::into_inner) = Some(app.clone());

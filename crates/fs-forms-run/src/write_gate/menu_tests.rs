@@ -192,3 +192,34 @@ fn a_refusal_of_the_module_has_no_field_the_gate_does_not_make_one_up() {
     assert_eq!(ask.field, None);
     assert_eq!(ask.reason, "some-module-code");
 }
+
+#[test]
+fn a_refusal_the_host_has_a_sentence_for_reaches_the_dialog_as_that_sentence() {
+    let why = fs_components_core::form_write::WriteRefused::new("form-source-conflict");
+    let said = |key: &str| match key {
+        "reason.form-source-conflict" => "This changed meanwhile".to_owned(),
+        other => other.to_owned(),
+    };
+    assert_eq!(
+        crate::write_gate::ask_refused_said(&why, &said).reason,
+        "This changed meanwhile"
+    );
+    let other = fs_components_core::form_write::WriteRefused::new("some-module-code");
+    assert_eq!(
+        crate::write_gate::ask_refused_said(&other, &said).reason,
+        "some-module-code",
+        "no sentence: the code stays"
+    );
+}
+
+#[test]
+fn the_host_sentence_for_the_stale_save_exists_in_both_languages() {
+    for locale in [
+        fs_components_words::Locale::english(),
+        fs_components_words::Locale::from_posix("de_DE.UTF-8").unwrap(),
+    ] {
+        let texts = crate::words::words(&locale);
+        let id = "host-reason-form-source-conflict";
+        assert_ne!(texts.plain(id), id);
+    }
+}

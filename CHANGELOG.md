@@ -2,6 +2,14 @@
 
 Version = tag; all crates of the workspace carry the same version.
 
+## 0.8.3
+Additive, no break (new methods and functions only, no signature or struct changes). Written with AI help (Claude Sonnet 5.5).
+- fs-forms-run: the first window and the module form window show a TITLE from the text the serving module brings for the create command (`ModuleFormSession::title_text`: host words, then the module's text objects through `Records::module_words`, the same lookup the command labels use), and when nobody says it the shared host text `module-form-title` ("Set up" / "Einrichten"), never the raw id `person.cmd.me-create`. New `ModuleSaid` (`say`, `say_or_id`, `title`, `explaining`), constants `TITLE_FALLBACK` and `EXPLAIN_SUFFIX`; `ModuleFormSession::{said, title_text, explaining_text, lines}`. The explaining sentence is a hook only: `ModuleSaid::explaining` reads the key of the title plus `EXPLAIN_SUFFIX` (one constant to change to the name the module brings; absent = nothing shown); it is not drawn yet. Row labels of the page are said through the same chain.
+- fs-forms-run: NEW `ask_refused_said(why, say)` beside `ask_refused`: a refusal that reaches a command dialog (`Question::submit`) carries the host sentence of its code (`reason.<code>`, e.g. `host-reason-form-source-conflict`) instead of the raw code; a code with no sentence stays the code.
+- Texts: `module-form-title` (en, de).
+- Known, carded in CHECKLIST.md: keys, menu and theme swap in the first window and the dropdown by mouse need fs-components; the Value cell choice label and the other window's list refresh are open cards.
+- Auf Deutsch: Der Titel des ersten Fensters kommt aus dem Text des Moduls fuer den Befehl, sonst "Einrichten", nie die rohe Kennung; eine abgelehnte Aenderung zeigt den benannten Satz statt des Codes. Mit KI-Hilfe geschrieben (Claude Sonnet 5.5).
+
 ## 0.8.2
 Additive, no break (new types only; no existing signature, struct or trait changes). Written with AI help (Claude Sonnet 5.5).
 - fs-forms-run: NEW `FirstAct` (`first_act.rs`; `FirstAct::new(records, OpenModuleForm)`, `begin() -> Sequence`), `Sequence` (`session()`, `step()`, `window_closed()`, `heard()`) and `Step` (`First`, `Program`): a first window of a run, a form a module serves (`me`) shown before the window of the program, over the existing `ModuleFormSession` (needs `Records` only, no `Modules::provider`). The program step always follows: after Confirm or Cancel ("Not now"), and at once when the form is not served or cannot be drawn (the observer hears `Refused`). Tests `tests/first_act.rs`.

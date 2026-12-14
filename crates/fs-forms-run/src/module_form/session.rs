@@ -7,10 +7,13 @@
 use std::sync::{Arc, Mutex, PoisonError};
 
 use fs_components_core::form_write::{FormWrite, Gesture, WriteArg, WriteRefused};
+use fs_components_mf2::Mf2Texts;
+use fs_components_words::Locale;
 use fs_types::ProviderName;
 
 use super::mode::{FormMode, served};
 use super::page::ModuleFormPage;
+use super::said::ModuleSaid;
 use super::{MODULE_FORM_DONE, MODULE_FORM_EDIT_UNSUPPORTED};
 use crate::after_write::AfterWrite;
 use crate::open_module_form::{FormOutcome, OpenModuleForm, Outcome};
@@ -30,6 +33,8 @@ pub struct ModuleFormSession {
     gate: WriteGate,
     command: String,
     page: Mutex<ModuleFormPage>,
+    /// Says the word ids of the page: the host's words, then the serving module's.
+    said: ModuleSaid,
     /// Taken at the end: the window ends once.
     observer: Mutex<Option<Arc<dyn FormOutcome>>>,
 }
@@ -62,6 +67,7 @@ impl ModuleFormSession {
                 .fold(Coded::new(c.code.clone()), |n, (k, v)| n.with(k, v.clone()))
         })?;
         let served = served(&*records, &form)?;
+        let said = ModuleSaid::new(records.module_words());
         let action = ActionView {
             trigger: "activate".to_owned(),
             source: served.source,
@@ -88,6 +94,7 @@ impl ModuleFormSession {
             form: served.form.clone(),
             command: served.command.clone(),
             page: Mutex::new(ModuleFormPage::of(&served)),
+            said,
             gate,
             observer: Mutex::new(Some(Arc::clone(&req.outcome))),
         }))
@@ -115,6 +122,41 @@ impl ModuleFormSession {
     #[must_use]
     pub fn page(&self) -> ModuleFormPage {
         lock(&self.page).clone()
+    }
+
+    /// The words of the page (host first, the serving module second): the one place the title and the labels are said.
+    #[must_use]
+    pub fn said(&self) -> &ModuleSaid {
+        &self.said
+    }
+
+    /// The title of the window: the text of the module for its create command, else the shared "Set up"; never the raw id.
+    #[must_use]
+    pub fn title_text(&self, texts: &Mf2Texts, locale: &Locale) -> String {
+        self.said.title(texts, locale, &lock(&self.page).title)
+    }
+
+    /// The explaining sentence of the form, `None` when the module brings none (nothing is shown then).
+    #[must_use]
+    pub fn explaining_text(&self, texts: &Mf2Texts, locale: &Locale) -> Option<String> {
+        self.said.explaining(texts, locale, &lock(&self.page).title)
+    }
+
+    /// The lines of the page body: each row as `label: value`, then the refusal of the last confirm as its sentence.
+    #[must_use]
+    pub fn lines(&self, texts: &Mf2Texts, locale: &Locale) -> Vec<String> {
+        let page = self.page();
+        page.rows
+            .iter()
+            .map(|r| {
+                format!(
+                    "{}: {}",
+                    self.said.say_or_id(texts, locale, &r.label),
+                    r.value
+                )
+            })
+            .chain(page.notice.iter().map(|c| texts.plain(&c.code)))
+            .collect()
     }
 
     /// The person typed `value` into the editable row `name`; a row that is not editable (or not there) is not changed.

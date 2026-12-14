@@ -7,7 +7,7 @@
 //! the description and opens the records then, after the host started the modules for the person who confirmed; nothing of the
 //! program is captured at the construction of the window. A maker that fails ends the run with its exit code (the window is closed).
 //!
-//! Known limits: the title stays the one of the form (no `set_title` in the components); the confirm runs in the click itself (the
+//! The title is the text of the serving module for the create command (`ModuleFormSession::title_text`), else the shared "Set up"; the confirm runs in the click itself (the
 //! UI waits for the write, as in `create_ask`).
 //!
 //! Pattern: Lazy Initialization (the maker, once) with State (the sequence decides the content); Command objects ([`Switch`]) for the buttons.
@@ -23,6 +23,7 @@ use crate::first_act::{Sequence, Step};
 use crate::first_window_style::{form_only, joined, restyle};
 use crate::look_follow::LookFollow;
 use crate::repaint::Repaint;
+use crate::words::session_locale;
 
 const SCREEN: &str = "first-act";
 
@@ -98,13 +99,10 @@ impl HostSurface {
             return Box::new(div());
         };
         let page = session.page();
-        let lines: Vec<String> = page
-            .rows
-            .iter()
-            .map(|r| format!("{}: {}", self.texts.plain(&r.label), r.value))
-            .chain(page.notice.iter().map(|c| self.texts.plain(&c.code)))
-            .collect();
-        let mut state = EmptyState::new(&self.texts.plain(&page.title)).id("module-form");
+        let locale = session_locale();
+        let lines = session.lines(&self.texts, &locale);
+        let mut state =
+            EmptyState::new(&session.title_text(&self.texts, &locale)).id("module-form");
         if !lines.is_empty() {
             state = state.text(&lines.join("\n"));
         }
@@ -194,7 +192,7 @@ impl FirstWindow {
     ) -> Result<Self, AppError> {
         let title = seq
             .session()
-            .map(|s| texts.plain(&s.page().title))
+            .map(|s| s.title_text(&texts, &session_locale()))
             .unwrap_or_default();
         let switch = Arc::new(Switch { seq, repaint });
         let shared = Arc::new(Shared::default());

@@ -32,7 +32,7 @@ mod open_dialogs;
 mod record_params;
 
 pub use expectation::{Expectation, MISSING_EXPECTATION, Pin};
-pub use menu::ask_refused;
+pub use menu::{ask_refused, ask_refused_said};
 pub use open_dialogs::{DialogKey, OpenDialogs};
 
 /// The gate of one place of a form over the records.

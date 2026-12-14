@@ -62,8 +62,14 @@ percent-encoding = "2.3"
 # "now" of a view: `Moment` is an instant in UTC; the real clock is `SystemTime` (no `clock` feature, no second zone reader), the parser is for `--sample-now`.
 chrono = { version = "0.4", default-features = false, features = ["std"] }
 
+# Test seams of the real owner (`HostWindows::press_confirm`, `module_form`): they confirm for the person from code, so NO shipped build
+# enables this feature; only the tests below do, through the dev-dependency on this crate itself (the style of `fs-forms-bind`).
+[features]
+testing = []
+
 # Picture tests (the window drawn without a window, read back): the same dev-dependencies as fs-forms-simple.
 [dev-dependencies]
+fs-forms-run = { path = ".", version = "0.8.0", features = ["testing"] }
 # Reads the copy of the settings module's `catalog/forms.json` (`tests/settings_real_forms.rs`); tests only.
 serde_json = "1"
 # The write side of the calendar grid (`WriteEvents`): the click path of `src/draw/calendar_add_tests.rs`.

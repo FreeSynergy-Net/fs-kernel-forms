@@ -96,12 +96,18 @@ fn confirm_in(forms: &ModuleForms, id: &WindowId, window: &Cell, repaint: &dyn R
 
 impl HostWindows {
     /// The session of an open module form window: its page, to read what the person sees.
+    ///
+    /// Test seam: only with the cargo feature `testing`, which no shipped build enables.
+    #[cfg(feature = "testing")]
     #[must_use]
     pub fn module_form(&self, id: &WindowId) -> Option<Arc<ModuleFormSession>> {
         self.forms.get(id)
     }
 
-    /// The person presses Confirm in `id` (a test helper: the handle of the contract has no confirm); the same path as the button.
+    /// The person presses Confirm in `id`; the same path as the button.
+    ///
+    /// Test seam: only with the cargo feature `testing`, which no shipped build enables (no code may confirm for the person).
+    #[cfg(feature = "testing")]
     pub fn press_confirm(&self, id: &WindowId) {
         let cell = self
             .form_cells

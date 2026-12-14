@@ -23,7 +23,7 @@ fn checked(text: &str) -> Result<Layout, Vec<Coded<LayoutCode>>> {
 
 #[test]
 fn a_row_of_the_fill_reaches_the_description() {
-    let layout = checked(&with_rows("\"core.ai\" = \"person.ai.settings@1.0\"\n")).expect("checks");
+    let layout = checked(&with_rows("\"core.ai\" = \"ai-settings@1.0\"\n")).expect("checks");
     let rows = &layout.doc().form_by_kind;
     assert_eq!(rows.len(), 1);
     assert_eq!(
@@ -32,13 +32,13 @@ fn a_row_of_the_fill_reaches_the_description() {
             rows[0].mark.as_str(),
             rows[0].form.as_str()
         ),
-        ("person.profile.update", "core.ai", "person.ai.settings@1.0")
+        ("person.profile.update", "core.ai", "ai-settings@1.0")
     );
 }
 
 #[test]
 fn the_rows_are_written_and_read_back_unchanged() {
-    let layout = checked(&with_rows("\"core.ai\" = \"person.ai.settings@1.0\"\n")).expect("checks");
+    let layout = checked(&with_rows("\"core.ai\" = \"ai-settings@1.0\"\n")).expect("checks");
     let mut out = Vec::new();
     write_layout(&layout, Format::Toml, false, &mut out).expect("write");
     let text = String::from_utf8(out).expect("utf8");

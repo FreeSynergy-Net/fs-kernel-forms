@@ -41,7 +41,7 @@ fn a_row_is_found_by_command_and_kind_only() {
         .unwrap();
     assert_eq!(
         (form.name.as_str(), form.major, form.minor),
-        ("person.ai.settings", 1, 0)
+        ("ai-settings", 1, 0)
     );
     assert!(
         kinds

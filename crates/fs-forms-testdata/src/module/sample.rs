@@ -168,7 +168,7 @@ impl ModuleRead for SampleModule {
     async fn page(&self, _cx: &Context, q: PageQuery) -> Result<Page, Refusal> {
         let store = self.store.borrow();
         let table = &store.tables[Self::table_of(&store.tables, &q.form)?];
-        let (on_record, on_set) = declared::offered(&table.form);
+        let (on_record, on_set) = declared::offered(&table.form, &table.kind);
         let mut alive: Vec<_> = table.recs.iter().filter(|r| r.alive).collect();
         if form_name(&q.form) == Some(SINGLE_RECORD) {
             alive = one_record(alive, &q.scope)?;

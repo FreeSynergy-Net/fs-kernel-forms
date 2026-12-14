@@ -52,6 +52,8 @@ pub(crate) fn declared() -> ModuleForm {
         *f = format!("{FIELD_PREFIX}{f}");
     }
     for (channel, key) in [("move", MOVE), ("create", CREATE), ("remove", REMOVE)] {
+        // the set declares a key of its own for a command channel; this module binds the channel to the key of ITS contract
+        declared.map.retain(|(c, _)| c != channel);
         declared
             .map
             .push((channel.to_owned(), vec![key.to_owned()]));

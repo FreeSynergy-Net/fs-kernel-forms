@@ -61,9 +61,12 @@ pub fn shape(form: &Form, channel: &Channel) -> Shape {
     }
 }
 
-/// The commands a person may be offered on a record (`changes`) or on the set (`creates`): only those that have an effect here.
+/// The commands (as the keys the module declares, `task.move`) a person may be offered on a record (`changes`) or on the set (`creates`):
+/// only those that have an effect here, and those whose effect the form does not say (offered on both).
 #[must_use]
-pub fn offered(form: &Form) -> (Vec<String>, Vec<String>) {
+pub fn offered(form: &Form, kind: &str) -> (Vec<String>, Vec<String>) {
+    let kind = if kind.is_empty() { &form.name } else { kind };
+    let key = |c: &fs_interfaces::forms::Channel| command_key_of(kind, &c.name).to_string();
     let (mut on_record, mut on_set) = (Vec::new(), Vec::new());
     for c in form
         .channels
@@ -71,9 +74,15 @@ pub fn offered(form: &Form) -> (Vec<String>, Vec<String>) {
         .filter(|c| c.arts.first() == Some(&Art::Command))
     {
         match shape(form, c) {
-            Shape::Changes(_) => on_record.push(c.name.clone()),
-            Shape::Creates(_) => on_set.push(c.name.clone()),
-            Shape::Unknown | Shape::Nothing => {}
+            Shape::Changes(_) => on_record.push(key(c)),
+            Shape::Creates(_) => on_set.push(key(c)),
+            // The form does not say where it works: it is offered where a person can ask (the module decides when it is applied);
+            // a command that is declared as writing nothing (`remove`) stays unoffered.
+            Shape::Unknown => {
+                on_record.push(key(c));
+                on_set.push(key(c));
+            }
+            Shape::Nothing => {}
         }
     }
     (on_record, on_set)
@@ -134,4 +143,31 @@ pub fn declaration(tables: &[Table]) -> Declaration {
         }
     }
     Declaration::of(facts).expect("unique keys with a kind and an activity")
+}
+
+#[cfg(test)]
+mod tests {
+    use fs_interfaces::forms::Art;
+
+    use super::{command_key_of, offered};
+
+    #[test]
+    fn a_declared_command_without_a_writes_column_is_offered_by_its_key() {
+        // a form of the catalog with a command channel whose `writes` column is missing (the form does not say what it writes)
+        let (form, channel) = fs_interfaces::forms::catalog()
+            .iter()
+            .find_map(|f| {
+                f.channels
+                    .iter()
+                    .find(|c| c.arts.first() == Some(&Art::Command) && c.writes.is_none())
+                    .map(|c| (f, c))
+            })
+            .expect("a form with a command without a writes column");
+        let (on_record, _) = offered(form, "Task");
+        let key = command_key_of("Task", &channel.name).to_string();
+        assert!(
+            on_record.contains(&key),
+            "offered on a record: {on_record:?}"
+        );
+    }
 }

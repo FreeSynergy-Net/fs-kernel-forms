@@ -7,6 +7,7 @@
 use std::sync::{Arc, Mutex, PoisonError};
 
 use fs_components_core::form_write::{FormWrite, Gesture, WriteArg, WriteRefused};
+use fs_components_words::{Args, Locale, TextId, Words};
 use fs_types::ProviderName;
 
 use super::mode::{FormMode, served};
@@ -187,6 +188,27 @@ impl ModuleFormSession {
     pub fn undrawable(&self) -> Option<Coded> {
         (lock(&self.page).mode == FormMode::Edit)
             .then(|| Coded::new(MODULE_FORM_EDIT_UNSUPPORTED).with("form", self.form.clone()))
+    }
+
+    /// The sentence of a word id of the page (its title, its labels): the words of the host first (`host`), then the words of the module
+    /// that serves the form (its `catalog/texts/`), the id itself last, the one chain `ctx.say` follows in the windows of the program.
+    #[must_use]
+    pub fn said(&self, key: &str, host: &dyn Words, locale: &Locale) -> String {
+        let id = TextId::new(key);
+        let from_host = host.say(&id, &Args::new()).text().to_owned();
+        if from_host != key {
+            return from_host;
+        }
+        self.gate
+            .records
+            .module_words()
+            .map_or(from_host, |module| {
+                module
+                    .in_locale(locale)
+                    .say(&id, &Args::new())
+                    .text()
+                    .to_owned()
+            })
     }
 
     /// The key of the command the confirm runs.

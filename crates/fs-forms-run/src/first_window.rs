@@ -23,6 +23,7 @@ use crate::first_act::{Sequence, Step};
 use crate::first_window_style::{form_only, joined, restyle};
 use crate::look_follow::LookFollow;
 use crate::repaint::Repaint;
+use crate::words::session_locale;
 
 const SCREEN: &str = "first-act";
 
@@ -98,13 +99,15 @@ impl HostSurface {
             return Box::new(div());
         };
         let page = session.page();
+        let locale = session_locale();
+        let said = |key: &str| session.said(key, &self.texts, &locale);
         let lines: Vec<String> = page
             .rows
             .iter()
-            .map(|r| format!("{}: {}", self.texts.plain(&r.label), r.value))
-            .chain(page.notice.iter().map(|c| self.texts.plain(&c.code)))
+            .map(|r| format!("{}: {}", said(&r.label), r.value))
+            .chain(page.notice.iter().map(|c| said(&c.code)))
             .collect();
-        let mut state = EmptyState::new(&self.texts.plain(&page.title)).id("module-form");
+        let mut state = EmptyState::new(&said(&page.title)).id("module-form");
         if !lines.is_empty() {
             state = state.text(&lines.join("\n"));
         }

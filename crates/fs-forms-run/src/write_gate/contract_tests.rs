@@ -5,8 +5,8 @@
 //!
 //! Pattern: none (tests).
 
-use fs_types::CheckedName as _;
 use crate::{FormAt, SourceId};
+use fs_types::CheckedName as _;
 use std::sync::{Arc, Mutex};
 
 use fs_components_core::ask::{AskItem, AskKind};
@@ -36,7 +36,10 @@ impl Records for Declares {
         true
     }
     fn command_decl(&self, _: SourceId, command: &str) -> Option<DeclaredCommand> {
-        self.decl.iter().find(|c| c.key.as_str() == command).cloned()
+        self.decl
+            .iter()
+            .find(|c| c.key.as_str() == command)
+            .cloned()
     }
     fn prefill(&self, _: FormAt<'_>, _record: &str, field: &str) -> Vec<String> {
         self.row

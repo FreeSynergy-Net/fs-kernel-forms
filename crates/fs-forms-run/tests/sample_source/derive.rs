@@ -5,11 +5,10 @@
 //!
 //! Pattern: Strategy (the port `Sources`, here with the sample module behind it) over the Adapter of `records_of`.
 
-use fs_types::CheckedName as _;
-use fs_interfaces::object::CommandKey;
 use fs_forms_run::{FormAt, SourceId};
-use std::path::Path;
-use std::sync::Arc;
+use fs_interfaces::object::CommandKey;
+use fs_types::CheckedName as _;
+use std::{path::Path, sync::Arc};
 
 use fs_components_kanban::Answer;
 use fs_forms_run::{
@@ -173,7 +172,10 @@ fn person_commands() -> Vec<fs_forms_run::DeclaredCommand> {
     };
     let names = ["name", "email", "phone", "organization", "title", "address"];
     let command = |key: &str, label: &str, access: Access| {
-        let mut c = DeclaredCommand::new(CommandKey::parse(key).expect("a command key"), CommandKind::Record);
+        let mut c = DeclaredCommand::new(
+            CommandKey::parse(key).expect("a command key"),
+            CommandKind::Record,
+        );
         c.label = Some(label.into());
         c.access = Some(access);
         c
@@ -263,7 +265,10 @@ impl Records for Editable {
         }
     }
     fn command_decl(&self, _: SourceId, command: &str) -> Option<fs_forms_run::DeclaredCommand> {
-        self.declared.iter().find(|c| c.key.as_str() == command).cloned()
+        self.declared
+            .iter()
+            .find(|c| c.key.as_str() == command)
+            .cloned()
     }
     fn prefill(&self, form_at: FormAt<'_>, record: &str, field: &str) -> Vec<String> {
         self.inner.prefill(form_at, record, field)

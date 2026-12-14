@@ -115,7 +115,11 @@ impl Records for Spy {
         (command == "task.edit" || command == self.name).then(|| {
             // the key of the declaration is a command key (`kind.word`); the source is told apart by its revert
             let mut c = declared(
-                if command == "task.edit" { command } else { "task.named" },
+                if command == "task.edit" {
+                    command
+                } else {
+                    "task.named"
+                },
                 Vec::new(),
             );
             c.revert = Some(

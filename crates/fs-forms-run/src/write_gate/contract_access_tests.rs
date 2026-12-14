@@ -3,10 +3,10 @@
 //!
 //! Pattern: none (tests). Mutants (by hand, red): `delete` not asking; `revert` not making a line undoable; `one_of` not asked.
 
-use fs_types::CheckedName as _;
-use fs_interfaces::object::CommandKey;
 use fs_components_core::form_write::{FormWrite, Gesture, WriteArg};
 use fs_components_core::menu::Asks;
+use fs_interfaces::object::CommandKey;
+use fs_types::CheckedName as _;
 
 use super::contract_tests::{cmd, gate_of};
 use super::fire_tests::text;

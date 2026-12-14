@@ -6,8 +6,8 @@
 //! Pattern: none (tests). Mutants (by hand, red): only the first action offered; `needs` always `None`; the gate of a button built over
 //! all actions of the place (ambiguous gesture, no button at all).
 
-use fs_types::CheckedName as _;
 use crate::{FormAt, SourceId};
+use fs_types::CheckedName as _;
 use std::sync::Arc;
 
 use fs_components_core::page_scope::PageScope;

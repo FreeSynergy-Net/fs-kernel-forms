@@ -81,7 +81,10 @@ impl Cas {
         row.may.extend([UPDATE, TOUCH, DELETE].map(str::to_owned));
         *row = row.clone().with_values("caption", &[("title", &s.title)]);
         if let Some(rev) = s.rev {
-            d.revisions = vec![(key, RevisionToken::from_wire_text(&rev.to_string()).expect("a token"))];
+            d.revisions = vec![(
+                key,
+                RevisionToken::from_wire_text(&rev.to_string()).expect("a token"),
+            )];
         }
         d
     }

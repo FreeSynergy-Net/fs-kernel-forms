@@ -71,7 +71,12 @@ fn stamped(module: &SampleModule, cx: Context, call: Call) -> Result<Stamped, Co
     let key = CommandKey::parse(&call.command)
         .map_err(|_| Coded::new(format!("command-key-bad: {}", call.command)))?;
     let (kind, activity) = module.declared().get(&call.command).map_or_else(
-        || (KindName::parse("undeclared").expect("a kind name"), "Activity"),
+        || {
+            (
+                KindName::parse("undeclared").expect("a kind name"),
+                "Activity",
+            )
+        },
         |c| (c.kind.clone(), c.activity.as_str()),
     );
     let mut command = Command::new(kind, activity, &key);

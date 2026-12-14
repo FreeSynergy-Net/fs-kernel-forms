@@ -2,6 +2,11 @@
 
 Version = tag; all crates of the workspace carry the same version.
 
+## 0.8.1
+Additive, no break (a new default method on `WindowOwner` and new types only). Written with AI help (Claude Sonnet 5.5).
+- fs-forms-run: NEW `WindowOwner::open_module_form(OpenModuleForm) -> Result<ModuleFormOpened, Coded>` (trait only, default refuses with `host-notice-module-form-unsupported`, texts en + de): opens a form a module serves in a window of its own, without a program description. New types `OpenModuleForm` (provider `ProviderName`, form `FormRef`, observer), `FormOutcome` (Observer) with `Outcome` (`non_exhaustive`: `Confirmed`, `Cancelled`, `Refused(Coded)`), Null Object `NoOutcome`, handle `ModuleFormOpened` (only the `WindowId`, no confirm), `WindowId::of_module_form`. Only the host composition holds a `WindowOwner`; the bodies of `FakeWindows` and `HostWindows` follow. Tests `tests/open_module_form.rs`.
+- Auf Deutsch: Neue Methode `WindowOwner::open_module_form` (nur der Vertrag, Standard lehnt ab) zum Öffnen eines Modul-Formulars in einem eigenen Fenster; neue Typen für Anfrage, Ausgang und Handle. Mit KI-Hilfe geschrieben (Claude Sonnet 5.5).
+
 ## 0.8.0
 **Breaking minor (0.x).** New public field `Config::scheme` on a struct that is not `#[non_exhaustive]` (semver-checks); a host that builds `Config` by struct literal adds `scheme` (default `system`). Otherwise additive. Pins fs-components v0.7.1 (was v0.7.0). Written with AI help (Claude Sonnet 5.5).
 - fs-forms-run: NEW `--color-scheme system|light|dark` (default `system`, follows the desktop) beside `--style`; the word decides light or dark, not the desktop. `Config::scheme` carries it.

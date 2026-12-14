@@ -77,6 +77,7 @@ host-notice-frontend-other-program = Dieses Frontend gehört zu einem anderen Pr
 host-notice-frontend-open-elsewhere = Dieses Frontend zeigt diesen Datensatz schon an einem anderen Platz; die Fläche bleibt, wie sie ist (id, other)
 host-notice-frontend-switch-unavailable = Dieser Host kann aus diesem Fenster kein anderes Frontend öffnen; das Fenster bleibt, wie es ist
 host-notice-program-other = Dieser Host führt ein anderes Programm aus; das Fenster bleibt, wie es ist (program)
+host-notice-module-form-unsupported = Dieser Host kann kein Formular eines Moduls in einem Fenster öffnen; es wurde nichts geöffnet
 host-notice-switch-failed = Das andere Frontend konnte nicht geöffnet werden; dieses Fenster bleibt, wie es ist (frontend)
 host-notice-window-id-taken = Ein Platz dieses Namens ist offen und zeigt etwas anderes; es wurde nichts geöffnet (id)
 host-notice-placement-unsupported = Dieses Frontend kann nur ein Panel in einem offenen Fenster seines Eltern-Frontends sein; es wurde nicht geändert

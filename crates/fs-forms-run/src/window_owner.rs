@@ -14,9 +14,12 @@ mod open;
 
 pub use open::{Decision, Opened, WhenOpen, decide, notice_of};
 
+use fs_forms_bind::FormRef;
 use fs_forms_layout::{ElemId, FrontendKey};
+use fs_types::ProviderName;
 use percent_encoding::{AsciiSet, NON_ALPHANUMERIC, percent_decode_str, utf8_percent_encode};
 
+use crate::open_module_form::{MODULE_FORM_UNSUPPORTED, ModuleFormOpened, OpenModuleForm};
 use crate::view::Coded;
 
 /// Pattern: Strategy – how a child frontend appears (in the frame of the parent, or in a window of its own) is decided at the parent node; the child is the same either way.
@@ -81,6 +84,17 @@ impl WindowId {
         let enc = rest.strip_prefix('/')?;
         let dec = percent_decode_str(enc).decode_utf8().ok()?;
         Some(Some(dec.into_owned()))
+    }
+
+    /// The id of the window of a module form: `module-form/<provider>/<name>@<major>.<minor>`. The first part is not an `AppStream`
+    /// id (those carry dots and never this word), so it never equals the id of a frontend; the same (provider, form) always gives
+    /// the same id (never a counter).
+    #[must_use]
+    pub fn of_module_form(provider: &ProviderName, form: &FormRef) -> Self {
+        Self(format!(
+            "module-form/{provider}/{}@{}.{}",
+            form.name, form.major, form.minor
+        ))
     }
 
     /// The text of the id.
@@ -221,4 +235,21 @@ pub trait WindowOwner: Send + Sync {
 
     /// What is open, as data.
     fn open_now(&self) -> Vec<OpenedFrontend>;
+
+    /// Opens the form `req.form` of the module `req.provider` in a window of its own, without a program description, and tells
+    /// `req.outcome` how it ended. The window is closed with [`WindowOwner::close`].
+    ///
+    /// Who may call it (A1): only the host composition (the starter's first-start step, later the first-act workflow runner) holds a
+    /// `WindowOwner`; no module, description, MCP tool or click of another program can open an arbitrary module form. It is not
+    /// reachable from `Sources` or a module port. The window takes no steps and no picture input (`--steps`); that it is a real window
+    /// only is the duty of the caller. Rights stay in the door: the confirm is a normal write of the person.
+    ///
+    /// Default: an owner without this feature refuses, so no implementor breaks.
+    ///
+    /// # Errors
+    /// `host-notice-module-form-unsupported` (the default), later the codes of a form the module does not serve.
+    fn open_module_form(&self, req: OpenModuleForm) -> Result<ModuleFormOpened, Coded> {
+        let _ = req;
+        Err(Coded::new(MODULE_FORM_UNSUPPORTED))
+    }
 }

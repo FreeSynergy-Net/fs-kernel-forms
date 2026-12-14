@@ -68,6 +68,7 @@ mod menu_run;
 mod menus;
 mod module_words;
 mod names;
+mod open_module_form;
 mod open_with;
 mod other_views;
 mod overlays_port;
@@ -173,6 +174,9 @@ pub use module_words::ModuleWords;
 pub use names::{
     Candidates, Names, NamesFault, NamesSample, NamesStage, NoNames, Questions, Referred, Sought,
     check_names, listed_notice, target_of,
+};
+pub use open_module_form::{
+    FormOutcome, MODULE_FORM_UNSUPPORTED, ModuleFormOpened, NoOutcome, OpenModuleForm, Outcome,
 };
 pub use open_with::{
     FRONTEND_UNKNOWN, FrontendRef, NoOpenWith, OpenWith, PROGRAM_OTHER, ProgramRef, SWITCH_FAILED,

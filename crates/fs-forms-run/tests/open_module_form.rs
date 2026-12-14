@@ -119,6 +119,13 @@ fn ta1_sources_cannot_reach_the_method() {
     for banned in ["WindowOwner", "OpenModuleForm", "open_module_form"] {
         assert!(!text.contains(banned), "sources.rs must not name {banned}");
     }
+    // the first window of a run (FA-1) is given by the composition root only: neither `Sources` nor the module port names it
+    for file in ["sources.rs", "records.rs", "open_with.rs"] {
+        let text = std::fs::read_to_string(src.join(file)).unwrap();
+        for banned in ["FirstAct", "first_act", "Sequence"] {
+            assert!(!text.contains(banned), "{file} must not name {banned}");
+        }
+    }
 }
 
 /// N2: A1 proved by TYPE, beside the text check above. `Bare` implements `Sources` with its one required method, `connect`, and every

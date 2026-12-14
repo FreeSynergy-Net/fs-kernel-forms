@@ -2,6 +2,11 @@
 
 Version = tag; all crates of the workspace carry the same version.
 
+## 0.8.2
+Additive, no break (new types only; no existing signature, struct or trait changes). Written with AI help (Claude Sonnet 5.5).
+- fs-forms-run: NEW `FirstAct` (`first_act.rs`; `FirstAct::new(records, OpenModuleForm)`, `begin() -> Sequence`), `Sequence` (`session()`, `step()`, `window_closed()`, `heard()`) and `Step` (`First`, `Program`): the SEQUENCING of a first window of a run, a form a module serves (`me`) shown before the window of the program, over the existing `ModuleFormSession` (needs `Records` only, no `Modules::provider`). The program step always follows: after Confirm or Cancel, when the window is closed (also after `Refused`), and at once when the form is not served or cannot be drawn (the observer hears `Refused`). Only the composition root builds it; `Sources` and `Records` do not name it (test `ta1_...` extended). NOT done: showing the window in the same event loop as the program window; `launch` ends the loop with its one window and `open_more` needs a running loop, so this needs a decision (see the report of FA-1). Tests `tests/first_act.rs`.
+- Auf Deutsch: Neue Typen `FirstAct`, `Sequence`, `Step` fuer die Reihenfolge "erst das Formular eines Moduls, dann das Fenster des Programms"; noch nicht in der Event-Schleife verdrahtet. Mit KI-Hilfe geschrieben (Claude Sonnet 5.5).
+
 ## 0.8.1
 Additive, no break (a new default method on `WindowOwner` and new types only). Written with AI help (Claude Sonnet 5.5).
 - fs-forms-run: NEW `WindowOwner::open_module_form(OpenModuleForm) -> Result<ModuleFormOpened, Coded>` (trait only, default refuses with `host-notice-module-form-unsupported`, texts en + de): opens a form a module serves in a window of its own, without a program description. New types `OpenModuleForm` (provider `ProviderName`, form `FormRef`, observer), `FormOutcome` (Observer) with `Outcome` (`non_exhaustive`: `Confirmed`, `Cancelled`, `Refused(Coded)`), Null Object `NoOutcome`, handle `ModuleFormOpened` (only the `WindowId`, no confirm), `WindowId::of_module_form`. Only the host composition holds a `WindowOwner`; the bodies are listed below. Tests `tests/open_module_form.rs`.

@@ -3,6 +3,7 @@
 //! Pattern: Command: an op is a stored, replayable change request; `apply` replays them over the original.
 
 use crate::ids::{ElemId, ElemKind, ElemRef, LayoutId, OverlayId, PackageRef, Rev, Who};
+use crate::insert::NewBody;
 use crate::shim::{Reference, Utc};
 
 /// Whose overlay it is.
@@ -80,7 +81,8 @@ pub enum OpKind {
         /// Element.
         target: ElemRef,
     },
-    /// Inserts a new element (its fields follow as `Set` ops). Not applied yet in this cut.
+    /// Inserts a new element of kind menu entry or action with its fields in `body`. Applied by the ops of a fill; an overlay
+    /// still refuses it (`field-unknown`), and the wire has no body yet (it arrives as `None` and is refused).
     Insert {
         /// Kind of the new element.
         kind: ElemKind,
@@ -90,6 +92,8 @@ pub enum OpKind {
         anchor: ElemId,
         /// Where, relative to the anchor.
         position: Position,
+        /// The fields of the new element; `None` = none given (refused when applied).
+        body: Option<NewBody>,
     },
     /// Moves an element. Not applied yet in this cut.
     Move {

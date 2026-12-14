@@ -1,11 +1,12 @@
 //! `[[op]]` of a fill: the overlay ops with the words of the wire (`op = set|remove|insert|move`, `kind` and `elem` of the
-//! target, `field`, `value`, `anchor`, `position`, `new`). No `expect`: it is taken from the template.
+//! target, `field`, `value`, `anchor`, `position`, `new`; an `insert` also has `[op.with]`, the fields of the new menu entry or action). No `expect`: it is taken from the template.
 //!
 //! Pattern: Adapter (tree to model) with a collecting error list.
 
-use fs_forms_layout::{ElemId, ElemKind, ElemRef, Item, OpKind, OpName, Value, Words};
+use fs_forms_layout::{ElemId, ElemKind, ElemRef, Item, NewBody, OpKind, OpName, Value, Words};
 
 use crate::fields::{Ctx, Fields};
+use crate::read;
 use crate::tree::Tree;
 
 pub(crate) fn ops(f: &mut Fields<'_>, cx: &mut Ctx<'_>) -> Vec<Item<OpKind>> {
@@ -75,6 +76,26 @@ fn target(o: &mut Fields<'_>, cx: &mut Ctx<'_>) -> Option<ElemRef> {
     })
 }
 
+/// The `with` table of an `insert`: the fields of the new element, read like an element of that kind in a template (without
+/// `elem`: the id is `new`). The two kinds a fill can insert are told apart here only.
+fn body(o: &mut Fields<'_>, cx: &mut Ctx<'_>, kind: Option<ElemKind>) -> Option<NewBody> {
+    if !o.has_list("with") {
+        cx.bad_at(o.line(), "key-missing", "with");
+    }
+    let t = o.raw_table(cx, "with")?;
+    let mut f = Fields::new(t, "with", cx)?;
+    let got = match kind? {
+        ElemKind::Menu => Some(NewBody::Menu(read::menu_entry(&mut f, cx))),
+        ElemKind::Action => Some(NewBody::Action(read::action(&mut f, cx))),
+        _ => {
+            cx.bad_at(f.line(), "type", "with"); // only a menu entry or an action can be inserted
+            None
+        }
+    };
+    f.done(cx);
+    got
+}
+
 fn one(o: &mut Fields<'_>, cx: &mut Ctx<'_>, value: Value) -> Option<OpKind> {
     let line = o.line();
     // the closed set of ops, told apart here only
@@ -98,11 +119,13 @@ fn one(o: &mut Fields<'_>, cx: &mut Ctx<'_>, value: Value) -> Option<OpKind> {
             let new_elem = id(o, cx, "new");
             let anchor = id(o, cx, "anchor");
             let position = word(o, cx, "position", Words::from_word);
+            let body = body(o, cx, kind);
             Some(OpKind::Insert {
                 kind: kind?,
                 new_elem: new_elem?,
                 anchor: anchor?,
                 position: position?,
+                body,
             })
         }
         Some(OpName::Move) => {

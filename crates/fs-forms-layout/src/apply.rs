@@ -158,7 +158,19 @@ pub(crate) fn mutate(doc: &mut LayoutDoc, kind: &OpKind, person: bool) -> Result
                 return Err(Cause::FieldUnknown);
             }
         }
-        OpKind::Insert { .. } | OpKind::Move { .. } => return Err(Cause::FieldUnknown), // not applied yet in this cut
+        OpKind::Insert {
+            kind,
+            new_elem,
+            anchor,
+            position,
+            body,
+        } => body.clone().ok_or(Cause::FieldUnknown)?.insert_into(
+            doc,
+            *kind,
+            new_elem,
+            (anchor, *position),
+        )?,
+        OpKind::Move { .. } => return Err(Cause::FieldUnknown), // not applied yet in this cut
     }
     Ok(())
 }

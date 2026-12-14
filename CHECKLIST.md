@@ -10,3 +10,10 @@ These are the open items for this repo, moved here from the program checklist.
 - [ ] The one-pane layout is blank without a notice when the source serves no grouped fields.
 - [ ] Forms offers the settings page as a template; fs-settings becomes a fill without copy.
 - [ ] State column filled from the value layer; lands with the next forms release and starter pin.
+- [ ] The starter implements `OpenWith` (the fs-forms-run port, released in 0.7.1); until then the other-frontend lines stay locked "not finished yet".
+- [ ] A theme setting the host applies and shows (today the host only reads dark or light from `ThemeState`, and a program window hides `theme.*`); needs the components and settings side.
+- [ ] Picture test: change a setting (theme or frontend), the picture changes; proves the settings page has an effect.
+- [ ] Free panels (everything in a window is a panel; side, in flow, docked, floating, own window): frames `flow` and `dock` are in the contract but have no run object (only `split`, `tabs`); build them as registered frame objects.
+- [ ] Free panels: a floating panel (moves above the page, own size) as a frame kind or a placement, not a separate mechanism.
+- [ ] Free panels: the person arranges panels at run time (drag to dock, split, float, tear out into an own window) and the arrangement is kept per person as data; today only the author's description arranges them.
+- [ ] Layout node kinds as objects (cut CUT-layout-node-kinds.md, packages LM-0..LM-7): the node `Frontend` is refused by store and wire today; one declaration per kind. Waits for the stock LM-0.

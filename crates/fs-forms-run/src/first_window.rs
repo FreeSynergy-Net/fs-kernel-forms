@@ -1,23 +1,51 @@
 //! The ONE window of a run that has a first act (FA-1): the host widget that `launch` shows. Its surface draws the form of the module
-//! while the [`Sequence`] is at [`Step::First`] and, once it is at [`Step::Program`], the whole program widget in its place (a content
-//! swap inside the one launch window: first, styled, with keys and scrolling). The program keeps its own chrome, so the host shell
-//! draws none then (no bar, no status line). The styles of both are joined once; the quit of the program closes the host window.
+//! while the [`Sequence`] is at [`Step::First`] and, once it is at [`Step::Program`], the program widget in its place (a content
+//! swap inside the one launch window: first, styled, with keys and scrolling).
 //!
-//! Known limit: the title stays the one of the form (the components have no `set_title`).
+//! The program is LAZY: it is made by a [`ProgramMaker`] inside the surface build at the moment the step becomes `Program`, once, on
+//! the UI thread, never before. The code that reads late is the maker: [`crate::first_run`] runs `program_build::build`, which fetches
+//! the description and opens the records then, after the host started the modules for the person who confirmed; nothing of the
+//! program is captured at the construction of the window. A maker that fails ends the run with its exit code (the window is closed).
 //!
-//! Pattern: State (the sequence decides which content) behind one Surface; Command objects ([`Switch`]) for the two buttons.
+//! Known limits: the title stays the one of the form (no `set_title` in the components); the confirm runs in the click itself (the
+//! UI waits for the write, as in `create_ask`).
+//!
+//! Pattern: Lazy Initialization (the maker, once) with State (the sequence decides the content); Command objects ([`Switch`]) for the buttons.
 
-use std::sync::Arc;
+use std::sync::{Arc, Mutex, OnceLock, PoisonError};
 
 use fs_components::blinc::layout::div::{Div, div};
 use fs_components_app::{AppError, AppWidget, Element, Screen, Surface};
 use fs_components_mf2::Mf2Texts;
-use fs_components_widgets::states::{self, EmptyState};
+use fs_components_widgets::states::EmptyState;
 
-use crate::first_act::{FirstAct, Sequence, Step};
-use crate::repaint::{BlincRepaint, Repaint};
+use crate::first_act::{Sequence, Step};
+use crate::first_window_style::{form_only, joined, restyle};
+use crate::look_follow::LookFollow;
+use crate::repaint::Repaint;
 
 const SCREEN: &str = "first-act";
+
+/// Pattern: Factory – makes the program widget when the form is done (never before).
+pub trait ProgramMaker: Send + Sync {
+    /// The program widget; the error is the exit code the run ends with.
+    ///
+    /// # Errors
+    /// The exit code of the failure (a fatal fetch error: 3).
+    fn make(&self) -> Result<AppWidget, i32>;
+
+    /// The follower of the look settings for the host window, started after the swap (the sheet then holds the program's).
+    /// Default: none.
+    fn follow(&self, _host: &AppWidget) -> Option<LookFollow> {
+        None
+    }
+}
+
+impl<F: Fn() -> Result<AppWidget, i32> + Send + Sync> ProgramMaker for F {
+    fn make(&self) -> Result<AppWidget, i32> {
+        self()
+    }
+}
 
 /// What the two buttons do: each tells the sequence and wakes the window.
 struct Switch {
@@ -43,11 +71,25 @@ impl Switch {
     }
 }
 
+/// Shared between the window and its surface.
+#[derive(Default)]
+struct Shared {
+    host: OnceLock<AppWidget>,
+    program: Mutex<Option<AppWidget>>,
+    sheet: Mutex<String>,
+    failed: Mutex<Option<i32>>,
+    follow: Mutex<Option<LookFollow>>,
+}
+
+fn lock<T>(m: &Mutex<T>) -> std::sync::MutexGuard<'_, T> {
+    m.lock().unwrap_or_else(PoisonError::into_inner)
+}
+
 struct HostSurface {
     switch: Arc<Switch>,
-    program: AppWidget,
+    maker: Arc<dyn ProgramMaker>,
     texts: Mf2Texts,
-    styles: String,
+    shared: Arc<Shared>,
 }
 
 impl HostSurface {
@@ -76,31 +118,59 @@ impl HostSurface {
         )
     }
 
-    fn on_program(&self) -> bool {
-        self.switch.seq.step() == Step::Program
+    /// The program, made on the first call after the swap. `None` when it failed: the run ends with the code, the window is closed.
+    fn program(&self) -> Option<AppWidget> {
+        let shared = &self.shared;
+        if let Some(made) = lock(&shared.program).clone() {
+            return Some(made);
+        }
+        let host = shared.host.get()?;
+        if lock(&shared.failed).is_some() {
+            return None;
+        }
+        match self.maker.make() {
+            Ok(program) => {
+                let to = host.clone();
+                program.set_quit(move || {
+                    to.quit();
+                });
+                *lock(&shared.sheet) = joined(&program);
+                restyle(host);
+                *lock(&shared.follow) = self.maker.follow(host);
+                *lock(&shared.program) = Some(program.clone());
+                Some(program)
+            }
+            Err(code) => {
+                *lock(&shared.failed) = Some(code);
+                host.quit();
+                None
+            }
+        }
     }
 }
 
 impl Surface for HostSurface {
     fn build(&self, width: f32, height: f32) -> Box<dyn Element> {
-        if self.on_program() {
-            Box::new(self.program.build(width, height))
-        } else {
-            self.form()
+        if self.switch.seq.step() == Step::First {
+            return self.form();
+        }
+        match self.program() {
+            Some(program) => Box::new(program.build(width, height)),
+            None => Box::new(div()),
         }
     }
 
     fn styles(&self) -> String {
-        self.styles.clone()
+        lock(&self.shared.sheet).clone()
     }
 
     /// The program draws its own title bar and menus, so the host shell leaves its bar out (height 0) once the program shows.
     fn bar(&self, _menus: Option<Div>, _width: f32) -> Option<(Div, f32)> {
-        self.on_program().then(|| (div(), 0.0))
+        (self.switch.seq.step() == Step::Program).then(|| (div(), 0.0))
     }
 
     fn status_line(&self) -> bool {
-        !self.on_program()
+        self.switch.seq.step() == Step::First
     }
 }
 
@@ -108,16 +178,17 @@ impl Surface for HostSurface {
 pub struct FirstWindow {
     widget: AppWidget,
     switch: Arc<Switch>,
+    shared: Arc<Shared>,
 }
 
 impl FirstWindow {
-    /// The host widget over `program`, drawing the form of `seq` first. The quit of `program` closes the host window.
+    /// The host widget drawing the form of `seq` first; `maker` makes the program when the form is done.
     ///
     /// # Errors
     /// The shell could not be made.
     pub fn new(
         seq: Arc<Sequence>,
-        program: &AppWidget,
+        maker: Arc<dyn ProgramMaker>,
         texts: Mf2Texts,
         repaint: Arc<dyn Repaint>,
     ) -> Result<Self, AppError> {
@@ -126,28 +197,21 @@ impl FirstWindow {
             .map(|s| texts.plain(&s.page().title))
             .unwrap_or_default();
         let switch = Arc::new(Switch { seq, repaint });
-        // the shell sheets come from the host; of the program's sheet only what follows them is added
-        let blank =
-            AppWidget::new("", vec![Screen::new(SCREEN, SCREEN, Arc::new(Nothing))])?.styles();
-        let all = program.styles();
-        let own = all.strip_prefix(&blank).unwrap_or(&all);
-        let styles = if own.contains(states::STYLES) {
-            own.to_owned()
-        } else {
-            format!("{own}{}", states::STYLES)
-        };
+        let shared = Arc::new(Shared::default());
+        *lock(&shared.sheet) = form_only();
         let surface = HostSurface {
             switch: Arc::clone(&switch),
-            program: program.clone(),
+            maker,
             texts,
-            styles,
+            shared: Arc::clone(&shared),
         };
         let widget = AppWidget::new(title, vec![Screen::new(SCREEN, SCREEN, Arc::new(surface))])?;
-        let host = widget.clone();
-        program.set_quit(move || {
-            host.quit();
-        });
-        Ok(Self { widget, switch })
+        let _ = shared.host.set(widget.clone());
+        Ok(Self {
+            widget,
+            switch,
+            shared,
+        })
     }
 
     /// The widget `launch` shows.
@@ -162,6 +226,12 @@ impl FirstWindow {
         &self.switch.seq
     }
 
+    /// The exit code of a maker that failed (the run ends with it), `None` while all is well.
+    #[must_use]
+    pub fn failure(&self) -> Option<i32> {
+        *lock(&self.shared.failed)
+    }
+
     /// The person pressed Confirm. Test seam: only with the cargo feature `testing` (no code may confirm for the person).
     #[cfg(feature = "testing")]
     pub fn press_confirm(&self) {
@@ -172,46 +242,5 @@ impl FirstWindow {
     #[cfg(feature = "testing")]
     pub fn press_cancel(&self) {
         self.switch.cancel();
-    }
-}
-
-/// A surface with nothing in it (to read the style sheet of the bare shell).
-struct Nothing;
-
-impl Surface for Nothing {
-    fn build(&self, _: f32, _: f32) -> Box<dyn Element> {
-        Box::new(div())
-    }
-}
-
-/// The widget `launch` shows and the sequence to settle after it ends: the host window when there is a first act that started and
-/// the run is a real window (a picture run shows the program only); else the program widget as it is.
-pub(crate) fn host(
-    first: Option<FirstAct>,
-    real: bool,
-    program: AppWidget,
-    texts: Mf2Texts,
-) -> (AppWidget, Option<Arc<Sequence>>) {
-    let Some(first) = first.filter(|_| real) else {
-        return (program, None);
-    };
-    let seq = Arc::new(first.begin());
-    if seq.step() == Step::Program {
-        return (program, None); // the form could not start; the observer heard `Refused`
-    }
-    match FirstWindow::new(Arc::clone(&seq), &program, texts, Arc::new(BlincRepaint)) {
-        Ok(window) => (window.widget, Some(seq)),
-        Err(e) => {
-            eprintln!("fs-forms-run: {e}");
-            seq.window_closed();
-            (program, None)
-        }
-    }
-}
-
-/// The launch window ended: a form still shown ends as `Cancelled` (the person closed the only window; nothing reopens).
-pub(crate) fn settle(seq: Option<&Sequence>) {
-    if let Some(seq) = seq {
-        seq.window_closed();
     }
 }

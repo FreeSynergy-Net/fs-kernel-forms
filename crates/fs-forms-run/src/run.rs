@@ -5,29 +5,24 @@
 
 use std::path::PathBuf;
 use std::process::ExitCode;
+use std::sync::Arc;
 
 use fs_components_app::{WindowOptions, launch};
 
 use crate::args::{Command, Config, HELP, parse};
-use crate::blocks::Blocks;
-use crate::compose::compose;
 use crate::error::{EXIT_CONTRACT, HostError};
 use crate::file::FileLink;
-use crate::first_act::FirstAct;
-use crate::first_window::{host, settle};
 use crate::link::{LayoutLink, SocketLink};
-use crate::panel_place::PanelPlace;
-use crate::settings_open::SettingsOpener;
+use crate::program_build::{Built, build, look};
 use crate::sources::{NoSources, Sources};
 use crate::view::View;
-use crate::window::failure;
-use crate::words::{session_locale, words};
+use crate::words::session_locale;
 use fs_forms_layout::Layout;
 
 /// The exit code for success, as a plain number.
-const CODE_SUCCESS: i32 = 0;
+pub(crate) const CODE_SUCCESS: i32 = 0;
 /// The exit code for a failure that is not fatal for the starter.
-const CODE_FAILURE: i32 = 1;
+pub(crate) const CODE_FAILURE: i32 = 1;
 /// The exit code for a usage error (wrong words on the command line).
 const CODE_USAGE: i32 = 2;
 /// The contract code as a plain number (`EXIT_CONTRACT`).
@@ -63,29 +58,30 @@ pub fn run_code_with(args: &[String], sources: &dyn Sources) -> i32 {
 /// `--description` folder. They come from the host, never from the command line: the host has checked that they may be trusted.
 #[must_use]
 pub fn run_code_in(args: &[String], sources: &dyn Sources, frontend_places: &[PathBuf]) -> i32 {
-    run_code_first(args, sources, frontend_places, None)
+    run_in_window(args, sources, frontend_places)
 }
 
 /// [`run_code_in`] with a first window: the form of a module (`first`) is shown in the one launch window BEFORE the window of the
-/// program, which follows in the same window (see [`crate::FirstWindow`]). Given by the composition root only; no [`Sources`] method
-/// carries it. A picture run (`--picture`) shows the program only. Closing the window while the form is shown ends the form as
-/// `Cancelled` and the run ends; the Cancel button of the form is `Cancelled` and the program follows.
+/// program, which is made and follows in the same window only when the form is done (see [`crate::FirstWindow`]), so its records are
+/// opened after the host started the modules. Given by the composition root only; no [`Sources`] method carries it. `sources` is
+/// shared (the program is made later, inside the window). A picture run (`--picture`) shows the program only. Closing the window
+/// while the form is shown ends the form as `Cancelled` and the run ends; the Cancel button is `Cancelled` and the program follows.
 #[must_use]
 pub fn run_code_with_first_act(
     args: &[String],
-    sources: &dyn Sources,
+    sources: Arc<dyn Sources>,
     frontend_places: &[PathBuf],
     first: crate::FirstAct,
 ) -> i32 {
-    run_code_first(args, sources, frontend_places, Some(first))
+    match parse(args) {
+        Ok(Command::Window(c)) if c.picture.is_none() => {
+            crate::first_run::run(&c, sources, frontend_places, first)
+        }
+        _ => run_code_in(args, &*sources, frontend_places),
+    }
 }
 
-fn run_code_first(
-    args: &[String],
-    sources: &dyn Sources,
-    frontend_places: &[PathBuf],
-    first: Option<crate::FirstAct>,
-) -> i32 {
+fn run_in_window(args: &[String], sources: &dyn Sources, frontend_places: &[PathBuf]) -> i32 {
     match parse(args) {
         Err(message) => {
             eprintln!("fs-forms-run: {message}\nTry `fs-forms-run --help`.");
@@ -118,7 +114,7 @@ fn run_code_first(
             }
             Err(e) => end(&e),
         },
-        Ok(Command::Window(c)) => window(&c, sources, frontend_places, first),
+        Ok(Command::Window(c)) => window(&c, sources, frontend_places),
     }
 }
 
@@ -155,7 +151,7 @@ pub(crate) fn fetch(c: &Config, frontend_places: &[PathBuf]) -> Result<Fetched, 
     })
 }
 
-fn end(e: &HostError) -> i32 {
+pub(crate) fn end(e: &HostError) -> i32 {
     eprintln!("fs-forms-run: {e}");
     if e.fatal() {
         CODE_CONTRACT
@@ -166,7 +162,7 @@ fn end(e: &HostError) -> i32 {
 
 /// The switch of a window (the port of the host that can switch AND a program id that parses; asked once) and, made from it, the
 /// lines "other frontend" of a window made from files: enabled only when there is a switch, else locked.
-fn other_frontends(
+pub(crate) fn other_frontends(
     view: &mut View,
     c: &Config,
     (sources, places): (&dyn Sources, &[PathBuf]),
@@ -185,7 +181,7 @@ fn other_frontends(
     switch
 }
 
-fn window(c: &Config, sources: &dyn Sources, places: &[PathBuf], first: Option<FirstAct>) -> i32 {
+pub(crate) fn window(c: &Config, sources: &dyn Sources, places: &[PathBuf]) -> i32 {
     // the input is read first: a file that cannot be played ends the run before anything is built or drawn
     let plan = match c.steps.as_deref().map(crate::steps::read).transpose() {
         Ok(plan) => plan,
@@ -194,85 +190,15 @@ fn window(c: &Config, sources: &dyn Sources, places: &[PathBuf], first: Option<F
             return CODE_USAGE;
         }
     };
-    let locale = session_locale();
-    let texts = words(&locale);
-    // a layout problem shown in the window: a picture run still ends with the code of that error (ADR 0094 4)
-    let mut shown: Option<HostError> = None;
-    // a block whose module does not fit its form is locked with the codes of the match: a picture run ends with 3 as well
-    let mut misfit = false;
-    // a failed fetch has only the words of the command line
-    let mut program = c.extends.clone();
-    let mut switch = None;
-    let (view, comp, records, clock) = match fetch(c, places) {
-        Ok(Fetched {
-            mut view,
-            layout,
-            program: loaded,
-            ..
-        }) => {
-            program = loaded;
-            let running = std::env::current_exe().unwrap_or_default();
-            let opened =
-                crate::open_described(c, &view, layout.as_ref(), &texts, &running, sources);
-            // real or sample records (or a source that is not there) make "data sources are not connected in this version" untrue
-            if opened.connected || opened.notice.is_some() || opened.records.is_sample() {
-                view.providers_connected();
-            }
-            view.notices.extend(opened.notice);
-            crate::settings_records::keep_actions(&mut view, &sources.window_settings_reach());
-            switch = other_frontends(&mut view, c, (sources, places), &program);
-            misfit = view.lock_misfits(opened.records.as_ref());
-            // the lane list that cannot be used is said in the place (a slot lock), never left out silently
-            crate::lanes::show_notices(&mut view, opened.records.as_ref());
-            crate::unsaid::show_notices(&mut view, opened.records.as_ref());
-            let comp = compose(&view, &Blocks);
-            (view, comp, opened.records, opened.clock)
-        }
-        // fatal: the starter falls back to the standard frontend and says why; the others are shown here
-        Err(e) if e.fatal() => return end(&e),
-        Err(e) => {
-            eprintln!("fs-forms-run: {e}");
-            shown = Some(e.clone());
-            let none: std::sync::Arc<dyn crate::records::Records> =
-                std::sync::Arc::new(crate::records::NoRecords);
-            let system: std::sync::Arc<dyn crate::clock::Clock> =
-                std::sync::Arc::new(crate::clock::SystemClock);
-            (View::default(), failure(&e), none, system)
-        }
+    let program_style = look(c);
+    let Built {
+        widget,
+        shown,
+        misfit,
+    } = match build(c, sources, places, &program_style) {
+        Ok(built) => built,
+        Err(code) => return code,
     };
-    // what the program was told (`--color-scheme`) goes ahead of the desktop; the window reads it at its start
-    fs_components_render::use_color_scheme(c.scheme.map(crate::Appearance::scheme));
-    // the style in use of the process: `StyleFollows` changes it when a setting does, the next drawing shows it
-    let program_style = std::sync::Arc::new(crate::style::StyleInUse::start(
-        c.style.unwrap_or(fs_components_styles::StyleId::Admin),
-    ));
-    // the settings open as a panel of this window (a second window of one process gets no style sheet, no keys, no scrolling)
-    let mut panels = std::sync::Arc::default();
-    let settings = sources.settings_port().map(|port| {
-        let place = PanelPlace::of_window(&locale, program_style.clone());
-        panels = std::sync::Arc::clone(&place.slot);
-        let place = std::sync::Arc::new(place);
-        std::sync::Arc::new(SettingsOpener::new(program, locale.clone(), port, place))
-    });
-    let widget = match crate::window::window_hosted(
-        &texts,
-        &locale,
-        &view,
-        &comp,
-        records,
-        program_style,
-        (clock, sources.dates(), settings, panels, switch),
-    ) {
-        Ok((w, ..)) => w,
-        Err(e) => {
-            eprintln!("fs-forms-run: {e}");
-            return CODE_FAILURE;
-        }
-    };
-    if let Some(page) = &c.page {
-        widget.select(page);
-    }
-    let (widget, sequence) = host(first, c.picture.is_none(), widget, words(&locale));
     let _follow = crate::LookFollow::of_window(c.picture.is_none(), sources, &widget);
     let done = match (&c.picture, &plan) {
         (Some((path, size)), Some(plan)) => {
@@ -287,7 +213,6 @@ fn window(c: &Config, sources: &dyn Sources, places: &[PathBuf], first: Option<F
         (Some((path, (w, h))), None) => widget.picture(*w, *h, path),
         (None, _) => launch(WindowOptions::default(), widget),
     };
-    settle(sequence.as_deref()); // closed during the form: `Cancelled`, the run ends
     match done {
         // the picture is written either way; the code says that the window showed an error
         Ok(()) if c.picture.is_some() && (shown.is_some() || misfit) => CODE_CONTRACT,

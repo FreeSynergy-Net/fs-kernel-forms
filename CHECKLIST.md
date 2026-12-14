@@ -30,3 +30,8 @@ These are the open items for this repo, moved here from the program checklist.
 - [ ] The `FakeWindows` helpers sit behind the `testing` feature, not in the normal build.
 - [ ] Edit-mode fields are not yet offered by `HostWindows`.
 - [ ] Wording: "the starter's repaint card" in the CHANGELOG names the card by its old title; use the checklist line's title.
+- [ ] Run 5 (C1): a stale save shows the raw code `form-source-conflict`, and the other window's list does not refresh after a save; show the named refusal text and re-read the list of the other window.
+- [ ] Run 5 (C1): the Wert cell shows the raw choice values `light` and `standard`; show the choice label.
+- [ ] Run 5 (C1): when the change-style dialog opens the text wraps letter by letter (no minimum width); the min-width/wrap card applies.
+- [ ] Run 5 (C1): the owner shows as a raw urn (`ref-no-owner`): `Membership.who` is not resolved for `me`; owner of the fix unknown (forms or module person).
+- [ ] Greyed Member menu (C4 diagnosis): `can_command` needs a FormData loaded AT the entry's source; nothing is loaded at `source = 3` (members of the selected group) when the menu is resolved. If run 6 confirms: load source 3 when the group is selected before the menu resolves, or bind the member entries to the source the record panel already loads.

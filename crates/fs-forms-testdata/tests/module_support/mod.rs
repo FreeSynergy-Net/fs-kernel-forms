@@ -106,16 +106,33 @@ pub fn sent(m: &SampleModule, inv: Invocation) -> Stamped {
     // The sample forms name a command by a bare word (`move`): the declared key is `<kind>.<word>`.
     let facts = m.declared().get(&inv.command).or_else(|| {
         let tail = format!(".{}", inv.command);
-        m.declared().keys().find(|k| k.ends_with(&tail)).and_then(|k| m.declared().get(k))
+        m.declared()
+            .keys()
+            .find(|k| k.ends_with(&tail))
+            .and_then(|k| m.declared().get(k))
     });
     let (kind, activity) = facts.map_or_else(
-        || (KindName::parse("undeclared").expect("a kind name"), "Activity"),
+        || {
+            (
+                KindName::parse("undeclared").expect("a kind name"),
+                "Activity",
+            )
+        },
         |f| (f.kind.clone(), f.activity.as_str()),
     );
     let key = CommandKey::parse(&inv.command)
-        .or_else(|_| CommandKey::parse(&format!("{}.{}", kind.as_str(), inv.command)))
+        .or_else(|_| {
+            CommandKey::parse(&format!(
+                "{}.{}",
+                kind.as_str().to_ascii_lowercase(),
+                inv.command
+            ))
+        })
         .expect("a command key");
     let mut command = Command::new(kind, activity, &key);
+    // The invocation carries the declared key (as the router sends it), never the bare word of the sample form.
+    let mut inv = inv;
+    inv.command = key.to_string();
     command.what = inv;
     command.stamped_by_connection(cx("p"), at())
 }

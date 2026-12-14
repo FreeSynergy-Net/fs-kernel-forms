@@ -147,7 +147,10 @@ impl Records for FormRecords {
         _source: SourceId,
         command: &str,
     ) -> Option<crate::command_params::DeclaredCommand> {
-        self.declared.iter().find(|c| c.key.as_str() == command).cloned()
+        self.declared
+            .iter()
+            .find(|c| c.key.as_str() == command)
+            .cloned()
     }
     fn page(&self, at: FormAt<'_>, scope: &str) -> Result<Option<Vec<FormRow>>, Coded> {
         self.writer.as_ref().map_or_else(
@@ -186,6 +189,9 @@ impl Records for FormRecords {
     }
     fn clock(&self) -> Arc<dyn Clock> {
         self.clock.clone().unwrap_or_else(|| Arc::new(SystemClock))
+    }
+    fn provider(&self) -> Option<fs_types::ProviderName> {
+        fs_types::ProviderName::parse(&self.provider).ok()
     }
     fn is_sample(&self) -> bool {
         fs_interfaces::module::ProviderKind::of(&self.provider)

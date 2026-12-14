@@ -212,6 +212,7 @@ pub fn full_doc() -> LayoutDoc {
             },
         )],
         sample: None,
+        form_by_kind: vec![],
     }
 }
 

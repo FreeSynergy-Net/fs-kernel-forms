@@ -175,6 +175,10 @@ impl WriteGate {
             return Err(WriteRefused::ambiguous(gesture.trigger));
         };
         self.may_gesture(gesture, record)?;
+        // the command opens a module form for this record: no dialog of its own (`carry_out` opens the form)
+        if self.other_form_of(&action.command, record).is_some() {
+            return Ok(None);
+        }
         let decl = self.records.command_decl(self.source, &action.command);
         let items = self.items_of(&self.asked_params(&action.command, record), record);
         // the pin of the carried values is taken HERE, with the values the dialog shows, and held until the dialog is done

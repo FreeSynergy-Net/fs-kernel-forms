@@ -61,6 +61,11 @@ pub trait Sources: Send + Sync {
         None
     }
 
+    /// How a window opens a module form for `[form-by-kind]` ([`crate::OwnerOpener`] over the owner); default none: own dialog.
+    fn module_form_opener(&self) -> Option<Arc<dyn crate::ModuleFormOpener>> {
+        None
+    }
+
     /// The host side of the line `app.settings`; default: none, the line stays locked.
     fn settings_port(&self) -> Option<Arc<dyn SettingsPort>> {
         None
@@ -172,12 +177,7 @@ pub fn open(
     match asked {
         Ok(records) => Opened {
             clock: clock_of(c, &*records),
-            records: crate::settings_records::of_window(
-                records,
-                view,
-                described.layout(),
-                sources.window_settings_reach(),
-            ),
+            records: crate::by_kind_records::of_host(records, view, described.layout(), sources),
             notice: None,
             connected: !sample,
         },

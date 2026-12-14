@@ -32,6 +32,7 @@ impl Template {
         let mut doc = self.doc.clone();
         doc.key = f.key.clone();
         doc.sample.clone_from(&f.sample);
+        doc.form_by_kind.clone_from(&f.form_by_kind);
         // a template text of the same key and language gives way; twice inside the fill stays for the check
         doc.messages.retain(|x| {
             !f.messages

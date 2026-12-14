@@ -146,6 +146,8 @@ codes! {
     FillOpConflict => "fill-op-conflict",
     /// `{param, line}` a value for a declared word that is no longer there after the ops of the fill.
     FillParamUnused => "fill-param-unused",
+    /// `{command, mark, cause}` a row of `[form-by-kind]`: cause = command-unknown (no action or menu line runs that command), mark-empty, form-invalid (not `name@H.N`), row-twice.
+    FormByKindInvalid => "form-by-kind-invalid",
 }
 
 /// The error texts of the layouts interface, German (ADR 0057, `MessageFormat` 2); one line per code: `layout-error-<code> = text`.

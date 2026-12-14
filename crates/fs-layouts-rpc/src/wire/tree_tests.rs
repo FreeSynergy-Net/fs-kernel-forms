@@ -95,6 +95,7 @@ pub(super) fn doc(places: Vec<Item<PlaceNode>>) -> LayoutDoc {
         views: vec![],
         messages: vec![],
         sample: None,
+        form_by_kind: Vec::new(),
     }
 }
 

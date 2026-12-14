@@ -29,6 +29,7 @@ mod fire;
 mod fire_check;
 mod menu;
 mod open_dialogs;
+mod other_form;
 mod record_params;
 
 pub use expectation::{Expectation, MISSING_EXPECTATION, Pin};
@@ -180,6 +181,8 @@ mod ask_word_tests;
 mod board_ask_tests;
 #[cfg(test)]
 mod board_create_wired_tests;
+#[cfg(test)]
+mod by_kind_tests;
 #[cfg(test)]
 mod clear_tests;
 #[cfg(test)]

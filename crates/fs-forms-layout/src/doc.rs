@@ -47,6 +47,23 @@ pub struct LayoutDoc {
     /// The section `[sample]` as TOML text with the top-level key `sample` (the test data the description asks for), or `None`. The
     /// layer does NOT check it: its one reader is `fs-forms-testdata` (`read_sample`, strict). Wire and store do not carry it (`None`).
     pub sample: Option<String>,
+    /// The section `[form-by-kind."<command>"]`: which MODULE form a command opens instead of its own dialog for a record of a given kind
+    /// (the mark of the record). Data of the description; wire and store do not carry it (like `sample`).
+    pub form_by_kind: Vec<KindForm>,
+}
+
+/// One row of `[form-by-kind."<command>"]`: for the record of the kind `mark`, the command `command` opens the module form `form`
+/// (`name@H.N`) of the module that serves the records, instead of its own dialog.
+///
+/// Pattern: Value Object (raw text; the host parses mark and form, the check only looks at their shape).
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct KindForm {
+    /// The command the row replaces (a command of an `[[action]]` or of a menu line).
+    pub command: String,
+    /// The kind word the record carries in its channel `mark` (`core.ai`).
+    pub mark: String,
+    /// The module form that is opened, `<form>@<major>.<minor>`.
+    pub form: String,
 }
 
 /// A required contract range, e.g. `tasks@>=0.2, <0.3`.

@@ -112,8 +112,27 @@ impl Question {
         }
     }
 
+    /// The module form this line opens for its record instead of the dialog, when the records say so.
+    pub(crate) fn other_form(&self) -> Option<crate::OtherForm> {
+        self.gate.records.other_form(
+            FormAt::new(self.action.source, &self.gate.form),
+            &self.action.command,
+            self.record.as_deref(),
+        )
+    }
+
     /// Opens the dialog.
     pub fn open(&self) {
+        // the command opens a module form for this record (`[form-by-kind]`): that form, not this dialog
+        if let Some(other) = self.other_form() {
+            if let Err(code) = other.open() {
+                crate::write::log::say(&format!(
+                    "fs-forms-run: {} did not open: {}",
+                    self.action.command, code.code
+                ));
+            }
+            return;
+        }
         let (me, ask) = (self.clone(), self.ask());
         self.overlays.ask(AskRequest {
             origin: self.origin.clone(),

@@ -12,10 +12,10 @@ use fs_components_words::{Args, Locale, TextId, Words};
 use crate::module_words::ModuleWords;
 
 /// The shared text (a name object of the host's texts) a title falls back to when neither host nor module says it.
-pub const TITLE_FALLBACK: &str = "module-form-title";
+pub(crate) const TITLE_FALLBACK: &str = "module-form-title";
 /// What is appended to the key of the title for the explaining sentence of the form (a module that brings none shows none).
 /// The one place the name is decided: wiring the exact key the module brings is a change of this constant.
-pub const EXPLAIN_SUFFIX: &str = ".explain";
+pub(crate) const EXPLAIN_SUFFIX: &str = ".explain";
 
 /// Says the ids of a module form page.
 #[derive(Clone, Default)]
@@ -40,8 +40,8 @@ impl ModuleSaid {
 
     /// The sentence of `id`: the host's, else the module's; `None` when nobody says it (never the id itself).
     #[must_use]
-    pub fn say(&self, texts: &Mf2Texts, locale: &Locale, id: &str) -> Option<String> {
-        let host = texts.say(&TextId::new(id), &Args::new());
+    pub fn say(&self, texts: &Mf2Texts, locale: &Locale, id: &TextId) -> Option<String> {
+        let host = texts.say(id, &Args::new());
         if host.is_found() {
             return Some(host.text().to_owned());
         }
@@ -49,27 +49,32 @@ impl ModuleSaid {
             .module
             .as_ref()?
             .in_locale(locale)
-            .say(&TextId::new(id), &Args::new());
+            .say(id, &Args::new());
         said.is_found().then(|| said.text().to_owned())
     }
 
     /// The sentence of `id`, or the id itself (a visible gap) for a row label that nobody says.
     #[must_use]
-    pub fn say_or_id(&self, texts: &Mf2Texts, locale: &Locale, id: &str) -> String {
-        self.say(texts, locale, id).unwrap_or_else(|| id.to_owned())
+    pub fn say_or_id(&self, texts: &Mf2Texts, locale: &Locale, id: &TextId) -> String {
+        self.say(texts, locale, id)
+            .unwrap_or_else(|| id.as_str().to_owned())
     }
 
     /// The title: the text of the command, else the shared "Set up".
     #[must_use]
-    pub fn title(&self, texts: &Mf2Texts, locale: &Locale, id: &str) -> String {
+    pub fn title(&self, texts: &Mf2Texts, locale: &Locale, id: &TextId) -> String {
         self.say(texts, locale, id)
             .unwrap_or_else(|| texts.plain(TITLE_FALLBACK))
     }
 
     /// The explaining sentence of the form, read by the key of the title plus [`EXPLAIN_SUFFIX`]; `None` = nothing is shown.
     #[must_use]
-    pub fn explaining(&self, texts: &Mf2Texts, locale: &Locale, title_id: &str) -> Option<String> {
-        self.say(texts, locale, &format!("{title_id}{EXPLAIN_SUFFIX}"))
+    pub fn explaining(&self, texts: &Mf2Texts, locale: &Locale, title: &TextId) -> Option<String> {
+        self.say(
+            texts,
+            locale,
+            &TextId::new(format!("{}{EXPLAIN_SUFFIX}", title.as_str())),
+        )
     }
 }
 
@@ -111,7 +116,7 @@ mod tests {
         let (texts, en) = (words(&Locale::english()), Locale::english());
         let said = module(&[("person.cmd.me-create", "This is you")]);
         assert_eq!(
-            said.title(&texts, &en, "person.cmd.me-create"),
+            said.title(&texts, &en, &TextId::new("person.cmd.me-create")),
             "This is you"
         );
     }
@@ -120,7 +125,7 @@ mod tests {
     fn a_title_nobody_says_is_the_shared_set_up_text_never_the_raw_id() {
         let (texts, en) = (words(&Locale::english()), Locale::english());
         for said in [ModuleSaid::default(), module(&[])] {
-            let title = said.title(&texts, &en, "person.cmd.me-create");
+            let title = said.title(&texts, &en, &TextId::new("person.cmd.me-create"));
             assert_eq!(title, texts.plain(TITLE_FALLBACK));
             assert_ne!(title, "person.cmd.me-create");
         }
@@ -130,10 +135,13 @@ mod tests {
     fn the_explaining_sentence_is_read_by_key_and_absent_means_none() {
         let (texts, en) = (words(&Locale::english()), Locale::english());
         let id = "person.cmd.me-create";
-        assert_eq!(ModuleSaid::default().explaining(&texts, &en, id), None);
+        assert_eq!(
+            ModuleSaid::default().explaining(&texts, &en, &TextId::new(id)),
+            None
+        );
         let said = module(&[(&format!("{id}{EXPLAIN_SUFFIX}"), "Who are you?")]);
         assert_eq!(
-            said.explaining(&texts, &en, id).as_deref(),
+            said.explaining(&texts, &en, &TextId::new(id)).as_deref(),
             Some("Who are you?")
         );
     }
@@ -141,6 +149,9 @@ mod tests {
     #[test]
     fn a_row_label_nobody_says_stays_the_id() {
         let (texts, en) = (words(&Locale::english()), Locale::english());
-        assert_eq!(ModuleSaid::default().say_or_id(&texts, &en, "x.y"), "x.y");
+        assert_eq!(
+            ModuleSaid::default().say_or_id(&texts, &en, &TextId::new("x.y")),
+            "x.y"
+        );
     }
 }

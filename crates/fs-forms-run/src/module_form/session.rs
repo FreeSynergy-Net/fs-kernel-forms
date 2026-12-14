@@ -8,7 +8,7 @@ use std::sync::{Arc, Mutex, PoisonError};
 
 use fs_components_core::form_write::{FormWrite, Gesture, WriteArg, WriteRefused};
 use fs_components_mf2::Mf2Texts;
-use fs_components_words::Locale;
+use fs_components_words::{Locale, TextId};
 use fs_types::ProviderName;
 
 use super::mode::{FormMode, served};
@@ -133,13 +133,15 @@ impl ModuleFormSession {
     /// The title of the window: the text of the module for its create command, else the shared "Set up"; never the raw id.
     #[must_use]
     pub fn title_text(&self, texts: &Mf2Texts, locale: &Locale) -> String {
-        self.said.title(texts, locale, &lock(&self.page).title)
+        self.said
+            .title(texts, locale, &TextId::new(lock(&self.page).title.as_str()))
     }
 
     /// The explaining sentence of the form, `None` when the module brings none (nothing is shown then).
     #[must_use]
     pub fn explaining_text(&self, texts: &Mf2Texts, locale: &Locale) -> Option<String> {
-        self.said.explaining(texts, locale, &lock(&self.page).title)
+        self.said
+            .explaining(texts, locale, &TextId::new(lock(&self.page).title.as_str()))
     }
 
     /// The lines of the page body: each row as `label: value`, then the refusal of the last confirm as its sentence.
@@ -151,7 +153,8 @@ impl ModuleFormSession {
             .map(|r| {
                 format!(
                     "{}: {}",
-                    self.said.say_or_id(texts, locale, &r.label),
+                    self.said
+                        .say_or_id(texts, locale, &TextId::new(r.label.as_str())),
                     r.value
                 )
             })

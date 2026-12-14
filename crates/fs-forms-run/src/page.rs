@@ -89,6 +89,8 @@ pub(crate) struct Page {
     pub frame: String,
     pub parts: Vec<Part>,
     pub labels: states::Labels,
+    /// The watch of the window over its records, asked at the start of every build (one per window).
+    pub watch: Arc<crate::frame_watch::FrameWatch>,
 }
 
 impl Page {
@@ -269,6 +271,8 @@ impl Surface for Page {
     fn build(&self, width: f32, height: f32) -> Box<dyn Element> {
         // time passes for the toasts of the window with every drawing
         self.ctx.overlays.tick();
+        // a change counted by a watch (any thread) is read here, so the drawing below shows it
+        self.watch.tick();
         Box::new(self.shell(width, height))
     }
 

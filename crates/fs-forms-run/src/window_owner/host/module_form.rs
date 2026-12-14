@@ -69,10 +69,8 @@ impl Surface for FormSurface {
             Arc::clone(&self.window),
             Arc::clone(&self.repaint),
         );
-        let confirm = move || match forms.confirm(&id) {
-            Ok(()) => Self::quit(&window),
-            Err(_) => repaint.wake(), // the page now shows the code of the refusal
-        };
+        // like the dialog of `create_ask`, the confirm runs `gate.fire` in the click itself (no longer block of the UI than that one)
+        let confirm = move || confirm_in(&forms, &id, &window, &*repaint);
         let window = Arc::clone(&self.window);
         let [yes, no] = page.buttons().map(|b| self.texts.plain(b.word()));
         Box::new(
@@ -88,12 +86,41 @@ impl Surface for FormSurface {
     }
 }
 
+/// The person pressed Confirm: accepted, the window goes; refused, the page shows the code (the window is woken to draw it).
+fn confirm_in(forms: &ModuleForms, id: &WindowId, window: &Cell, repaint: &dyn Repaint) {
+    match forms.confirm(id) {
+        Ok(()) => FormSurface::quit(window),
+        Err(_) => repaint.wake(),
+    }
+}
+
 impl HostWindows {
+    /// The session of an open module form window: its page, to read what the person sees.
+    #[must_use]
+    pub fn module_form(&self, id: &WindowId) -> Option<Arc<ModuleFormSession>> {
+        self.forms.get(id)
+    }
+
+    /// The person presses Confirm in `id` (a test helper: the handle of the contract has no confirm); the same path as the button.
+    pub fn press_confirm(&self, id: &WindowId) {
+        let cell = self
+            .form_cells
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner)
+            .get(id)
+            .cloned();
+        if let Some(cell) = cell {
+            confirm_in(&self.forms, id, &cell, &*self.core.repaint);
+        }
+    }
+
     /// The module form window of `req` (see the module).
     pub(super) fn open_form(&self, req: &OpenModuleForm) -> Result<ModuleFormOpened, Coded> {
-        let range = req.provider.to_string();
-        let module = self.core.modules.module(&range)?;
-        let key = RecordKey { range, scope: None };
+        let module = self.core.modules.provider(&req.provider)?;
+        let key = RecordKey {
+            range: req.provider.to_string(),
+            scope: None,
+        };
         let grip = self.core.hub.attach(&key, &module)?;
         let session = self.forms.enter(grip.records(), req)?;
         let id = session.id().clone();

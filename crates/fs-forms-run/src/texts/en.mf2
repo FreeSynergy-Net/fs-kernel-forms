@@ -138,3 +138,4 @@ host-notice-module-form-done = This form was answered already; nothing was sent
 form-ref-invalid = The name of this form is not one word; nothing was opened (form, why)
 module-form-confirm = Confirm
 module-form-cancel = Cancel
+host-notice-module-form-provider-unsupported = This host cannot find a module by its name, so the form was not opened

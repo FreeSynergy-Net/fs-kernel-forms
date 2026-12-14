@@ -6,6 +6,7 @@ use std::sync::Arc;
 
 use fs_components_app::{AppWidget, WindowOptions, open_more};
 use fs_forms_layout::FrontendKey;
+use fs_types::ProviderName;
 
 use crate::record_hub::Module;
 use crate::view::{Coded, View};
@@ -32,6 +33,18 @@ pub trait Modules: Send + Sync {
     /// # Errors
     /// The code of the module that is not there or does not fit.
     fn module(&self, range: &str) -> Result<Arc<dyn Module>, Coded>;
+
+    /// The module `provider` itself (not the module of a program): what `open_module_form` needs, since a form of a module has no
+    /// program. Default: refuses, so no implementor breaks and none answers with the wrong module.
+    ///
+    /// # Errors
+    /// `host-notice-module-form-provider-unsupported` (the default), or the code of the module that is not there.
+    fn provider(&self, provider: &ProviderName) -> Result<Arc<dyn Module>, Coded> {
+        let _ = provider;
+        Err(Coded::new(
+            crate::module_form::MODULE_FORM_PROVIDER_UNSUPPORTED,
+        ))
+    }
 }
 
 /// Pattern: Port – a window of the operating system. `on_closed` runs once when the window is gone (the person closed it, or

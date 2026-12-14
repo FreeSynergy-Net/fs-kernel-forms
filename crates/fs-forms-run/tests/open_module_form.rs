@@ -66,15 +66,15 @@ fn t1_the_default_refuses_on_an_owner_without_a_body() {
     refuses(&Bare);
 }
 
-/// T2 on the real owner: its module serves no form `me`, so it is refused with the code and no window is made.
+/// A `Modules` port that does not override `provider` is refused with the coded default and no window is made.
 #[test]
-fn t2_host_windows_refuse_a_form_the_module_does_not_serve() {
+fn t2_host_windows_over_a_port_without_provider_refuse() {
     let world = host_common::world();
     let err = world
         .owner
         .open_module_form(request(Arc::new(NoOutcome)))
         .unwrap_err();
-    assert_eq!(err.code, MODULE_FORM_NOT_SERVED);
+    assert_eq!(err.code, fs_forms_run::MODULE_FORM_PROVIDER_UNSUPPORTED);
     assert!(world.owner.open_now().is_empty(), "nothing was opened");
 }
 

@@ -23,3 +23,5 @@ pub const MODULE_FORM_NO_COMMAND: &str = "host-notice-module-form-no-command";
 pub const MODULE_FORM_DONE: &str = "host-notice-module-form-done";
 /// The code of an owner that cannot draw the fields of a form yet (`host-notice-module-form-edit-unsupported{form}`).
 pub const MODULE_FORM_EDIT_UNSUPPORTED: &str = "host-notice-module-form-edit-unsupported";
+/// The code of a `Modules` port that cannot give a module by its provider name (`host-notice-module-form-provider-unsupported`).
+pub const MODULE_FORM_PROVIDER_UNSUPPORTED: &str = "host-notice-module-form-provider-unsupported";

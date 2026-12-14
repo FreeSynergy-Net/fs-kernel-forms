@@ -5,12 +5,13 @@
 
 use std::sync::{Arc, Mutex};
 
-use fs_forms_bind::{FormRef, ModuleForm};
+use fs_forms_bind::{Basic, FormRef, ModuleForm};
 use fs_forms_run::{
     Coded, DeclaredCommand, FormData, FormOutcome, FormRecords, FormRow, Invocation,
     OpenModuleForm, Outcome, WindowId, Writer,
 };
 use fs_types::{CheckedName, ProviderName};
+use serde_json::Value;
 
 pub const PROVIDER: &str = "net.freesynergy.person";
 
@@ -111,4 +112,73 @@ pub fn me_declared() -> ModuleForm {
 /// The create command of `me` without fields.
 pub fn me_create() -> DeclaredCommand {
     fs_forms_run::declared("me.create", Vec::new())
+}
+
+/// The REAL declaration of the person module (fixtures copied from fs-module-person 9c3e082).
+const FORMS: &str = include_str!("../fixtures/person/forms.json");
+const COMMANDS: &str = include_str!("../fixtures/person/commands.json");
+
+pub fn word(v: &Value) -> String {
+    v.as_str().expect("a word").to_owned()
+}
+
+fn basic(w: &str) -> Basic {
+    match w {
+        "reference" => Basic::Reference,
+        _ => Basic::Text,
+    }
+}
+
+/// The entry `me` of `forms.json`, as a declared form.
+pub fn me() -> ModuleForm {
+    let all: Value = serde_json::from_str(FORMS).expect("json");
+    let entry = all
+        .as_array()
+        .expect("a list")
+        .iter()
+        .find(|e| e["name"] == "me")
+        .expect("the form me");
+    let mut v = word(&entry["version"])
+        .split('.')
+        .map(|n| n.parse::<u32>().unwrap())
+        .collect::<Vec<_>>()
+        .into_iter();
+    ModuleForm {
+        form: FormRef {
+            name: "me".into(),
+            major: v.next().unwrap(),
+            minor: v.next().unwrap(),
+        },
+        data_type: word(&entry["type"]),
+        map: entry["map"]
+            .as_object()
+            .unwrap()
+            .iter()
+            .map(|(c, f)| (c.clone(), vec![word(f)]))
+            .collect(),
+        fields: entry["fields"]
+            .as_object()
+            .unwrap()
+            .iter()
+            .map(|(f, t)| (f.clone(), basic(&word(t))))
+            .collect(),
+    }
+}
+
+/// The command `me.create` of `commands.json`: its key, its title word and its parameters (none).
+pub fn me_create_real() -> DeclaredCommand {
+    let all: Value = serde_json::from_str(COMMANDS).expect("json");
+    let entry = all["commands"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|c| c["capability"] == "me.create")
+        .expect("the command me.create");
+    assert!(
+        entry["params"].as_array().unwrap().is_empty(),
+        "the real command has no fields"
+    );
+    let mut command = fs_forms_run::declared("me.create", Vec::new());
+    command.label = Some(word(&entry["label"]));
+    command
 }

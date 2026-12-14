@@ -197,3 +197,31 @@ fn a_sample_now_that_is_no_rfc_3339_is_an_error() {
     }
     assert!(parse(&words("--description x.toml --sample-data --sample-now")).is_err());
 }
+
+/// `--color-scheme` takes light, dark or system (the desktop decides); another word is a message, and the help lists the word, so the
+/// starter (which asks the help) hands the scheme over instead of saying `look-not-applied`.
+#[test]
+fn the_color_scheme_is_light_dark_or_system_and_a_wrong_word_is_a_message() {
+    use fs_forms_run::Appearance;
+    for (word, want) in [
+        ("light", Some(Appearance::Light)),
+        ("dark", Some(Appearance::Dark)),
+        ("system", None),
+    ] {
+        let Ok(Command::Window(c)) =
+            parse(&words(&format!("--description x --color-scheme {word}")))
+        else {
+            panic!("{word}: not a window");
+        };
+        assert_eq!(c.scheme, want, "{word}");
+    }
+    let Err(message) = parse(&words("--description x --color-scheme sepia")) else {
+        panic!("a wrong scheme is accepted");
+    };
+    assert!(
+        message.contains("sepia") && message.contains("light"),
+        "{message}"
+    );
+    assert!(parse(&words("--description x --color-scheme")).is_err());
+    assert!(fs_forms_run::HELP.contains("--color-scheme"));
+}

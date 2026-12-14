@@ -17,6 +17,7 @@ extern crate self as fs_forms_run;
 
 mod action_check;
 mod after_write;
+mod appearance;
 mod args;
 mod bind_actions;
 mod bind_spec;
@@ -61,6 +62,7 @@ mod host_word;
 pub mod known_types;
 mod lanes;
 mod link;
+mod look_follow;
 mod made;
 mod menu_run;
 mod menus;
@@ -136,6 +138,7 @@ pub mod write;
 mod write_gate;
 
 pub use action_check::action_report;
+pub use appearance::Appearance;
 pub use args::{Command, Config, HELP, parse};
 pub use bind_spec::{block_spec, module_forms};
 pub use block_forms::CatalogBlockForms;
@@ -165,6 +168,7 @@ pub use fs_objects::UndoState;
 pub use host_word::HostFill;
 pub use lanes::{Placed, pick, placed};
 pub use link::{FixtureLink, LayoutLink, SocketLink};
+pub use look_follow::LookFollow;
 pub use module_words::ModuleWords;
 pub use names::{
     Candidates, Names, NamesFault, NamesSample, NamesStage, NoNames, Questions, Referred, Sought,
@@ -186,7 +190,7 @@ pub use run::{run, run_code, run_code_in, run_code_with, run_with};
 pub use settings_open::{SettingsOpener, SettingsParts, SettingsPort};
 pub use settings_reach::SettingsReach;
 pub use sources::{NoSources, Opened, Sources, name_of, open};
-pub use style::{DEFAULT_STYLE, StyleCell, StyleSource, resolve, unknown};
+pub use style::{DEFAULT_STYLE, StyleCell, StyleInUse, StyleSource, resolve, unknown};
 pub use view::{ActionView, Coded, MenuItem, MenuState, PageView, PlaceText, PlaceView, View};
 pub use window::{app, app_clocked, app_hosted, app_styled, app_with};
 pub use window_owner::fake::{CountingRecords, FakeHold, FakeWindows};

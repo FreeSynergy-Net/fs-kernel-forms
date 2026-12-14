@@ -36,3 +36,4 @@ These are the open items for this repo, moved here from the program checklist.
 - [ ] Run 5 (C1): the owner shows as a raw urn (`ref-no-owner`): `Membership.who` is not resolved for `me`; owner of the fix unknown (forms or module person).
 - [ ] Greyed Member menu (add, invite): the cause is in fs-module-group (`members_page` offers an empty page-level `may`; group 0.3.5, C4), not in forms and not in fs-groups; source 3 IS loaded (run 6 datum). Nothing to do here once 0.3.5 is served; delete this card then.
 - [ ] Menu entries of a served command show the command label from the SERVING module's text object (no `label =` copy in the program description); the greyed/raw member entries of fs-groups need it if the host shows a raw key.
+- [ ] 14.12. `crates/fs-forms-bin`: the `fs-kernel-types` git dependency (old rev of fs-types). after fs-kernel-types/objects are landed under their new names, move this git dependency's `rev` to the landed head or a registry pin.

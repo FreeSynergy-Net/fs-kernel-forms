@@ -10,7 +10,7 @@
 #![allow(clippy::result_large_err)] // `module::Refusal` is the one error type of `ModuleCore`
 
 mod apply;
-mod declared;
+pub(crate) mod declared;
 mod rules;
 mod sample;
 mod store;

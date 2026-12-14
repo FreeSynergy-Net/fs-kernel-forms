@@ -7,7 +7,7 @@
 use std::sync::Arc;
 
 use crate::module_words::SayChain;
-use fs_components_app::{AppError, AppWidget, Status};
+use fs_components_app::{AppError, AppWidget};
 use fs_components_mf2::{DateData, Mf2Texts, NoDates, date_names};
 use fs_components_widgets::states;
 use fs_components_words::{Locale, Localized};
@@ -263,10 +263,7 @@ pub(crate) fn window_hosted(
             Arc::new(move |id: &str| {
                 if id == crate::panel_slot::CLOSE {
                     panels.close_last();
-                } else if let Some(done) = switch.as_deref().and_then(|s| s.click(id)) {
-                    if let Err(why) = done {
-                        app.set_status(Some(Status::Problem(crate::parts::line(&texts, &why))));
-                    }
+                } else if switch.as_deref().is_some_and(|s| s.run(id, (&app, &texts))) {
                 } else if !crate::standard::run(id, settings.as_deref(), (&app, &texts)) {
                     crate::menu_run::run(&run_items, &run_click, id);
                 }

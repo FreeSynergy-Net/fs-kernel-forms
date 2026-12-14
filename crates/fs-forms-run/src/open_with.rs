@@ -9,6 +9,9 @@
 use std::fmt;
 use std::sync::Arc;
 
+use fs_components_app::{AppWidget, Status};
+use fs_components_mf2::Mf2Texts;
+
 use crate::view::Coded;
 
 /// The code of a host that cannot switch the frontend of a window (the Null Object says it).
@@ -135,6 +138,20 @@ impl Switch {
             FrontendRef::parse(id)
                 .and_then(|frontend| self.port.open_with(&self.program, &frontend)),
         )
+    }
+}
+
+impl Switch {
+    /// Answers a click on the menu line `line`: `false` when it is no line "other frontend"; else the port is told and a refusal goes
+    /// to the status line of `app` (the old window stays as it is).
+    pub(crate) fn run(&self, line: &str, (app, texts): (&AppWidget, &Mf2Texts)) -> bool {
+        let Some(done) = self.click(line) else {
+            return false;
+        };
+        if let Err(why) = done {
+            app.set_status(Some(Status::Problem(crate::parts::line(texts, &why))));
+        }
+        true
     }
 }
 

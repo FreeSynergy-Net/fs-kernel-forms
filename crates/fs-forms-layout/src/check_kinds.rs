@@ -82,7 +82,7 @@ mod tests {
 
     #[test]
     fn a_form_is_a_word_and_a_version() {
-        assert!(form_shaped("person.ai.settings@1.0"));
+        assert!(form_shaped("ai-settings@1.0"));
         assert!(form_shaped("me@1.2.3"));
         for bad in [
             "me",

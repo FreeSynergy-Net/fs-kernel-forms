@@ -32,7 +32,7 @@ fn layout(rows: &[(&str, &str)]) -> Layout {
 fn a_row_is_found_by_command_and_kind_only() {
     let mut notices = Vec::new();
     let kinds = KindForms::of(
-        &layout(&[("core.ai", "person.ai.settings@1.0")]),
+        &layout(&[("core.ai", "ai-settings@1.0")]),
         &mut notices,
     );
     assert_eq!(notices, []);

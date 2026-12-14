@@ -8,11 +8,13 @@
 mod mode;
 mod page;
 mod session;
+mod spoken;
 mod table;
 
 pub use mode::FormMode;
 pub use page::{ModuleFormPage, PageButton, PageRow};
 pub use session::ModuleFormSession;
+pub use spoken::SpokenPage;
 pub(crate) use table::ModuleForms;
 
 /// The code of a form the module does not serve (`host-notice-module-form-not-served{form, version}`).

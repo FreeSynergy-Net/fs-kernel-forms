@@ -7,13 +7,15 @@
 use std::sync::{Arc, Mutex, PoisonError};
 
 use fs_components_core::form_write::{FormWrite, Gesture, WriteArg, WriteRefused};
-use fs_components_words::{Args, Locale, TextId, Words};
+use fs_components_words::{Args, Locale, Words};
 use fs_types::ProviderName;
 
 use super::mode::{FormMode, served};
 use super::page::ModuleFormPage;
+use super::spoken::SpokenPage;
 use super::{MODULE_FORM_DONE, MODULE_FORM_EDIT_UNSUPPORTED};
 use crate::after_write::AfterWrite;
+use crate::module_words::said_over;
 use crate::open_module_form::{FormOutcome, OpenModuleForm, Outcome};
 use crate::records::Records;
 use crate::view::{ActionView, Coded};
@@ -190,25 +192,31 @@ impl ModuleFormSession {
             .then(|| Coded::new(MODULE_FORM_EDIT_UNSUPPORTED).with("form", self.form.clone()))
     }
 
-    /// The sentence of a word id of the page (its title, its labels): the words of the host first (`host`), then the words of the module
-    /// that serves the form (its `catalog/texts/`), the id itself last, the one chain `ctx.say` follows in the windows of the program.
+    /// The page as it is said: its title, its lines and its two buttons in `locale`, through the one chain of the words (the host's
+    /// `host`, then the words of the module that serves the form, the id itself last). Every surface of the form draws THIS, so none
+    /// can show a raw id.
     #[must_use]
-    pub fn said(&self, key: &str, host: &dyn Words, locale: &Locale) -> String {
-        let id = TextId::new(key);
-        let from_host = host.say(&id, &Args::new()).text().to_owned();
-        if from_host != key {
-            return from_host;
-        }
-        self.gate
+    pub fn spoken(&self, host: &dyn Words, locale: &Locale) -> SpokenPage {
+        let module = self
+            .gate
             .records
             .module_words()
-            .map_or(from_host, |module| {
-                module
-                    .in_locale(locale)
-                    .say(&id, &Args::new())
-                    .text()
-                    .to_owned()
-            })
+            .map(|m| m.in_locale(locale));
+        let say = |key: &str| said_over(host, module.clone(), key, &Args::new());
+        let page = self.page();
+        let lines = page
+            .rows
+            .iter()
+            .map(|r| format!("{}: {}", say(&r.label), r.value))
+            .chain(page.notice.iter().map(|c| say(&c.code)))
+            .collect();
+        let [confirm, cancel] = page.buttons().map(|b| say(b.word()));
+        SpokenPage {
+            title: say(&page.title),
+            lines,
+            confirm,
+            cancel,
+        }
     }
 
     /// The key of the command the confirm runs.

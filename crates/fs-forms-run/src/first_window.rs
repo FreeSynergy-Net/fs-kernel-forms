@@ -98,25 +98,16 @@ impl HostSurface {
         let Some(session) = self.switch.seq.session() else {
             return Box::new(div());
         };
-        let page = session.page();
-        let locale = session_locale();
-        let said = |key: &str| session.said(key, &self.texts, &locale);
-        let lines: Vec<String> = page
-            .rows
-            .iter()
-            .map(|r| format!("{}: {}", said(&r.label), r.value))
-            .chain(page.notice.iter().map(|c| said(&c.code)))
-            .collect();
-        let mut state = EmptyState::new(&said(&page.title)).id("module-form");
-        if !lines.is_empty() {
-            state = state.text(&lines.join("\n"));
+        let spoken = session.spoken(&self.texts, &session_locale());
+        let mut state = EmptyState::new(&spoken.title).id("module-form");
+        if !spoken.lines.is_empty() {
+            state = state.text(&spoken.lines.join("\n"));
         }
         let (yes, no) = (Arc::clone(&self.switch), Arc::clone(&self.switch));
-        let [ok, cancel] = page.buttons().map(|b| self.texts.plain(b.word()));
         Box::new(
             state
-                .named_action("confirm", &ok, None, move || yes.confirm())
-                .named_action("cancel", &cancel, None, move || no.cancel())
+                .named_action("confirm", &spoken.confirm, None, move || yes.confirm())
+                .named_action("cancel", &spoken.cancel, None, move || no.cancel())
                 .build(),
         )
     }
@@ -197,7 +188,7 @@ impl FirstWindow {
     ) -> Result<Self, AppError> {
         let title = seq
             .session()
-            .map(|s| texts.plain(&s.page().title))
+            .map(|s| s.spoken(&texts, &session_locale()).title)
             .unwrap_or_default();
         let switch = Arc::new(Switch { seq, repaint });
         let shared = Arc::new(Shared::default());

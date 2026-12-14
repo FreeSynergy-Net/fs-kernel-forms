@@ -45,9 +45,8 @@ fn session_of(words: Option<Arc<dyn ModuleWords>>) -> Arc<fs_forms_run::ModuleFo
 #[test]
 fn the_title_of_the_form_is_a_sentence_of_the_module() {
     let session = session_of(Some(Arc::new(Brings)));
-    let title = session.page().title;
     assert_eq!(
-        session.said(&title, &host(), &Locale::english()),
+        session.spoken(&host(), &Locale::english()).title,
         "This is you"
     );
 }
@@ -56,5 +55,5 @@ fn the_title_of_the_form_is_a_sentence_of_the_module() {
 fn a_module_without_words_leaves_the_id() {
     let session = session_of(None);
     let title = session.page().title;
-    assert_eq!(session.said(&title, &host(), &Locale::english()), title);
+    assert_eq!(session.spoken(&host(), &Locale::english()).title, title);
 }

@@ -65,6 +65,20 @@ impl SayWith for SayChain {
     }
 }
 
+/// The sentence of `key` over words of the host that are a `Words` (not a map) and the words of a module: the host's first, the
+/// module's second, the key itself last. The ONE chain: [`SayChain`] and every surface that says a page go through it.
+pub(crate) fn said_over(
+    host: &dyn Words,
+    module: Option<Arc<dyn Words>>,
+    key: &str,
+    args: &Args,
+) -> String {
+    Fallback::new(host, Brought(module))
+        .say(&TextId::new(key), args)
+        .text()
+        .to_owned()
+}
+
 /// Pattern: Adapter (extends the `Say` of the components, which knows no variables) – a key turned into text, with or without the
 /// values the message names. A plain `Fn(&str) -> String` is one that ignores the values.
 pub trait SayWith: Send + Sync {

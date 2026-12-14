@@ -90,9 +90,10 @@ impl Records for ByKindRecords {
         if !self.kinds.names(command) {
             return self.inner.other_form(at, command, record);
         }
-        let form = self.kinds.form_for(command, &self.mark_of(at, record?)?)?;
+        let record = record?;
+        let form = self.kinds.form_for(command, &self.mark_of(at, record)?)?;
         let provider: ProviderName = self.inner.provider()?;
-        Some(OtherForm::new(provider, form.clone(), self.opener.clone()))
+        Some(OtherForm::new(provider, form.clone(), record, self.opener.clone()))
     }
     fn provider(&self) -> Option<ProviderName> {
         self.inner.provider()

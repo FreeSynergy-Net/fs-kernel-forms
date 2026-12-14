@@ -20,17 +20,17 @@ use crate::view::Coded;
 use crate::write::fixture::{FakeWriter, REMOVE, data, first, records, second};
 
 #[derive(Default)]
-struct Opened(Mutex<Vec<(String, String)>>, Option<&'static str>);
+struct Opened(Mutex<Vec<(String, String, String)>>, Option<&'static str>);
 
 impl ModuleFormOpener for Opened {
-    fn open(&self, provider: &ProviderName, form: &FormRef) -> Result<(), Coded> {
+    fn open(&self, provider: &ProviderName, form: &FormRef, record: &str) -> Result<(), Coded> {
         if let Some(code) = self.1 {
             return Err(Coded::new(code));
         }
         self.0
             .lock()
             .unwrap()
-            .push((provider.to_string(), form.name.clone()));
+            .push((provider.to_string(), form.name.clone(), record.to_owned()));
         Ok(())
     }
 }
@@ -82,7 +82,11 @@ fn the_row_of_the_kind_opens_the_module_form_and_sends_nothing() {
         .expect("opens");
     assert_eq!(
         *opener.0.lock().unwrap(),
-        [("tasks".to_owned(), "tasks.ai.settings".to_owned())]
+        [(
+            "tasks".to_owned(),
+            "tasks.ai.settings".to_owned(),
+            first().to_string()
+        )]
     );
     assert!(
         w.calls.lock().unwrap().is_empty(),

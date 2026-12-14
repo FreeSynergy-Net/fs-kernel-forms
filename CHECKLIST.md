@@ -22,3 +22,11 @@ These are the open items for this repo, moved here from the program checklist.
 - [ ] `LookFollow` applies the theme off the UI thread and nothing asks for a redraw (K2): apply on the UI thread or request a redraw after applying; the call is forms/components, the end-to-end test is the starter's.
 - [ ] `LookFollow::start` takes an injected `Arc<dyn Clock>` (today `SystemClock` is built inside the thread).
 - [ ] The wall clock can step back (NTP): the negative difference of the look pace becomes 0 and the pace restarts; keep the maximum so time never runs backwards.
+- [ ] First act (v0.8.2): not proven in a real launch loop (form in a real window, repaint after the swap to the program, menus and keys inside the host, close during the form); acceptance is one real run in the starter's channel run.
+- [ ] First act: launch sequencing, window swap and `set_title` belong in `fs-components-app` (card for C4); today the title stays the form's title after the swap.
+- [ ] First act: confirm that the click closure runs synchronously (the swap to the program must not race the form's last write).
+- [ ] First act: `use_style_of` is not re-applied at the swap from the form to the program.
+- [ ] `RecordKey` accepts a `provider:` prefix (today a bare id only).
+- [ ] The `FakeWindows` helpers sit behind the `testing` feature, not in the normal build.
+- [ ] Edit-mode fields are not yet offered by `HostWindows`.
+- [ ] Wording: "the starter's repaint card" in the CHANGELOG names the card by its old title; use the checklist line's title.

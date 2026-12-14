@@ -186,6 +186,12 @@ mod tests {
     }
 
     #[test]
+    fn a_port_that_can_switch_but_an_unparsable_program_gives_no_switch() {
+        assert!(Switch::of(Arc::new(Spy::default()), "").is_none());
+        assert!(Switch::of(Arc::new(Spy::default()), "a b").is_none());
+    }
+
+    #[test]
     fn the_null_object_makes_no_switch_and_refuses() {
         assert!(Switch::of(Arc::new(NoOpenWith), "net.freesynergy.Calendars").is_none());
         let (p, f) = (

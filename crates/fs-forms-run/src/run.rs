@@ -139,6 +139,27 @@ fn end(e: &HostError) -> i32 {
     }
 }
 
+/// The switch of a window (the port of the host that can switch AND a program id that parses; asked once) and, made from it, the
+/// lines "other frontend" of a window made from files: enabled only when there is a switch, else locked.
+fn other_frontends(
+    view: &mut View,
+    c: &Config,
+    (sources, places): (&dyn Sources, &[PathBuf]),
+    program: &str,
+) -> Option<std::sync::Arc<crate::open_with::Switch>> {
+    let switch = crate::open_with::Switch::of(sources.open_with(), program);
+    if let Some(root) = &c.description {
+        let open = switch.is_some();
+        crate::other_views::add(
+            view,
+            (root, places),
+            (c.extends.as_str(), session_locale().primary()),
+            open,
+        );
+    }
+    switch
+}
+
 fn window(c: &Config, sources: &dyn Sources, frontend_places: &[PathBuf]) -> i32 {
     // the input is read first: a file that cannot be played ends the run before anything is built or drawn
     let plan = match c.steps.as_deref().map(crate::steps::read).transpose() {
@@ -156,6 +177,7 @@ fn window(c: &Config, sources: &dyn Sources, frontend_places: &[PathBuf]) -> i32
     let mut misfit = false;
     // a failed fetch has only the words of the command line
     let mut program = c.extends.clone();
+    let mut switch = None;
     let (view, comp, records, clock) = match fetch(c, frontend_places) {
         Ok(Fetched {
             mut view,
@@ -173,11 +195,7 @@ fn window(c: &Config, sources: &dyn Sources, frontend_places: &[PathBuf]) -> i32
             }
             view.notices.extend(opened.notice);
             crate::settings_records::keep_actions(&mut view, &sources.window_settings_reach());
-            if let Some(root) = &c.description {
-                let program = (c.extends.as_str(), locale.primary());
-                let open = sources.open_with().available();
-                crate::other_views::add(&mut view, (root, frontend_places), program, open);
-            }
+            switch = other_frontends(&mut view, c, (sources, frontend_places), &program);
             misfit = view.lock_misfits(opened.records.as_ref());
             // the lane list that cannot be used is said in the place (a slot lock), never left out silently
             crate::lanes::show_notices(&mut view, opened.records.as_ref());
@@ -197,7 +215,6 @@ fn window(c: &Config, sources: &dyn Sources, frontend_places: &[PathBuf]) -> i32
             (View::default(), failure(&e), none, system)
         }
     };
-    let switch = crate::open_with::Switch::of(sources.open_with(), &program);
     let program_style = std::sync::Arc::new(crate::style::StyleCell::new(
         c.style.unwrap_or(fs_components_styles::StyleId::Admin),
     ));

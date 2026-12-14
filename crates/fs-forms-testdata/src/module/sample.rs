@@ -14,7 +14,7 @@ use fs_interfaces::module::{
 use fs_interfaces::object::Stamped;
 use fs_types::{BasicValue, Utc};
 
-use super::apply::refuse;
+use super::apply::{refuse, refuse_saying};
 use super::declared;
 use super::rules::SampleRules;
 use super::store::{Entry, Store};
@@ -189,9 +189,7 @@ impl ModuleRead for SampleModule {
     }
 
     async fn blob(&self, _cx: &Context, _record: &str, field: &str) -> Result<Blob, Refusal> {
-        let mut r = refuse("unsupported", 501, SampleCode::BlobUnsupported);
-        r.detail = format!("{}: {field}", r.detail);
-        Err(r)
+        Err(refuse_saying("unsupported", 501, SampleCode::BlobUnsupported, field))
     }
 
     async fn changes(&self, cx: &Context, q: ChangesQuery) -> Result<ChangePage, Refusal> {

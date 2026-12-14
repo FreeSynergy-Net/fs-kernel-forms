@@ -3,6 +3,8 @@
 
 mod module_support;
 
+use fs_interfaces::object::CommandKey;
+use fs_types::CheckedName as _;
 use fs_forms_testdata::{Forbid, SampleSet};
 use fs_interfaces::forms::Art;
 use fs_interfaces::formsource_capnp::form_source;
@@ -49,7 +51,7 @@ impl FormSourceFixture for Fx {
             p
         };
         let command = |key: &str, kind, params: Vec<Param>| {
-            let mut c = DeclaredCommand::new(key, kind);
+            let mut c = DeclaredCommand::new(CommandKey::parse(key).expect("a command key"), kind);
             c.params = params;
             c
         };
@@ -136,19 +138,19 @@ fn passes_the_rules(make: impl Fn(Vec<Forbid>) -> SampleSet) {
         fields,
     };
     let report = run(run_conformance(&fx));
-    eprintln!("checked {}, skipped: {:#?}", report.checked, report.skipped);
+    eprintln!("checked {}, skipped: {:#?}", report.checked(), report.skipped());
     assert!(
-        report.failures.is_empty(),
+        report.failures().is_empty(),
         "rules the sample module fails: {:#?}",
-        report.failures
+        report.failures()
     );
     assert!(
-        report.checked > 40,
+        report.checked() > 40,
         "the suite really ran ({} checks)",
-        report.checked
+        report.checked()
     );
     // Honest: nothing was passed that was not run. These rules need a fixture the sample module cannot give, and say so.
-    for s in &report.skipped {
+    for s in report.skipped() {
         eprintln!("skipped: {s}");
     }
 }
@@ -170,8 +172,8 @@ fn control_the_fake_of_fs_module_passes_the_rules_too() {
     let fx = FakeFixture::new(one).with_second(two);
     let report = run(run_conformance(&fx));
     assert!(
-        report.failures.is_empty(),
+        report.failures().is_empty(),
         "the control fails: {:#?}",
-        report.failures
+        report.failures()
     );
 }

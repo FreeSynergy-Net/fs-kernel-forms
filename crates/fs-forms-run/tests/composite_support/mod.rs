@@ -1,6 +1,7 @@
 //! A part for the tests of the composite: a module with a history of its own that writes down what it was asked.
 #![allow(dead_code)]
 
+use fs_types::CheckedName as _;
 use std::sync::atomic::{AtomicBool, AtomicU64, AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex};
 
@@ -112,8 +113,15 @@ impl Records for Spy {
     }
     fn command_decl(&self, _source: SourceId, command: &str) -> Option<DeclaredCommand> {
         (command == "task.edit" || command == self.name).then(|| {
-            let mut c = declared(command, Vec::new());
-            c.revert = Some(self.name.into());
+            // the key of the declaration is a command key (`kind.word`); the source is told apart by its revert
+            let mut c = declared(
+                if command == "task.edit" { command } else { "task.named" },
+                Vec::new(),
+            );
+            c.revert = Some(
+                fs_interfaces::object::CommandKey::parse(&format!("task.{}", self.name))
+                    .expect("a command key"),
+            );
             c
         })
     }

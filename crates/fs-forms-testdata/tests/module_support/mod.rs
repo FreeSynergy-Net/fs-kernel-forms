@@ -5,6 +5,8 @@
 #![allow(dead_code)]
 #![allow(clippy::result_large_err)] // `module::Refusal` is the one error type of `ModuleCore`
 
+use fs_interfaces::object::{CommandKey, KindName};
+use fs_types::CheckedName as _;
 use std::future::Future;
 
 use capnp::capability::FromClientHook;
@@ -101,11 +103,19 @@ pub fn cx(program: &str) -> Context {
 /// The stamp of `inv` as the wrapper makes it for the connection of the program `p`: kind and activity from the declaration of the
 /// module. A key that is not declared (the wrapper refuses it) is stamped anyway, so the module's own refusal can be tested.
 pub fn sent(m: &SampleModule, inv: Invocation) -> Stamped {
-    let (kind, activity) = m
-        .declared()
-        .get(&inv.command)
-        .map_or(("-", "Activity"), |f| (&f.kind, &f.activity));
-    let mut command = Command::new(kind, activity, &inv.command);
+    // The sample forms name a command by a bare word (`move`): the declared key is `<kind>.<word>`.
+    let facts = m.declared().get(&inv.command).or_else(|| {
+        let tail = format!(".{}", inv.command);
+        m.declared().keys().find(|k| k.ends_with(&tail)).and_then(|k| m.declared().get(k))
+    });
+    let (kind, activity) = facts.map_or_else(
+        || (KindName::parse("undeclared").expect("a kind name"), "Activity"),
+        |f| (f.kind.clone(), f.activity.as_str()),
+    );
+    let key = CommandKey::parse(&inv.command)
+        .or_else(|_| CommandKey::parse(&format!("{}.{}", kind.as_str(), inv.command)))
+        .expect("a command key");
+    let mut command = Command::new(kind, activity, &key);
     command.what = inv;
     command.stamped_by_connection(cx("p"), at())
 }

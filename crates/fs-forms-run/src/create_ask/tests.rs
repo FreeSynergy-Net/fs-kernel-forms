@@ -6,6 +6,7 @@
 //! Pattern: none (tests). Mutants (by hand, red): only the first action offered; `needs` always `None`; the gate of a button built over
 //! all actions of the place (ambiguous gesture, no button at all).
 
+use fs_types::CheckedName as _;
 use crate::{FormAt, SourceId};
 use std::sync::Arc;
 
@@ -40,7 +41,7 @@ impl Records for Planning {
         true
     }
     fn command_decl(&self, _: SourceId, command: &str) -> Option<DeclaredCommand> {
-        self.0.iter().find(|c| c.key == command).cloned()
+        self.0.iter().find(|c| c.key.as_str() == command).cloned()
     }
     fn naming_field(&self, _: FormAt<'_>) -> Option<String> {
         self.1.clone()

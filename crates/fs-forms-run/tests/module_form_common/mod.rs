@@ -67,8 +67,8 @@ pub fn module(
     let data_type = declared.data_type.clone();
     let mut data = FormData::read_only(declared, rows);
     data.data_type = data_type;
-    data.commands = vec![command.key.clone()];
-    data.may = vec![command.key.clone()];
+    data.commands = vec![command.key.to_string()];
+    data.may = vec![command.key.to_string()];
     Arc::new(FormRecords {
         provider: "person".to_owned(),
         forms: vec![data],

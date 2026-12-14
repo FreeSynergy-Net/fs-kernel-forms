@@ -3,6 +3,8 @@
 //!
 //! Pattern: none (tests). Mutants (by hand, red): `delete` not asking; `revert` not making a line undoable; `one_of` not asked.
 
+use fs_types::CheckedName as _;
+use fs_interfaces::object::CommandKey;
 use fs_components_core::form_write::{FormWrite, Gesture, WriteArg};
 use fs_components_core::menu::Asks;
 
@@ -15,7 +17,7 @@ fn what_deletes_asks_with_danger_unless_the_module_can_take_it_back() {
     let delete = |revert: Option<&str>| {
         let mut c = cmd("x.delete", Vec::new());
         c.access = Some(Access::Delete);
-        c.revert = revert.map(str::to_owned);
+        c.revert = revert.map(|r| CommandKey::parse(r).expect("a command key"));
         c
     };
     // no revert: a line that asks, marked danger; the gesture waits for the answer

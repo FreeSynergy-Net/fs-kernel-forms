@@ -4,6 +4,7 @@
 //!
 //! Pattern: none (tests).
 
+use fs_types::CheckedName as _;
 use std::sync::Arc;
 
 use fs_components_core::form_write::{Gesture, WriteArg, WriteValue};
@@ -47,7 +48,7 @@ fn dragged(
     let mut row = FormRow::of(KEY, &[("label", "Dentist"), ("lane", "Private")]);
     row.may = vec!["event.update".into()];
     events.rows = vec![row];
-    records.declared.retain(|c| c.key != "event.update");
+    records.declared.retain(|c| c.key.as_str() != "event.update");
     let params = ["id", "title", "start", "end"].map(|n| param(n, n == "id"));
     records
         .declared

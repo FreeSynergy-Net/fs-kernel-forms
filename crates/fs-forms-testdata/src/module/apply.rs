@@ -5,7 +5,7 @@
 
 use fs_interfaces::forms::{Art, Channel};
 use fs_interfaces::module::{
-    ChangeKind, Conflict, FieldClash, Invocation, Origin, Refusal, StepRef,
+    ChangeKind, Conflict, FieldClash, Invocation, Origin, Refusal, RevisionToken, StepRef,
 };
 use fs_types::Utc;
 use fs_types::coded::message_key;
@@ -17,17 +17,16 @@ use crate::project::Values;
 
 /// A refusal: the bare kind and status of the contract, the code of the failure as its detail.
 pub fn refuse(kind: &str, status: u16, code: SampleCode) -> Refusal {
-    let mut r = Refusal::default();
-    kind.clone_into(&mut r.kind);
-    r.status = status;
-    r.detail = message_key(code);
-    r
+    Refusal::from_wire(kind, status, &message_key(code), None)
+}
+
+/// The same refusal with `more` after its code (the one place a detail is extended: a `Refusal` keeps it private).
+pub fn refuse_saying(kind: &str, status: u16, code: SampleCode, more: &str) -> Refusal {
+    Refusal::from_wire(kind, status, &format!("{}: {more}", message_key(code)), None)
 }
 
 fn bad(what: &str) -> Refusal {
-    let mut r = refuse("bad-arguments", 400, SampleCode::ArgumentBad);
-    r.detail = format!("{}: {what}", r.detail);
-    r
+    refuse_saying("bad-arguments", 400, SampleCode::ArgumentBad, what)
 }
 
 /// Whether `text` fits the kind of the channel.
@@ -135,7 +134,7 @@ impl Store {
             }
             _ => (self.free_id(table), 0, None),
         };
-        if let Some(expect) = inv.expect.as_deref().filter(|e| !e.is_empty())
+        if let Some(expect) = inv.expect.as_ref().map(RevisionToken::wire)
             && (before.is_none() || expect != rev.to_string())
         {
             return Err(self.clash(table, &object, &paths, before.as_ref()));
@@ -184,12 +183,10 @@ impl Store {
         let e = self.log[target].clone();
         let latest = self.latest(&e.object).cloned();
         if let Some(l) = latest.filter(|l| l.id != e.id) {
-            let mut r = Refusal::conflict(
+            return Err(Refusal::conflict(
                 &message_key(SampleCode::Stale),
                 Conflict::new(l.change_ref(), Vec::new()),
-            );
-            r.status = 409;
-            return Err(r);
+            ));
         }
         let id = self.next_id();
         let entry = Entry {

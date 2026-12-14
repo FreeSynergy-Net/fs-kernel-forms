@@ -24,8 +24,11 @@ fn every_question_goes_to_the_part_of_its_source() {
         assert!(w.can_channel(at(n), "c", None) && w.can_command(at(n), "c", None));
         assert!(w.can_revert(s(n), "task.edit"));
         assert_eq!(
-            w.command_decl(s(n), "task.edit").unwrap().revert,
-            name_owned
+            w.command_decl(s(n), "task.edit")
+                .unwrap()
+                .revert
+                .map(|k| k.to_string()),
+            Some(format!("task.{name}"))
         );
         assert!(w.command_params(s(n), "task.edit").is_empty());
         assert_eq!(w.invoke(at(n), "c", None, &[]), Answer::Accepted);

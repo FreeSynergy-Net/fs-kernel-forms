@@ -5,8 +5,11 @@
 //!
 //! Pattern: Facade: this file holds the names; each part is one small file.
 
+mod field_commands;
+mod gate_of;
 mod mode;
 mod page;
+mod record;
 mod session;
 mod table;
 
@@ -19,6 +22,13 @@ pub(crate) use table::ModuleForms;
 pub const MODULE_FORM_NOT_SERVED: &str = "host-notice-module-form-not-served";
 /// The code of a form without a command that creates (`host-notice-module-form-no-command{form}`).
 pub const MODULE_FORM_NO_COMMAND: &str = "host-notice-module-form-no-command";
+/// The code of a record form asked without a record (`host-notice-module-form-needs-record{form}`).
+pub const MODULE_FORM_NEEDS_RECORD: &str = "host-notice-module-form-needs-record";
+/// The code of a field that more than one command of the form claims (`host-notice-module-form-field-ambiguous{form, field}`): the
+/// field stays read only and the author of the form must decide.
+pub const MODULE_FORM_FIELD_AMBIGUOUS: &str = "host-notice-module-form-field-ambiguous";
+/// The code of a row of a record form that cannot be changed (`host-notice-module-form-row-read-only{form, field}`): nothing is sent.
+pub const MODULE_FORM_ROW_READ_ONLY: &str = "host-notice-module-form-row-read-only";
 /// The code of a window that was answered already (`host-notice-module-form-done`): nothing is sent a second time.
 pub const MODULE_FORM_DONE: &str = "host-notice-module-form-done";
 /// The code of an owner that cannot draw the fields of a form yet (`host-notice-module-form-edit-unsupported{form}`).

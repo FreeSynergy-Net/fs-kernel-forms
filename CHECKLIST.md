@@ -29,6 +29,8 @@ These are the open items for this repo, moved here from the program checklist.
 - [ ] `RecordKey` accepts a `provider:` prefix (today a bare id only).
 - [ ] The `FakeWindows` helpers sit behind the `testing` feature, not in the normal build.
 - [ ] Edit-mode fields are not yet offered by `HostWindows`.
+- [ ] Record mode (`FormMode::Record`, forms without a `create` channel, e.g. `ai-settings@1.0`): `window_owner/host/build.rs` `of_host` draws no rows yet (`undrawable` refuses it); it must draw the rows with one Confirm per row and call `ModuleFormSession::confirm_row`.
+- [ ] Record mode: the record key of `OpenModuleForm.record` is a bare `String`; a typed `RecordKey` (parse once at the edge, with the `provider:` prefix card above) replaces it.
 - [ ] Wording: "the starter's repaint card" in the CHANGELOG names the card by its old title; use the checklist line's title.
 - [ ] Run 5 (C1): a stale save shows the raw code `form-source-conflict`, and the other window's list does not refresh after a save; show the named refusal text and re-read the list of the other window.
 - [ ] Run 5 (C1): the Value cell shows the raw choice values `light` and `standard`; show the choice label.

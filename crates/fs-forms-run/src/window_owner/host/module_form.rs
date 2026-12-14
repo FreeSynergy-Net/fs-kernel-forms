@@ -35,6 +35,7 @@ struct FormSurface {
     session: Arc<ModuleFormSession>,
     forms: Arc<ModuleForms>,
     texts: fs_components_mf2::Mf2Texts,
+    locale: fs_components_words::Locale,
     window: Cell,
     repaint: Arc<dyn Repaint>,
     /// Holds the connection of this window to its module while the window stands.
@@ -52,16 +53,10 @@ impl FormSurface {
 
 impl Surface for FormSurface {
     fn build(&self, _width: f32, _height: f32) -> Box<dyn Element> {
-        let page = self.session.page();
-        let lines: Vec<String> = page
-            .rows
-            .iter()
-            .map(|r| format!("{}: {}", self.texts.plain(&r.label), r.value))
-            .chain(page.notice.iter().map(|c| self.texts.plain(&c.code)))
-            .collect();
-        let mut state = EmptyState::new(&self.texts.plain(&page.title)).id("module-form");
-        if !lines.is_empty() {
-            state = state.text(&lines.join("\n"));
+        let spoken = self.session.spoken(&self.texts, &self.locale);
+        let mut state = EmptyState::new(&spoken.title).id("module-form");
+        if !spoken.lines.is_empty() {
+            state = state.text(&spoken.lines.join("\n"));
         }
         let (id, forms, window, repaint) = (
             self.session.id().clone(),
@@ -72,11 +67,10 @@ impl Surface for FormSurface {
         // like the dialog of `create_ask`, the confirm runs `gate.fire` in the click itself (no longer block of the UI than that one)
         let confirm = move || confirm_in(&forms, &id, &window, &*repaint);
         let window = Arc::clone(&self.window);
-        let [yes, no] = page.buttons().map(|b| self.texts.plain(b.word()));
         Box::new(
             state
-                .named_action("confirm", &yes, None, confirm)
-                .named_action("cancel", &no, None, move || Self::quit(&window))
+                .named_action("confirm", &spoken.confirm, None, confirm)
+                .named_action("cancel", &spoken.cancel, None, move || Self::quit(&window))
                 .build(),
         )
     }
@@ -147,6 +141,7 @@ impl HostWindows {
             session: Arc::clone(session),
             forms: Arc::clone(&self.forms),
             texts: words(&self.core.locale),
+            locale: self.core.locale.clone(),
             window: Arc::clone(&window),
             repaint: Arc::clone(&self.core.repaint),
             _grip: grip,
@@ -154,7 +149,7 @@ impl HostWindows {
         let failed = |_: fs_components_app::AppError| {
             Coded::new("host-notice-window-failed").with("id", id.as_str())
         };
-        let head = texts.plain(&session.page().title);
+        let head = session.spoken(&texts, &self.core.locale).title;
         let screen = Screen::new(SCREEN, SCREEN, Arc::new(surface));
         let app = AppWidget::new(head, vec![screen]).map_err(failed)?;
         *window.lock().unwrap_or_else(PoisonError::into_inner) = Some(app.clone());

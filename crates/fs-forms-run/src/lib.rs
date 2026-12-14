@@ -182,7 +182,7 @@ pub use look_follow::LookFollow;
 pub use module_form::{
     FormMode, MODULE_FORM_DONE, MODULE_FORM_EDIT_UNSUPPORTED, MODULE_FORM_NO_COMMAND,
     MODULE_FORM_NOT_SERVED, MODULE_FORM_PROVIDER_UNSUPPORTED, ModuleFormPage, ModuleFormSession,
-    PageButton, PageRow,
+    PageButton, PageRow, SpokenPage,
 };
 pub use module_words::ModuleWords;
 pub use names::{

@@ -248,10 +248,7 @@ fn window(c: &Config, sources: &dyn Sources, frontend_places: &[PathBuf]) -> i32
         widget.select(page);
     }
     // a real window (no picture) follows the look settings while it runs; the guard ends the timer with the window
-    let _follow = (c.picture.is_none())
-        .then(|| sources.look_settings())
-        .flatten()
-        .map(|settings| crate::LookFollow::start(&widget, settings));
+    let _follow = crate::LookFollow::of_window(c.picture.is_none(), sources, &widget);
     let done = match (&c.picture, &plan) {
         (Some((path, size)), Some(plan)) => {
             if let Err((message, code)) =

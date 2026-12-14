@@ -19,6 +19,14 @@ pub struct LookFollow {
 }
 
 impl LookFollow {
+    /// The follower of a window the host runs, or none: a picture run (`real` false) or a host without look settings follows nothing.
+    #[must_use]
+    pub fn of_window(real: bool, sources: &dyn crate::Sources, app: &AppWidget) -> Option<Self> {
+        real.then(|| sources.look_settings())
+            .flatten()
+            .map(|settings| Self::start(app, settings))
+    }
+
     /// The window of `app` follows `settings` from now on (call it before the window opens).
     #[must_use]
     pub fn start(app: &AppWidget, settings: Arc<Settings>) -> Self {

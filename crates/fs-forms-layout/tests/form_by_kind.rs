@@ -53,11 +53,11 @@ fn base(rows: Vec<KindForm>) -> LayoutDoc {
         "menu:0.0",
         menu(MenuKind::Command, Some("person.drop"), vec![]),
     );
-    let top = item("menu:1", menu(MenuKind::Command, Some("person.top"), vec![]));
-    d.menu = vec![
-        item("menu:0", menu(MenuKind::Menu, None, vec![line])),
-        top,
-    ];
+    let top = item(
+        "menu:1",
+        menu(MenuKind::Command, Some("person.top"), vec![]),
+    );
+    d.menu = vec![item("menu:0", menu(MenuKind::Menu, None, vec![line])), top];
     d.form_by_kind = rows;
     d
 }

@@ -190,7 +190,10 @@ fn a_read_command_with_the_field_as_its_one_parameter_does_not_make_a_row_editab
     let (fake, id) = open(records);
     let rows = editable(&fake, &id);
     assert!(rows.contains(&("model".to_owned(), false)));
-    assert!(rows.contains(&("transport".to_owned(), true)), "the others stay");
+    assert!(
+        rows.contains(&("transport".to_owned(), true)),
+        "the others stay"
+    );
     let page = fake.module_form(&id).unwrap().page();
     assert!(
         page.rows
@@ -205,8 +208,7 @@ fn a_read_command_with_the_field_as_its_one_parameter_does_not_make_a_row_editab
 #[test]
 fn a_field_mapped_by_two_channels_is_one_row_of_the_first_channel() {
     let mut form = form();
-    form.map
-        .push(("model-again".into(), vec!["model".into()]));
+    form.map.push(("model-again".into(), vec!["model".into()]));
     let (_, records) = with(form, commands(), &ALL);
     let (fake, id) = open(records);
     let page = fake.module_form(&id).unwrap().page();

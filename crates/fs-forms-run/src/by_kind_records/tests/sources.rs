@@ -84,7 +84,11 @@ impl Records for Knows {
 fn marked_data(source: u32) -> FormData {
     let mut d = data();
     d.source = source;
-    let row = d.rows.iter_mut().find(|r| r.key == first()).expect("a card");
+    let row = d
+        .rows
+        .iter_mut()
+        .find(|r| r.key == first())
+        .expect("a card");
     *row = row.clone().with_values("mark", &[("mark", "core.ai")]);
     d
 }
@@ -114,7 +118,10 @@ fn opens(r: &Arc<dyn Records>, source: u32) -> bool {
 fn the_mark_is_read_from_the_source_of_the_gesture_only() {
     let r = over(vec![marked_data(2)], "tasks");
     assert!(opens(&r, 2), "the source that has the record");
-    assert!(!opens(&r, 1), "another source with the same key gives no form");
+    assert!(
+        !opens(&r, 1),
+        "another source with the same key gives no form"
+    );
 }
 
 #[test]

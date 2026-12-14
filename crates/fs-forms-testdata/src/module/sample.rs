@@ -189,7 +189,12 @@ impl ModuleRead for SampleModule {
     }
 
     async fn blob(&self, _cx: &Context, _record: &str, field: &str) -> Result<Blob, Refusal> {
-        Err(refuse_saying("unsupported", 501, SampleCode::BlobUnsupported, field))
+        Err(refuse_saying(
+            "unsupported",
+            501,
+            SampleCode::BlobUnsupported,
+            field,
+        ))
     }
 
     async fn changes(&self, cx: &Context, q: ChangesQuery) -> Result<ChangePage, Refusal> {

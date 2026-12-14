@@ -3,8 +3,8 @@
 
 mod module_support;
 
-use fs_interfaces::object::Keyed as _;
 use fs_interfaces::forms::{self, Form};
+use fs_interfaces::object::Keyed as _;
 use module_support::{BARS, LANE, TITLE, apply, calendar, call, module, page, refused, run, text};
 
 const WHEN: [(&str, &str); 2] = [

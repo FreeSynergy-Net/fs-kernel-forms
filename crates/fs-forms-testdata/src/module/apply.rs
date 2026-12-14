@@ -22,7 +22,12 @@ pub fn refuse(kind: &str, status: u16, code: SampleCode) -> Refusal {
 
 /// The same refusal with `more` after its code (the one place a detail is extended: a `Refusal` keeps it private).
 pub fn refuse_saying(kind: &str, status: u16, code: SampleCode, more: &str) -> Refusal {
-    Refusal::from_wire(kind, status, &format!("{}: {more}", message_key(code)), None)
+    Refusal::from_wire(
+        kind,
+        status,
+        &format!("{}: {more}", message_key(code)),
+        None,
+    )
 }
 
 fn bad(what: &str) -> Refusal {

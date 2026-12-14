@@ -3,10 +3,10 @@
 
 mod module_support;
 
-use fs_types::CheckedName as _;
-use fs_interfaces::object::Keyed as _;
 use fs_forms_testdata::SAMPLE_PROVIDER;
 use fs_interfaces::module::{ChangeKind, ModuleRead, ProviderKind, StepRef};
+use fs_interfaces::object::Keyed as _;
+use fs_types::CheckedName as _;
 use fs_types::Utc;
 use module_support::{
     BARS, LANE, MOVE, TITLE, apply, at, bars_with_writes, board, calendar, calendar_module, call,
@@ -167,24 +167,26 @@ fn the_provider_says_test_data() {
 fn every_command_channel_is_declared_and_a_change_carries_the_instant_of_its_stamp() {
     let m = module(&calendar(false, 0, Vec::new())).declare(&bars_with_writes());
     let form = bars_with_writes();
-    let channels: std::collections::BTreeSet<&str> = form
+    // A bare channel is declared as `<kind>.<channel>` (the kind in lower case: a command key has no upper case).
+    let channels: std::collections::BTreeSet<String> = form
         .channels
         .iter()
         .filter(|c| c.arts.first() == Some(&fs_interfaces::forms::Art::Command))
-        .map(|c| c.name.as_str())
+        .map(|c| format!("event.{}", c.name))
         .collect();
     assert_eq!(
         m.declared()
             .keys()
-            .collect::<std::collections::BTreeSet<_>>(),
+            .map(str::to_owned)
+            .collect::<std::collections::BTreeSet<String>>(),
         channels
     );
     let facts = |key: &str| {
         let f = m.declared().get(key).expect("declared");
         (f.kind.as_str(), f.activity.as_str(), f.human_only)
     };
-    assert_eq!(facts("create"), ("Event", "Create", false));
-    assert_eq!(facts("move"), ("Event", "Update", false));
+    assert_eq!(facts("event.create"), ("Event", "Create", false));
+    assert_eq!(facts("event.move"), ("Event", "Update", false));
     let key = page(&m, BARS).records[0].id.clone();
     let done = run(apply(&m, call("move", Some(&key), &MOVE))).expect("move");
     let change = done.change.unwrap();

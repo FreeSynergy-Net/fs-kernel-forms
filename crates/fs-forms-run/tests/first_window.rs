@@ -169,6 +169,7 @@ fn a_refusal_stays_in_the_form_until_cancel() {
 }
 
 #[test]
+#[cfg_attr(windows, ignore = "wgpu Validation Error on windows-2022 without a GPU adapter")]
 fn closing_the_launch_window_during_the_form_is_cancelled_and_makes_no_program() {
     // what `run` does after `launch` returned while the step is still First
     let s = set(None, None);
@@ -179,6 +180,7 @@ fn closing_the_launch_window_during_the_form_is_cancelled_and_makes_no_program()
 }
 
 #[test]
+#[cfg_attr(windows, ignore = "wgpu Validation Error on windows-2022 without a GPU adapter")]
 fn k1_the_program_is_made_after_the_confirm_once_and_sees_the_late_records() {
     let s = set(None, None);
     if !draw(&s, "form") {
@@ -207,6 +209,7 @@ fn k1_the_program_is_made_after_the_confirm_once_and_sees_the_late_records() {
 }
 
 #[test]
+#[cfg_attr(windows, ignore = "wgpu Validation Error on windows-2022 without a GPU adapter")]
 fn a_cancelled_form_also_makes_the_program_once() {
     let s = set(None, None);
     if !draw(&s, "form") {
@@ -224,6 +227,7 @@ fn a_cancelled_form_also_makes_the_program_once() {
 }
 
 #[test]
+#[cfg_attr(windows, ignore = "wgpu Validation Error on windows-2022 without a GPU adapter")]
 fn a_maker_that_fails_closes_the_window_and_gives_its_exit_code() {
     let s = set(None, Some(3));
     let closed = Arc::new(AtomicUsize::new(0));
@@ -247,6 +251,7 @@ fn a_maker_that_fails_closes_the_window_and_gives_its_exit_code() {
 }
 
 #[test]
+#[cfg_attr(windows, ignore = "wgpu Validation Error on windows-2022 without a GPU adapter")]
 fn the_quit_of_the_program_closes_the_host_window_and_the_styles_are_joined_once() {
     let s = set(None, None);
     let closed = Arc::new(AtomicUsize::new(0));

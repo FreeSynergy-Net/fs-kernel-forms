@@ -7,8 +7,9 @@
 use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::thread::JoinHandle;
-use std::time::{Duration, Instant};
+use std::time::Duration;
 
+use crate::clock::{Clock, SystemClock};
 use fs_components_app::{AppWidget, follow_look};
 use fs_settings::{Pace, Settings};
 
@@ -34,10 +35,11 @@ impl LookFollow {
         let stop = Arc::new(AtomicBool::new(false));
         let flag = Arc::clone(&stop);
         let beat = std::thread::spawn(move || {
-            let (mut pace, began) = (Pace::default(), Instant::now());
+            let (mut pace, clock) = (Pace::default(), SystemClock);
+            let began = clock.now();
             pace.window_opened();
             while !flag.load(Ordering::Relaxed) {
-                let now = u64::try_from(began.elapsed().as_millis()).unwrap_or(u64::MAX);
+                let now = u64::try_from((clock.now() - began).num_milliseconds()).unwrap_or(0);
                 pace.tick(now, &settings);
                 std::thread::sleep(Duration::from_millis(Pace::MIN_MS));
             }

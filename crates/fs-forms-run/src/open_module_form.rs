@@ -53,6 +53,8 @@ pub struct OpenModuleForm {
     pub provider: ProviderName,
     /// The form and the version the module declares (`me@1.0`).
     pub form: FormRef,
+    /// The record of the gesture the form is about (its key), when the form is for one record.
+    pub record: Option<String>,
     /// Told how the window ended.
     pub outcome: Arc<dyn FormOutcome>,
 }
@@ -64,8 +66,16 @@ impl OpenModuleForm {
         Self {
             provider,
             form,
+            record: None,
             outcome,
         }
+    }
+
+    /// The same request for the record `record` (its key): the module form opens on exactly that record.
+    #[must_use]
+    pub fn for_record(mut self, record: &str) -> Self {
+        self.record = Some(record.to_owned());
+        self
     }
 
     /// The stable id of the window this request opens ([`WindowId::of_module_form`]).
@@ -80,6 +90,7 @@ impl fmt::Debug for OpenModuleForm {
         f.debug_struct("OpenModuleForm")
             .field("provider", &self.provider)
             .field("form", &self.form)
+            .field("record", &self.record)
             .finish_non_exhaustive()
     }
 }

@@ -18,7 +18,7 @@ use crate::write::fixture::{FakeWriter, REMOVE, data, first, records, second};
 
 struct Nothing;
 impl ModuleFormOpener for Nothing {
-    fn open(&self, _: &ProviderName, _: &FormRef) -> Result<(), Coded> {
+    fn open(&self, _: &ProviderName, _: &FormRef, _: &str) -> Result<(), Coded> {
         Ok(())
     }
 }

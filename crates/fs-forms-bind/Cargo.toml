@@ -14,7 +14,7 @@ rust-version.workspace = true
 # The input types are narrow mirrors of the F1b `Resolved` and the F1 accepts/records values; they are replaced by the real
 # crates when `forms_f1_v1` and `layouts_v1` are set.
 [dependencies]
-fs-components-commands = { git = "https://github.com/FreeSynergy-Net/fs-kernel-components", rev = "c746450c41d28a66ede450851870d7dd8fe43e27", version = "0.7.3" }
+fs-components-commands = { git = "https://github.com/FreeSynergy-Net/fs-kernel-components", rev = "27a4017db68de4cc97874cc04e32861d6d4c2324", version = "0.7.3" }
 sha2 = "0.10"
 
 [features]

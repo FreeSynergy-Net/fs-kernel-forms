@@ -185,8 +185,9 @@ pub use lanes::{Placed, pick, placed};
 pub use link::{FixtureLink, LayoutLink, SocketLink};
 pub use look_follow::LookFollow;
 pub use module_form::{
-    FormMode, MODULE_FORM_DONE, MODULE_FORM_EDIT_UNSUPPORTED, MODULE_FORM_NO_COMMAND,
-    MODULE_FORM_NOT_SERVED, MODULE_FORM_PROVIDER_UNSUPPORTED, ModuleFormPage, ModuleFormSession,
+    FormMode, MODULE_FORM_DONE, MODULE_FORM_EDIT_UNSUPPORTED, MODULE_FORM_FIELD_AMBIGUOUS,
+    MODULE_FORM_NEEDS_RECORD, MODULE_FORM_NO_COMMAND, MODULE_FORM_NOT_SERVED,
+    MODULE_FORM_PROVIDER_UNSUPPORTED, MODULE_FORM_ROW_READ_ONLY, ModuleFormPage, ModuleFormSession,
     ModuleSaid, PageButton, PageRow,
 };
 pub use module_words::ModuleWords;

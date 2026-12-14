@@ -218,7 +218,10 @@ fn the_color_scheme_is_light_dark_or_system_and_a_wrong_word_is_a_message() {
     let Err(message) = parse(&words("--description x --color-scheme sepia")) else {
         panic!("a wrong scheme is accepted");
     };
-    assert!(message.contains("sepia") && message.contains("light"), "{message}");
+    assert!(
+        message.contains("sepia") && message.contains("light"),
+        "{message}"
+    );
     assert!(parse(&words("--description x --color-scheme")).is_err());
     assert!(fs_forms_run::HELP.contains("--color-scheme"));
 }

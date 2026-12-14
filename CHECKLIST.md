@@ -10,3 +10,6 @@ These are the open items for this repo, moved here from the program checklist.
 - [ ] The one-pane layout is blank without a notice when the source serves no grouped fields.
 - [ ] Forms offers the settings page as a template; fs-settings becomes a fill without copy.
 - [ ] State column filled from the value layer; lands with the next forms release and starter pin.
+- [ ] A locked "other frontend" line becomes a real switch: a host command that asks the starter to re-resolve with `--frontend ID`; today `other_views.rs` only shows "not finished yet".
+- [ ] A theme setting the host applies and shows (today the host only reads dark or light from `ThemeState`, and a program window hides `theme.*`); needs the components and settings side.
+- [ ] Picture test: change a setting (theme or frontend), the picture changes; proves the settings page has an effect.

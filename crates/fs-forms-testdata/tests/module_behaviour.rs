@@ -43,10 +43,14 @@ fn the_page_shows_times_with_the_offset_of_the_zone_and_whole_days_as_dates() {
     assert!(
         p.records
             .iter()
-            .all(|r| r.may == ["move", "create"].map(String::from)[..1]),
-        "move is offered on a record"
+            .all(|r| r.may == ["event.move"].map(String::from)),
+        "event.move (the declared key) is offered on a record"
     );
-    assert_eq!(p.may, ["create"], "create is offered on the set");
+    assert_eq!(
+        p.may,
+        ["event.create"],
+        "event.create (the declared key) is offered on the set"
+    );
 }
 
 #[test]

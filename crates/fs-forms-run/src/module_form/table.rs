@@ -82,6 +82,16 @@ impl ModuleForms {
         Ok(())
     }
 
+    /// The person confirmed the row `field` of a record form in `id`: one write; the window stays in the table whatever the answer.
+    ///
+    /// # Errors
+    /// `host-notice-window-unknown{id}` when it is not open; else the refusal of [`ModuleFormSession::confirm_row`].
+    pub(crate) fn confirm_row(&self, id: &WindowId, field: &str) -> Result<(), Coded> {
+        self.get(id)
+            .ok_or_else(|| Coded::new("host-notice-window-unknown").with("id", id.as_str()))?
+            .confirm_row(field)
+    }
+
     /// What is open, as data (the module is the program, the form the frontend).
     pub(crate) fn listed(&self) -> Vec<OpenedFrontend> {
         self.lock()

@@ -37,4 +37,12 @@ impl FakeWindows {
     pub fn press_confirm(&self, id: &WindowId) -> Result<(), Coded> {
         self.forms.confirm(id)
     }
+
+    /// The person confirms the row `field` of the record form in the window `id` (a test helper): the window stays open.
+    ///
+    /// # Errors
+    /// The refusal of the module or the door (shown on that row); `host-notice-window-unknown` when it is not open.
+    pub fn press_confirm_row(&self, id: &WindowId, field: &str) -> Result<(), Coded> {
+        self.forms.confirm_row(id, field)
+    }
 }

@@ -11,19 +11,17 @@ use fs_components_mf2::Mf2Texts;
 use fs_components_words::{Locale, TextId};
 use fs_types::ProviderName;
 
+use super::gate_of::gate_of;
 use super::mode::{FormMode, served};
 use super::page::ModuleFormPage;
+use super::record::RecordRead;
 use super::said::ModuleSaid;
-use super::{MODULE_FORM_DONE, MODULE_FORM_EDIT_UNSUPPORTED};
-use crate::after_write::AfterWrite;
+use super::{MODULE_FORM_DONE, MODULE_FORM_EDIT_UNSUPPORTED, MODULE_FORM_ROW_READ_ONLY};
 use crate::open_module_form::{FormOutcome, OpenModuleForm, Outcome};
 use crate::records::Records;
-use crate::view::{ActionView, Coded};
+use crate::view::Coded;
 use crate::window_owner::WindowId;
 use crate::write_gate::WriteGate;
-
-/// The place of the page in the gate (the one action of the page is bound here).
-const PLACE: &str = "module-form";
 
 /// One open module form window.
 pub struct ModuleFormSession {
@@ -35,6 +33,8 @@ pub struct ModuleFormSession {
     page: Mutex<ModuleFormPage>,
     /// Says the word ids of the page: the host's words, then the serving module's.
     said: ModuleSaid,
+    /// `Record` mode: the record as read last; every confirm of a row reads it again.
+    record: Mutex<Option<RecordRead>>,
     /// Taken at the end: the window ends once.
     observer: Mutex<Option<Arc<dyn FormOutcome>>>,
 }
@@ -66,28 +66,13 @@ impl ModuleFormSession {
                 .iter()
                 .fold(Coded::new(c.code.clone()), |n, (k, v)| n.with(k, v.clone()))
         })?;
-        let served = served(&*records, &form)?;
+        let served = served(&*records, &form, req.record.as_deref())?;
         let said = ModuleSaid::new(records.module_words());
-        let action = ActionView {
-            trigger: "activate".to_owned(),
-            source: served.source,
-            at: Some(PLACE.to_owned()),
-            command: served.command.clone(),
-            open: None,
-            confirm: false,
-            label: String::new(),
-            hint: String::new(),
-        };
-        let gate = WriteGate {
-            records,
-            actions: Arc::new(vec![action]),
-            form: served.form.clone(),
-            source: served.source,
-            block: "empty-state".to_owned(),
-            place: PLACE.to_owned(),
-            after: AfterWrite::default(),
-            say: Arc::new(|id: &str| id.to_owned()),
-        };
+        let gate = gate_of(records, &served.form, served.source, &served.command);
+        // the author of the form sees an ambiguity once, when the form is loaded
+        for notice in &served.notices {
+            crate::write::log::say(&format!("fs-forms-run: {}", notice.code));
+        }
         Ok(Arc::new(Self {
             id: req.window_id(),
             provider: req.provider.clone(),
@@ -95,6 +80,7 @@ impl ModuleFormSession {
             command: served.command.clone(),
             page: Mutex::new(ModuleFormPage::of(&served)),
             said,
+            record: Mutex::new(served.record),
             gate,
             observer: Mutex::new(Some(Arc::clone(&req.outcome))),
         }))
@@ -201,6 +187,11 @@ impl ModuleFormSession {
         if self.ended() {
             return Err(Coded::new(MODULE_FORM_DONE));
         }
+        // a record form confirms row by row ([`ModuleFormSession::confirm_row`]); the window's own Confirm sends nothing and ends it
+        if lock(&self.page).mode == FormMode::Record {
+            self.cancel();
+            return Ok(());
+        }
         let args: Vec<WriteArg> = lock(&self.page)
             .rows
             .iter()
@@ -222,6 +213,70 @@ impl ModuleFormSession {
         }
     }
 
+    /// The person confirmed the row `field` of a record form: ONE write of its command through the same gate as `confirm` (the page's record
+    /// revision is the expectation, `in_person` and the refusal are the gate's), then the record is read again. The window stays open;
+    /// a refusal shows on THAT row (and is returned).
+    ///
+    /// # Errors
+    /// `host-notice-module-form-done` when the window has ended; `host-notice-module-form-row-read-only{form, field}` for a row that
+    /// is not editable (nothing is sent); else the code the module or the door refused with.
+    pub fn confirm_row(&self, field: &str) -> Result<(), Coded> {
+        if self.ended() {
+            return Err(Coded::new(MODULE_FORM_DONE));
+        }
+        let read_only = || {
+            Coded::new(MODULE_FORM_ROW_READ_ONLY)
+                .with("form", self.form.clone())
+                .with("field", field.to_owned())
+        };
+        let (command, value) = lock(&self.page)
+            .rows
+            .iter()
+            .find(|r| r.name == field)
+            .and_then(|r| r.command.clone().map(|c| (c, r.value.clone())))
+            .ok_or_else(read_only)?;
+        let record = lock(&self.record).clone().ok_or_else(read_only)?;
+        let gate = gate_of(
+            Arc::clone(&self.gate.records),
+            &self.form,
+            record.source,
+            &command,
+        );
+        let done = gate.fire(
+            Gesture::new("activate").answered(),
+            Some(&record.id),
+            &[WriteArg::text(field, &value)],
+        );
+        let refusal = done.err().map(|why| coded(&why));
+        self.show_again(&record, field, refusal.as_ref(), &value);
+        refusal.map_or(Ok(()), Err)
+    }
+
+    /// The page after a confirm of the row `field`: the record read again; `refusal` is shown on that row, which keeps what was typed
+    /// unless the record changed under it (then the typed text belongs to the old record).
+    fn show_again(&self, was: &RecordRead, field: &str, refusal: Option<&Coded>, typed: &str) {
+        match was.again(&*self.gate.records) {
+            Ok(fresh) => {
+                let mut rows = fresh.rows();
+                if let Some(row) = rows.iter_mut().find(|r| r.name == field) {
+                    row.refusal = refusal.cloned();
+                    if refusal.is_some_and(|c| !crate::write::conflict::is_conflict(c))
+                        && row.editable
+                    {
+                        typed.clone_into(&mut row.value);
+                    }
+                }
+                let mut page = lock(&self.page);
+                page.rows = rows;
+                page.revision.clone_from(&fresh.revision);
+                page.notice = None;
+                drop(page);
+                *lock(&self.record) = Some(fresh);
+            }
+            Err(code) => lock(&self.page).notice = Some(code),
+        }
+    }
+
     /// The window was closed (by `close`, or by the person): without a confirm it is `Cancelled`; after one nothing is told again.
     pub fn cancel(&self) {
         self.tell(Outcome::Cancelled);
@@ -230,7 +285,7 @@ impl ModuleFormSession {
     /// The code of an owner that cannot draw this page yet, `None` when it can: the fields of `Edit` need input widgets.
     #[must_use]
     pub fn undrawable(&self) -> Option<Coded> {
-        (lock(&self.page).mode == FormMode::Edit)
+        (lock(&self.page).mode != FormMode::Confirm)
             .then(|| Coded::new(MODULE_FORM_EDIT_UNSUPPORTED).with("form", self.form.clone()))
     }
 

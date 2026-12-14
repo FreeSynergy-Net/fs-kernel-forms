@@ -7,6 +7,9 @@
 //!
 //! Pattern: Value Objects of the contract, read through the port `Records::command_decl`.
 
+use fs_interfaces::object::CommandKey;
+use fs_types::CheckedName as _;
+
 pub use fs_module::{Access, Choice, DeclaredCommand, Param, ParamKind};
 
 /// Pattern: Adapter - what the host asks a command of the contract (`fs_module::DeclaredCommand`) about its danger.
@@ -49,8 +52,12 @@ pub fn param(name: &str, required: bool) -> Param {
 }
 
 /// A command with its parameters and nothing else declared.
+///
+/// # Panics
+/// `key` is not a command key (`kind.word`, lower case): the key is parsed once here, at the edge.
 #[must_use]
 pub fn declared(key: &str, params: Vec<Param>) -> DeclaredCommand {
+    let key = CommandKey::parse(key).expect("a command key of the form kind.word");
     let mut c = DeclaredCommand::new(key, fs_module::CommandKind::default());
     c.params = params;
     c

@@ -36,7 +36,7 @@ fn a_open_and_save_sends_the_pinned_revision_as_expect_asks_none_and_the_store_m
     assert_eq!(calls.len(), 1);
     assert_eq!(
         calls[0].expect,
-        Some(RevisionToken::from_wire("7".to_owned()))
+        Some(RevisionToken::from_wire_text("7").expect("a token"))
     );
     assert!(
         calls[0].args.iter().all(|(n, _)| n != "rev"),

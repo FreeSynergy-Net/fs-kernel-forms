@@ -36,7 +36,7 @@ fn ask(m: &SampleModule, form: &str, scope: &str) -> Result<usize, u16> {
     scope.clone_into(&mut q.scope);
     run(m.page(&cx("p"), q))
         .map(|p| p.records.len())
-        .map_err(|r| r.status)
+        .map_err(|r| r.status().code())
 }
 
 #[test]

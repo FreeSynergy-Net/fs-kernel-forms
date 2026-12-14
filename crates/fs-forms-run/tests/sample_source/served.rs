@@ -2,6 +2,7 @@
 //!
 //! Pattern: Adapter (`SampleModule` -> `Writer` + `FormData`).
 
+use fs_types::CheckedName as _;
 use std::sync::mpsc::{Receiver, Sender, channel};
 use std::sync::{Mutex, PoisonError};
 
@@ -11,7 +12,7 @@ use fs_interfaces::module::{
     Actor, Caller, Claimed, Context, Invocation as Call, ModuleCore, ModuleRead, Page, PageQuery,
     Value,
 };
-use fs_interfaces::object::{Command, Stamped};
+use fs_interfaces::object::{Command, CommandKey, KindName, Stamped};
 use fs_interfaces::owner::fake::person;
 use fs_types::Utc;
 
@@ -65,14 +66,17 @@ pub(super) fn context() -> Context {
 
 /// The stamp the wrapper `Guarded` makes for a call of this connection: kind and activity from the declaration of the module (a key
 /// that is not declared is stamped anyway, so the module itself refuses it). The instant is fixed: the same run, the same data.
-fn stamped(module: &SampleModule, cx: Context, call: Call) -> Stamped {
-    let (kind, activity) = module
-        .declared()
-        .get(&call.command)
-        .map_or(("-", "Activity"), |c| (&c.kind, &c.activity));
-    let mut command = Command::new(kind, activity, &call.command);
+fn stamped(module: &SampleModule, cx: Context, call: Call) -> Result<Stamped, Coded> {
+    // The key is parsed once, at the edge: a call that is no command key never reaches the module.
+    let key = CommandKey::parse(&call.command)
+        .map_err(|_| Coded::new(format!("command-key-bad: {}", call.command)))?;
+    let (kind, activity) = module.declared().get(&call.command).map_or_else(
+        || (KindName::parse("undeclared").expect("a kind name"), "Activity"),
+        |c| (c.kind.clone(), c.activity.as_str()),
+    );
+    let mut command = Command::new(kind, activity, &key);
     command.what = call;
-    command.stamped_by_connection(cx, Utc::from_millis(1_800_000_000_000))
+    Ok(command.stamped_by_connection(cx, Utc::from_millis(1_800_000_000_000)))
 }
 
 /// The page of the module as the rows the host reads (the channels of the commands are bound by name: the module binds a command
@@ -150,10 +154,11 @@ pub(super) fn serve(source: &SourceSpec, scope: &str, rx: Receiver<Ask>) {
                 let _ = back.send(read());
             }
             Ask::Call(call, back) => {
-                let done = rt
-                    .block_on(module.apply(&stamped(&module, cx.clone(), call)))
-                    .map(|_| ())
-                    .map_err(|r| Coded::new(r.detail));
+                let done = stamped(&module, cx.clone(), call).and_then(|sent| {
+                    rt.block_on(module.apply(&sent))
+                        .map(|_| ())
+                        .map_err(|r| Coded::new(r.detail().to_owned()))
+                });
                 let _ = back.send(done);
             }
         }

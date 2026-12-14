@@ -6,6 +6,8 @@
 //! Pattern: none (tests). Mutants (by hand, red): the first action taken when several; the twin line kept; `open` filtered out; the
 //! check only when `answered`.
 
+use fs_types::CheckedName as _;
+use fs_interfaces::object::CommandKey;
 use crate::{FormAt, SourceId};
 use std::sync::{Arc, Mutex};
 
@@ -45,7 +47,7 @@ impl Records for Fake {
                 Vec::new()
             },
         );
-        decl.revert = self.revert.then(|| "x.restore".to_owned());
+        decl.revert = self.revert.then(|| CommandKey::parse("x.restore").expect("a command key"));
         Some(decl)
     }
     fn invoke_command(

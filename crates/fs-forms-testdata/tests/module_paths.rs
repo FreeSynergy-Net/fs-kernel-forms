@@ -5,6 +5,7 @@
 
 mod module_support;
 
+use fs_interfaces::object::Keyed as _;
 use fs_forms_testdata::SampleSet;
 use module_support::{
     BARS, LANE, TITLE, apply, bars_declared, bars_with_writes, calendar, call, fixed_events,
@@ -67,7 +68,7 @@ fn a_write_by_field_path_round_trips_and_a_channel_name_is_no_path() {
     assert_eq!(text(&page(&m, BARS), &key, "lane"), None);
     let args = [when[0], when[1], ("lane", "x")];
     let r = refused(run(apply(&m, call("move", Some(&key), &args))));
-    assert_eq!(r.kind, "bad-arguments", "the channel name is not a field");
+    assert_eq!(r.kind().key(), "bad-arguments", "the channel name is not a field");
     let made = [when[0], when[1], (TITLE, "Made")];
     let made = run(apply(&m, call("create", None, &made))).expect("create by field");
     assert_eq!(text(&page(&m, BARS), &made.record, TITLE), Some("Made"));
@@ -91,7 +92,7 @@ fn two_fields_of_one_channel_in_a_call_are_a_duplicate() {
     ];
     let both = [when[0], when[1], (TITLE, "A"), ("alt-title", "B")];
     let r = refused(run(apply(&m, call("create", None, &both))));
-    assert_eq!(r.kind, "bad-arguments", "one channel twice");
+    assert_eq!(r.kind().key(), "bad-arguments", "one channel twice");
     let one = [when[0], when[1], ("alt-title", "B")];
     let made = run(apply(&m, call("create", None, &one))).expect("any declared field");
     assert_eq!(text(&page(&m, BARS), &made.record, TITLE), Some("B"));

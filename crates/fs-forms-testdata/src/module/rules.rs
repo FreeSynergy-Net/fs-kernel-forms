@@ -2,7 +2,8 @@
 //!
 //! Pattern: Strategy (`RightsRules`) built from a Specification (`Forbid`, a wish of the spec); nothing is hidden.
 
-use fs_interfaces::module::{Ask, Context, HiddenReason, RightsRules, Verdict};
+use fs_interfaces::decision::{Decide, Ruling};
+use fs_interfaces::module::{Allowed, Ask, Context, Denied, HiddenReason, RightsRules};
 
 use crate::spec::Forbid;
 
@@ -20,18 +21,23 @@ impl SampleRules {
     }
 }
 
-impl RightsRules for SampleRules {
-    fn may(&self, ask: &Ask<'_>) -> Verdict {
+impl Decide<Ask<'_>> for SampleRules {
+    type Yes = Allowed;
+    type No = Denied;
+
+    fn decide(&self, ask: &Ask<'_>) -> Ruling<Allowed, Denied> {
         let denied = self.forbid.iter().any(|f| {
             f.command == ask.command && f.record.as_deref().is_none_or(|r| ask.record == Some(r))
         });
         if denied {
-            Verdict::deny("sample-forbidden")
+            Ruling::No(Denied::fixed("sample.forbidden"))
         } else {
-            Verdict::Allow
+            Ruling::Yes(Allowed::new())
         }
     }
+}
 
+impl RightsRules for SampleRules {
     fn hidden(&self, _who: &Context, _record: &str, _field: &str) -> Option<HiddenReason> {
         None
     }

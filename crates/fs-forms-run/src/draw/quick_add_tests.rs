@@ -4,6 +4,7 @@
 //!
 //! Pattern: none (tests).
 
+use fs_types::CheckedName as _;
 use std::sync::Arc;
 
 use fs_components_core::page_scope::PageScope;
@@ -30,7 +31,7 @@ fn window(writer: &Arc<FakeWriter>, lang: &str) -> Ctx {
         fs_module::read_commands(text, |_| CommandKind::Set).expect("planning commands");
     // the fake module names its fields itself: its `task.create` declares those names, as a real module does with its own
     let fields = ["title", "column"].map(|c| param(&field(&data(), c), false));
-    for command in declared.iter_mut().filter(|c| c.key == CREATE) {
+    for command in declared.iter_mut().filter(|c| c.key.as_str() == CREATE) {
         command.params.extend(fields.clone());
     }
     let records = FormRecords {

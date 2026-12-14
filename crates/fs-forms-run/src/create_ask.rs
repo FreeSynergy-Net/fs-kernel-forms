@@ -183,6 +183,15 @@ pub(crate) fn offers(ctx: &Ctx, form: &str, elem: &str) -> Vec<Offer> {
         };
         // everything below comes from the form the gate chose (the call goes there), not from the form the page draws
         let gate_form = gate.form.clone();
+        // the button and the title of the dialog say the word of the description, else the title the module declares (said through the
+        // words of the module), else the command: the one rule of the menu line (`WriteGate::word_of`)
+        let mut action = action.clone();
+        action.label = gate.word_of(
+            &action,
+            ctx.records
+                .command_decl(action.source, &action.command)
+                .as_ref(),
+        );
         let field = ctx
             .records
             .naming_field(FormAt::unsaid(&gate_form))
@@ -205,7 +214,7 @@ pub(crate) fn offers(ctx: &Ctx, form: &str, elem: &str) -> Vec<Offer> {
             question: Question {
                 overlays: ctx.overlays.clone(),
                 gate,
-                action: action.clone(),
+                action,
                 field: field.clone(),
                 origin,
                 scope: ctx.scope.clone(),
@@ -257,3 +266,5 @@ mod form_tests;
 mod tests;
 #[cfg(test)]
 mod wired_tests;
+#[cfg(test)]
+mod word_tests;

@@ -236,7 +236,8 @@ pub(crate) fn window_hosted(
     } else {
         view.title.clone()
     };
-    let (screens, scopes) = crate::screens::screens_of(texts, comp, &ctx, &labels, &title);
+    let (screens, scopes) =
+        crate::screens::screens_of(texts, comp, &ctx, &labels, (&title, &view.menu));
     let widget = AppWidget::new(title, screens)?;
     // the program's menu and the menu "Edit" (undo, redo); a click or a shortcut reaches the one handler of `history::Edit`
     let (mut menu_view, menu_locale, menu_records) =

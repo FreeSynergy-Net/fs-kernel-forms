@@ -26,6 +26,7 @@ mod doc_words;
 mod elems;
 mod expand_words;
 mod ids;
+mod insert;
 mod layout;
 mod limits;
 mod memory;
@@ -61,6 +62,7 @@ pub use doc::*;
 pub use ids::{
     ElemId, ElemKind, ElemRef, FrontendKey, LayoutId, OverlayId, PackageRef, Rev, Stamp, Who,
 };
+pub use insert::NewBody;
 pub use layout::{BindingView, El, FORMAT_KNOWN, FORMAT_MIN, Layout};
 pub use limits::{CeilingSet, LimitSource, LimitSources, Limits, Technical};
 pub use memory::MemoryLayoutStore;

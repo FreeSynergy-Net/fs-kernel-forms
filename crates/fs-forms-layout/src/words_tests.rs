@@ -87,6 +87,7 @@ fn every_op_names_itself() {
         new_elem: elem.clone(),
         anchor: elem,
         position: Position::After,
+        body: None,
     };
     assert_eq!(moved.name().word(), "move");
     assert_eq!(inserted.name().word(), "insert");

@@ -153,22 +153,23 @@ pub(crate) fn body(
 }
 
 fn menus(list: &[Tree], cx: &mut Ctx<'_>) -> Vec<Item<MenuDoc>> {
-    // children are read in the same call: the closure cannot recurse, so a helper does it
-    fn one(f: &mut Fields<'_>, cx: &mut Ctx<'_>) -> MenuDoc {
-        let kind = word::<MenuKind>(f, cx, "kind").unwrap_or(MenuKind::Menu);
-        let source = f.uint(cx, "source");
-        let command = f.str(cx, "command");
-        MenuDoc {
-            kind,
-            label_key: f.str(cx, "label"),
-            command: source.zip(command),
-            on: word(f, cx, "on"),
-            shortcut: f.str(cx, "key"),
-            view: f.str(cx, "view"),
-            children: items(f.list(cx, "entries"), "entries", cx, one),
-        }
+    items(list, "menu", cx, menu_entry)
+}
+
+/// The keys of one menu line (also the `with` table of an `insert` op); its children are read in the same call.
+pub(crate) fn menu_entry(f: &mut Fields<'_>, cx: &mut Ctx<'_>) -> MenuDoc {
+    let kind = word::<MenuKind>(f, cx, "kind").unwrap_or(MenuKind::Menu);
+    let source = f.uint(cx, "source");
+    let command = f.str(cx, "command");
+    MenuDoc {
+        kind,
+        label_key: f.str(cx, "label"),
+        command: source.zip(command),
+        on: word(f, cx, "on"),
+        shortcut: f.str(cx, "key"),
+        view: f.str(cx, "view"),
+        children: items(f.list(cx, "entries"), "entries", cx, menu_entry),
     }
-    items(list, "menu", cx, one)
 }
 
 pub(crate) fn binding(f: &mut Fields<'_>, cx: &mut Ctx<'_>) -> BindingDoc {
@@ -225,7 +226,8 @@ fn scheme_items(f: &mut Fields<'_>, cx: &mut Ctx<'_>) -> Vec<Item<String>> {
     out
 }
 
-fn action(f: &mut Fields<'_>, cx: &mut Ctx<'_>) -> ActionDoc {
+/// The keys of one action (also the `with` table of an `insert` op).
+pub(crate) fn action(f: &mut Fields<'_>, cx: &mut Ctx<'_>) -> ActionDoc {
     let trigger = word(f, cx, "trigger").unwrap_or(fs_forms_layout::Trigger::Button);
     let open = f.str(cx, "open");
     let (source, command, workflow) = (

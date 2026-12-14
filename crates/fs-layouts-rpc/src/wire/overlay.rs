@@ -59,6 +59,7 @@ pub(crate) fn write_op(mut e: w::op::Builder<'_>, o: &Op) {
             new_elem,
             anchor,
             position,
+            ..
         } => {
             e.set_target_kind(kind.as_str());
             e.set_new_elem(new_elem.as_str());
@@ -107,6 +108,7 @@ pub(crate) fn read_kind(e: &w::op::Reader<'_>) -> R<OpKind> {
                 new_elem: need_elem(e.get_new_elem())?,
                 anchor: need_elem(e.get_anchor_elem())?,
                 position: word(e.get_position())?,
+                body: None, // the wire has no fields of the new element yet
             }
         }
         Some(OpName::Move) => OpKind::Move {

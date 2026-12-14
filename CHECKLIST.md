@@ -2,6 +2,7 @@
 
 These are the open items for this repo, moved here from the program checklist.
 
+- [ ] Fill op `move` is still refused (`field-unknown`, `fs-forms-layout` `apply.rs`); `insert` works for a menu entry and an action since 0.9.0. Also open: `insert` through an overlay and over the wire (no body on the wire; layouts.capnp).
 - [ ] Open flow phase 1: window id with record, WhenOpen as data, decide and Opened, before the next stage and the scope style rule.
 - [ ] Host windows should only provide the window and the instance hand-over with the scope option.
 - [ ] Cut the in_parent and style-of-parent options and replace them with per-element theme fallback.

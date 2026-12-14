@@ -4,6 +4,7 @@
 //!
 //! Pattern: Fake (test double) – the same contract as the real owner, held in memory.
 
+mod module_form;
 mod parts;
 mod share;
 mod switch;
@@ -15,6 +16,7 @@ use fs_components_kanban::Answer;
 use fs_forms_layout::FrontendKey;
 
 pub use self::parts::CountingRecords;
+use self::parts::snapshot;
 use super::open::{at_place, exact};
 use super::{
     Decision, OpenFrontend, Opened, OpenedFrontend, Placement, WhenOpen, WindowId, WindowOwner,
@@ -22,9 +24,12 @@ use super::{
 };
 use crate::catalog::TestCatalog;
 use crate::compose::{Composition, compose};
+use crate::module_form::ModuleForms;
+use crate::open_module_form::{ModuleFormOpened, OpenModuleForm};
 pub use crate::record_hub::fake::FakeHold;
 use crate::record_hub::fake::{FakeModule, HoldCounts};
 use crate::record_hub::{Module, RecordGrip, RecordHub, RecordKey};
+use crate::records::{NoRecords, Records};
 use crate::view::{Coded, View};
 
 /// What one open frontend holds; dropping the entry drops all of it.
@@ -47,21 +52,6 @@ type Modules = HashMap<String, Weak<FakeModule>>;
 
 type Open = HashMap<WindowId, Entry>;
 
-fn snapshot(open: &Open) -> Vec<OpenedFrontend> {
-    let mut now: Vec<OpenedFrontend> = open
-        .iter()
-        .map(|(id, e)| OpenedFrontend {
-            id: id.clone(),
-            key: e.key.clone(),
-            mode: e.mode,
-            parent: e.parent.clone(),
-            scope: e.scope.clone(),
-        })
-        .collect();
-    now.sort_by(|a, b| a.id.cmp(&b.id));
-    now
-}
-
 /// Pattern: Fake (test double) – a [`WindowOwner`] that keeps counters instead of windows.
 ///
 /// Abweichung: besides the contract it has reading helpers for the tests (`composition_of`, `records_of`, `invoke`, `holds`).
@@ -74,6 +64,8 @@ pub struct FakeWindows {
     typed: Arc<Mutex<Typed>>,
     modules: Mutex<Modules>,
     open: Mutex<Open>,
+    forms: ModuleForms,
+    module_records: Arc<dyn Records>,
 }
 
 impl FakeWindows {
@@ -89,6 +81,8 @@ impl FakeWindows {
             typed: Arc::new(Mutex::new(HashMap::new())),
             modules: Mutex::new(HashMap::new()),
             open: Mutex::new(HashMap::new()),
+            forms: ModuleForms::default(),
+            module_records: Arc::new(NoRecords),
         }
     }
 
@@ -246,6 +240,9 @@ impl WindowOwner for FakeWindows {
     }
 
     fn close(&self, id: &WindowId) -> Result<(), Coded> {
+        if self.forms.close(id) {
+            return Ok(());
+        }
         let mut open = self.lock();
         if !open.contains_key(id) {
             return Err(Coded::new("host-notice-window-unknown").with("id", id.as_str()));
@@ -284,7 +281,14 @@ impl WindowOwner for FakeWindows {
     }
 
     fn open_now(&self) -> Vec<OpenedFrontend> {
-        snapshot(&self.lock())
+        let mut now = snapshot(&self.lock());
+        now.extend(self.forms.listed());
+        now.sort_by(|a, b| a.id.cmp(&b.id));
+        now
+    }
+
+    fn open_module_form(&self, req: OpenModuleForm) -> Result<ModuleFormOpened, Coded> {
+        self.open_form(&req)
     }
 
     fn use_frontend(&self, id: &WindowId, frontend: &str) -> Result<(), Coded> {

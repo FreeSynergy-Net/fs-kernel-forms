@@ -66,6 +66,7 @@ mod look_follow;
 mod made;
 mod menu_run;
 mod menus;
+mod module_form;
 mod module_words;
 mod names;
 mod open_module_form;
@@ -170,6 +171,10 @@ pub use host_word::HostFill;
 pub use lanes::{Placed, pick, placed};
 pub use link::{FixtureLink, LayoutLink, SocketLink};
 pub use look_follow::LookFollow;
+pub use module_form::{
+    FormMode, MODULE_FORM_DONE, MODULE_FORM_EDIT_UNSUPPORTED, MODULE_FORM_NO_COMMAND,
+    MODULE_FORM_NOT_SERVED, ModuleFormPage, ModuleFormSession, PageButton, PageRow,
+};
 pub use module_words::ModuleWords;
 pub use names::{
     Candidates, Names, NamesFault, NamesSample, NamesStage, NoNames, Questions, Referred, Sought,

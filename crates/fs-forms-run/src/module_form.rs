@@ -1,0 +1,25 @@
+//! The window of a form that a MODULE serves, without a program description (OM-2, the bodies of `WindowOwner::open_module_form`):
+//! what the form is (`mode`), the generic page made from it (`page`), the one session of a window with its write path and its observer
+//! (`session`), and the table of the open ones that both owners share (`table`). The owners add only what is theirs: the fake counts,
+//! the host shows a window.
+//!
+//! Pattern: Facade: this file holds the names; each part is one small file.
+
+mod mode;
+mod page;
+mod session;
+mod table;
+
+pub use mode::FormMode;
+pub use page::{ModuleFormPage, PageButton, PageRow};
+pub use session::ModuleFormSession;
+pub(crate) use table::ModuleForms;
+
+/// The code of a form the module does not serve (`host-notice-module-form-not-served{form, version}`).
+pub const MODULE_FORM_NOT_SERVED: &str = "host-notice-module-form-not-served";
+/// The code of a form without a command that creates (`host-notice-module-form-no-command{form}`).
+pub const MODULE_FORM_NO_COMMAND: &str = "host-notice-module-form-no-command";
+/// The code of a window that was answered already (`host-notice-module-form-done`): nothing is sent a second time.
+pub const MODULE_FORM_DONE: &str = "host-notice-module-form-done";
+/// The code of an owner that cannot draw the fields of a form yet (`host-notice-module-form-edit-unsupported{form}`).
+pub const MODULE_FORM_EDIT_UNSUPPORTED: &str = "host-notice-module-form-edit-unsupported";

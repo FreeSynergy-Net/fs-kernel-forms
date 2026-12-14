@@ -7,8 +7,10 @@ use std::sync::atomic::{AtomicUsize, Ordering};
 
 use fs_components_kanban::Answer;
 
+use super::Open;
 use crate::records::{Records, SideItem};
 use crate::view::Coded;
+use crate::window_owner::OpenedFrontend;
 
 /// Pattern: Fake (test double) – stand-in for the records of one module that counts the calls it takes.
 #[derive(Debug, Default)]
@@ -51,4 +53,19 @@ impl Records for CountingRecords {
         self.rereads.fetch_add(1, Ordering::SeqCst);
         Ok(())
     }
+}
+
+pub(super) fn snapshot(open: &Open) -> Vec<OpenedFrontend> {
+    let mut now: Vec<OpenedFrontend> = open
+        .iter()
+        .map(|(id, e)| OpenedFrontend {
+            id: id.clone(),
+            key: e.key.clone(),
+            mode: e.mode,
+            parent: e.parent.clone(),
+            scope: e.scope.clone(),
+        })
+        .collect();
+    now.sort_by(|a, b| a.id.cmp(&b.id));
+    now
 }

@@ -14,6 +14,7 @@ mod ask;
 mod build;
 mod embed;
 mod entry;
+mod module_form;
 mod ports;
 mod switch;
 
@@ -33,6 +34,8 @@ use super::{
     decide,
 };
 use crate::catalog::Catalog;
+use crate::module_form::ModuleForms;
+use crate::open_module_form::{ModuleFormOpened, OpenModuleForm};
 use crate::record_hub::{RecordGrip, RecordHub, RecordKey};
 use crate::repaint::Repaint;
 use crate::view::Coded;
@@ -43,6 +46,8 @@ pub struct HostWindows {
     surfaces: Arc<dyn Surfaces>,
     open: Arc<Mutex<Open>>,
     core: Arc<Core>,
+    forms: Arc<ModuleForms>,
+    form_cells: module_form::Cells,
 }
 
 impl HostWindows {
@@ -72,6 +77,8 @@ impl HostWindows {
             surfaces,
             open,
             core,
+            forms: Arc::default(),
+            form_cells: Arc::default(),
         }
     }
 
@@ -220,6 +227,9 @@ impl WindowOwner for HostWindows {
     }
 
     fn close(&self, id: &WindowId) -> Result<(), Coded> {
+        if self.close_form(id) {
+            return Ok(());
+        }
         let gone: Vec<Entry> = {
             let mut open = lock(&self.open);
             if !open.contains_key(id) {
@@ -255,6 +265,13 @@ impl WindowOwner for HostWindows {
     }
 
     fn open_now(&self) -> Vec<OpenedFrontend> {
-        snapshot(&lock(&self.open))
+        let mut now = snapshot(&lock(&self.open));
+        now.extend(self.forms.listed());
+        now.sort_by(|a, b| a.id.cmp(&b.id));
+        now
+    }
+
+    fn open_module_form(&self, req: OpenModuleForm) -> Result<ModuleFormOpened, Coded> {
+        self.open_form(&req)
     }
 }

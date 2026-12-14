@@ -17,4 +17,8 @@ These are the open items for this repo, moved here from the program checklist.
 - [ ] Free panels: a floating panel (moves above the page, own size) as a frame kind or a placement, not a separate mechanism.
 - [ ] Free panels: the person arranges panels at run time (drag to dock, split, float, tear out into an own window) and the arrangement is kept per person as data; today only the author's description arranges them.
 - [ ] Layout node kinds as objects (cut CUT-layout-node-kinds.md, packages LM-0..LM-7): the node `Frontend` is refused by store and wire today; one declaration per kind. Waits for the stock LM-0.
-- [ ] `--color-scheme`, `StyleInUse` and `LookFollow` (live re-style from `Sources::look_settings`) are on `unreviewed/look-scheme-fs-kernel-forms`; before landing: replace the DEV-ONLY `[patch]` by the new fs-components tag, then tag forms; not proven in a real window.
+- [x] 14.12. `--color-scheme`, `StyleInUse` and `LookFollow` (live re-style from `Sources::look_settings`): landed and tagged as forms v0.8.0 (pinned to fs-components v0.7.1, no DEV patch).
+- [ ] Look follow, proven in a real window: settings program -> service -> window, end to end, in the installed package; `look_pictures` runs nowhere (no adapter locally, none in CI) so the pixel proof stays unproven until one machine with an adapter runs it. Also on C1's repaint card in the starter.
+- [ ] `LookFollow` applies the theme off the UI thread and nothing asks for a redraw (K2): apply on the UI thread or request a redraw after applying; the call is forms/components, the end-to-end test is the starter's.
+- [ ] `LookFollow::start` takes an injected `Arc<dyn Clock>` (today `SystemClock` is built inside the thread).
+- [ ] The wall clock can step back (NTP): the negative difference of the look pace becomes 0 and the pace restarts; keep the maximum so time never runs backwards.

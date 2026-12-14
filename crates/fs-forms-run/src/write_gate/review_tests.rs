@@ -6,9 +6,9 @@
 //! Pattern: none (tests). Mutants (by hand, red): the first action taken when several; the twin line kept; `open` filtered out; the
 //! check only when `answered`.
 
-use fs_types::CheckedName as _;
-use fs_interfaces::object::CommandKey;
 use crate::{FormAt, SourceId};
+use fs_interfaces::object::CommandKey;
+use fs_types::CheckedName as _;
 use std::sync::{Arc, Mutex};
 
 use fs_components_core::form_write::{FormWrite, Gesture, WriteArg};
@@ -39,6 +39,8 @@ impl Records for Fake {
         self.allow
     }
     fn command_decl(&self, _: SourceId, command: &str) -> Option<DeclaredCommand> {
+        // a module declares keys (`kind.word`); a bare word (the command of an `open` action) is declared by nobody
+        CommandKey::parse(command).ok()?;
         let mut decl = declared(
             command,
             if self.params {
@@ -47,7 +49,9 @@ impl Records for Fake {
                 Vec::new()
             },
         );
-        decl.revert = self.revert.then(|| CommandKey::parse("x.restore").expect("a command key"));
+        decl.revert = self
+            .revert
+            .then(|| CommandKey::parse("x.restore").expect("a command key"));
         Some(decl)
     }
     fn invoke_command(

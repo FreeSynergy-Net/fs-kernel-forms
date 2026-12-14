@@ -58,6 +58,8 @@ fn no_normal_dependency_leads_to_a_program_the_core_or_the_server() {
                 || rest.starts_with("components")
                 || rest.starts_with("rpc")
                 || rest.starts_with("interfaces")
+                || rest == "kernel-interfaces" // the interface crates carry their renamed name on the 0.7.0 line (fs-interfaces is their pointer crate), no program
+                || rest == "kernel-module" // the same, the module contract (fs-module is its pointer crate)
                 || rest == "kernel-formats" // brought by fs-interfaces 0.5.5 (the format directory library, no program)
                 || rest == "kernel-registry" // brought by fs-interfaces 0.5.4 (the registry library, no program)
                 || rest == "kernel-rights" // brought by fs-rpc 0.6.5 (the rights library, no program)

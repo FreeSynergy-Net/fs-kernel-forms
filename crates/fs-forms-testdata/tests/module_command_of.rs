@@ -4,8 +4,8 @@
 
 mod module_support;
 
-use fs_interfaces::object::Keyed as _;
 use fs_interfaces::module::{ChangeKind, ModuleCore, StepRef};
+use fs_interfaces::object::Keyed as _;
 use module_support::{
     BARS, MOVE, TITLE, apply, at, calendar_module, call, cx, page, refused, run, take_back,
 };
@@ -29,7 +29,11 @@ fn a_change_its_undo_and_the_undo_of_that_name_the_command_that_made_it() {
         let mut change = done.change.expect("a change").activity;
         for depth in 0..3 {
             let named = run(m.command_of(&cx("p"), &change));
-            assert_eq!(named, Ok(Some(command.to_owned())), "{command} {depth}");
+            assert_eq!(
+                named,
+                Ok(Some(format!("event.{command}"))),
+                "{command} {depth}"
+            );
             let back = run(take_back(&m, &cx("p"), &change, StepRef::default(), at()));
             let back = back.expect("taken back").change.expect("a change");
             assert_eq!(back.kind, ChangeKind::Undo);
@@ -46,6 +50,9 @@ fn what_is_no_change_of_this_module_has_no_command_and_is_not_taken_back() {
     for id in [NEVER, "no change id", ""] {
         assert_eq!(run(m.command_of(&cx("p"), id)), Ok(None), "{id}");
         let no = refused(run(take_back(&m, &cx("p"), id, StepRef::default(), at())));
-        assert_eq!((no.kind().key(), no.status().code()), ("unknown-change", 404));
+        assert_eq!(
+            (no.kind().key(), no.status().code()),
+            ("unknown-change", 404)
+        );
     }
 }

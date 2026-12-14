@@ -27,7 +27,13 @@ impl Decide<Ask<'_>> for SampleRules {
 
     fn decide(&self, ask: &Ask<'_>) -> Ruling<Allowed, Denied> {
         let denied = self.forbid.iter().any(|f| {
-            f.command == ask.command && f.record.as_deref().is_none_or(|r| ask.record == Some(r))
+            // A spec names the bare word (`move`); the asked command is the declared key (`event.move`).
+            let named = f.command == ask.command
+                || ask
+                    .command
+                    .rsplit_once('.')
+                    .is_some_and(|(_, bare)| bare == f.command);
+            named && f.record.as_deref().is_none_or(|r| ask.record == Some(r))
         });
         if denied {
             Ruling::No(Denied::fixed("sample.forbidden"))

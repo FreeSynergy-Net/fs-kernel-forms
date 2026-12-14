@@ -3,15 +3,15 @@
 
 mod module_support;
 
-use fs_interfaces::object::CommandKey;
-use fs_types::CheckedName as _;
 use fs_forms_testdata::{Forbid, SampleSet};
 use fs_interfaces::forms::Art;
 use fs_interfaces::formsource_capnp::form_source;
+use fs_interfaces::object::CommandKey;
 use fs_module::conformance::run_conformance;
 use fs_module::{
     CommandKind, DeclaredCommand, DeclaredForm, FormSourceFixture, Param, Sample, Verify,
 };
+use fs_types::CheckedName as _;
 use module_support::{
     BARS, LANE, TITLE, bars_declared, bars_with_writes, calendar, connect, connect_core,
     fixed_events, module, run,
@@ -58,12 +58,12 @@ impl FormSourceFixture for Fx {
         let when = vec![param("start", true), param("end", true)];
         vec![
             command(
-                "move",
+                "event.move",
                 CommandKind::Record,
                 [when.clone(), vec![param(LANE, false)]].concat(),
             ),
             command(
-                "create",
+                "event.create",
                 CommandKind::Set,
                 [when, vec![param(TITLE, true), param(LANE, false)]].concat(),
             ),
@@ -71,7 +71,7 @@ impl FormSourceFixture for Fx {
     }
     fn samples(&self) -> Vec<Sample> {
         let arg = |k: &str, v: &str| (k.to_owned(), v.to_owned());
-        let mut made = Sample::new("create", "");
+        let mut made = Sample::new("event.create", "");
         made.args = vec![
             arg("start", "2026-05-30T09:00:00+02:00"),
             arg("end", "2026-05-30T09:30:00+02:00"),
@@ -79,7 +79,7 @@ impl FormSourceFixture for Fx {
         ];
         made.makes_record = true;
         made.verify = Verify::None;
-        let mut moved = Sample::new("move", &self.keys[0]);
+        let mut moved = Sample::new("event.move", &self.keys[0]);
         moved.args = vec![
             arg("start", "2026-05-28T09:00:00+02:00"),
             arg("end", "2026-05-28T10:30:00+02:00"),
@@ -95,7 +95,7 @@ impl FormSourceFixture for Fx {
         vec![moved, made]
     }
     fn forbidden(&self) -> Option<(String, String)> {
-        Some(("move".into(), self.forbid.clone()))
+        Some(("event.move".into(), self.forbid.clone()))
     }
     fn time_fields(&self) -> Vec<(String, String)> {
         ["start", "end"]
@@ -138,7 +138,11 @@ fn passes_the_rules(make: impl Fn(Vec<Forbid>) -> SampleSet) {
         fields,
     };
     let report = run(run_conformance(&fx));
-    eprintln!("checked {}, skipped: {:#?}", report.checked(), report.skipped());
+    eprintln!(
+        "checked {}, skipped: {:#?}",
+        report.checked(),
+        report.skipped()
+    );
     assert!(
         report.failures().is_empty(),
         "rules the sample module fails: {:#?}",

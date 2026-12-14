@@ -5,7 +5,7 @@
 
 use fs_interfaces::forms::{Art, Channel, Form};
 use fs_interfaces::module::{CommandFacts, Declaration};
-use fs_interfaces::object::{CommandKey, KindName};
+use fs_interfaces::object::{CommandKey, KindKey, KindName};
 use fs_types::CheckedName as _;
 
 use crate::project::{Table, data_channels};
@@ -23,10 +23,15 @@ pub enum Shape {
     Changes(Vec<(String, bool)>),
 }
 
-/// The command channel `name` of a form.
+/// The command channel `name` of a form. A bare channel (`create`) is declared as `kind.create` (see [`declaration`]): the word after
+/// the last `.` is tried when the whole name is no channel.
 #[must_use]
 pub fn command<'a>(form: &'a Form, name: &str) -> Option<&'a Channel> {
     form.channel(name)
+        .or_else(|| {
+            name.rsplit_once('.')
+                .and_then(|(_, bare)| form.channel(bare))
+        })
         .filter(|c| c.arts.first() == Some(&Art::Command))
 }
 
@@ -90,9 +95,17 @@ pub fn declaration(tables: &[Table]) -> Declaration {
             }
             // A channel name that is no command key yet (a bare word like `move`) is joined with the kind of its set: `bars.move`.
             // The wire word of the invocation stays the channel name (CARD: dotted channel names in the sample forms).
-            let kind_word = if table.kind.is_empty() { &table.key } else { &table.kind };
+            let kind_word = if table.kind.is_empty() {
+                &table.key
+            } else {
+                &table.kind
+            };
             let key = CommandKey::parse(&channel.name)
-                .or_else(|_| CommandKey::parse(&format!("{kind_word}.{}", channel.name)))
+                .or_else(|_| {
+                    // The key of the kind is its lower-case form (`Task` -> `task`): a command key has no upper case.
+                    KindKey::parse(&kind_word.to_ascii_lowercase())
+                        .and_then(|kind| CommandKey::of(&kind, &channel.name))
+                })
                 .expect("a command channel is a command key");
             if facts.iter().any(|f| f.key == key) {
                 continue;

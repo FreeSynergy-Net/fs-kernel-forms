@@ -18,6 +18,8 @@ pub fn method_text(m: Method) -> String {
         Method::Borda => "borda".into(),
         Method::Consent => "consent".into(),
         Method::SystemicConsensing => "systemicConsensing".into(),
+        // `Method` is `#[non_exhaustive]` in the registry crate: a method added later has no stored text yet and is refused on read.
+        _ => "unknown".into(),
     }
 }
 

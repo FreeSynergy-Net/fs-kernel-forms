@@ -73,6 +73,8 @@ impl From<fs_ballot::Error> for Error {
         match e {
             fs_ballot::Error::TokenUnknownOrSpent => Self::InvalidToken,
             fs_ballot::Error::Random(m) => Self::Random(m),
+            // The registry's ballot error is `#[non_exhaustive]`: a kind added later is carried as its text.
+            other => Self::Random(other.to_string()),
         }
     }
 }

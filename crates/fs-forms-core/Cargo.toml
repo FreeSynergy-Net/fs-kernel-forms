@@ -9,8 +9,8 @@ repository.workspace = true
 rust-version.workspace = true
 
 [dependencies]
-fs-tally = { git = "https://github.com/FreeSynergy-Net/fs-tally", tag = "v0.0.1", version = "0.0.1" }
-fs-ballot = { git = "https://github.com/FreeSynergy-Net/fs-ballot", tag = "v0.0.1", features = ["serde"], version = "0.0.1" }
+fs-tally = { version = "=0.1.0", registry = "freesynergy" }
+fs-ballot = { version = "0.1.0", registry = "freesynergy", features = ["serde"] }
 fs-objects = { version = "0.2", registry = "freesynergy" }
 fs-interfaces = { version = "0.7.0", registry = "freesynergy" }
 serde = { version = "1", features = ["derive"] }

@@ -29,10 +29,10 @@ fn read(o: &StoredObject) -> Option<Decision> {
     })
 }
 
-fn object(d: &Decision, ctx: &serde_json::Value) -> StoredObject {
+fn object(d: &Decision, ctx: &serde_json::Value) -> Result<StoredObject> {
     let content = json!({
         "@context": ctx, "type": DECISION_TYPE,
-        "fs:survey": d.survey, "fs:question": d.question, "fs:method": method_text(d.method),
+        "fs:survey": d.survey, "fs:question": d.question, "fs:method": method_text(d.method)?,
         "fs:outcome": d.outcome, "fs:note": d.note, "fs:tasks": d.tasks, "fs:stage": d.stage,
     });
     let mut o = StoredObject::new(d.envelope.clone(), AS2_TYPE, content)
@@ -40,7 +40,7 @@ fn object(d: &Decision, ctx: &serde_json::Value) -> StoredObject {
     for t in &d.tasks {
         o = o.with_index("task", t);
     }
-    o
+    Ok(o)
 }
 
 impl SurveyRepo {
@@ -82,7 +82,7 @@ impl SurveyRepo {
             stage,
         };
         self.objects
-            .put(object(&d, &context()), &self.actor)
+            .put(object(&d, &context())?, &self.actor)
             .await?;
         self.require_decision(d.id()).await
     }
@@ -148,7 +148,7 @@ impl SurveyRepo {
         let mut d = self.require_decision(id).await?;
         f(&mut d.tasks);
         self.objects
-            .put(object(&d, &context()), &self.actor)
+            .put(object(&d, &context())?, &self.actor)
             .await?;
         self.require_decision(id).await
     }

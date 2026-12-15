@@ -60,6 +60,12 @@ pub enum Error {
     /// The system's random source failed.
     #[error("random source: {0}")]
     Random(String),
+    /// The ballot box refused with a kind this version does not know (text of the refusal).
+    #[error("ballot: {0}")]
+    Ballot(String),
+    /// A decision method this version cannot store (a method added to the methods crate later).
+    #[error(transparent)]
+    UnknownMethod(#[from] crate::model::UnknownMethod),
     /// Decision methods refused the ballots.
     #[error(transparent)]
     Method(#[from] fs_tally::Error),
@@ -73,8 +79,8 @@ impl From<fs_ballot::Error> for Error {
         match e {
             fs_ballot::Error::TokenUnknownOrSpent => Self::InvalidToken,
             fs_ballot::Error::Random(m) => Self::Random(m),
-            // The registry's ballot error is `#[non_exhaustive]`: a kind added later is carried as its text.
-            other => Self::Random(other.to_string()),
+            // The registry's ballot error is `#[non_exhaustive]`: a kind added later is carried as its own text.
+            other => Self::Ballot(other.to_string()),
         }
     }
 }

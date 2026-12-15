@@ -8,7 +8,7 @@ use fs_types::Zone;
 const SOURCE: &str = "capture.sample";
 const FORM: &str = "tiles@^1.1.0";
 
-/// title, kind, time, nr, app_name, width, height.
+/// title, kind, time, nr, `app_name`, width, height.
 const CAPTURES: [(&str, &str, &str, &str, &str, &str, &str); 8] = [
     (
         "Invoice March, PDF viewer",

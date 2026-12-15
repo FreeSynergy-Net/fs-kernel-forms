@@ -2,6 +2,9 @@
 
 Version = tag; all crates of the workspace carry the same version.
 
+## Unreleased
+- Added (fs-forms-layout, store, exchange; branch `unreviewed/forms-triggers-grid-r1`; written with AI help, Claude Sonnet 5.5): three gesture triggers `cell-edited`, `row-add-requested`, `card-placed` (like `drop` / `quick-add`: they need `at`, the word is the command slot of the block at `at`, checked against the components contract; no block contract is invented here). A gesture no action binds stays the named refusal `gesture-unbound{trigger}` of the run host. Tests: layout check (pass, `at-missing`), exchange round trip, store word list.
+
 ## 0.9.0
 - fs-forms-testdata (fix, same release): `capture.sample` no longer maps the channels it has no data for (`size`, `summary`, `state`, `progress` of `tiles`; the generator's own mapping made the host say `form-basic-mismatch` and lock all four tiles); new test `fixed_form_check` runs the host form check (`fs_forms_bind::match_form`) over the declaration of `capture.sample` and `table.books`. Written with AI help (Claude Sonnet 5.5).
 - fs-forms-testdata (additive): the fixed source `capture.sample` (`CaptureSample`, in `standard_fixed()`): eight screenshots of kind `Capture`, read from `data/capture-sample.toml`, served by `tiles` with the map of the module `capture` (label title, preview file, kind, time, order nr, facts app_name/width/height); no picture file, no clock of its own; card: the module `capture` takes the data file over. Written with AI help (Claude Sonnet 5.5).

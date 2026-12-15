@@ -252,6 +252,7 @@ fn the_registry_names_the_adapters_of_the_contracts() {
         standard_fixed().names(),
         vec![
             "calendars.sample",
+            "capture.sample",
             "events.busy-day",
             "events.sample",
             "person-directory.sample",

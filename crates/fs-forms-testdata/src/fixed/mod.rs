@@ -6,6 +6,7 @@
 //! Pattern: Object Mother behind a Registry – see [`FixedSource`].
 
 mod calendars;
+mod capture_sample;
 mod events;
 mod events_record;
 mod names;
@@ -19,6 +20,7 @@ mod source;
 mod table_books;
 
 pub use calendars::CalendarsSample;
+pub use capture_sample::CaptureSample;
 pub use events::EventsSample;
 pub(crate) use names::resolve_names;
 pub use package::PackageRecords;

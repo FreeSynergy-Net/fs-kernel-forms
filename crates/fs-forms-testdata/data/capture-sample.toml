@@ -1,0 +1,75 @@
+# Sample data of the kind Capture (screenshots), served by the fixed source `capture.sample` (src/fixed/capture_sample.rs).
+# Card: the module `capture` takes this file over (it brings its own sample like `table`); then this copy is replaced by a check against it.
+# The pictures are not in the repo: `file` stays empty, a view shows its placeholder.
+
+[[records]]
+title = "Invoice March, PDF viewer"
+kind = "window"
+time = "2026-11-04T09:12:00+01:00"
+nr = 1
+app_name = "Document Viewer"
+width = 1280
+height = 800
+
+[[records]]
+title = "Team calendar, week 47"
+kind = "window"
+time = "2026-11-17T08:30:00+01:00"
+nr = 2
+app_name = "Calendar"
+width = 1440
+height = 900
+
+[[records]]
+title = "Error dialog on save"
+kind = "window"
+time = "2026-11-19T14:05:00+01:00"
+nr = 3
+app_name = "Text Editor"
+width = 640
+height = 360
+
+[[records]]
+title = "Whole screen, desktop"
+kind = "screen"
+time = "2026-11-21T18:40:00+01:00"
+nr = 4
+app_name = "Desktop"
+width = 2560
+height = 1440
+
+[[records]]
+title = "Settings, network tab"
+kind = "window"
+time = "2026-11-24T10:22:00+01:00"
+nr = 5
+app_name = "Settings"
+width = 1024
+height = 768
+
+[[records]]
+title = "Budget sheet, December"
+kind = "window"
+time = "2026-11-28T16:47:00+01:00"
+nr = 6
+app_name = "Spreadsheet"
+width = 1600
+height = 1000
+
+[[records]]
+title = "Photo gallery, holiday"
+kind = "region"
+time = "2026-12-02T11:15:00+01:00"
+nr = 7
+app_name = "Image Gallery"
+width = 900
+height = 600
+
+[[records]]
+title = "Terminal, build log"
+kind = "window"
+time = "2026-12-09T20:03:00+01:00"
+nr = 8
+app_name = "Terminal"
+width = 1100
+height = 700

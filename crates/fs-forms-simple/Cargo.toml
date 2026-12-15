@@ -23,8 +23,8 @@ fs-forms-client = { path = "../fs-forms-client", version = "0.9.0" }
 fs-components = { git = "https://github.com/FreeSynergy-Net/fs-kernel-components", rev = "27a4017db68de4cc97874cc04e32861d6d4c2324", version = "0.7.3" }
 fs-components-app = { git = "https://github.com/FreeSynergy-Net/fs-kernel-components", rev = "27a4017db68de4cc97874cc04e32861d6d4c2324", version = "0.7.3" }
 fs-components-widgets = { git = "https://github.com/FreeSynergy-Net/fs-kernel-components", rev = "27a4017db68de4cc97874cc04e32861d6d4c2324", version = "0.7.3" }
-fs-components-mf2 = { git = "https://github.com/FreeSynergy-Net/fs-kernel-components", rev = "27a4017db68de4cc97874cc04e32861d6d4c2324", version = "0.7.3" }
-fs-components-words = { git = "https://github.com/FreeSynergy-Net/fs-kernel-components", rev = "27a4017db68de4cc97874cc04e32861d6d4c2324", version = "0.7.3" }
+fs-components-mf2 = { version = "0.8.0", registry = "freesynergy" }
+fs-components-words = { version = "0.8.0", registry = "freesynergy" }
 
 
 # The manifest of the frontend goes where the starter looks (`<XDG_DATA_DIRS>/freesynergy/frontends/<program>/<id>.metainfo.xml`):

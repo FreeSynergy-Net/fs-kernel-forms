@@ -2043,15 +2043,15 @@ dependencies = [
  "fs-components-core",
  "fs-components-fields",
  "fs-components-form",
- "fs-components-mf2",
+ "fs-components-mf2 0.7.3",
  "fs-components-primitives",
  "fs-components-render",
  "fs-components-replay",
  "fs-components-when",
  "fs-components-widgets",
- "fs-components-words",
+ "fs-components-words 0.7.3",
  "fs-kernel-decision",
- "fs-settings",
+ "fs-settings 0.7.3",
  "fs-types",
  "tracing",
 ]
@@ -2067,12 +2067,12 @@ dependencies = [
  "chrono",
  "fs-components-core",
  "fs-components-fields",
- "fs-components-mf2",
+ "fs-components-mf2 0.7.3",
  "fs-components-primitives",
  "fs-components-styles",
  "fs-components-when",
  "fs-components-widgets",
- "fs-components-words",
+ "fs-components-words 0.7.3",
  "fs-kernel-registry",
  "fs-types",
 ]
@@ -2114,9 +2114,9 @@ dependencies = [
  "freedesktop_entry_parser",
  "fs-components-catalog",
  "fs-components-form",
- "fs-components-mf2",
+ "fs-components-mf2 0.7.3",
  "fs-components-styles",
- "fs-components-words",
+ "fs-components-words 0.7.3",
  "fs-kernel-registry",
  "image",
 ]
@@ -2135,11 +2135,11 @@ dependencies = [
  "blinc_layout",
  "chrono",
  "chrono-tz",
- "fs-components-mf2",
+ "fs-components-mf2 0.7.3",
  "fs-components-primitives",
  "fs-components-styles",
  "fs-components-widgets",
- "fs-components-words",
+ "fs-components-words 0.7.3",
  "fs-types",
 ]
 
@@ -2149,9 +2149,9 @@ version = "0.7.3"
 source = "git+https://github.com/FreeSynergy-Net/fs-kernel-components?rev=27a4017db68de4cc97874cc04e32861d6d4c2324#27a4017db68de4cc97874cc04e32861d6d4c2324"
 dependencies = [
  "fs-components-commands",
- "fs-components-mf2",
+ "fs-components-mf2 0.7.3",
  "fs-components-styles",
- "fs-components-words",
+ "fs-components-words 0.7.3",
  "fs-interfaces",
  "fs-kernel-decision",
  "fs-kernel-registry",
@@ -2170,11 +2170,11 @@ dependencies = [
  "fs-components-fields",
  "fs-components-form",
  "fs-components-lists",
- "fs-components-mf2",
+ "fs-components-mf2 0.7.3",
  "fs-components-primitives",
  "fs-components-styles",
  "fs-components-widgets",
- "fs-components-words",
+ "fs-components-words 0.7.3",
 ]
 
 [[package]]
@@ -2187,10 +2187,10 @@ dependencies = [
  "blinc_layout",
  "blinc_theme",
  "fs-components-core",
- "fs-components-mf2",
+ "fs-components-mf2 0.7.3",
  "fs-components-primitives",
  "fs-components-styles",
- "fs-components-words",
+ "fs-components-words 0.7.3",
 ]
 
 [[package]]
@@ -2203,9 +2203,9 @@ dependencies = [
  "blinc_layout",
  "blinc_theme",
  "fs-components-core",
- "fs-components-mf2",
+ "fs-components-mf2 0.7.3",
  "fs-components-styles",
- "fs-components-words",
+ "fs-components-words 0.7.3",
 ]
 
 [[package]]
@@ -2213,7 +2213,24 @@ name = "fs-components-mf2"
 version = "0.7.3"
 source = "git+https://github.com/FreeSynergy-Net/fs-kernel-components?rev=27a4017db68de4cc97874cc04e32861d6d4c2324#27a4017db68de4cc97874cc04e32861d6d4c2324"
 dependencies = [
- "fs-components-words",
+ "fs-components-words 0.7.3",
+ "fs-types",
+ "icu_calendar",
+ "icu_datetime",
+ "icu_locale",
+ "icu_provider",
+ "icu_provider_blob",
+ "mf2",
+ "mf2-catalog",
+]
+
+[[package]]
+name = "fs-components-mf2"
+version = "0.8.0"
+source = "registry+https://github.com/FreeSynergy-Net/fs-crates"
+checksum = "ba45cea35a8e0e58f0a93ff07a23d548d62ec9eb7a58baab58b376601d2e4915"
+dependencies = [
+ "fs-components-words 0.8.0",
  "fs-types",
  "icu_calendar",
  "icu_datetime",
@@ -2234,10 +2251,10 @@ dependencies = [
  "blinc_layout",
  "blinc_theme",
  "fs-components-core",
- "fs-components-mf2",
+ "fs-components-mf2 0.7.3",
  "fs-components-primitives",
  "fs-components-styles",
- "fs-components-words",
+ "fs-components-words 0.7.3",
 ]
 
 [[package]]
@@ -2266,7 +2283,7 @@ dependencies = [
  "blinc_theme",
  "fontdb",
  "fs-components-styles",
- "fs-settings",
+ "fs-settings 0.7.3",
  "image",
  "ttf-parser 0.24.1",
  "wgpu",
@@ -2291,7 +2308,7 @@ dependencies = [
  "blinc_css",
  "csscolorparser",
  "dirs",
- "fs-components-words",
+ "fs-components-words 0.7.3",
  "toml",
 ]
 
@@ -2306,11 +2323,11 @@ dependencies = [
  "fs-components-calendar-grid",
  "fs-components-core",
  "fs-components-fields",
- "fs-components-mf2",
+ "fs-components-mf2 0.7.3",
  "fs-components-primitives",
  "fs-components-styles",
  "fs-components-widgets",
- "fs-components-words",
+ "fs-components-words 0.7.3",
  "fs-kernel-registry",
 ]
 
@@ -2323,10 +2340,10 @@ dependencies = [
  "fs-components-core",
  "fs-components-fields",
  "fs-components-form",
- "fs-components-mf2",
+ "fs-components-mf2 0.7.3",
  "fs-components-primitives",
  "fs-components-widgets",
- "fs-components-words",
+ "fs-components-words 0.7.3",
  "fs-kernel-registry",
  "fs-types",
 ]
@@ -2346,11 +2363,11 @@ dependencies = [
  "fs-components-core",
  "fs-components-lists",
  "fs-components-measures",
- "fs-components-mf2",
+ "fs-components-mf2 0.7.3",
  "fs-components-overlays",
  "fs-components-primitives",
  "fs-components-styles",
- "fs-components-words",
+ "fs-components-words 0.7.3",
  "fs-kernel-registry",
  "fs-types",
  "image",
@@ -2361,6 +2378,17 @@ dependencies = [
 name = "fs-components-words"
 version = "0.7.3"
 source = "git+https://github.com/FreeSynergy-Net/fs-kernel-components?rev=27a4017db68de4cc97874cc04e32861d6d4c2324#27a4017db68de4cc97874cc04e32861d6d4c2324"
+dependencies = [
+ "fs-types",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
+name = "fs-components-words"
+version = "0.8.0"
+source = "registry+https://github.com/FreeSynergy-Net/fs-crates"
+checksum = "abc907b455243ccda1af94a09d4f4b7fa3875d3c3223868f95503a605f20dc21"
 dependencies = [
  "fs-types",
  "serde",
@@ -2381,12 +2409,12 @@ dependencies = [
  "fs-components-core",
  "fs-components-editor",
  "fs-components-fields",
- "fs-components-mf2",
+ "fs-components-mf2 0.7.3",
  "fs-components-primitives",
  "fs-components-render",
  "fs-components-styles",
  "fs-components-widgets",
- "fs-components-words",
+ "fs-components-words 0.7.3",
 ]
 
 [[package]]
@@ -2470,11 +2498,11 @@ dependencies = [
  "fs-components-core",
  "fs-components-fields",
  "fs-components-kanban",
- "fs-components-mf2",
+ "fs-components-mf2 0.8.0",
  "fs-components-render",
  "fs-components-styles",
  "fs-components-widgets",
- "fs-components-words",
+ "fs-components-words 0.8.0",
  "fs-components-workbenches",
  "fs-forms-bind",
  "fs-forms-client",
@@ -2487,7 +2515,7 @@ dependencies = [
  "fs-notification",
  "fs-objects",
  "fs-rpc",
- "fs-settings",
+ "fs-settings 0.8.0",
  "fs-types",
  "percent-encoding",
  "png 0.18.1",
@@ -2514,9 +2542,9 @@ version = "0.9.0"
 dependencies = [
  "fs-components",
  "fs-components-app",
- "fs-components-mf2",
+ "fs-components-mf2 0.8.0",
  "fs-components-widgets",
- "fs-components-words",
+ "fs-components-words 0.8.0",
  "fs-forms-client",
  "fs-forms-server",
  "png 0.18.1",
@@ -2737,8 +2765,8 @@ version = "0.7.3"
 source = "git+https://github.com/FreeSynergy-Net/fs-kernel-components?rev=27a4017db68de4cc97874cc04e32861d6d4c2324#27a4017db68de4cc97874cc04e32861d6d4c2324"
 dependencies = [
  "fs-components-commands",
- "fs-components-words",
- "fs-settings",
+ "fs-components-words 0.7.3",
+ "fs-settings 0.7.3",
  "fs-types",
 ]
 
@@ -2825,7 +2853,23 @@ name = "fs-settings"
 version = "0.7.3"
 source = "git+https://github.com/FreeSynergy-Net/fs-kernel-components?rev=27a4017db68de4cc97874cc04e32861d6d4c2324#27a4017db68de4cc97874cc04e32861d6d4c2324"
 dependencies = [
- "fs-components-words",
+ "fs-components-words 0.7.3",
+ "fs-interfaces",
+ "fs-kernel-decision",
+ "fs-kernel-registry",
+ "fs-types",
+ "serde",
+ "serde_json",
+ "toml",
+]
+
+[[package]]
+name = "fs-settings"
+version = "0.8.0"
+source = "registry+https://github.com/FreeSynergy-Net/fs-crates"
+checksum = "4d8978236fed741a8dd30fbdfe8a0514d007a16940c22a18867290f8d42f528a"
+dependencies = [
+ "fs-components-words 0.8.0",
  "fs-interfaces",
  "fs-kernel-decision",
  "fs-kernel-registry",
@@ -3372,7 +3416,7 @@ dependencies = [
  "js-sys",
  "log",
  "wasm-bindgen",
- "windows-core 0.62.2",
+ "windows-core 0.58.0",
 ]
 
 [[package]]

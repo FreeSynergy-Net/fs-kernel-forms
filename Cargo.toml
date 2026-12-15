@@ -23,21 +23,5 @@ edition = "2024"
 license = "MIT OR Apache-2.0"
 authors = ["FreeSynergy <support@freesynergy.net>"]
 repository = "https://github.com/FreeSynergy/fs-forms"
-# fs-rpc and fs-components need 1.89.
+# The floor of the whole release line (data/msrv.toml of fs-tool-release).
 rust-version = "1.95"
-
-# TRANSITION (ends when interfaces/rpc 0.7.0 are in the registry, then pin by version): the 0.7.0 line from the heads of next/0.7.0.
-[patch."https://github.com/FreeSynergy-Net/fs-crates"]
-# The renamed crates (R-2) the rpc head asks for by their new names; the old names above are pointer crates of the same repo.
-fs-kernel-interfaces = { git = "https://github.com/FreeSynergy-Net/fs-kernel-interfaces", rev = "25fb5d99984ad8445dc3899a5828a9ece6b12534" }
-fs-kernel-module = { git = "https://github.com/FreeSynergy-Net/fs-kernel-interfaces", rev = "25fb5d99984ad8445dc3899a5828a9ece6b12534" }
-fs-interfaces = { git = "https://github.com/FreeSynergy-Net/fs-kernel-interfaces", rev = "25fb5d99984ad8445dc3899a5828a9ece6b12534" }
-fs-module = { git = "https://github.com/FreeSynergy-Net/fs-kernel-interfaces", rev = "25fb5d99984ad8445dc3899a5828a9ece6b12534" }
-fs-events = { git = "https://github.com/FreeSynergy-Net/fs-kernel-interfaces", rev = "25fb5d99984ad8445dc3899a5828a9ece6b12534" }
-fs-person-directory = { git = "https://github.com/FreeSynergy-Net/fs-kernel-interfaces", rev = "25fb5d99984ad8445dc3899a5828a9ece6b12534" }
-fs-kernel-decision = { git = "https://github.com/FreeSynergy-Net/fs-kernel-interfaces", rev = "25fb5d99984ad8445dc3899a5828a9ece6b12534" }
-fs-kernel-registry = { git = "https://github.com/FreeSynergy-Net/fs-kernel-interfaces", rev = "25fb5d99984ad8445dc3899a5828a9ece6b12534" }
-fs-kernel-formats = { git = "https://github.com/FreeSynergy-Net/fs-kernel-interfaces", rev = "25fb5d99984ad8445dc3899a5828a9ece6b12534" }
-fs-rpc = { git = "https://github.com/FreeSynergy-Net/fs-kernel-rpc", rev = "fca9a916e60962e69163f421d348ed64ea2eca22" }
-fs-trusted-path = { git = "https://github.com/FreeSynergy-Net/fs-kernel-rpc", rev = "fca9a916e60962e69163f421d348ed64ea2eca22" }
-fs-kernel-rights = { git = "https://github.com/FreeSynergy-Net/fs-kernel-rpc", rev = "fca9a916e60962e69163f421d348ed64ea2eca22" }

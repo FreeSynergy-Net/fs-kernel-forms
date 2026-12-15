@@ -1,5 +1,5 @@
 //! The check of the gestures an `[[action]]` binds: with `at` the trigger is the NAME of a command slot of the block at that place
-//! (`drop`, `menu`, `quick-add`, `activate`), so the place must exist and hold a block, the block must have the slot, the slot must be a
+//! (`drop`, `menu`, `quick-add`, `activate`, `cell-edited`, `row-add-requested`, `card-placed`), so the place must exist and hold a block, the block must have the slot, the slot must be a
 //! command slot, and no more actions may be bound to it than its `repeat`. Without `at` only the triggers of the page remain (`button`,
 //! `key`, `submit`); a gesture has no place then and is refused. Offline: the catalog is enough, no provider is asked.
 //!

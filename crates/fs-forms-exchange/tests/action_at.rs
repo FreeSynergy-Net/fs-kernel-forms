@@ -9,6 +9,10 @@ use fs_forms_exchange::{Format, read_layout, write_layout};
 use fs_forms_layout::{LayoutCode, Limits, OpenCatalog, Trigger};
 
 fn file(at: &str) -> String {
+    file_with(at, "drop")
+}
+
+fn file_with(at: &str, trigger: &str) -> String {
     format!(
         r#"schema = 3
 kind = "frontend"
@@ -37,7 +41,7 @@ source = 1
 [[action]]
 elem = "action:1"
 {at}
-trigger = "drop"
+trigger = "{trigger}"
 source = 1
 command = "card.move"
 
@@ -90,4 +94,29 @@ fn an_action_without_a_place_writes_no_at() {
 #[test]
 fn an_at_that_is_no_element_id_is_an_error_of_the_file() {
     assert!(read(&file("at = \"not an id\"")).is_err());
+}
+
+#[test]
+fn the_grid_gestures_parse_and_keep_their_place_in_the_round_trip() {
+    for (word, want) in [
+        ("cell-edited", Trigger::CellEdited),
+        ("row-add-requested", Trigger::RowAddRequested),
+        ("card-placed", Trigger::CardPlaced),
+    ] {
+        let doc = read(&file_with("at = \"block:board/main\"", word)).expect("read");
+        assert_eq!(doc.actions[0].v.trigger, want);
+        let layout = doc.check(&OpenCatalog, &Limits::declared()).expect("check");
+        let mut first = Vec::new();
+        write_layout(&layout, Format::Toml, true, &mut first).expect("write");
+        let text = String::from_utf8(first.clone()).expect("utf8");
+        assert!(text.contains(&format!("trigger = \"{word}\"")), "{text}");
+        let again = read(&text).expect("read again");
+        assert_eq!(again.actions[0].v.trigger, want);
+        let layout2 = again
+            .check(&OpenCatalog, &Limits::declared())
+            .expect("check");
+        let mut second = Vec::new();
+        write_layout(&layout2, Format::Toml, true, &mut second).expect("write");
+        assert_eq!(first, second);
+    }
 }

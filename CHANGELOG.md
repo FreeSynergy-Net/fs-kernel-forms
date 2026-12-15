@@ -2,6 +2,9 @@
 
 Version = tag; all crates of the workspace carry the same version.
 
+## Unreleased
+- Added (fs-forms-layout, store, exchange; branch `unreviewed/forms-triggers-grid-r1`; written with AI help, Claude Sonnet 5.5): three gesture triggers `cell-edited`, `row-add-requested`, `card-placed` (like `drop` / `quick-add`: they need `at`, the word is the command slot of the block at `at`, checked against the components contract; no block contract is invented here). A gesture no action binds stays the named refusal `gesture-unbound{trigger}` of the run host. Tests: layout check (pass, `at-missing`), exchange round trip, store word list.
+
 ## 0.9.0
 - BREAK (fs-forms-core): `method_text` returns `Result<String, UnknownMethod>` (a future `Method` of the `#[non_exhaustive]` registry enum is refused at the write edge, never stored as a made-up text); `Error` gains `Ballot(String)` (a future `fs_ballot::Error` kind, no longer folded into `Random`) and `UnknownMethod`. `Error` is not `#[non_exhaustive]`: matches over it must add the arms.
 - Working version, only lightly tested, may change. This release carries: record mode (a module form opened with a record), the `[form-by-kind]` layout key, the fill `insert` op (a fill can add one menu entry or action beside an anchor of the manager template), and the move to the interfaces/rpc 0.7.0 line with fs-components 0.8.1 (breaking minor). Written with AI help (Claude Sonnet 5.5).

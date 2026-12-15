@@ -102,6 +102,15 @@ fn the_grid_gestures_parse_and_keep_their_place_in_the_round_trip() {
         ("cell-edited", Trigger::CellEdited),
         ("row-add-requested", Trigger::RowAddRequested),
         ("card-placed", Trigger::CardPlaced),
+        ("select", Trigger::SelectItem),
+        ("move", Trigger::MoveItem),
+        ("move-many", Trigger::MoveMany),
+        ("resize", Trigger::Resize),
+        ("order", Trigger::OrderItems),
+        ("connect", Trigger::Connect),
+        ("connector-edit", Trigger::ConnectorEdit),
+        ("note", Trigger::Note),
+        ("view", Trigger::ViewChanged),
     ] {
         let doc = read(&file_with("at = \"block:board/main\"", word)).expect("read");
         assert_eq!(doc.actions[0].v.trigger, want);

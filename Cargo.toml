@@ -22,6 +22,6 @@ version = "0.9.0"
 edition = "2024"
 license = "MIT OR Apache-2.0"
 authors = ["FreeSynergy <support@freesynergy.net>"]
-repository = "https://github.com/FreeSynergy/fs-forms"
+repository = "https://github.com/FreeSynergy-Net/fs-kernel-forms"
 # The floor of the whole release line (data/msrv.toml of fs-tool-release).
 rust-version = "1.95"

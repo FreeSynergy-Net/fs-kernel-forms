@@ -7,6 +7,7 @@ license.workspace = true
 authors.workspace = true
 repository.workspace = true
 rust-version.workspace = true
+publish = false
 
 [dependencies]
 fs-forms-layout = { path = "../fs-forms-layout", version = "0.9.0" }

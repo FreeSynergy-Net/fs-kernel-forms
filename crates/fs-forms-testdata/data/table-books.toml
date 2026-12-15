@@ -1,0 +1,87 @@
+# COPY of fs-module-table/catalog/sample.toml (the module's own sample data), read by the fixed source `table.books` (src/fixed/table_books.rs); keep it equal to the module's file (test `the_copy_equals_the_module_file_when_it_is_next_to_us` checks it when the module repo is there).
+# Sample data of the module (the kind "Books" and ten records), shipped as DATA for the first slice; import format TOML.
+# The weight is a `measure` of the dimension mass (`catalog/dimensions.toml`); a record may leave it out.
+
+[[kinds]]
+name = "Books"
+extends = []
+
+[[kinds.fields]]
+name = "title"
+basic = "text"
+required = true
+
+[[kinds.fields]]
+name = "pages"
+basic = "integer"
+required = false
+
+[[kinds.fields]]
+name = "weight"
+basic = "measure"
+dimension = "mass"
+required = false
+
+[[records]]
+kind = "Books"
+[records.values]
+title = "Pride and Prejudice"
+pages = "432"
+weight = "450 ucum:g"
+
+[[records]]
+kind = "Books"
+[records.values]
+title = "Moby-Dick"
+pages = "635"
+weight = "1.2 ucum:kg"
+
+[[records]]
+kind = "Books"
+[records.values]
+title = "Frankenstein"
+pages = "280"
+weight = "310 ucum:g"
+
+[[records]]
+kind = "Books"
+[records.values]
+title = "Alice's Adventures in Wonderland"
+pages = "200"
+
+[[records]]
+kind = "Books"
+[records.values]
+title = "The Picture of Dorian Gray"
+pages = "254"
+
+[[records]]
+kind = "Books"
+[records.values]
+title = "Dracula"
+pages = "418"
+
+[[records]]
+kind = "Books"
+[records.values]
+title = "The Time Machine"
+pages = "118"
+weight = "180 ucum:g"
+
+[[records]]
+kind = "Books"
+[records.values]
+title = "Treasure Island"
+pages = "292"
+
+[[records]]
+kind = "Books"
+[records.values]
+title = "Great Expectations"
+pages = "505"
+
+[[records]]
+kind = "Books"
+[records.values]
+title = "The Adventures of Sherlock Holmes"
+pages = "307"

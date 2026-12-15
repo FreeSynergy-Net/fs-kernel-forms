@@ -111,6 +111,12 @@ pub enum Trigger {
     Drop,
     /// Quick add.
     QuickAdd,
+    /// A cell of an editable grid was edited (gesture: the slot `cell-edited` of the block at `at`).
+    CellEdited,
+    /// A new row was requested in an editable grid (gesture: the slot `row-add-requested` of the block at `at`).
+    RowAddRequested,
+    /// A card was placed on a board (gesture: the slot `card-placed` of the block at `at`).
+    CardPlaced,
     /// A form (fields) sent: the values of the fields go to a command channel of the form (SW-3).
     Submit,
 }

@@ -41,6 +41,9 @@ pub const TRIGGER: &[&str] = &[
     "key",
     "drop",
     "quick-add",
+    "cell-edited",
+    "row-add-requested",
+    "card-placed",
     "submit",
 ];
 pub const TARGET: &[&str] = &["command", "workflow"];

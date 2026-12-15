@@ -15,7 +15,16 @@ impl CatalogRules for Cat {
         b == "board"
     }
     fn slot_known(&self, _: &str, slot: &str) -> bool {
-        ["title", "drop", "menu", "quick-add"].contains(&slot)
+        [
+            "title",
+            "drop",
+            "menu",
+            "quick-add",
+            "cell-edited",
+            "row-add-requested",
+            "card-placed",
+        ]
+        .contains(&slot)
     }
     fn slot_repeat(&self, _: &str, slot: &str) -> u32 {
         if slot == "menu" { 2 } else { 1 }
@@ -23,7 +32,9 @@ impl CatalogRules for Cat {
     fn command_args(&self, _: &str, slot: &str) -> Option<Vec<String>> {
         match slot {
             "drop" => Some(vec!["column".into()]),
-            "menu" | "quick-add" => Some(Vec::new()),
+            "menu" | "quick-add" | "cell-edited" | "row-add-requested" | "card-placed" => {
+                Some(Vec::new())
+            }
             _ => None,
         }
     }
@@ -187,4 +198,19 @@ fn more_actions_than_the_repeat_of_the_slot_are_refused() {
         causes(vec![d("action:1"), d("action:2")]),
         ["repeat-exceeded:drop"]
     );
+}
+
+#[test]
+fn the_grid_gestures_pass_with_a_place_and_need_one() {
+    for t in [
+        Trigger::CellEdited,
+        Trigger::RowAddRequested,
+        Trigger::CardPlaced,
+    ] {
+        assert_eq!(causes(vec![action(Some(MAIN), t)]), Vec::<String>::new());
+        assert_eq!(
+            causes(vec![action(None, t)]),
+            [format!("at-missing:{}", t.word())]
+        );
+    }
 }

@@ -44,6 +44,15 @@ pub const TRIGGER: &[&str] = &[
     "cell-edited",
     "row-add-requested",
     "card-placed",
+    "select",
+    "move",
+    "move-many",
+    "resize",
+    "order",
+    "connect",
+    "connector-edit",
+    "note",
+    "view",
     "submit",
 ];
 pub const TARGET: &[&str] = &["command", "workflow"];

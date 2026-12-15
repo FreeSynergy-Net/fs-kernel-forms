@@ -6,7 +6,7 @@
 //! placeholder; the data have no time of their own, so there is no fixed "now".
 
 use fs_forms_bind::{Basic, ModuleForm};
-use fs_interfaces::forms::Form;
+use fs_interfaces::forms::{Art, Form};
 use fs_objects::StoredObject;
 use fs_types::Zone;
 use serde::Deserialize;
@@ -98,9 +98,16 @@ fn objects(form: &Form, window: Span) -> Result<Vec<StoredObject>, Failure> {
 /// command channels as the generator maps them.
 fn declared(form: &Form, ctx: &ContentCtx) -> ModuleForm {
     let mut declared = module_form(form, &*content::for_type(TYPE), ctx, TYPE);
-    declared
-        .map
-        .retain(|(c, _)| !MAP.iter().any(|(m, _)| m == c));
+    // The generator maps EVERY channel of the form to a field of its own (`size`, `summary`, `state`, `progress` of `tiles`); this data has no
+    // such fields, and a mapped channel whose field the module does not list is `form-basic-mismatch`. An optional channel the data do
+    // not fill is left unmapped (honest: nothing is made up); only the records and command channels stay.
+    declared.map.retain(|(c, _)| {
+        form.channel(c).is_some_and(|ch| {
+            ch.arts
+                .iter()
+                .any(|a| matches!(a, Art::Records | Art::Command))
+        })
+    });
     for (channel, fields) in MAP.iter().rev() {
         if form.channel(channel).is_some() {
             let fields = fields.iter().map(|f| (*f).to_owned()).collect();

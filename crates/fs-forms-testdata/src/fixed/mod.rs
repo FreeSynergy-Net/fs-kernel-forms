@@ -16,6 +16,7 @@ mod person_directory;
 mod place;
 mod registry;
 mod source;
+mod table_books;
 
 pub use calendars::CalendarsSample;
 pub use events::EventsSample;
@@ -26,3 +27,4 @@ pub use person_directory::PersonDirectorySample;
 pub(crate) use place::place;
 pub use registry::{FixedRegistry, standard_fixed};
 pub use source::{FixedSlice, FixedSource, Names};
+pub use table_books::TableBooksSample;

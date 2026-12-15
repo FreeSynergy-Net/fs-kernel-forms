@@ -254,7 +254,8 @@ fn the_registry_names_the_adapters_of_the_contracts() {
             "calendars.sample",
             "events.busy-day",
             "events.sample",
-            "person-directory.sample"
+            "person-directory.sample",
+            "table.books"
         ]
     );
 }

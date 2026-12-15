@@ -10,12 +10,12 @@ mod unmarked;
 
 use drawn_common::{Drawn, differing};
 
-const SEARCH: (f32, f32) = (185.0, 188.0);
-const LIST: (u32, u32, u32, u32) = (30, 260, 310, 440);
+const SEARCH: (f32, f32) = (185.0, 148.0);
+const LIST: (u32, u32, u32, u32) = (30, 220, 310, 440);
 const BAR_BELOW: (u32, u32, u32, u32) = (200, 44, 300, 200);
 const WHOLE: (u32, u32, u32, u32) = (0, 0, 1000, 760);
 const FIELD: (u32, u32, u32, u32) = (160, 372, 300, 24);
-const DETAIL: (u32, u32, u32, u32) = (360, 100, 600, 580);
+const DETAIL: (u32, u32, u32, u32) = (360, 100, 600, 340);
 
 #[test]
 #[cfg_attr(
@@ -43,10 +43,10 @@ fn contacts_stay_alive_over_resize_menu_and_dark() {
     let again = w.shot("contacts-4-typed-again");
     assert!(differing(&resized, &again, LIST) > 500, "typing still acts");
 
-    w.click_at(273.0, 22.0);
+    w.click_at(264.0, 22.0);
     let menu = w.shot("contacts-5-menu");
     assert!(differing(&again, &menu, BAR_BELOW) > 500, "the menu opens");
-    w.ui.key(27);
+    w.click_at(660.0, 650.0);
     w.ui.advance(600);
     w.ui.settle();
     let closed = w.shot("contacts-6-menu-closed");
@@ -63,7 +63,12 @@ fn contacts_stay_alive_over_resize_menu_and_dark() {
         differing(&dark, &dark_typed, LIST) > 500,
         "the re-mounted page reacts to typing"
     );
-    w.ui.move_to(660.0, 500.0);
+    // components 0.8.1 packs the detail tighter: it only scrolls once the window is low enough to overflow it.
+    w.ui.resize(1000, 460);
+    w.ui.advance(600);
+    w.ui.settle();
+    let dark_typed = w.shot("contacts-8b-dark-low");
+    w.ui.move_to(660.0, 300.0);
     w.ui.scroll(0.0, -300.0);
     w.ui.advance(600);
     w.ui.settle();
@@ -84,7 +89,7 @@ fn the_event_dialog_opens_types_over_a_resize_and_closes() {
         return;
     };
     let page = w.shot("calendar-1-open");
-    w.click_at(321.0, 22.0);
+    w.click_at(288.0, 22.0);
     let menu = w.shot("calendar-2-menu");
     assert!(differing(&page, &menu, BAR_BELOW) > 500, "the menu opens");
     w.click_at(317.0, 59.0);
@@ -118,7 +123,7 @@ fn the_event_dialog_opens_types_over_a_resize_and_closes() {
         differing(&page, &closed, WHOLE) < 500,
         "the dialog closes and the page is back"
     );
-    w.click_at(321.0, 22.0);
+    w.click_at(288.0, 22.0);
     let menu = w.shot("calendar-8-menu-again");
     assert!(
         differing(&closed, &menu, BAR_BELOW) > 500,

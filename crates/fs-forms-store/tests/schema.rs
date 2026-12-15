@@ -70,6 +70,15 @@ fn model_words_are_in_the_closed_lists() {
         Trigger::CellEdited,
         Trigger::RowAddRequested,
         Trigger::CardPlaced,
+        Trigger::SelectItem,
+        Trigger::MoveItem,
+        Trigger::MoveMany,
+        Trigger::Resize,
+        Trigger::OrderItems,
+        Trigger::Connect,
+        Trigger::ConnectorEdit,
+        Trigger::Note,
+        Trigger::ViewChanged,
         Trigger::Submit,
     ] {
         in_list(w::TRIGGER, t.word());

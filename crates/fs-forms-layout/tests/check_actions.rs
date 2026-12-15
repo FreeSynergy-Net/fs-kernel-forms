@@ -23,6 +23,15 @@ impl CatalogRules for Cat {
             "cell-edited",
             "row-add-requested",
             "card-placed",
+            "select",
+            "move",
+            "move-many",
+            "resize",
+            "order",
+            "connect",
+            "connector-edit",
+            "note",
+            "view",
         ]
         .contains(&slot)
     }
@@ -32,9 +41,9 @@ impl CatalogRules for Cat {
     fn command_args(&self, _: &str, slot: &str) -> Option<Vec<String>> {
         match slot {
             "drop" => Some(vec!["column".into()]),
-            "menu" | "quick-add" | "cell-edited" | "row-add-requested" | "card-placed" => {
-                Some(Vec::new())
-            }
+            "menu" | "quick-add" | "cell-edited" | "row-add-requested" | "card-placed"
+            | "select" | "move" | "move-many" | "resize" | "order" | "connect"
+            | "connector-edit" | "note" | "view" => Some(Vec::new()),
             _ => None,
         }
     }
@@ -206,6 +215,15 @@ fn the_grid_gestures_pass_with_a_place_and_need_one() {
         Trigger::CellEdited,
         Trigger::RowAddRequested,
         Trigger::CardPlaced,
+        Trigger::SelectItem,
+        Trigger::MoveItem,
+        Trigger::MoveMany,
+        Trigger::Resize,
+        Trigger::OrderItems,
+        Trigger::Connect,
+        Trigger::ConnectorEdit,
+        Trigger::Note,
+        Trigger::ViewChanged,
     ] {
         assert_eq!(causes(vec![action(Some(MAIN), t)]), Vec::<String>::new());
         assert_eq!(

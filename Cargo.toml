@@ -24,7 +24,7 @@ license = "MIT OR Apache-2.0"
 authors = ["FreeSynergy <support@freesynergy.net>"]
 repository = "https://github.com/FreeSynergy/fs-forms"
 # fs-rpc and fs-components need 1.89.
-rust-version = "1.89"
+rust-version = "1.95"
 
 # TRANSITION (ends when interfaces/rpc 0.7.0 are in the registry, then pin by version): the 0.7.0 line from the heads of next/0.7.0.
 [patch."https://github.com/FreeSynergy-Net/fs-crates"]

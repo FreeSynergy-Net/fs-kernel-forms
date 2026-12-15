@@ -117,6 +117,24 @@ pub enum Trigger {
     RowAddRequested,
     /// A card was placed on a board (gesture: the slot `card-placed` of the block at `at`).
     CardPlaced,
+    /// An item of a canvas was selected (gesture: the slot `select` of the block at `at`).
+    SelectItem,
+    /// One item of a canvas was moved (gesture: the slot `move` of the block at `at`).
+    MoveItem,
+    /// Several items of a canvas were moved together (gesture: the slot `move-many` of the block at `at`).
+    MoveMany,
+    /// An item of a canvas was resized (gesture: the slot `resize` of the block at `at`).
+    Resize,
+    /// The stacking order of canvas items was changed (gesture: the slot `order` of the block at `at`).
+    OrderItems,
+    /// Two canvas items were connected (gesture: the slot `connect` of the block at `at`).
+    Connect,
+    /// A connector of a canvas was edited (gesture: the slot `connector-edit` of the block at `at`).
+    ConnectorEdit,
+    /// A note on a canvas was added or changed (gesture: the slot `note` of the block at `at`).
+    Note,
+    /// The view (zoom, pan) of a canvas changed (gesture: the slot `view` of the block at `at`).
+    ViewChanged,
     /// A form (fields) sent: the values of the fields go to a command channel of the form (SW-3).
     Submit,
 }

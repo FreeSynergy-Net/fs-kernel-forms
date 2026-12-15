@@ -3,6 +3,7 @@
 Version = tag; all crates of the workspace carry the same version.
 
 ## Unreleased
+- Added (branch `unreviewed/forms-triggers-canvas-r1`, on `unreviewed/forms-triggers-grid-r1`; written with AI help, Claude Sonnet 5.5): nine canvas gesture triggers `select`, `move`, `move-many`, `resize`, `order`, `connect`, `connector-edit`, `note`, `view` (same wiring as the grid words: need `at`, the word is the command slot of the block). Card: temporary: these gesture words move to the components contract list (contract/triggers.toml, C4) and words.rs keeps only form-only words; ends at the next forms release.
 - Added (fs-forms-layout, store, exchange; branch `unreviewed/forms-triggers-grid-r1`; written with AI help, Claude Sonnet 5.5): three gesture triggers `cell-edited`, `row-add-requested`, `card-placed` (like `drop` / `quick-add`: they need `at`, the word is the command slot of the block at `at`, checked against the components contract; no block contract is invented here). A gesture no action binds stays the named refusal `gesture-unbound{trigger}` of the run host. Tests: layout check (pass, `at-missing`), exchange round trip, store word list.
 
 ## 0.9.0

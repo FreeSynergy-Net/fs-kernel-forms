@@ -28,7 +28,7 @@ macro_rules! words {
 words!(OpName { Set => "set", Remove => "remove", Insert => "insert", Move => "move" });
 words!(OnWhat { Always => "always", Selected => "selected" });
 words!(Navigation { Single => "single", ListDetail => "list-detail" });
-words!(Trigger { Button => "button", Activate => "activate", Menu => "menu", Key => "key", Drop => "drop", QuickAdd => "quick-add", CellEdited => "cell-edited", RowAddRequested => "row-add-requested", CardPlaced => "card-placed", SelectItem => "select", MoveItem => "move", MoveMany => "move-many", Resize => "resize", OrderItems => "order", Connect => "connect", ConnectorEdit => "connector-edit", Note => "note", Create => "create", ViewChanged => "view", Submit => "submit" });
+words!(Trigger { Button => "button", Activate => "activate", Menu => "menu", Key => "key", Drop => "drop", QuickAdd => "quick-add", CellEdited => "cell-edited", RowAddRequested => "row-add-requested", CardPlaced => "card-placed", SelectItem => "select", MoveItem => "move", MoveMany => "move-many", Resize => "resize", OrderItems => "order", Connect => "connect", ConnectorEdit => "connector-edit", Note => "note", Create => "create", ViewChanged => "view", Submit => "submit", Open => "open" });
 words!(Confirm { None => "none", Confirm => "confirm", Choice => "choice" });
 words!(OrderBy { Field => "field", Order => "order" });
 words!(Placement { Panel => "panel", Window => "window" });

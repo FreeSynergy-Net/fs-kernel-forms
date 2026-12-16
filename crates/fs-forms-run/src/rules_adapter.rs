@@ -7,10 +7,14 @@
 //! `frame` = the block holds places; `value` = it draws a field (`renders`); `command` = it has a command slot and no records slot;
 //! `form` = it draws forms or has a records slot; `any` = no limit (an empty list).
 
-use fs_components_catalog::{BlockCatalog, BlockSpec, Max, SlotKind, Takes};
+use fs_components_catalog::{BlockCatalog, BlockSpec, Max, Slot, SlotKind, Takes};
+use fs_components_core::form_write::trigger::{ACTIVATE, OPEN};
 use fs_forms_layout::{CatalogRules, PlaceRule};
 
 use crate::block_input::{COLUMNS, ROWS};
+
+/// The blocks whose rows report `open` (fs-kernel-components 0.10.0). A stand-in: it goes once the contract declares the slot.
+const REPORT_OPEN: [&str; 4] = ["grid", "table", "tree", "tile-grid"];
 
 /// The rules of one catalog.
 #[derive(Clone, Copy, Debug)]
@@ -28,6 +32,16 @@ fn is_of_class(b: &BlockSpec, class: Takes) -> bool {
 }
 
 impl ContractRules<'_> {
+    /// The slot `slot` of `block`. The rows of [`REPORT_OPEN`] also report `open` (double click, Ctrl+Enter), with the arguments of
+    /// `activate`, although the contract does not list it yet.
+    fn slot_of(&self, block: &str, slot: &str) -> Option<&Slot> {
+        let b = self.0.block(block)?;
+        b.slot(slot).or_else(|| {
+            b.slot(ACTIVATE)
+                .filter(|_| slot == OPEN && REPORT_OPEN.contains(&block))
+        })
+    }
+
     /// The names a place takes: empty = anything (`any`, or a class this reader does not know).
     fn names(self, takes: &[Takes]) -> Vec<String> {
         if takes.iter().any(|t| matches!(t, Takes::Any)) {
@@ -51,20 +65,15 @@ impl CatalogRules for ContractRules<'_> {
     }
 
     fn slot_known(&self, block: &str, slot: &str) -> bool {
-        self.0.block(block).is_some_and(|b| b.slot(slot).is_some())
+        self.slot_of(block, slot).is_some()
     }
 
     fn slot_repeat(&self, block: &str, slot: &str) -> u32 {
-        self.0
-            .block(block)
-            .and_then(|b| b.slot(slot))
-            .map_or(0, |s| s.repeat)
+        self.slot_of(block, slot).map_or(0, |s| s.repeat)
     }
 
     fn command_args(&self, block: &str, slot: &str) -> Option<Vec<String>> {
-        self.0
-            .block(block)
-            .and_then(|b| b.slot(slot))
+        self.slot_of(block, slot)
             .filter(|s| s.kind == SlotKind::Command)
             .map(|s| s.args.clone())
     }

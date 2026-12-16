@@ -2,6 +2,10 @@
 
 Version = tag; all crates of the workspace carry the same version.
 
+## Unreleased
+- Breaking: `fs-forms-layout` `Trigger` has a new variant `Open` (word `open`, also in the store's `TRIGGER` list): an exhaustive `match` of a caller breaks. An `[[action]]` with `trigger = "open"` at a `grid`, `table`, `tree` or `tile-grid` runs on a double click or Ctrl+Enter, through the same write gate as the other gestures. Written with AI help (Claude Sonnet 5.5).
+- Changed (behaviour): `activate` and `open` of a row whose command only reads and answers another id show that scope in the list (new ports `Records::open_scope` and `Writer::open_scope`, both refuse by default: the host that connects the module implements the latter). A refusal is a sentence and the list stays.
+
 ## 0.12.0
 - Working version, only lightly tested, may change. Written with AI help (Claude Sonnet 5.5).
 - Fixed (fs-forms-run): a reference with no name no longer shows its code (`ref-no-owner` ...): the words of a window end in the host's own text files, so every code with a sentence is said.

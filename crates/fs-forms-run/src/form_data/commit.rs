@@ -84,6 +84,21 @@ impl FormRecords {
         Ok((writer, call))
     }
 
+    /// The source of `at` shows `scope` from now on and the forms are read again; refused, nothing is read and nothing changes.
+    pub(super) fn open(&self, at: FormAt<'_>, scope: &str) -> RequestAnswer {
+        let Some(writer) = &self.writer else {
+            return refused("unsupported");
+        };
+        let source = FormData::at(&self.forms(), at).map_or(at.source, |d| d.called(at.source));
+        match writer.open_scope(source, at.form, scope) {
+            Ok(()) => {
+                self.reread();
+                crate::accepted()
+            }
+            Err(c) => refused(&c.code),
+        }
+    }
+
     /// Sends one call to the module and, when it is accepted, reads the forms again (the board shows what the module now says,
     /// nothing is guessed here). A refusal is its code. With an accepted call comes the id the module names, if it names one.
     pub(super) fn commit(&self, prepared: Prepared<'_>) -> (RequestAnswer, Option<String>) {

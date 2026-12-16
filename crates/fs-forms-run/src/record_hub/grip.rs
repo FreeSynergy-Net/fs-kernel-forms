@@ -121,6 +121,9 @@ impl Records for Inner {
     fn channel_of(&self, at: FormAt<'_>, command: &str) -> Option<String> {
         self.shared().channel_of(at, command)
     }
+    fn open_scope(&self, at: FormAt<'_>, scope: &str) -> RequestAnswer {
+        self.write(|w| w.open_scope(at, scope))
+    }
     fn command_decl(
         &self,
         source: SourceId,

@@ -84,35 +84,6 @@ impl FormData {
     }
 }
 
-impl FormData {
-    /// The values of the module field `field` on the record `record`, never another field's; `None` = these data cannot say (the field
-    /// is not mapped or the record is not here), an empty list = they say it has no value.
-    fn value_of(&self, record: &str, field: &str) -> Option<Vec<String>> {
-        // the rows are by channel: the channel the module maps `field` to
-        let (channel, _) = self
-            .declared
-            .map
-            .iter()
-            .find(|(_, fields)| fields.iter().any(|f| f == field))?;
-        let row = self.rows.iter().find(|r| r.key == record)?;
-        let values = row.field(channel, field).into_iter();
-        Some(
-            values
-                .filter(|v| !v.is_empty())
-                .map(str::to_owned)
-                .collect(),
-        )
-    }
-
-    /// The revision this read says the record `record` had (`None` = it says none, or the record is not here).
-    fn revision_of(&self, record: &str) -> Option<RevisionToken> {
-        self.revisions
-            .iter()
-            .find(|(key, _)| key == record)
-            .map(|(_, token)| token.clone())
-    }
-}
-
 /// The records of a connected module, by form.
 #[derive(Clone, Debug, Default)]
 pub struct FormRecords {
@@ -157,6 +128,9 @@ impl Records for FormRecords {
             || Err(Coded::new("form-source-unknown")),
             |w| w.page(at.form, scope),
         )
+    }
+    fn open_scope(&self, at: FormAt<'_>, scope: &str) -> RequestAnswer {
+        self.open(at, scope)
     }
     fn dialogs(&self, _at: FormAt<'_>) -> Option<crate::OpenDialogs> {
         Some(self.dialogs.clone())
@@ -292,6 +266,7 @@ impl Records for FormRecords {
 }
 
 mod commit;
+mod lookup;
 
 #[cfg(test)]
 mod tests;

@@ -64,6 +64,15 @@ pub trait Writer: Send + Sync + std::fmt::Debug {
     /// The code of the failure.
     fn reload(&self) -> Result<Vec<FormData>, Coded>;
 
+    /// From now on source `source` is read with `scope` (`folder?id=...`, the answer of a read command): [`Writer::reload`] then
+    /// gives its rows. Default: this connection cannot change a scope.
+    ///
+    /// # Errors
+    /// The code of the refusal or of the failure; the source is then read as before.
+    fn open_scope(&self, _source: SourceId, _form: &str, _scope: &str) -> Result<(), Coded> {
+        Err(Coded::new("host-open-scope-unsupported"))
+    }
+
     /// One page of the form `form` (`rows@1.0.0`) for `scope` (`FormSource.page`), read now, for the options of a parameter with a
     /// `source`. `Ok(None)` = not there yet. Default: this connection does not read pages (`form-source-unknown`).
     ///

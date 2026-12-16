@@ -20,6 +20,7 @@ use crate::form_at::{FormAt, SourceId};
 use crate::records::Records;
 use crate::view::ActionView;
 
+mod answer;
 mod carry;
 mod choices_of;
 mod expectation;
@@ -29,6 +30,7 @@ mod fire;
 mod fire_check;
 mod menu;
 mod open_dialogs;
+mod open_scope;
 mod other_form;
 mod record_params;
 
@@ -139,7 +141,7 @@ impl FormWrite for WriteGate {
             .records
             .invoke_made(self.at(), channel, record, &values);
         self.answer(answer)?;
-        Ok(fire::done(made, record))
+        Ok(answer::done(made, record))
     }
 
     fn may_fire(&self, gesture: Gesture<'_>, record: Option<&str>) -> Result<(), WriteRefused> {
@@ -220,6 +222,8 @@ mod fire_tests;
 mod menu_tests;
 #[cfg(test)]
 mod module_command_words_tests;
+#[cfg(test)]
+mod open_scope_tests;
 #[cfg(test)]
 mod param_kind_tests;
 #[cfg(test)]

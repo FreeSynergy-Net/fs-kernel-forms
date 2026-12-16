@@ -31,9 +31,8 @@
 
 use fs_components_core::form_write::{Gesture, WriteArg, WriteDone, WriteRefused, trigger};
 use fs_forms_layout::CatalogRules;
-use fs_kernel_decision::{RequestAnswer, Ruling};
-use fs_types::contract_name::CheckedName;
 
+use super::answer::done;
 use super::{WriteGate, texts_of};
 use crate::view::ActionView;
 
@@ -62,6 +61,14 @@ enum Way {
 }
 
 impl Way {
+    /// The command key, `""` for a channel.
+    fn command(&self) -> &str {
+        match self {
+            Self::Channel(_) => "",
+            Self::Command(command) | Self::Reported(command) => command,
+        }
+    }
+
     /// Whether the records say the person may use this way for `record`: a channel by its own right (`can_channel`), a command by the
     /// `may` of the record, or of the page when there is no record (a create is a command of the page).
     fn allowed(&self, gate: &WriteGate, record: Option<&str>) -> bool {
@@ -216,6 +223,7 @@ impl WriteGate {
         }
         let mut made = None;
         for way in self.ways(gesture)? {
+            let action_command = way.command().to_owned();
             *sent = false;
             // a slot report is always checked by the declaration
             let always = matches!(way, Way::Reported(_));
@@ -256,39 +264,9 @@ impl WriteGate {
                 }
             };
             self.answer(answer)?;
+            self.open_named(gesture, record, &action_command, id.as_deref())?;
             made = id.or(made);
         }
         Ok(done(made, record))
-    }
-}
-
-/// What the caller of a gesture gets: the id of the record a call WITHOUT a record made (a create). A call on a record made nothing
-/// new, whatever the module names.
-pub(super) fn done(made: Option<String>, record: Option<&str>) -> WriteDone {
-    WriteDone {
-        record: made.filter(|_| record.is_none()),
-        ..WriteDone::default()
-    }
-}
-
-impl WriteGate {
-    /// The answer of the records as the port wants it: accepted fires the observer, a refusal is its code, a question is its own code.
-    pub(super) fn answer(&self, answer: RequestAnswer) -> Result<WriteDone, WriteRefused> {
-        match answer {
-            Ruling::Yes(_) => {
-                self.after.fire();
-                Ok(WriteDone::default())
-            }
-            Ruling::No(refusal) => Err(match crate::records::field_of(&refusal) {
-                Some(field) => WriteRefused::at_field(refusal.code().as_str(), &field),
-                None => WriteRefused::new(refusal.code().as_str()),
-            }),
-            // nobody owns the target: shown as the refusal `no-say` (the rule of the standard)
-            Ruling::Nothing => Err(WriteRefused::new(fs_kernel_decision::NO_SAY.as_str())),
-            // the gate asks no question of the reader: a question is a refusal with its own code, never a silent "unsupported"
-            Ruling::NotYet(_) => Err(WriteRefused::new(
-                fs_components_core::form_write::ASK_UNSUPPORTED,
-            )),
-        }
     }
 }

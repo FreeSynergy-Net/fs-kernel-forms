@@ -131,6 +131,7 @@ host-reason-unsupported = This is not finished yet
 host-reason-no-say = The data source did not take this
 host-reason-unknown = This was not accepted ({$code})
 host-reason-gesture-unbound = No action is bound to this here
+host-reason-host-open-scope-unsupported = This version cannot open that here yet
 host-reason-gesture-ambiguous = Several actions are bound to this; none was chosen
 host-reason-confirm-needed = This needs your answer first
 host-reason-open-unsupported = Opening this is not possible from here

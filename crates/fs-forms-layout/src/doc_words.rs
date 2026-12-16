@@ -139,6 +139,8 @@ pub enum Trigger {
     ViewChanged,
     /// A form (fields) sent: the values of the fields go to a command channel of the form (SW-3).
     Submit,
+    /// A record row was opened (double click or Ctrl+Enter; gesture: the slot `open` of the block at `at`).
+    Open,
 }
 /// What an action does.
 #[derive(Clone, Debug, PartialEq, Eq)]

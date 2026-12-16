@@ -127,6 +127,10 @@ macro_rules! delegate_gestures_core {
             let $me = self;
             $inner.rescope(scope, chosen)
         }
+        fn open_scope(&self, at: $crate::FormAt<'_>, scope: &str) -> $crate::RequestAnswer {
+            let $me = self;
+            $inner.open_scope(at, scope)
+        }
         fn page(
             &self,
             at: $crate::FormAt<'_>,

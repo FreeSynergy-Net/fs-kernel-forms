@@ -1,7 +1,8 @@
 //! The words of the host: `MessageFormat` 2 files in German and English (ADR 0057), picked by the language of the session.
 //!
 //! Pattern: Factory over embedded `.mf2` files; a language without a file comes in English. The sentences of the plan's own codes
-//! (`bind-error-*`, `accepts-error-*`, `layout-error-*`) belong to their crates; a code without a sentence here is shown as its code.
+//! (`bind-error-*`, `accepts-error-*`, `layout-error-*`) belong to their crates; a code without a sentence here is named inside a
+//! general one (`host-notice-unknown`, `host-reason-unknown`), never alone (`codes_tests`).
 
 use fs_components_mf2::{Mf2Texts, Source};
 use fs_components_words::Locale;

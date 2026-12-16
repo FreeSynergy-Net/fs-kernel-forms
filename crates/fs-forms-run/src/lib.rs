@@ -32,6 +32,8 @@ mod choice_records;
 mod choosers;
 mod clock;
 mod clock_port;
+#[cfg(test)]
+mod codes_tests;
 mod columns_use;
 mod command_params;
 mod compose;

@@ -72,7 +72,7 @@ impl Part {
 }
 
 /// The sentence of a code. A sentence that names parameters of the code is written for a reader and stands alone (it says nothing without
-/// them); any other one has the code and its parameters behind it, and a code without a sentence is shown as itself.
+/// them); any other one has the code and its parameters behind it, and a code without a sentence is told by `host-notice-unknown`.
 pub(crate) fn line(texts: &Mf2Texts, c: &Coded) -> String {
     let said = texts.plain(&c.code);
     if said == c.code {
@@ -85,8 +85,13 @@ pub(crate) fn line(texts: &Mf2Texts, c: &Coded) -> String {
             return filled.text().to_owned();
         }
     }
+    // a code nobody has a sentence for is never shown bare
     let mut out = if said.is_empty() || said == c.code {
-        c.code.clone()
+        let args = Args::new().text("code", c.code.as_str());
+        texts
+            .say(&TextId::new("host-notice-unknown"), &args)
+            .text()
+            .to_owned()
     } else {
         format!("{said} ({})", c.code)
     };
@@ -229,10 +234,13 @@ mod tests {
     use fs_components_words::Locale;
 
     #[test]
-    fn a_code_without_a_sentence_is_shown_as_its_code() {
+    fn a_code_without_a_sentence_is_named_in_a_sentence_never_alone() {
         let t = words(&Locale::english());
         let unknown = Coded::new("bind-error-locked").with("part", "page:board");
-        assert_eq!(line(&t, &unknown), "bind-error-locked part=page:board");
+        assert_eq!(
+            line(&t, &unknown),
+            "Something went wrong here (bind-error-locked) part=page:board"
+        );
         let known = Coded::new("host-error-no-pages");
         let l = line(&t, &known);
         assert!(

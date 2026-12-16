@@ -7,7 +7,6 @@ use std::sync::{Arc, Mutex, Weak};
 use fs_components::blinc::layout::div::{Div, div};
 use fs_components::blinc::layout::text::text;
 use fs_components_widgets::craft::{Look, button};
-use fs_components_words::{Args, TextId, Words as _};
 
 use super::{ReferencedPage, State, lock, press};
 use crate::referenced::{Companions, InvokeAction, ReferencedAction};
@@ -70,16 +69,13 @@ impl ReferencedPage {
         }
         let words = self.of.read(pending.action.label());
         let texts = self.of.texts();
-        let head = texts.say(
-            &TextId::new("host-referenced-with"),
-            &Args::new().text("action", words.as_str()),
-        );
+        let head = self.of.head(&words, &pending.with);
         let mut step = div()
             .id("referenced-confirm-step")
             .flex_col()
             .items_center()
             .gap_px(4.0)
-            .child(div().child(text(head.text())));
+            .child(div().child(text(head)));
         for one in pending.with.all() {
             step = step.child(div().child(text(self.of.read(one.shown()))));
         }

@@ -224,3 +224,17 @@ fn without_a_port_nothing_is_asked_or_drawn() {
 
 mod confirm;
 mod window;
+
+#[test]
+fn no_answer_is_not_said_to_be_a_refusal() {
+    let page = mounted(Arc::new(Fake::default()));
+    let said = page.of.sentence(&Ruling::Nothing).expect("a sentence");
+    assert_eq!(said, "That did not apply here: nothing was done.");
+}
+
+#[test]
+fn an_action_that_brings_an_empty_set_says_so() {
+    let page = mounted(Arc::new(Fake::default()));
+    let head = page.of.head("Install", &Companions::default());
+    assert!(head.ends_with("brings nothing else."), "{head}");
+}

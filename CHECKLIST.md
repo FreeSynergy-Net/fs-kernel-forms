@@ -74,3 +74,4 @@ These are the open items for this repo, moved here from the program checklist.
 - [ ] 16.12. Referred-record actions: invoke runs on the UI thread (a long install or polkit wait freezes the window): run it off the thread with a busy state.
 - [ ] 16.12. Referred-record actions: destructive actions without companions (uninstall) have no confirm step.
 - [ ] 16.12. Referred-record actions: windows opened as further windows (HostWindows) get no port; a change made elsewhere is not re-read until the page changes.
+- [ ] 16.12. Advisor N1: `actions()` also runs on the UI thread while drawing. When invoke moves off that thread, the replay check must stay before the hand-over (the mark is per thread).

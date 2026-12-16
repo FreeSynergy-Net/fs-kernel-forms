@@ -5,7 +5,7 @@
 use std::sync::Mutex;
 
 use fs_components_mf2::Mf2Texts;
-use fs_components_words::{Locale, Readable};
+use fs_components_words::{Args, Locale, Readable, TextId, Words as _};
 use fs_kernel_decision::{RequestAnswer, Ruling};
 use fs_types::variants::{CommonSets, LanguageChain};
 use fs_types::{CheckedName as _, Language, Surroundings};
@@ -24,6 +24,19 @@ impl Window {
         words.said(&self.around()).text().to_owned()
     }
 
+    /// The head of the confirm step: what comes along, or that nothing else does.
+    pub(super) fn head(&self, action: &str, with: &Companions) -> String {
+        let id = if with.all().is_empty() {
+            "host-referenced-alone"
+        } else {
+            "host-referenced-with"
+        };
+        let head = self
+            .texts()
+            .say(&TextId::new(id), &Args::new().text("action", action));
+        head.text().to_owned()
+    }
+
     /// The reader's languages, English last.
     fn around(&self) -> Surroundings {
         let own = self.locale.chain();
@@ -37,7 +50,7 @@ impl Window {
 
     /// The sentence of an answer that is not a yes: the refusal's own, else the host's for the code, else a general one. Never the
     /// code alone.
-    fn sentence(&self, answer: &RequestAnswer) -> Option<String> {
+    pub(super) fn sentence(&self, answer: &RequestAnswer) -> Option<String> {
         let general = || self.texts().plain("host-referenced-refused");
         match answer {
             Ruling::Yes(_) => None,
@@ -53,7 +66,9 @@ impl Window {
                         .unwrap_or_else(general)
                 })
             }
-            Ruling::Nothing | Ruling::NotYet(_) => Some(general()),
+            // neither is a refusal, and neither says the command ran
+            Ruling::Nothing => Some(self.texts().plain("host-referenced-nothing")),
+            Ruling::NotYet(_) => Some(self.texts().plain("host-referenced-not-yet")),
         }
     }
 }

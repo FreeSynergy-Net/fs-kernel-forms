@@ -2,7 +2,8 @@
 
 Version = tag; all crates of the workspace carry the same version.
 
-## Unreleased
+## 0.11.1
+- Working version, only lightly tested, may change. Written with AI help (Claude Sonnet 5.5).
 - Added (fs-forms-run, additive; written with AI help, Claude Sonnet 5.5): the port `ReferencedActions` (`ReferencedAction`, `ActionState`, `InvokeAction`, `NoReferencedActions`), handed in by `Sources::referenced_actions` (default: nothing). A detail page draws below its record the actions of each record a reference field refers to (enabled, or off with the reason; a refused press is shown as a sentence; a replayed click never invokes). An action that brings other things (`Companions`) shows their names first and runs only on the yes; the command is handed exactly the set shown (`Companions`, empty when nothing comes along); `set-changed` has a sentence.
 
 ## 0.11.0

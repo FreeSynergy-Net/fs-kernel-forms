@@ -110,6 +110,7 @@ mod records_rescope_delegate_tests;
 mod reference_fields;
 mod refusal_id;
 mod repaint;
+mod replaying;
 mod room;
 mod rules_adapter;
 mod run;

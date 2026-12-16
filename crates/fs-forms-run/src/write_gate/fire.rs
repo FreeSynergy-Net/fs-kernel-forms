@@ -196,6 +196,9 @@ impl WriteGate {
         sent: &mut bool,
     ) -> Result<WriteDone, WriteRefused> {
         self.may_gesture(gesture, record)?;
+        for action in self.actions_of(gesture)? {
+            self.person_only(&action.command)?;
+        }
         // a command with a form of its own for this kind of record opens that form, nothing is sent to the module
         for action in self.actions_of(gesture)? {
             if let Some(other) = self.other_form_of(&action.command, record) {

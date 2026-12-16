@@ -131,6 +131,9 @@ impl FormWrite for WriteGate {
         if !self.can(channel, record) {
             return Err(WriteRefused::new("locked"));
         }
+        if let Some(command) = self.bound(channel) {
+            self.person_only(&command)?;
+        }
         let values = texts_of(args)?;
         let (answer, made) = self
             .records
@@ -223,6 +226,8 @@ mod param_source_tests;
 mod params_check_tests;
 #[cfg(test)]
 mod record_params_tests;
+#[cfg(test)]
+mod replay_tests;
 #[cfg(test)]
 mod review_tests;
 #[cfg(test)]

@@ -13,6 +13,8 @@ use fs_components::blinc::layout::overlay_state::overlay_stack;
 use fs_components_app::replay::{Code, Plan, parse};
 use fs_components_app::{AppError, AppWidget};
 
+use crate::replaying::Replay;
+
 /// Read and translate the file; the message says the file and the cause.
 ///
 /// # Errors
@@ -34,7 +36,11 @@ pub(crate) fn play(
     failure: i32,
 ) -> Result<(), (String, i32)> {
     let _one = ONE_WINDOW.lock().unwrap_or_else(PoisonError::into_inner);
-    let played = widget.play(plan, width, height, picture);
+    // a replayed click is not a person: commands for people only are refused while the plan plays
+    let played = {
+        let _replay = Replay::begin();
+        widget.play(plan, width, height, picture)
+    };
     take_down();
     played.map_err(|e| match &e {
         AppError::Replay(r) if r.code != Code::Driver => (format!("--steps: {e}"), usage),
@@ -62,6 +68,8 @@ mod first_record_tests;
 mod k1_tests;
 #[cfg(test)]
 mod k5_tests;
+#[cfg(test)]
+mod replay_tests;
 #[cfg(test)]
 mod styles_tests;
 #[cfg(test)]

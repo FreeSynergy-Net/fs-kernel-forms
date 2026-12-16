@@ -1,4 +1,5 @@
-//! The checks before a call is sent (out of `fire.rs`, which was at the line limit): `require`, `one_of` and `bound_by_page`.
+//! The checks before a call is sent (out of `fire.rs`, which was at the line limit): `require`, `one_of`, `bound_by_page` and
+//! `person_only`.
 //!
 //! Pattern: Strategy (the checks a command declares, run before the call) – same as `fire.rs`.
 
@@ -7,6 +8,19 @@ use crate::command_params::StoredFact;
 use fs_components_core::form_write::{WriteArg, WriteRefused};
 
 impl WriteGate {
+    /// A command for people only (`human_only`) is never sent by a replayed input (`--steps`): `human-only`, the door's code.
+    pub(super) fn person_only(&self, command: &str) -> Result<(), WriteRefused> {
+        let replayed = crate::replaying::Replay::active()
+            && self
+                .records
+                .command_decl(self.source, command)
+                .is_some_and(|d| d.human_only);
+        if replayed {
+            return Err(WriteRefused::new("human-only"));
+        }
+        Ok(())
+    }
+
     /// Every required parameter of `command` has a value among `args` (`form-write-missing{field}`), and every name among `args` is a
     /// declared parameter (`form-write-unknown{field}`); with no parameters declared only the names the record supplies are refused.
     pub(super) fn require(

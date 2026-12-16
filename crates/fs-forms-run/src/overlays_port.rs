@@ -35,6 +35,7 @@ const REASONS: &[&str] = &[
     "conflict",
     "form-source-conflict",
     "missing-expectation",
+    "human-only",
 ];
 
 /// The sentences of the host's refusal codes as `host.refused.<code>` (and `reason.<code>`), for the words of a window: a component asks for its own

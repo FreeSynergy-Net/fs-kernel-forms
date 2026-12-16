@@ -1,8 +1,10 @@
 # The manager template: the records of one type in a list, the chosen one beside it, create, change and delete.
 # Pattern: Prototype - a program's fill copies this file and gives the words of `[[param]]` their values; deviations are `[[op]]`.
 # A template names no module, no program and has no sample data. Cut: manager template, section 4.
-# A `grid`, `table`, `tree` or `tile-grid` fills `{selected-list}`; the menu of the record sits on the detail page (a row menu on
-# the list is not described here yet). Order and search of the view come with their own package.
+# A `grid`, `table`, `tree` or `tile-grid` fills `{selected-list}`; the menu of the record sits on the detail page and (since 1.1.0)
+# on the rows of the list (right click: `action:list.update`, `action:list.delete`). Order and search of the view come with their own package.
+# An `[[action]]` whose command is a word the fill gives no value is DROPPED by the expander (one rule for every action): a word that
+# only an action uses is therefore dropped silently, not an error; a word a menu line or a block still uses stays required.
 # The buttons above the page are the same three commands; change and delete take the chosen record because their menu lines say
 # `on = "selected"` (a fill that removes such a line removes its button too).
 # Delete asks first, said once at `action:delete`: the host asks for the same command in the Edit menu too (a menu line has no

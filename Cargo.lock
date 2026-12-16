@@ -2656,9 +2656,9 @@ dependencies = [
 
 [[package]]
 name = "fs-kernel-interfaces"
-version = "0.7.8"
+version = "0.7.7"
 source = "registry+https://github.com/FreeSynergy-Net/fs-crates"
-checksum = "1724d71858f67b747f0c55eae24bbbbfc44d422664062a0fb576ceb52c8b8fef"
+checksum = "b9d1bc162f19716ed67191d79ab1168509d89215b453082f20d024523cba709d"
 dependencies = [
  "async-trait",
  "capnp",
@@ -3405,7 +3405,7 @@ dependencies = [
  "js-sys",
  "log",
  "wasm-bindgen",
- "windows-core 0.62.2",
+ "windows-core 0.58.0",
 ]
 
 [[package]]

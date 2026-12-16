@@ -129,3 +129,11 @@ fn files_sample_fits_the_form_check() {
         Vec::<String>::new()
     );
 }
+
+#[test]
+fn groups_sample_single_record_fits_the_form_check() {
+    assert_eq!(
+        red("single-record@^1.2.0", "Group", "groups.sample"),
+        Vec::<String>::new()
+    );
+}

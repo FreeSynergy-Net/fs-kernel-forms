@@ -38,6 +38,16 @@ pub struct RowsSample {
     fields: &'static [(&'static str, Basic)],
     /// The fields of the many-valued channel (`map.columns` of the module).
     columns: &'static [&'static str],
+    /// The form of ONE record of the same kind, when the module has one (`single-record`): its fields and basic types (`fields` of the
+    /// module's form) and the fields of its many-valued channel (`map.fields`). `None` = the module has no such form.
+    single: Option<Single>,
+}
+
+/// The `single-record` form of the module of a `rows` source (catalog/forms.json, same label field as the list).
+#[derive(Clone, Copy, Debug)]
+struct Single {
+    fields: &'static [(&'static str, Basic)],
+    shown: &'static [&'static str],
 }
 
 impl RowsSample {
@@ -54,6 +64,7 @@ impl RowsSample {
             ("value", Basic::Text),
         ],
         columns: &["group", "key", "value"],
+        single: None,
     };
 
     /// The groups of the module `group`: label name, columns kind, members.
@@ -68,6 +79,18 @@ impl RowsSample {
             ("members", Basic::Number),
         ],
         columns: &["kind", "members"],
+        // module `group` 0.3.4, catalog/forms.json: `single-record@1.2.0` over `Group`: label `name`, `fields` = kind, description, created,
+        // members (all text). The data have no description and no created date: those fields are declared and carry no value.
+        single: Some(Single {
+            fields: &[
+                ("name", Basic::Text),
+                ("kind", Basic::Text),
+                ("description", Basic::Text),
+                ("created", Basic::Text),
+                ("members", Basic::Text),
+            ],
+            shown: &["kind", "description", "created", "members"],
+        }),
     };
 
     /// The entries of the root folder of the module `files`: label name, columns kind, size, modified, type.
@@ -84,7 +107,13 @@ impl RowsSample {
             ("type", Basic::Text),
         ],
         columns: &["kind", "size", "modified", "type"],
+        single: None,
     };
+
+    /// The page-of-one-record description when `form` is the module's `single-record` form (and the module has one).
+    fn single_of(&self, form: &Form) -> Option<Single> {
+        self.single.filter(|_| form.name == "single-record")
+    }
 
     fn unsupported(what: impl Into<String>) -> Failure {
         fail(SampleCode::Unsupported, "what", what)
@@ -102,9 +131,8 @@ impl RowsSample {
         Ok(doc.records)
     }
 
-    fn objects(&self, form: &Form, window: Span) -> Result<Vec<StoredObject>, Failure> {
+    fn objects(&self, window: Span) -> Result<Vec<StoredObject>, Failure> {
         let content = content::for_type(self.data_type);
-        let key = form.key();
         let mut out = Vec::new();
         for (i, json) in self.records()?.into_iter().enumerate() {
             let name = json
@@ -120,8 +148,9 @@ impl RowsSample {
                 json: json.into(),
                 instants: None,
             };
-            let id = object_id(&key, window, i)?;
-            let iri = format!("urn:fs-sample:{key}:{}", i + 1);
+            let id = object_id(self.name, window, i)?;
+            // the same id in every form of the source: the list row and the page of that record are ONE record
+            let iri = format!("urn:fs-sample:{}:{}", self.name, i + 1);
             out.push(wrapped(
                 (id, content.content_type()),
                 parts,
@@ -136,6 +165,7 @@ impl RowsSample {
     /// fill (`state`, `layer`) is not declared (the generator would map it to a field of its own and the host check would say
     /// `form-basic-mismatch`).
     fn declared(&self, form: &Form, ctx: &ContentCtx) -> ModuleForm {
+        let fields = self.single_of(form).map_or(self.fields, |s| s.fields);
         let mut declared = module_form(
             form,
             &*content::for_type(self.data_type),
@@ -153,11 +183,7 @@ impl RowsSample {
             })
         };
         declared.map.retain(|(c, _)| keeps(c));
-        declared.fields = self
-            .fields
-            .iter()
-            .map(|(f, b)| ((*f).to_owned(), *b))
-            .collect();
+        declared.fields = fields.iter().map(|(f, b)| ((*f).to_owned(), *b)).collect();
         if let Some(label) = &label {
             declared.map.retain(|(c, _)| c != label);
             declared
@@ -186,10 +212,15 @@ impl FixedSource for RowsSample {
             zone: zone.id().to_owned(),
             label: label_of(form).map(|c| c.name.clone()),
             order: None,
-            fields: self.columns.iter().map(|c| (*c).to_owned()).collect(),
+            fields: self
+                .single_of(form)
+                .map_or(self.columns, |s| s.shown)
+                .iter()
+                .map(|c| (*c).to_owned())
+                .collect(),
         };
         Ok(FixedSlice {
-            objects: self.objects(form, *window)?,
+            objects: self.objects(*window)?,
             declared: self.declared(form, &ctx),
             ctx,
             names: Names::new(),

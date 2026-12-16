@@ -36,6 +36,7 @@ const REASONS: &[&str] = &[
     "form-source-conflict",
     "missing-expectation",
     "human-only",
+    "set-changed",
 ];
 
 /// The sentences of the host's refusal codes as `host.refused.<code>` (and `reason.<code>`), for the words of a window: a component asks for its own
@@ -51,15 +52,20 @@ pub(crate) fn reasons(texts: &Mf2Texts) -> impl Iterator<Item = (String, String)
     })
 }
 
+/// The host's sentence for the refusal `code`; `None` = it has none.
+pub(crate) fn reason(texts: &Mf2Texts, code: &str) -> Option<String> {
+    REASONS
+        .contains(&code)
+        .then(|| texts.plain(&format!("host-reason-{code}")))
+}
+
 /// The sentence of an overlay key, `None` = no word of the host (the caller shows the key or the code).
 fn said(texts: &Mf2Texts, actions: &[ActionView], key: &str) -> Option<String> {
     if key == "toast.undo" {
         return Some(texts.plain("host-toast-undo"));
     }
     if let Some(code) = crate::refusal_id::code_in(key) {
-        return REASONS
-            .contains(&code)
-            .then(|| texts.plain(&format!("host-reason-{code}")));
+        return reason(texts, code);
     }
     // `menu.done.<entry>`: the word of the action (its message) and "done"
     let entry = key.strip_prefix("menu.done.")?;

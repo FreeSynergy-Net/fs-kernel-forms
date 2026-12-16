@@ -222,7 +222,8 @@ pub use records::{
     refused_field,
 };
 pub use referenced::{
-    ActionState, InvokeAction, NoReferencedActions, ReferencedAction, ReferencedActions,
+    ActionState, Companion, Companions, InvokeAction, NoReferencedActions, ReferencedAction,
+    ReferencedActions,
 };
 pub use repaint::{BlincRepaint, Repaint};
 pub use rules_adapter::ContractRules;

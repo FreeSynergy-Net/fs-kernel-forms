@@ -209,12 +209,12 @@ pub fn ask_refused(why: &WriteRefused) -> AskRefused {
     ask_refused_said(why, &|code: &str| code.to_owned())
 }
 
-/// Like [`ask_refused`], with the reason as the host's sentence for the code (`reason.<code>`, the named refusal text such as
+/// Like [`ask_refused`], with the reason as the host's sentence for the code (`host.refused.<code>`, else `reason.<code>`; the named refusal text such as
 /// `host-reason-form-source-conflict`); a code the host has no sentence for stays the code. `say` answers an id nobody says as itself.
 #[must_use]
 pub fn ask_refused_said(why: &WriteRefused, say: &dyn crate::module_words::SayWith) -> AskRefused {
-    let reason = format!("reason.{}", why.code);
-    let sentence = say.say(&reason);
+    let reason = crate::refusal_id::text_id(&why.code);
+    let sentence = crate::refusal_id::ask(say, &why.code).unwrap_or_else(|| reason.clone());
     AskRefused {
         field: why
             .params

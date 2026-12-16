@@ -54,6 +54,8 @@ fs-module = { version = "0.7.0", registry = "freesynergy" }
 fs-types = { version = "0.1.0", registry = "freesynergy" }
 fs-forms-bind = { path = "../fs-forms-bind", version = "0.10.0" }
 fs-rpc = { version = "0.7.0", registry = "freesynergy" }
+# `RequestAnswer` (= `Ruling<Accepted, Refusal>`): what `Records` answers a request with (R2a); the host no longer exposes the answer type of a component.
+fs-kernel-decision = { version = "0.7.6", registry = "freesynergy" }
 # The data of the answer to `app.settings` (`SettingsView`, E1): read only here; the host keeps no copy of its types.
 fs-settings = { git = "https://github.com/FreeSynergy-Net/fs-kernel-components", tag = "v0.8.1", version = "0.8.1" }
 # `UndoState` (the depth of the undo of one actor) for `Records::history`: one type, no copy. The rev is the one of S3-3 (v0.0.11); only the type is used.

@@ -107,6 +107,7 @@ mod records_refusal;
 #[cfg(test)]
 mod records_rescope_delegate_tests;
 mod reference_fields;
+mod refusal_id;
 mod repaint;
 mod room;
 mod rules_adapter;
@@ -173,9 +174,9 @@ pub use form_place::{FormPlace, OpenedForm, WindowPlace};
 pub use from_layout::view_of;
 /// The question and the refusal [`Records::asked`] names (also in [`delegate_gestures`]).
 pub use fs_components_core::{ask::CommandAsk, form_write::WriteRefused};
-/// The answer of a call to the module (the macro [`delegate_gestures`] names it).
-pub use fs_components_kanban::Answer;
 pub use fs_interfaces::module::RevisionToken;
+/// The answer of a call to the module (the macro [`delegate_gestures`] names it).
+pub use fs_kernel_decision::{Accepted, Refusal, RequestAnswer, Ruling};
 pub use fs_module::CommandKind;
 pub use fs_objects::UndoState;
 pub use fs_types::ProviderName;
@@ -208,7 +209,10 @@ pub use page_scope::HostScope;
 pub use place_info::PlaceInfo;
 pub use record_hub::fake::{FakeModule, HoldCounts};
 pub use record_hub::{ChangeSink, Link, Module, RecordGrip, RecordHub, RecordKey};
-pub use records::{NoRecords, Records, SideItem, Unavailable, refused};
+pub use records::{
+    NoRecords, Records, SideItem, Unavailable, accepted, code_of_answer, field_of, refused,
+    refused_field,
+};
 pub use repaint::{BlincRepaint, Repaint};
 pub use rules_adapter::ContractRules;
 pub use run::{run, run_code, run_code_in, run_code_with, run_code_with_first_act, run_with};

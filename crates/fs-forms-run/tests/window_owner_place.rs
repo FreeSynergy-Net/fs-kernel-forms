@@ -21,7 +21,7 @@ fn w7_place_switches_only_the_place_the_form_state_stays() {
     let r = root(&owner);
     let c = child(&owner, &r, "settings-embed", Placement::InFrame);
     let records = owner.records_of(&c).unwrap();
-    owner.invoke(&c, "values", "value.set").unwrap();
+    let _ = owner.invoke(&c, "values", "value.set").unwrap();
     let before = owner.composition_of(&c).unwrap();
     let holds = owner.holds();
     owner.place(&c, Placement::Window).unwrap();

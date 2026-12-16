@@ -237,8 +237,8 @@ impl crate::record_hub::Link for Gone {
         &self,
         _: Option<&str>,
         _: u64,
-        _: &mut dyn FnMut(&dyn Records) -> fs_components_kanban::Answer,
-    ) -> (fs_components_kanban::Answer, Option<u64>) {
+        _: &mut dyn FnMut(&dyn Records) -> fs_kernel_decision::RequestAnswer,
+    ) -> (fs_kernel_decision::RequestAnswer, Option<u64>) {
         (crate::records_refusal::refused("gone"), None)
     }
 }

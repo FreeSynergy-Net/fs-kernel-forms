@@ -12,10 +12,10 @@ use std::sync::Arc;
 
 use fs_components_core::ask::CommandAsk;
 use fs_components_core::form_write::WriteRefused;
-use fs_components_kanban::Answer;
+use fs_kernel_decision::RequestAnswer;
 
 use crate::records_refusal::unsupported;
-pub use crate::records_refusal::{field_of, refused, refused_field};
+pub use crate::records_refusal::{accepted, code_of_answer, field_of, refused, refused_field};
 use fs_interfaces::module::RevisionToken;
 use fs_objects::UndoState;
 
@@ -81,7 +81,7 @@ pub trait Records: Send + Sync {
         _channel: &str,
         _record: Option<&str>,
         _values: &[(String, String)],
-    ) -> Answer {
+    ) -> RequestAnswer {
         unsupported()
     }
     /// [`Records::invoke`], and the id of the record the module says the call made or changed. Default: no id.
@@ -91,7 +91,7 @@ pub trait Records: Send + Sync {
         channel: &str,
         record: Option<&str>,
         values: &[(String, String)],
-    ) -> (Answer, Option<String>) {
+    ) -> (RequestAnswer, Option<String>) {
         (self.invoke(at, channel, record, values), None)
     }
     /// May the command `command` (a key of the contract) be called now on `record`, with no channel and no arguments (a gesture slot
@@ -107,7 +107,7 @@ pub trait Records: Send + Sync {
         _command: &str,
         _record: Option<&str>,
         _args: &[(String, String)],
-    ) -> Answer {
+    ) -> RequestAnswer {
         unsupported()
     }
     /// [`Records::invoke_command`], and the id of the record the module says the call made or changed. Default: no id.
@@ -117,7 +117,7 @@ pub trait Records: Send + Sync {
         command: &str,
         record: Option<&str>,
         args: &[(String, String)],
-    ) -> (Answer, Option<String>) {
+    ) -> (RequestAnswer, Option<String>) {
         (self.invoke_command(at, command, record, args), None)
     }
     /// [`Records::invoke_command_made`] with the precondition `expect`: the revision of the record the reader saw (`Invocation.expect` of
@@ -135,7 +135,7 @@ pub trait Records: Send + Sync {
         _record: Option<&str>,
         _args: &[(String, String)],
         _expect: Option<&RevisionToken>,
-    ) -> (Answer, Option<String>) {
+    ) -> (RequestAnswer, Option<String>) {
         (unsupported(), None)
     }
     /// The revision the record `record` of the form `at` has in the read the host holds (`RecordView.revision` of the contract): the same
@@ -219,7 +219,7 @@ pub trait Records: Send + Sync {
     }
     /// One step back (`redo = false`) or forward again (`redo = true`) in that history (only called when [`Records::history`]
     /// shows a step). A conflict (someone else changed the record meanwhile) is a refusal with its code, never an overwrite.
-    fn step_back(&self, _redo: bool) -> Answer {
+    fn step_back(&self, _redo: bool) -> RequestAnswer {
         unsupported()
     }
     /// The change counter: grows whenever the records changed behind the window's back. A window that sees it grow reads the

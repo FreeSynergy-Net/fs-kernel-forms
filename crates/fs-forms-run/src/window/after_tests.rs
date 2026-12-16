@@ -13,8 +13,8 @@ use std::sync::{Arc, Mutex};
 
 use fs_components_app::AppWidget;
 use fs_components_core::form_write::{FormWrite, Gesture};
-use fs_components_kanban::{Answer, Reason};
 use fs_components_words::Locale;
+use fs_kernel_decision::RequestAnswer;
 use fs_objects::UndoState;
 
 use super::window_parts;
@@ -31,13 +31,13 @@ use crate::write_gate::WriteGate;
 /// Records whose history grows with every accepted move; `reply` is the answer of a move and of a step back.
 struct Moving {
     undoable: Mutex<usize>,
-    reply: Answer,
+    reply: RequestAnswer,
     /// What `Records::stale` says (the reading after an accepted write failed).
     stale: Mutex<Option<String>>,
 }
 
 impl Moving {
-    fn new(undoable: usize, reply: Answer) -> Arc<Self> {
+    fn new(undoable: usize, reply: RequestAnswer) -> Arc<Self> {
         Arc::new(Self {
             undoable: Mutex::new(undoable),
             reply,
@@ -62,13 +62,19 @@ impl Records for Moving {
     fn can_channel(&self, _: FormAt<'_>, _channel: &str, _record: Option<&str>) -> bool {
         true
     }
-    fn invoke(&self, _: FormAt<'_>, _: &str, _: Option<&str>, _: &[(String, String)]) -> Answer {
-        if self.reply == Answer::Accepted {
+    fn invoke(
+        &self,
+        _: FormAt<'_>,
+        _: &str,
+        _: Option<&str>,
+        _: &[(String, String)],
+    ) -> RequestAnswer {
+        if self.reply == crate::accepted() {
             *self.undoable.lock().unwrap() += 1;
         }
         self.reply.clone()
     }
-    fn step_back(&self, _redo: bool) -> Answer {
+    fn step_back(&self, _redo: bool) -> RequestAnswer {
         self.reply.clone()
     }
     fn stale(&self) -> Option<String> {
@@ -148,7 +154,7 @@ fn window(records: &Arc<Moving>) -> (AppWidget, AfterWrite) {
 
 #[test]
 fn a1_a_card_moved_through_the_gate_unlocks_undo_in_the_real_window() {
-    let records = Moving::new(0, Answer::Accepted);
+    let records = Moving::new(0, crate::accepted());
     let (w, after) = window(&records);
     assert!(undo_locked(&w), "no step yet");
     assert!(!w.choose("app.undo"), "locked: a click does nothing");
@@ -161,7 +167,7 @@ fn a1_a_card_moved_through_the_gate_unlocks_undo_in_the_real_window() {
 
 #[test]
 fn a2_a_refused_write_leaves_undo_locked() {
-    let records = Moving::new(0, Answer::Refused(Reason::new("conflict", "")));
+    let records = Moving::new(0, crate::refused("conflict"));
     let (w, after) = window(&records);
     assert!(
         gate(records, after)
@@ -173,7 +179,7 @@ fn a2_a_refused_write_leaves_undo_locked() {
 
 #[test]
 fn a3_the_window_wakes_after_a_step_that_was_taken_not_after_a_refusal() {
-    let wakes_after = |reply: Answer| {
+    let wakes_after = |reply: RequestAnswer| {
         let records = Moving::new(1, reply);
         let (w, _) = window(&records);
         let wakes = Arc::new(Wakes::default());
@@ -191,9 +197,9 @@ fn a3_the_window_wakes_after_a_step_that_was_taken_not_after_a_refusal() {
         assert!(w.choose("app.undo"));
         wakes.0.load(Ordering::SeqCst)
     };
-    assert_eq!(wakes_after(Answer::Accepted), 1, "a step taken wakes once");
+    assert_eq!(wakes_after(crate::accepted()), 1, "a step taken wakes once");
     assert_eq!(
-        wakes_after(Answer::Refused(Reason::new("conflict", ""))),
+        wakes_after(crate::refused("conflict")),
         0,
         "a refusal wakes nothing"
     );
@@ -202,7 +208,7 @@ fn a3_the_window_wakes_after_a_step_that_was_taken_not_after_a_refusal() {
 #[test]
 fn a4_an_accepted_write_wakes_the_window_so_the_sources_are_read_again() {
     // `a_deleted_record_is_no_longer_chosen_after_the_window_draws_again` (draw): the select settles on a build; here: the build comes
-    let wakes_after = |reply: Answer| {
+    let wakes_after = |reply: RequestAnswer| {
         let records = Moving::new(0, reply);
         let (w, _) = window(&records);
         let wakes = Arc::new(Wakes::default());
@@ -220,9 +226,9 @@ fn a4_an_accepted_write_wakes_the_window_so_the_sources_are_read_again() {
         let _ = gate(records, edit.after.clone()).fire(Gesture::new("drop"), Some("FS-1"), &[]);
         wakes.0.load(Ordering::SeqCst)
     };
-    assert_eq!(wakes_after(Answer::Accepted), 1, "a write wakes once");
+    assert_eq!(wakes_after(crate::accepted()), 1, "a write wakes once");
     assert_eq!(
-        wakes_after(Answer::Refused(Reason::new("conflict", ""))),
+        wakes_after(crate::refused("conflict")),
         0,
         "a refusal wakes nothing"
     );
@@ -230,7 +236,7 @@ fn a4_an_accepted_write_wakes_the_window_so_the_sources_are_read_again() {
 
 #[test]
 fn a_failed_reading_after_an_accepted_write_shows_the_notice_in_the_status_line() {
-    let records = Moving::new(0, Answer::Accepted);
+    let records = Moving::new(0, crate::accepted());
     *records.stale.lock().unwrap() = Some("host-notice-data-reload".to_owned());
     let (w, after) = window(&records);
     let before = w.with_shell(|s| s.status().cloned());
@@ -253,7 +259,7 @@ fn a_failed_reading_after_an_accepted_write_shows_the_notice_in_the_status_line(
 
 #[test]
 fn a_good_reading_takes_the_notice_back_but_not_a_foreign_status() {
-    let records = Moving::new(0, Answer::Accepted);
+    let records = Moving::new(0, crate::accepted());
     *records.stale.lock().unwrap() = Some("host-notice-data-reload".to_owned());
     let (w, after) = window(&records);
     let g = gate(records.clone(), after);

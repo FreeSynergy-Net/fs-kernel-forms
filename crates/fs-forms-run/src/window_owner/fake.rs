@@ -12,8 +12,8 @@ mod switch;
 use std::collections::HashMap;
 use std::sync::{Arc, Mutex, Weak};
 
-use fs_components_kanban::Answer;
 use fs_forms_layout::FrontendKey;
+use fs_kernel_decision::RequestAnswer;
 
 pub use self::parts::CountingRecords;
 use self::parts::snapshot;
@@ -121,7 +121,7 @@ impl FakeWindows {
 
     /// A call of the child frontend `id`: it reaches the records of that frontend only. `None` when `id` is not open.
     #[must_use]
-    pub fn invoke(&self, id: &WindowId, form: &str, channel: &str) -> Option<Answer> {
+    pub fn invoke(&self, id: &WindowId, form: &str, channel: &str) -> Option<RequestAnswer> {
         let records = self.lock().get(id).map(|e| e.grip.records())?;
         Some(records.invoke(crate::FormAt::unsaid(form), channel, None, &[]))
     }

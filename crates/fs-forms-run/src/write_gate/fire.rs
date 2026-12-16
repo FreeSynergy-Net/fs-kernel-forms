@@ -26,8 +26,9 @@
 //! Pattern: Command (the action is the command object, the gate the invoker); the choice of way is a Strategy over the slot's `args`.
 
 use fs_components_core::form_write::{Gesture, WriteArg, WriteDone, WriteRefused, trigger};
-use fs_components_kanban::Answer;
 use fs_forms_layout::CatalogRules;
+use fs_kernel_decision::{RequestAnswer, Ruling};
+use fs_types::contract_name::CheckedName;
 
 use super::{WriteGate, texts_of};
 use crate::view::ActionView;
@@ -247,18 +248,20 @@ pub(super) fn done(made: Option<String>, record: Option<&str>) -> WriteDone {
 
 impl WriteGate {
     /// The answer of the records as the port wants it: accepted fires the observer, a refusal is its code, a question is its own code.
-    pub(super) fn answer(&self, answer: Answer) -> Result<WriteDone, WriteRefused> {
+    pub(super) fn answer(&self, answer: RequestAnswer) -> Result<WriteDone, WriteRefused> {
         match answer {
-            Answer::Accepted => {
+            Ruling::Yes(_) => {
                 self.after.fire();
                 Ok(WriteDone::default())
             }
-            Answer::Refused(reason) => Err(match crate::records::field_of(&reason) {
-                Some(field) => WriteRefused::at_field(&reason.code, field),
-                None => WriteRefused::new(&reason.code),
+            Ruling::No(refusal) => Err(match crate::records::field_of(&refusal) {
+                Some(field) => WriteRefused::at_field(refusal.code().as_str(), &field),
+                None => WriteRefused::new(refusal.code().as_str()),
             }),
+            // nobody owns the target: shown as the refusal `no-say` (the rule of the standard)
+            Ruling::Nothing => Err(WriteRefused::new(fs_kernel_decision::NO_SAY.as_str())),
             // the gate asks no question of the reader: a question is a refusal with its own code, never a silent "unsupported"
-            Answer::Ask(_) => Err(WriteRefused::new(
+            Ruling::NotYet(_) => Err(WriteRefused::new(
                 fs_components_core::form_write::ASK_UNSUPPORTED,
             )),
         }

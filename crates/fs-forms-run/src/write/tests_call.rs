@@ -43,7 +43,7 @@ fn an_accepted_call_reads_the_form_again_and_the_board_shows_the_new_state() {
         Some(&a),
         &gesture(&[("column", &to), ("before", "c")]),
     );
-    assert_eq!(answer, fs_components_kanban::Answer::Accepted);
+    assert_eq!(answer, crate::accepted());
     let call = w.calls.lock().unwrap()[0].clone();
     assert_eq!(call.command, MOVE);
     assert_eq!(call.record.as_deref(), Some(a.as_str()));
@@ -135,7 +135,7 @@ fn a_failed_reading_after_an_accepted_call_is_no_refusal_and_says_so() {
         Some(&a),
         &gesture(&[("column", &to)]),
     );
-    assert_eq!(answer, fs_components_kanban::Answer::Accepted);
+    assert_eq!(answer, crate::accepted());
     assert_eq!(r.stale().as_deref(), Some("host-notice-data-reload"));
     let said = super::log::SAID.with(|s| s.borrow().clone());
     assert!(
@@ -146,7 +146,7 @@ fn a_failed_reading_after_an_accepted_call_is_no_refusal_and_says_so() {
     );
     assert_eq!(r.forms().len(), 1, "the old state stays");
     *w.reload_fails.lock().unwrap() = false;
-    r.invoke(
+    let _ = r.invoke(
         FormAt::unsaid("cards-in-columns"),
         "move",
         Some(&a),

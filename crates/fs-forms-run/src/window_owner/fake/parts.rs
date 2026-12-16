@@ -5,7 +5,7 @@
 use crate::FormAt;
 use std::sync::atomic::{AtomicUsize, Ordering};
 
-use fs_components_kanban::Answer;
+use fs_kernel_decision::RequestAnswer;
 
 use super::Open;
 use crate::records::{Records, SideItem};
@@ -44,9 +44,9 @@ impl Records for CountingRecords {
         _channel: &str,
         _record: Option<&str>,
         _values: &[(String, String)],
-    ) -> Answer {
+    ) -> RequestAnswer {
         self.calls.fetch_add(1, Ordering::SeqCst);
-        Answer::Accepted
+        crate::accepted()
     }
 
     fn reread(&self) -> Result<(), Coded> {

@@ -72,7 +72,7 @@ fn a_wrapper_with_the_macro_answers_the_gesture_side_like_the_records_inside() {
             Some(&card),
             &[("column".to_owned(), to)]
         ),
-        fs_components_kanban::Answer::Accepted
+        crate::accepted()
     );
     assert_eq!(
         w.calls.lock().unwrap().len(),
@@ -81,7 +81,7 @@ fn a_wrapper_with_the_macro_answers_the_gesture_side_like_the_records_inside() {
     );
     let answer =
         fresh().invoke_command(FormAt::unsaid(form), MAKE, None, &[(title, "T".to_owned())]);
-    assert_eq!(answer, fs_components_kanban::Answer::Accepted);
+    assert_eq!(answer, crate::accepted());
     assert_eq!(
         w.calls.lock().unwrap().len(),
         2,

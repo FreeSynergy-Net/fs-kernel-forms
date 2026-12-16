@@ -9,7 +9,7 @@ use crate::FormAt;
 use std::sync::Arc;
 
 use fs_components_core::form_write::{FormWrite, Gesture, WriteArg, WriteValue};
-use fs_components_kanban::{Answer, Question};
+use fs_kernel_decision::RequestAnswer;
 
 use super::WriteGate;
 use crate::records::{Records, SideItem};
@@ -34,8 +34,8 @@ impl Records for Asking {
         _channel: &str,
         _record: Option<&str>,
         _values: &[(String, String)],
-    ) -> Answer {
-        Answer::Ask(Question::new("Really?"))
+    ) -> RequestAnswer {
+        fs_kernel_decision::ask(None)
     }
 }
 

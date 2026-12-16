@@ -33,7 +33,7 @@ macro_rules! delegate_gestures_core {
             channel: &str,
             record: Option<&str>,
             values: &[(String, String)],
-        ) -> $crate::Answer {
+        ) -> $crate::RequestAnswer {
             let $me = self;
             $inner.invoke(at, channel, record, values)
         }
@@ -43,7 +43,7 @@ macro_rules! delegate_gestures_core {
             channel: &str,
             record: Option<&str>,
             values: &[(String, String)],
-        ) -> ($crate::Answer, Option<String>) {
+        ) -> ($crate::RequestAnswer, Option<String>) {
             let $me = self;
             $inner.invoke_made(at, channel, record, values)
         }
@@ -57,7 +57,7 @@ macro_rules! delegate_gestures_core {
             command: &str,
             record: Option<&str>,
             args: &[(String, String)],
-        ) -> $crate::Answer {
+        ) -> $crate::RequestAnswer {
             let $me = self;
             $inner.invoke_command(at, command, record, args)
         }
@@ -67,7 +67,7 @@ macro_rules! delegate_gestures_core {
             command: &str,
             record: Option<&str>,
             args: &[(String, String)],
-        ) -> ($crate::Answer, Option<String>) {
+        ) -> ($crate::RequestAnswer, Option<String>) {
             let $me = self;
             $inner.invoke_command_made(at, command, record, args)
         }
@@ -78,7 +78,7 @@ macro_rules! delegate_gestures_core {
             record: Option<&str>,
             args: &[(String, String)],
             expect: Option<&$crate::RevisionToken>,
-        ) -> ($crate::Answer, Option<String>) {
+        ) -> ($crate::RequestAnswer, Option<String>) {
             let $me = self;
             $inner.invoke_command_expecting(at, command, record, args, expect)
         }

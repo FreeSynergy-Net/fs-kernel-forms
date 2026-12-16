@@ -60,9 +60,9 @@ impl Records for Fake {
         _command: &str,
         _record: Option<&str>,
         _args: &[(String, String)],
-    ) -> fs_components_kanban::Answer {
+    ) -> fs_kernel_decision::RequestAnswer {
         *self.calls.lock().unwrap() += 1;
-        fs_components_kanban::Answer::Accepted
+        crate::accepted()
     }
 }
 

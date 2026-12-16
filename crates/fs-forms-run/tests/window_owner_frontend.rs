@@ -46,7 +46,7 @@ fn gc1_the_surface_stays_only_the_frontend_changes() {
     let owner = two();
     let id = open_a(&owner, "board");
     let records: Weak<_> = owner.records_of(&id).unwrap();
-    owner.invoke(&id, "values", "value.set").unwrap();
+    let _ = owner.invoke(&id, "values", "value.set").unwrap();
     let (holds, before) = (owner.holds(), owner.composition_of(&id).unwrap());
     owner.use_frontend(&id, "list").unwrap();
     let now = owner.open_now();

@@ -12,10 +12,10 @@ mod sample_source;
 
 use std::sync::Arc;
 
-use fs_components_kanban::Answer;
 use fs_forms_run::{
     ChangeSink, FakeModule, HoldCounts, Link, Module, RecordHub, RecordKey, Records, refused,
 };
+use fs_kernel_decision::RequestAnswer;
 use sample_source::{add_card, board, column, move_nth};
 
 fn key() -> RecordKey {
@@ -31,7 +31,7 @@ fn neighbour_write(inner: &Arc<dyn Module>) {
     let w = link.writer(Some("urn:a"), link.rev(Some("urn:a")));
     assert_eq!(
         add_card(&*w, &column(0), "from the neighbour"),
-        Answer::Accepted
+        fs_forms_run::accepted()
     );
 }
 
@@ -86,8 +86,8 @@ impl Link for RacingLink {
         &self,
         scope: Option<&str>,
         seen: u64,
-        change: &mut dyn FnMut(&dyn Records) -> Answer,
-    ) -> (Answer, Option<u64>) {
+        change: &mut dyn FnMut(&dyn Records) -> RequestAnswer,
+    ) -> (RequestAnswer, Option<u64>) {
         let got = self.inner.write(scope, seen, change);
         if self.after_write {
             neighbour_write(&self.module); // the module takes the neighbour's write right after ours
@@ -110,7 +110,7 @@ fn r1_the_view_takes_the_revision_of_its_own_change_as_seen() {
     let m = racing(true, false);
     let hub = RecordHub::new();
     let a = hub.attach(&key(), &m).unwrap();
-    assert_eq!(move_nth(&*a.records(), 0), Answer::Accepted);
+    assert_eq!(move_nth(&*a.records(), 0), fs_forms_run::accepted());
     assert_eq!(
         a.seen(),
         1,

@@ -2,7 +2,7 @@
 //! "New board", "No board yet"). The placement may say the word itself with its option `what` (a message key of the description, or the
 //! word as it is: `say` gives an id nobody says back as itself); without it the word comes from the texts of the module as before.
 //! A refusal a component has no word of its own for (`<component>.refused.<code>`, or the bare `<code>`, comes back as itself) gets
-//! the host's sentence for the code (`reason.<code>`). Every other key goes through unchanged.
+//! the host's sentence for the code (`host.refused.<code>`, else `reason.<code>`). Every other key goes through unchanged.
 //!
 //! Pattern: Decorator (over the `say` of the window; one key answered from the placement, an unsaid refusal from the host).
 
@@ -36,9 +36,7 @@ fn refusal(say: &dyn SayWith, key: &str) -> String {
         return said;
     }
     let code = key.split_once(".refused.").map_or(key, |(_, code)| code);
-    let reason = format!("reason.{code}");
-    let host = say.say(&reason);
-    if host == reason { said } else { host }
+    crate::refusal_id::ask(say, code).unwrap_or(said)
 }
 
 #[cfg(test)]

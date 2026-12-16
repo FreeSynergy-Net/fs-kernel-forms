@@ -9,7 +9,7 @@
 use crate::{FormAt, SourceId};
 use std::sync::{Arc, Mutex};
 
-use fs_components_kanban::Answer;
+use fs_kernel_decision::RequestAnswer;
 
 use super::offers;
 use super::tests::{AT, action, ctx};
@@ -52,10 +52,10 @@ impl Records for TwoForms {
         _c: &str,
         _r: Option<&str>,
         _a: &[(String, String)],
-    ) -> Answer {
+    ) -> RequestAnswer {
         let form = form_at.form;
         self.called_on.lock().unwrap().push(form.to_owned());
-        Answer::Accepted
+        crate::accepted()
     }
 }
 

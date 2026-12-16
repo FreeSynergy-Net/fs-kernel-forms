@@ -14,23 +14,23 @@ use std::sync::atomic::{AtomicUsize, Ordering};
 
 use fs_components_app::{Status, shell_words};
 use fs_components_commands::{FocusContext, KeyPress, Outcome, Platform, Shortcut};
-use fs_components_kanban::{Answer, Reason};
 use fs_components_words::Locale;
 use fs_forms_run::history::{Said, answer, edit_menu, edit_menu_for, keymap, status_of};
 use fs_forms_run::{
     Composition, HostState, NoRecords, Node, Records, ScreenTree, SideItem, UndoState, View,
 };
+use fs_kernel_decision::RequestAnswer;
 
 /// Records with a history of `undoable`/`redoable` steps that count the calls of `step_back`.
 struct Steps {
     state: UndoState,
     back: AtomicUsize,
     forward: AtomicUsize,
-    reply: Answer,
+    reply: RequestAnswer,
 }
 
 impl Steps {
-    fn new(undoable: usize, redoable: usize, reply: Answer) -> Arc<Self> {
+    fn new(undoable: usize, redoable: usize, reply: RequestAnswer) -> Arc<Self> {
         Arc::new(Self {
             state: UndoState { undoable, redoable },
             back: AtomicUsize::new(0),
@@ -53,7 +53,7 @@ impl Records for Steps {
     fn history(&self) -> UndoState {
         self.state
     }
-    fn step_back(&self, redo: bool) -> Answer {
+    fn step_back(&self, redo: bool) -> RequestAnswer {
         let n = if redo { &self.forward } else { &self.back };
         n.fetch_add(1, Ordering::SeqCst);
         self.reply.clone()
@@ -71,7 +71,7 @@ fn press(text: &str) -> KeyPress {
 
 #[test]
 fn h1_undo_and_redo_reach_step_back_once_each() {
-    let r = Steps::new(2, 1, Answer::Accepted);
+    let r = Steps::new(2, 1, fs_forms_run::accepted());
     assert_eq!(answer(&*r, "app.undo"), Said::Done { redo: false });
     assert_eq!(r.calls(), (1, 0));
     assert_eq!(answer(&*r, "app.redo"), Said::Done { redo: true });
@@ -80,7 +80,7 @@ fn h1_undo_and_redo_reach_step_back_once_each() {
 
 #[test]
 fn h2_no_step_asks_nothing_and_says_so() {
-    let r = Steps::new(0, 0, Answer::Accepted);
+    let r = Steps::new(0, 0, fs_forms_run::accepted());
     let said = answer(&*r, "app.undo");
     assert_eq!(said, Said::Nothing { redo: false });
     assert_eq!(r.calls(), (0, 0), "step_back is not asked without a step");
@@ -96,7 +96,7 @@ fn h2_no_step_asks_nothing_and_says_so() {
 
 #[test]
 fn h3_a_refusal_shows_its_code_never_silent() {
-    let r = Steps::new(1, 0, Answer::Refused(Reason::new("conflict", "")));
+    let r = Steps::new(1, 0, fs_forms_run::refused("conflict"));
     let said = answer(&*r, "app.undo");
     assert_eq!(
         said,
@@ -113,7 +113,7 @@ fn h3_a_refusal_shows_its_code_never_silent() {
 
 #[test]
 fn h4_a_foreign_id_is_not_answered() {
-    let r = Steps::new(3, 3, Answer::Accepted);
+    let r = Steps::new(3, 3, fs_forms_run::accepted());
     for id in ["layout.frontend.board", "app.quit", "", "undo"] {
         assert_eq!(answer(&*r, id), Said::NotMine, "{id}");
         assert_eq!(status_of(&Said::NotMine, &en()), None);
@@ -194,7 +194,7 @@ fn one_screen() -> Composition {
 fn h7_a_click_in_the_real_window_reaches_the_records_and_says_what_happened() {
     let loc = en();
     let texts = fs_forms_run::words(&loc);
-    let r = Steps::new(1, 0, Answer::Accepted);
+    let r = Steps::new(1, 0, fs_forms_run::accepted());
     let w = fs_forms_run::app_with(&texts, &loc, &View::default(), &one_screen(), r.clone())
         .expect("a window");
     let locked = |w: &fs_components_app::AppWidget| {
@@ -219,7 +219,7 @@ fn h7_a_click_in_the_real_window_reaches_the_records_and_says_what_happened() {
         Some(Status::Info("Undone (host-notice-undo-done)".into()))
     );
     // a refusing record: the code is in the line
-    let bad = Steps::new(1, 0, Answer::Refused(Reason::new("conflict", "")));
+    let bad = Steps::new(1, 0, fs_forms_run::refused("conflict"));
     let w = fs_forms_run::app_with(&texts, &loc, &View::default(), &one_screen(), bad.clone())
         .expect("a window");
     assert!(w.choose("app.undo"));

@@ -9,9 +9,9 @@ use std::sync::Arc;
 
 use fs_components_core::ask::CommandAsk;
 use fs_components_core::form_write::WriteRefused;
-use fs_components_kanban::Answer;
 use fs_forms_layout::Layout;
 use fs_interfaces::module::RevisionToken;
+use fs_kernel_decision::RequestAnswer;
 use fs_objects::UndoState;
 
 use crate::clock::Clock;
@@ -175,7 +175,7 @@ impl Records for SettingsRecords {
         channel: &str,
         record: Option<&str>,
         values: &[(String, String)],
-    ) -> Answer {
+    ) -> RequestAnswer {
         if !self.reach.rule().sends() {
             return refused("locked");
         }
@@ -187,7 +187,7 @@ impl Records for SettingsRecords {
         command: &str,
         record: Option<&str>,
         args: &[(String, String)],
-    ) -> Answer {
+    ) -> RequestAnswer {
         if !self.reach.rule().sends() {
             return refused("locked");
         }
@@ -200,7 +200,7 @@ impl Records for SettingsRecords {
         record: Option<&str>,
         args: &[(String, String)],
         expect: Option<&RevisionToken>,
-    ) -> (Answer, Option<String>) {
+    ) -> (RequestAnswer, Option<String>) {
         if !self.reach.rule().sends() {
             return (refused("locked"), None);
         }
@@ -243,7 +243,7 @@ impl Records for SettingsRecords {
     fn history(&self) -> UndoState {
         self.inner.history()
     }
-    fn step_back(&self, redo: bool) -> Answer {
+    fn step_back(&self, redo: bool) -> RequestAnswer {
         if !self.reach.rule().sends() {
             return refused("locked");
         }

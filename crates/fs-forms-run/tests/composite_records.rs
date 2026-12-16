@@ -7,7 +7,7 @@ use std::sync::atomic::Ordering;
 
 use composite_support::{Spy, at, pair, s, taken, window};
 use fs_forms_run::{
-    Answer, Coded, CompositeRecords, FormAt, FormData, Records, RecordsPart, SourceId, refused,
+    Coded, CompositeRecords, FormAt, FormData, Records, RecordsPart, SourceId, refused,
 };
 
 #[test]
@@ -31,8 +31,11 @@ fn every_question_goes_to_the_part_of_its_source() {
             Some(format!("task.{name}"))
         );
         assert!(w.command_params(s(n), "task.edit").is_empty());
-        assert_eq!(w.invoke(at(n), "c", None, &[]), Answer::Accepted);
-        assert_eq!(w.invoke_command(at(n), "c", None, &[]), Answer::Accepted);
+        assert_eq!(w.invoke(at(n), "c", None, &[]), fs_forms_run::accepted());
+        assert_eq!(
+            w.invoke_command(at(n), "c", None, &[]),
+            fs_forms_run::accepted()
+        );
         assert_eq!(w.invoke_made(at(n), "c", None, &[]).1, name_owned);
         assert_eq!(w.invoke_command_made(at(n), "c", None, &[]).1, name_owned);
         assert_eq!(taken(&log), vec![format!("{name} write"); 4]);

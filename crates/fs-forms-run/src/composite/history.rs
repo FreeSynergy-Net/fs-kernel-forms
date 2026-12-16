@@ -9,7 +9,7 @@
 
 use std::sync::PoisonError;
 
-use fs_components_kanban::Answer;
+use fs_kernel_decision::RequestAnswer;
 use fs_objects::UndoState;
 
 use super::{CompositeRecords, Held};
@@ -73,7 +73,7 @@ impl CompositeRecords {
     }
 
     /// One step back or forward, taken by the part that made the newest one.
-    pub(super) fn step(&self, redo: bool) -> Answer {
+    pub(super) fn step(&self, redo: bool) -> RequestAnswer {
         let _one = self.writing.lock().unwrap_or_else(PoisonError::into_inner);
         let Some(id) = self.stacks().taken_to(redo).0.last().copied() else {
             return refused("host-notice-undo-empty");
@@ -85,7 +85,7 @@ impl CompositeRecords {
         };
         let back_before = steps(part.records.history(), !redo);
         let answer = part.records.step_back(redo);
-        if answer == Answer::Accepted {
+        if answer == crate::accepted() {
             // a step the module can take the other way again goes to the other stack
             let both_ways = steps(part.records.history(), !redo) > back_before;
             let mut stacks = self.stacks();

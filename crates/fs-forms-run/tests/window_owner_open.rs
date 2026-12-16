@@ -85,7 +85,7 @@ fn w9b_switch_keeps_one_entry_and_moves_the_grip() {
     let a = id(at(&owner, "urn:a", WhenOpen::Window).unwrap());
     let records = owner.records_of(&a).unwrap();
     let comp = owner.composition_of(&a).unwrap();
-    owner.invoke(&a, "values", "value.set").unwrap();
+    let _ = owner.invoke(&a, "values", "value.set").unwrap();
     let r = at(&owner, "urn:b", WhenOpen::Switch).unwrap();
     let b = WindowId::of_record(P, "board", Some("urn:b"));
     assert_eq!(
@@ -104,7 +104,7 @@ fn w9b_switch_keeps_one_entry_and_moves_the_grip() {
     assert_eq!(owner.composition_of(&b).unwrap(), comp);
     // the records of the old record are shown nowhere now; the new ones count from zero
     assert!(records.upgrade().is_none());
-    owner.invoke(&b, "values", "value.set").unwrap();
+    let _ = owner.invoke(&b, "values", "value.set").unwrap();
     assert_eq!(owner.records_of(&b).unwrap().upgrade().unwrap().calls(), 1);
     owner.close(&b).unwrap();
     assert_eq!(owner.holds(), (1, 1));

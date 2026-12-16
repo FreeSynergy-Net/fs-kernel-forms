@@ -67,9 +67,9 @@ impl Records for Listing {
         command: &str,
         _: Option<&str>,
         _: &[(String, String)],
-    ) -> fs_components_kanban::Answer {
+    ) -> fs_kernel_decision::RequestAnswer {
         self.1.lock().unwrap().push(command.to_owned());
-        fs_components_kanban::Answer::Accepted
+        crate::accepted()
     }
 }
 

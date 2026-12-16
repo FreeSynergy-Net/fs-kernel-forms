@@ -18,7 +18,7 @@ use crate::other_form::{ModuleFormOpener, OtherForm};
 use crate::records::{Records, SideItem};
 use crate::view::Coded;
 use crate::write::fixture::{FakeWriter, REMOVE, data, first, records};
-use fs_components_kanban::Answer;
+use fs_kernel_decision::RequestAnswer;
 
 struct Nothing;
 impl ModuleFormOpener for Nothing {
@@ -54,7 +54,7 @@ impl Records for Knows {
     fn history(&self) -> UndoState {
         self.0.history()
     }
-    fn step_back(&self, redo: bool) -> Answer {
+    fn step_back(&self, redo: bool) -> RequestAnswer {
         self.0.step_back(redo)
     }
     fn changed(&self) -> u64 {

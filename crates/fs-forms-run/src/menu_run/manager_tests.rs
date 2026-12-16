@@ -60,12 +60,12 @@ impl Records for Anything {
         command: &str,
         record: Option<&str>,
         _: &[(String, String)],
-    ) -> fs_components_kanban::Answer {
+    ) -> fs_kernel_decision::RequestAnswer {
         self.1
             .lock()
             .unwrap()
             .push((command.to_owned(), record.map(str::to_owned)));
-        fs_components_kanban::Answer::Accepted
+        crate::accepted()
     }
 }
 
@@ -227,7 +227,7 @@ impl Records for PerRecord {
         command: &str,
         record: Option<&str>,
         args: &[(String, String)],
-    ) -> fs_components_kanban::Answer {
+    ) -> fs_kernel_decision::RequestAnswer {
         self.0.invoke_command(at, command, record, args)
     }
 }

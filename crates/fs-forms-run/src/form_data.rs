@@ -14,8 +14,8 @@ use fs_types::CheckedName as _;
 use fs_types::describe::TypeDescription;
 use std::sync::{Arc, PoisonError, RwLock};
 
-use fs_components_kanban::Answer;
 use fs_forms_bind::ModuleForm;
+use fs_kernel_decision::RequestAnswer;
 
 use crate::clock::{Clock, SystemClock};
 use crate::form_at::{FormAt, SourceId};
@@ -218,7 +218,7 @@ impl Records for FormRecords {
         channel: &str,
         record: Option<&str>,
         values: &[(String, String)],
-    ) -> Answer {
+    ) -> RequestAnswer {
         self.invoke_made(at, channel, record, values).0
     }
     fn invoke_made(
@@ -227,7 +227,7 @@ impl Records for FormRecords {
         channel: &str,
         record: Option<&str>,
         values: &[(String, String)],
-    ) -> (Answer, Option<String>) {
+    ) -> (RequestAnswer, Option<String>) {
         self.commit(self.channel_call(at, channel, record, values))
     }
     fn channel_of(&self, at: FormAt<'_>, command: &str) -> Option<String> {
@@ -258,7 +258,7 @@ impl Records for FormRecords {
         command: &str,
         record: Option<&str>,
         args: &[(String, String)],
-    ) -> Answer {
+    ) -> RequestAnswer {
         self.invoke_command_made(at, command, record, args).0
     }
     fn invoke_command_made(
@@ -267,7 +267,7 @@ impl Records for FormRecords {
         command: &str,
         record: Option<&str>,
         args: &[(String, String)],
-    ) -> (Answer, Option<String>) {
+    ) -> (RequestAnswer, Option<String>) {
         self.commit(self.command_call(at, command, record, args, None))
     }
     fn invoke_command_expecting(
@@ -277,7 +277,7 @@ impl Records for FormRecords {
         record: Option<&str>,
         args: &[(String, String)],
         expect: Option<&RevisionToken>,
-    ) -> (Answer, Option<String>) {
+    ) -> (RequestAnswer, Option<String>) {
         self.commit(self.command_call(at, command, record, args, expect))
     }
     fn stale(&self) -> Option<String> {

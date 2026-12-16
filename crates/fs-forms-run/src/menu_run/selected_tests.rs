@@ -50,9 +50,9 @@ impl Records for Planning {
         _command: &str,
         record: Option<&str>,
         _args: &[(String, String)],
-    ) -> fs_components_kanban::Answer {
+    ) -> fs_kernel_decision::RequestAnswer {
         self.1.lock().unwrap().push(record.map(str::to_owned));
-        fs_components_kanban::Answer::Accepted
+        crate::accepted()
     }
 }
 

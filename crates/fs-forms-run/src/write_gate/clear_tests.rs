@@ -64,9 +64,9 @@ impl Records for Keeps {
         _command: &str,
         _record: Option<&str>,
         args: &[(String, String)],
-    ) -> fs_components_kanban::Answer {
+    ) -> fs_kernel_decision::RequestAnswer {
         self.calls.lock().unwrap().push(args.to_vec());
-        fs_components_kanban::Answer::Accepted
+        crate::accepted()
     }
 }
 

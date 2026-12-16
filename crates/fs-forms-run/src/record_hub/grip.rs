@@ -7,8 +7,8 @@
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{Arc, Mutex, PoisonError, Weak};
 
-use fs_components_kanban::Answer;
 use fs_interfaces::module::RevisionToken;
+use fs_kernel_decision::{RequestAnswer, Ruling};
 use fs_objects::UndoState;
 
 use super::port::{ChangeSink, Link};
@@ -82,7 +82,7 @@ impl Inner {
 
     /// A write on the own connection: refused with `conflict` when the module is ahead of what this view saw (the same rule as between
     /// two people); after an accepted write the view has seen its own change.
-    fn write(&self, f: impl FnOnce(&dyn Records) -> Answer) -> Answer {
+    fn write(&self, f: impl FnOnce(&dyn Records) -> RequestAnswer) -> RequestAnswer {
         let scope = self.shared().key().scope.clone();
         if self.seen.load(Ordering::SeqCst) < self.link.rev(scope.as_deref()) {
             return crate::records::refused("conflict");
@@ -93,7 +93,7 @@ impl Inner {
             f.take()
                 .map_or_else(|| crate::records::refused("conflict"), |f| f(w))
         });
-        if let (Answer::Accepted, Some(rev)) = (&answer, made) {
+        if let (Ruling::Yes(_), Some(rev)) = (&answer, made) {
             // exactly the revision of the own change, never what the module has now (a neighbour may have written since)
             self.seen.store(rev, Ordering::SeqCst);
         }
@@ -144,7 +144,7 @@ impl Records for Inner {
         record: Option<&str>,
         args: &[(String, String)],
         expect: Option<&RevisionToken>,
-    ) -> (Answer, Option<String>) {
+    ) -> (RequestAnswer, Option<String>) {
         let mut made = None;
         let answer = self.write(|w| {
             let (answer, id) = w.invoke_command_expecting(at, command, record, args, expect);
@@ -165,7 +165,7 @@ impl Records for Inner {
         command: &str,
         record: Option<&str>,
         args: &[(String, String)],
-    ) -> Answer {
+    ) -> RequestAnswer {
         self.write(|w| w.invoke_command(at, command, record, args))
     }
     fn invoke(
@@ -174,7 +174,7 @@ impl Records for Inner {
         channel: &str,
         record: Option<&str>,
         values: &[(String, String)],
-    ) -> Answer {
+    ) -> RequestAnswer {
         self.write(|w| w.invoke(at, channel, record, values))
     }
     fn invoke_command_made(
@@ -183,7 +183,7 @@ impl Records for Inner {
         command: &str,
         record: Option<&str>,
         args: &[(String, String)],
-    ) -> (Answer, Option<String>) {
+    ) -> (RequestAnswer, Option<String>) {
         let mut made = None;
         let answer = self.write(|w| {
             let (answer, id) = w.invoke_command_made(at, command, record, args);
@@ -198,7 +198,7 @@ impl Records for Inner {
         channel: &str,
         record: Option<&str>,
         values: &[(String, String)],
-    ) -> (Answer, Option<String>) {
+    ) -> (RequestAnswer, Option<String>) {
         let mut made = None;
         let answer = self.write(|w| {
             let (answer, id) = w.invoke_made(at, channel, record, values);
@@ -239,7 +239,7 @@ impl Records for Inner {
     }
     /// A step back or forward is a write: it goes through the own connection with the seen revision (a conflict is refused, never
     /// overwritten).
-    fn step_back(&self, redo: bool) -> Answer {
+    fn step_back(&self, redo: bool) -> RequestAnswer {
         self.write(|w| w.step_back(redo))
     }
     /// The ONE counter of this view: what its own `watch` told (the same number as [`RecordGrip::generation`]).

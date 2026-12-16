@@ -10,7 +10,6 @@ mod window_owner_common;
 
 use std::sync::Weak;
 
-use fs_components_kanban::Answer;
 use fs_forms_run::{OpenFrontend, Placement, WhenOpen, WindowId, WindowOpened, WindowOwner};
 use window_owner_common::{elem, fake, id, tasks};
 
@@ -34,7 +33,7 @@ fn ga1f_two_views_of_one_record_share_the_cache_and_have_two_holds() {
     let ra = owner.records_of(&a).unwrap();
     assert!(Weak::ptr_eq(&ra, &owner.records_of(&b).unwrap()));
     let before = owner.generation_of(&b).unwrap();
-    owner.invoke(&a, "values", "value.set").unwrap();
+    let _ = owner.invoke(&a, "values", "value.set").unwrap();
     assert_eq!(owner.generation_of(&b), Some(before + 1));
     assert_eq!(ra.upgrade().unwrap().rereads(), 1, "read again once");
 }
@@ -61,7 +60,7 @@ fn ga2f_another_scope_is_another_records() {
         &owner.records_of(&b).unwrap()
     ));
     let gb = owner.generation_of(&b).unwrap();
-    owner.invoke(&a, "values", "value.set").unwrap();
+    let _ = owner.invoke(&a, "values", "value.set").unwrap();
     assert_eq!(owner.generation_of(&b), Some(gb), "B is untouched");
     assert_eq!(owner.records_alive(), 2);
 }
@@ -103,7 +102,7 @@ fn ga5f_the_neighbour_window_is_told_by_its_own_watch_and_both_are_told() {
     let owner = fake();
     let a = id(at(&owner, "urn:a", WhenOpen::Window));
     let b = second_view(&owner, &a, "urn:a");
-    owner.invoke(&a, "values", "value.set").unwrap();
+    let _ = owner.invoke(&a, "values", "value.set").unwrap();
     assert_eq!(
         (owner.generation_of(&a), owner.generation_of(&b)),
         (Some(1), Some(1))
@@ -119,7 +118,7 @@ fn ga6f_two_windows_one_record_the_second_writes_with_an_old_revision() {
     let b = second_view(&owner, &a, "urn:a");
     assert_eq!(
         owner.invoke(&a, "values", "value.set"),
-        Some(Answer::Accepted)
+        Some(fs_forms_run::accepted())
     );
     assert_eq!(
         owner.invoke(&b, "values", "value.set"),
@@ -129,6 +128,6 @@ fn ga6f_two_windows_one_record_the_second_writes_with_an_old_revision() {
     let _ = owner.grip_of(&b).unwrap().records().forms(); // b saw the new state
     assert_eq!(
         owner.invoke(&b, "values", "value.set"),
-        Some(Answer::Accepted)
+        Some(fs_forms_run::accepted())
     );
 }

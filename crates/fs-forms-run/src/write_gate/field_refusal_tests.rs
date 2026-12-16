@@ -29,7 +29,7 @@ impl Records for Names {
         _c: &str,
         _r: Option<&str>,
         _a: &[(String, String)],
-    ) -> fs_components_kanban::Answer {
+    ) -> fs_kernel_decision::RequestAnswer {
         crate::records::refused_field("bad-arguments", "note")
     }
 }

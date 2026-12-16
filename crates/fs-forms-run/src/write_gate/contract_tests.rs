@@ -54,13 +54,13 @@ impl Records for Declares {
         command: &str,
         record: Option<&str>,
         args: &[(String, String)],
-    ) -> fs_components_kanban::Answer {
+    ) -> fs_kernel_decision::RequestAnswer {
         self.calls.lock().unwrap().push((
             command.to_owned(),
             record.map(str::to_owned),
             args.to_vec(),
         ));
-        fs_components_kanban::Answer::Accepted
+        crate::accepted()
     }
 }
 

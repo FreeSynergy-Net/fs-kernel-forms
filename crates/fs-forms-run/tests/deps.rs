@@ -64,6 +64,7 @@ fn no_normal_dependency_leads_to_a_program_the_core_or_the_server() {
                 || rest == "kernel-registry" // brought by fs-interfaces 0.5.4 (the registry library, no program)
                 || rest == "kernel-rights" // brought by fs-rpc 0.6.5 (the rights library, no program)
                 || rest == "kernel-decision"// brought by fs-settings (the decision standard library, no program)
+                || rest == "kernel-types" // brought by fs-types 0.1.15 (the pointer crate re-exports it; no program)
                 // the declarations of the commands of a module (parameters, access, revert): the contract crate of fs-interfaces
                 || rest.starts_with("module")
                 || rest.starts_with("types")

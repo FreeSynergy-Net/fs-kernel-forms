@@ -5,7 +5,7 @@
 
 use std::sync::Arc;
 
-use fs_components_kanban::Answer;
+use fs_kernel_decision::RequestAnswer;
 
 use crate::records::Records;
 use crate::view::Coded;
@@ -48,6 +48,6 @@ pub trait Link: Send + Sync {
         &self,
         scope: Option<&str>,
         seen: u64,
-        change: &mut dyn FnMut(&dyn Records) -> Answer,
-    ) -> (Answer, Option<u64>);
+        change: &mut dyn FnMut(&dyn Records) -> RequestAnswer,
+    ) -> (RequestAnswer, Option<u64>);
 }

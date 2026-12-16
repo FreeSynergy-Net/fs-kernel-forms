@@ -6,10 +6,13 @@ use std::sync::Arc;
 use std::sync::atomic::Ordering;
 
 use composite_support::{Spy, at, pair, s, taken, window};
-use fs_forms_run::{Answer, Coded, CompositeRecords, FormAt, Records, RecordsPart, refused};
+use fs_forms_run::{Coded, CompositeRecords, FormAt, Records, RecordsPart, refused};
 
 fn write(w: &CompositeRecords, source: u32) {
-    assert_eq!(w.invoke(at(source), "c", None, &[]), Answer::Accepted);
+    assert_eq!(
+        w.invoke(at(source), "c", None, &[]),
+        fs_forms_run::accepted()
+    );
 }
 
 fn depth(w: &CompositeRecords) -> (usize, usize) {
@@ -26,15 +29,15 @@ fn undo_and_redo_follow_the_order_of_the_window_across_modules() {
     write(&w, 1);
     taken(&log);
     for _ in 0..3 {
-        assert_eq!(w.step_back(false), Answer::Accepted);
+        assert_eq!(w.step_back(false), fs_forms_run::accepted());
     }
     assert_eq!(
         taken(&log),
         ["planning undo", "board undo", "planning undo"]
     );
     assert_eq!(depth(&w), (0, 3));
-    assert_eq!(w.step_back(true), Answer::Accepted);
-    assert_eq!(w.step_back(true), Answer::Accepted);
+    assert_eq!(w.step_back(true), fs_forms_run::accepted());
+    assert_eq!(w.step_back(true), fs_forms_run::accepted());
     assert_eq!(taken(&log), ["planning redo", "board redo"]);
     // a new write ends what could be done again
     write(&w, 2);
@@ -68,7 +71,7 @@ fn a_step_the_module_lost_is_said_once() {
     board.done.store(0, Ordering::SeqCst);
     assert_eq!(w.step_back(false), refused("host-notice-undo-lost"));
     assert_eq!(depth(&w), (1, 0));
-    assert_eq!(w.step_back(false), Answer::Accepted);
+    assert_eq!(w.step_back(false), fs_forms_run::accepted());
 }
 
 #[test]
@@ -81,7 +84,7 @@ fn a_module_without_history_makes_no_step() {
     write(&w, 2);
     taken(&log);
     assert_eq!(depth(&w), (1, 0));
-    assert_eq!(w.step_back(false), Answer::Accepted);
+    assert_eq!(w.step_back(false), fs_forms_run::accepted());
     assert_eq!(taken(&log), ["planning undo"]);
     assert_eq!(w.step_back(false), refused("host-notice-undo-empty"));
 }

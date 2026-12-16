@@ -8,7 +8,6 @@
 
 mod sample_source;
 
-use fs_components_kanban::Answer;
 use fs_forms_run::{FormData, FormRecords, FormRow, Records, form_problems, form_report};
 use sample_source::{
     FORM, add_card, board, card, column, columns, groups, move_card, other_column, rows, rows_of,
@@ -69,7 +68,7 @@ fn the_board_has_the_cases_the_tests_of_the_host_need() {
 fn a_card_moves_to_another_column_and_a_card_is_added_by_the_bound_gestures() {
     let b = board();
     let (key, to) = (card(0), other_column(&card(0)));
-    assert_eq!(move_card(&*b, &key, &to), Answer::Accepted);
+    assert_eq!(move_card(&*b, &key, &to), fs_forms_run::accepted());
     let at = |records: &dyn Records, k: &str| {
         rows(records)
             .iter()
@@ -78,7 +77,10 @@ fn a_card_moves_to_another_column_and_a_card_is_added_by_the_bound_gestures() {
     };
     assert_eq!(at(&*b, &key), Some(to), "the card is in its new column");
     let before = rows(&*b).len();
-    assert_eq!(add_card(&*b, &column(0), "a new card"), Answer::Accepted);
+    assert_eq!(
+        add_card(&*b, &column(0), "a new card"),
+        fs_forms_run::accepted()
+    );
     assert_eq!(rows(&*b).len(), before + 1);
     assert!(
         rows(&*b)
@@ -91,10 +93,10 @@ fn a_card_moves_to_another_column_and_a_card_is_added_by_the_bound_gestures() {
 fn a_move_of_an_unknown_card_or_into_no_column_is_refused_and_the_data_is_sound() {
     let b = board();
     for (key, to) in [("NOPE", "nowhere"), ("NOPE", "")] {
-        assert_ne!(move_card(&*b, key, to), Answer::Accepted);
+        assert_ne!(move_card(&*b, key, to), fs_forms_run::accepted());
     }
     let to = column(0);
-    assert_ne!(move_card(&*b, "NOPE", &to), Answer::Accepted);
+    assert_ne!(move_card(&*b, "NOPE", &to), fs_forms_run::accepted());
     assert!(
         form_report(&fs_forms_run::FormRecords {
             forms: b.forms().to_vec(),

@@ -186,7 +186,7 @@ fn inside_a_program_nothing_can_be_changed() {
     let at = crate::FormAt::unsaid("rows");
     for command in ["value.set", "value.reset"] {
         assert!(!records.can_command(at, command, Some("program.tasks.confirm-delete")));
-        records.invoke_command(at, command, Some("program.tasks.confirm-delete"), &[]);
+        let _ = records.invoke_command(at, command, Some("program.tasks.confirm-delete"), &[]);
     }
     assert!(host.sent.0.lock().expect("lock").is_empty());
 }
@@ -228,11 +228,11 @@ fn a_description_alone_cannot_write() {
     let at = crate::FormAt::unsaid("rows");
     for command in ["value.set", "value.reset"] {
         assert!(!records.can_command(at, command, Some(STYLE)));
-        records.invoke_command(at, command, Some(STYLE), &[]);
-        records.invoke_command_made(at, command, Some(STYLE), &[]);
+        let _ = records.invoke_command(at, command, Some(STYLE), &[]);
+        let _ = records.invoke_command_made(at, command, Some(STYLE), &[]);
     }
-    records.invoke(at, "value", Some(STYLE), &[]);
-    records.step_back(false);
+    let _ = records.invoke(at, "value", Some(STYLE), &[]);
+    let _ = records.step_back(false);
     assert!(host.sent.0.lock().expect("lock").is_empty());
 }
 

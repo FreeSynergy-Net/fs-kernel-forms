@@ -14,13 +14,13 @@ use fs_components_commands::standard::{REDO, UNDO};
 use fs_components_commands::{
     CommandId, Commands, FocusContext, KeyNames, Keymap, Platform, TextKey, standard_commands,
 };
-use fs_components_kanban::Answer;
 use fs_components_words::Locale;
+use fs_kernel_decision::Ruling;
 use fs_objects::UndoState;
 
 use crate::after_write::AfterWrite;
 use crate::parts::line;
-use crate::records::Records;
+use crate::records::{Records, code_of_answer};
 use crate::repaint::Repaint;
 use crate::view::Coded;
 use crate::words::words;
@@ -128,15 +128,11 @@ pub fn answer(records: &dyn Records, id: &str) -> Said {
         return Said::Nothing { redo };
     }
     match records.step_back(redo) {
-        Answer::Accepted => Said::Done { redo },
-        Answer::Refused(reason) => Said::Refused {
-            redo,
-            code: reason.code,
-        },
+        Ruling::Yes(_) => Said::Done { redo },
         // a step back asks no question; if the records ask one, it is shown as a refusal with its own code, never dropped
-        Answer::Ask(_) => Said::Refused {
+        answer => Said::Refused {
             redo,
-            code: "ask-unsupported".to_owned(),
+            code: code_of_answer(&answer).unwrap_or_else(|| "ask-unsupported".to_owned()),
         },
     }
 }

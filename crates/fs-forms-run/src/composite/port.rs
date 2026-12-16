@@ -5,8 +5,8 @@
 
 use std::sync::{Arc, PoisonError};
 
-use fs_components_kanban::Answer;
 use fs_interfaces::module::RevisionToken;
+use fs_kernel_decision::RequestAnswer;
 use fs_objects::UndoState;
 
 use super::{CompositeRecords, read};
@@ -29,7 +29,7 @@ impl CompositeRecords {
     fn written<T>(
         &self,
         at: FormAt<'_>,
-        no: impl Fn(Answer) -> T,
+        no: impl Fn(RequestAnswer) -> T,
         write: impl FnOnce(&dyn Records) -> T,
     ) -> T {
         let Some(part) = self.of_form(at) else {
@@ -173,7 +173,7 @@ impl Records for CompositeRecords {
         channel: &str,
         record: Option<&str>,
         values: &[(String, String)],
-    ) -> Answer {
+    ) -> RequestAnswer {
         self.written(at, |a| a, |r| r.invoke(at, channel, record, values))
     }
     fn invoke_made(
@@ -182,7 +182,7 @@ impl Records for CompositeRecords {
         channel: &str,
         record: Option<&str>,
         values: &[(String, String)],
-    ) -> (Answer, Option<String>) {
+    ) -> (RequestAnswer, Option<String>) {
         self.written(
             at,
             |a| (a, None),
@@ -195,7 +195,7 @@ impl Records for CompositeRecords {
         command: &str,
         record: Option<&str>,
         args: &[(String, String)],
-    ) -> Answer {
+    ) -> RequestAnswer {
         self.written(at, |a| a, |r| r.invoke_command(at, command, record, args))
     }
     fn invoke_command_made(
@@ -204,7 +204,7 @@ impl Records for CompositeRecords {
         command: &str,
         record: Option<&str>,
         args: &[(String, String)],
-    ) -> (Answer, Option<String>) {
+    ) -> (RequestAnswer, Option<String>) {
         self.written(
             at,
             |a| (a, None),
@@ -219,7 +219,7 @@ impl Records for CompositeRecords {
         record: Option<&str>,
         args: &[(String, String)],
         expect: Option<&RevisionToken>,
-    ) -> (Answer, Option<String>) {
+    ) -> (RequestAnswer, Option<String>) {
         self.written(
             at,
             |a| (a, None),
@@ -233,7 +233,7 @@ impl Records for CompositeRecords {
             .unwrap_or_else(PoisonError::into_inner)
             .state()
     }
-    fn step_back(&self, redo: bool) -> Answer {
+    fn step_back(&self, redo: bool) -> RequestAnswer {
         self.step(redo)
     }
 }

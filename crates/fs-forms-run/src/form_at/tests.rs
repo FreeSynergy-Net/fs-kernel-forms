@@ -76,7 +76,7 @@ fn several_sources_and_no_word_which_lock_and_a_said_source_reaches_its_own_rows
     assert!(r.can_command(said(2), MAKE, None));
     assert_eq!(
         r.invoke_command(said(2), MAKE, None, &[]),
-        fs_components_kanban::Answer::Accepted
+        crate::accepted()
     );
     assert_eq!(w.calls.lock().unwrap()[0].source, SourceId::from_layout(2));
 }

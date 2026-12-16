@@ -8,7 +8,7 @@ use std::collections::HashMap;
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError, Weak};
 
-use fs_components_kanban::Answer;
+use fs_kernel_decision::RequestAnswer;
 use fs_objects::UndoState;
 
 use super::port::{ChangeSink, Link, Module};
@@ -193,8 +193,8 @@ impl Link for FakeLink {
         &self,
         scope: Option<&str>,
         seen: u64,
-        change: &mut dyn FnMut(&dyn Records) -> Answer,
-    ) -> (Answer, Option<u64>) {
+        change: &mut dyn FnMut(&dyn Records) -> RequestAnswer,
+    ) -> (RequestAnswer, Option<u64>) {
         LinkWriter {
             module: Arc::clone(&self.module),
             seen,
@@ -216,7 +216,7 @@ struct LinkWriter {
 impl LinkWriter {
     /// The module takes the change only when the record is still at the revision this view saw: checked and written under the gate,
     /// then (outside it) every watching connection is told.
-    fn guarded(&self, change: impl FnOnce(&dyn Records) -> Answer) -> Answer {
+    fn guarded(&self, change: impl FnOnce(&dyn Records) -> RequestAnswer) -> RequestAnswer {
         let mut change = Some(change);
         self.guarded_rev(&mut |s| {
             change
@@ -227,14 +227,17 @@ impl LinkWriter {
     }
 
     /// The same, and the revision the accepted change made (`None` when refused).
-    fn guarded_rev(&self, change: &mut dyn FnMut(&dyn Records) -> Answer) -> (Answer, Option<u64>) {
+    fn guarded_rev(
+        &self,
+        change: &mut dyn FnMut(&dyn Records) -> RequestAnswer,
+    ) -> (RequestAnswer, Option<u64>) {
         let (answer, rev) = {
             let _gate = lock(&self.module.gate);
             if self.module.rev_of(&self.scope) > self.seen {
                 return (crate::records::refused("conflict"), None);
             }
             let answer = change(&*self.store);
-            let rev = (answer == Answer::Accepted).then(|| self.module.bump(&self.scope));
+            let rev = (answer == crate::accepted()).then(|| self.module.bump(&self.scope));
             (answer, rev)
         };
         if let Some(rev) = rev {
@@ -254,7 +257,7 @@ impl Records for LinkWriter {
         channel: &str,
         record: Option<&str>,
         values: &[(String, String)],
-    ) -> Answer {
+    ) -> RequestAnswer {
         self.guarded(|s| s.invoke(form_at, channel, record, values))
     }
     fn invoke_command(
@@ -263,13 +266,13 @@ impl Records for LinkWriter {
         command: &str,
         record: Option<&str>,
         args: &[(String, String)],
-    ) -> Answer {
+    ) -> RequestAnswer {
         self.guarded(|s| s.invoke_command(form_at, command, record, args))
     }
     fn history(&self) -> UndoState {
         self.store.history()
     }
-    fn step_back(&self, redo: bool) -> Answer {
+    fn step_back(&self, redo: bool) -> RequestAnswer {
         self.guarded(|s| s.step_back(redo))
     }
 }

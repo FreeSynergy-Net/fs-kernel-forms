@@ -10,12 +10,12 @@ use fs_interfaces::object::CommandKey;
 use fs_types::CheckedName as _;
 use std::{path::Path, sync::Arc};
 
-use fs_components_kanban::Answer;
 use fs_forms_run::{
     CatalogBlockForms, Clock, Coded, Described, FormData, Records, SideItem, Sources, UndoState,
     Want,
 };
 use fs_forms_testdata::SampleSpec;
+use fs_kernel_decision::RequestAnswer;
 
 use super::{columns, records_scoped};
 
@@ -105,7 +105,7 @@ impl Records for WithSide {
     fn history(&self) -> UndoState {
         self.inner.history()
     }
-    fn step_back(&self, redo: bool) -> Answer {
+    fn step_back(&self, redo: bool) -> RequestAnswer {
         self.inner.step_back(redo)
     }
     fn changed(&self) -> u64 {
@@ -279,8 +279,8 @@ impl Records for Editable {
         _command: &str,
         _record: Option<&str>,
         _args: &[(String, String)],
-    ) -> Answer {
-        Answer::Accepted
+    ) -> RequestAnswer {
+        fs_forms_run::accepted()
     }
     fn is_sample(&self) -> bool {
         self.inner.is_sample()

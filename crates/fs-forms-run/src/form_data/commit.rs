@@ -4,8 +4,8 @@
 
 use std::sync::{Arc, PoisonError};
 
-use fs_components_kanban::Answer;
 use fs_interfaces::module::RevisionToken;
+use fs_kernel_decision::RequestAnswer;
 
 use super::{FormData, FormRecords};
 use crate::form_at::FormAt;
@@ -13,7 +13,7 @@ use crate::records::{Records, refused, refused_field};
 use crate::write::{Invocation, Writer, declared};
 
 /// A call that may be sent, with the connection it goes to; or the refusal.
-pub(super) type Prepared<'a> = Result<(&'a Arc<dyn Writer>, Invocation), Answer>;
+pub(super) type Prepared<'a> = Result<(&'a Arc<dyn Writer>, Invocation), RequestAnswer>;
 
 impl FormRecords {
     /// The call of a gesture on the channel `channel`.
@@ -86,7 +86,7 @@ impl FormRecords {
 
     /// Sends one call to the module and, when it is accepted, reads the forms again (the board shows what the module now says,
     /// nothing is guessed here). A refusal is its code. With an accepted call comes the id the module names, if it names one.
-    pub(super) fn commit(&self, prepared: Prepared<'_>) -> (Answer, Option<String>) {
+    pub(super) fn commit(&self, prepared: Prepared<'_>) -> (RequestAnswer, Option<String>) {
         let (writer, call) = match prepared {
             Ok(ready) => ready,
             Err(refusal) => return (refusal, None),
@@ -118,7 +118,7 @@ impl FormRecords {
         };
         self.close_dialog(dialog.as_ref());
         self.reread();
-        (Answer::Accepted, made)
+        (crate::accepted(), made)
     }
 
     /// The dialog `key` is done: its pin goes.

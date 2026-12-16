@@ -7,8 +7,8 @@ use std::sync::{Arc, Mutex};
 
 use fs_forms_bind::{FormRef, ModuleForm};
 use fs_forms_run::{
-    Answer, Coded, CompositeRecords, DeclaredCommand, FormAt, FormData, FormRow, Records,
-    RecordsPart, SideItem, SourceId, UndoState, declared, refused,
+    Coded, CompositeRecords, DeclaredCommand, FormAt, FormData, FormRow, Records, RecordsPart,
+    RequestAnswer, SideItem, SourceId, UndoState, declared, refused,
 };
 
 pub type Log = Arc<Mutex<Vec<String>>>;
@@ -48,13 +48,13 @@ impl Spy {
             .push(format!("{} {what}", self.name));
     }
 
-    fn written(&self) -> Answer {
+    fn written(&self) -> RequestAnswer {
         self.say("write");
         if !self.plain {
             self.done.fetch_add(1, Ordering::SeqCst);
             self.undone.store(0, Ordering::SeqCst);
         }
-        Answer::Accepted
+        fs_forms_run::accepted()
     }
 }
 
@@ -135,7 +135,7 @@ impl Records for Spy {
         _c: &str,
         _r: Option<&str>,
         _v: &[(String, String)],
-    ) -> Answer {
+    ) -> RequestAnswer {
         self.written()
     }
     fn invoke_command(
@@ -144,7 +144,7 @@ impl Records for Spy {
         _c: &str,
         _r: Option<&str>,
         _a: &[(String, String)],
-    ) -> Answer {
+    ) -> RequestAnswer {
         self.written()
     }
     fn invoke_made(
@@ -153,7 +153,7 @@ impl Records for Spy {
         _c: &str,
         _r: Option<&str>,
         _v: &[(String, String)],
-    ) -> (Answer, Option<String>) {
+    ) -> (RequestAnswer, Option<String>) {
         (self.written(), Some(self.name.into()))
     }
     fn invoke_command_made(
@@ -162,7 +162,7 @@ impl Records for Spy {
         _c: &str,
         _r: Option<&str>,
         _a: &[(String, String)],
-    ) -> (Answer, Option<String>) {
+    ) -> (RequestAnswer, Option<String>) {
         (self.written(), Some(self.name.into()))
     }
     fn history(&self) -> UndoState {
@@ -171,7 +171,7 @@ impl Records for Spy {
             redoable: self.undone.load(Ordering::SeqCst),
         }
     }
-    fn step_back(&self, redo: bool) -> Answer {
+    fn step_back(&self, redo: bool) -> RequestAnswer {
         if self.refuse_undo.load(Ordering::SeqCst) {
             return refused("host-notice-undo-conflict");
         }
@@ -183,7 +183,7 @@ impl Records for Spy {
         };
         from.fetch_sub(1, Ordering::SeqCst);
         to.fetch_add(1, Ordering::SeqCst);
-        Answer::Accepted
+        fs_forms_run::accepted()
     }
     fn changed(&self) -> u64 {
         self.counter.load(Ordering::SeqCst)

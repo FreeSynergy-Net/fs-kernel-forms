@@ -16,7 +16,6 @@ mod host_common;
 use std::sync::Arc;
 use std::sync::atomic::Ordering;
 
-use fs_components_kanban::Answer;
 use fs_forms_run::{
     Asked, OpenAsk, OpenFrontend, Placement, WhenOpen, WindowId, WindowOpened as Opened,
     WindowOwner,
@@ -47,7 +46,7 @@ fn h1_two_windows_of_two_frontends_show_one_record() {
     );
     assert!(Arc::ptr_eq(&ga.cache(), &gb.cache()));
     let before = gb.records().forms();
-    assert_eq!(move_nth(&*ga.records(), 0), Answer::Accepted);
+    assert_eq!(move_nth(&*ga.records(), 0), fs_forms_run::accepted());
     assert_ne!(gb.records().forms(), before, "B shows what A moved");
     assert_eq!(
         (ga.generation(), gb.generation()),

@@ -17,7 +17,6 @@ mod host_common;
 
 use std::path::Path;
 
-use fs_components_kanban::Answer;
 use fs_forms_run::{WindowOpened as Opened, WindowOwner};
 use host_common::{move_nth, req, world};
 
@@ -95,7 +94,7 @@ fn two_windows_one_record_the_other_window_shows_the_move() {
     let b_before = draw(&widget(1), &out.join("two-windows-b-before.png")).unwrap();
     assert_eq!(
         move_nth(&*host.owner.grip_of(&first).unwrap().records(), 0),
-        Answer::Accepted
+        fs_forms_run::accepted()
     );
     let b_after = draw(&widget(1), &out.join("two-windows-b-after.png")).unwrap();
     let a_after = draw(&widget(0), &out.join("two-windows-a-after.png")).unwrap();

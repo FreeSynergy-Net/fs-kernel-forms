@@ -1,6 +1,6 @@
 //! The overlays of a window (`fs_components_core::overlays::Overlays`, the Blinc one of `fs-components-app`): the context menu of a row, the
 //! dialog of a command with fields or a confirmation, the toast with "Undo". One per window, shared by every place (at most one overlay is
-//! open). The host gives it its words (`menu.refused.<code>` and `reason.<code>` = the host's `host-reason-<code>`, `menu.done.<entry>` =
+//! open). The host gives it its words (`host.refused.<code>`, and the ids of before `menu.refused.<code>` and `reason.<code>` = the host's `host-reason-<code>`, `menu.done.<entry>` =
 //! the word of the action and "done", `toast.undo`), the look of the dialog (the style of the window), "Undo" (the standard command
 //! `app.undo` through the records) and, with every drawing, the time for the toasts.
 //!
@@ -37,12 +37,16 @@ const REASONS: &[&str] = &[
     "missing-expectation",
 ];
 
-/// The sentences of the host's refusal codes as `reason.<code>`, for the words of a window: a component asks for its own
+/// The sentences of the host's refusal codes as `host.refused.<code>` (and `reason.<code>`), for the words of a window: a component asks for its own
 /// `<component>.refused.<code>`, and a code it has no word for is answered from these (`place_words`).
 pub(crate) fn reasons(texts: &Mf2Texts) -> impl Iterator<Item = (String, String)> + '_ {
-    REASONS.iter().map(|code| {
+    REASONS.iter().flat_map(|code| {
         let said = texts.plain(&format!("host-reason-{code}"));
-        (format!("reason.{code}"), said)
+        // the host's own id, and the one of before (still answered)
+        [
+            (crate::refusal_id::text_id(code), said.clone()),
+            (format!("reason.{code}"), said),
+        ]
     })
 }
 
@@ -51,10 +55,7 @@ fn said(texts: &Mf2Texts, actions: &[ActionView], key: &str) -> Option<String> {
     if key == "toast.undo" {
         return Some(texts.plain("host-toast-undo"));
     }
-    if let Some(code) = key
-        .strip_prefix("menu.refused.")
-        .or_else(|| key.strip_prefix("reason."))
-    {
+    if let Some(code) = crate::refusal_id::code_in(key) {
         return REASONS
             .contains(&code)
             .then(|| texts.plain(&format!("host-reason-{code}")));
@@ -149,7 +150,11 @@ mod tests {
                 "{lang}: {toast}"
             );
             for code in REASONS {
-                for key in [format!("menu.refused.{code}"), format!("reason.{code}")] {
+                for key in [
+                    crate::refusal_id::text_id(code),
+                    format!("menu.refused.{code}"),
+                    format!("reason.{code}"),
+                ] {
                     let s = said(&t, &[], &key).unwrap();
                     assert!(
                         !s.is_empty() && !s.starts_with("host-"),
@@ -184,7 +189,7 @@ mod tests {
     /// Records with a history of `steps` that take the step back as `answer` says.
     struct Steps {
         steps: usize,
-        answer: fs_components_kanban::Answer,
+        answer: fs_kernel_decision::RequestAnswer,
     }
 
     impl Records for Steps {
@@ -197,13 +202,13 @@ mod tests {
                 redoable: 0,
             }
         }
-        fn step_back(&self, _redo: bool) -> fs_components_kanban::Answer {
+        fn step_back(&self, _redo: bool) -> fs_kernel_decision::RequestAnswer {
             self.answer.clone()
         }
     }
 
     /// What "Undo" said for these records, and whether the menus were told.
-    fn said_by(steps: usize, answer: fs_components_kanban::Answer) -> (Vec<String>, bool) {
+    fn said_by(steps: usize, answer: fs_kernel_decision::RequestAnswer) -> (Vec<String>, bool) {
         let said = Arc::new(std::sync::Mutex::new(Vec::new()));
         let (sink, told) = (
             said.clone(),
@@ -226,21 +231,16 @@ mod tests {
     #[test]
     fn undo_says_what_came_of_it_done_nothing_to_undo_or_the_refusal_with_its_code_and_never_nothing()
      {
-        let (done, told) = said_by(1, fs_components_kanban::Answer::Accepted);
+        let (done, told) = said_by(1, crate::accepted());
         assert_eq!(done.len(), 1, "{done:?}");
         assert!(told, "the menus follow");
-        let (nothing, _) = said_by(0, fs_components_kanban::Answer::Accepted);
+        let (nothing, _) = said_by(0, crate::accepted());
         assert_eq!(
             nothing.len(),
             1,
             "an undo with no step says so: {nothing:?}"
         );
-        let (refused, _) = said_by(
-            1,
-            fs_components_kanban::Answer::Refused(fs_components_kanban::Reason::new(
-                "conflict", "",
-            )),
-        );
+        let (refused, _) = said_by(1, crate::refused("conflict"));
         assert_eq!(refused.len(), 1);
         assert!(
             refused[0].contains("conflict"),

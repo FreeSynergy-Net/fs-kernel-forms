@@ -2412,7 +2412,7 @@ dependencies = [
 
 [[package]]
 name = "fs-forms-bind"
-version = "0.10.0"
+version = "0.11.0"
 dependencies = [
  "fs-components-commands",
  "fs-forms-bind",
@@ -2421,7 +2421,7 @@ dependencies = [
 
 [[package]]
 name = "fs-forms-client"
-version = "0.10.0"
+version = "0.11.0"
 dependencies = [
  "capnp",
  "capnp-rpc",
@@ -2435,7 +2435,7 @@ dependencies = [
 
 [[package]]
 name = "fs-forms-core"
-version = "0.10.0"
+version = "0.11.0"
 dependencies = [
  "async-trait",
  "chrono",
@@ -2452,7 +2452,7 @@ dependencies = [
 
 [[package]]
 name = "fs-forms-exchange"
-version = "0.10.0"
+version = "0.11.0"
 dependencies = [
  "fs-forms-layout",
  "serde_json",
@@ -2461,7 +2461,7 @@ dependencies = [
 
 [[package]]
 name = "fs-forms-layout"
-version = "0.10.0"
+version = "0.11.0"
 dependencies = [
  "fs-module",
  "semver",
@@ -2470,7 +2470,7 @@ dependencies = [
 
 [[package]]
 name = "fs-forms-run"
-version = "0.10.0"
+version = "0.11.0"
 dependencies = [
  "blinc_recorder",
  "chrono",
@@ -2511,7 +2511,7 @@ dependencies = [
 
 [[package]]
 name = "fs-forms-server"
-version = "0.10.0"
+version = "0.11.0"
 dependencies = [
  "capnp",
  "capnp-rpc",
@@ -2522,7 +2522,7 @@ dependencies = [
 
 [[package]]
 name = "fs-forms-simple"
-version = "0.10.0"
+version = "0.11.0"
 dependencies = [
  "fs-components",
  "fs-components-app",
@@ -2537,7 +2537,7 @@ dependencies = [
 
 [[package]]
 name = "fs-forms-store"
-version = "0.10.0"
+version = "0.11.0"
 dependencies = [
  "fs-forms-exchange",
  "fs-forms-layout",
@@ -2548,7 +2548,7 @@ dependencies = [
 
 [[package]]
 name = "fs-forms-testdata"
-version = "0.10.0"
+version = "0.11.0"
 dependencies = [
  "capnp",
  "chrono",
@@ -2721,7 +2721,7 @@ dependencies = [
 
 [[package]]
 name = "fs-layouts-rpc"
-version = "0.10.0"
+version = "0.11.0"
 dependencies = [
  "capnp",
  "capnp-rpc",

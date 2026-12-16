@@ -13,18 +13,15 @@
 
 use crate::form_at::SourceId;
 use crate::selection::{SelectionWrite, Selections};
-use std::sync::{Arc, OnceLock, PoisonError};
+use std::sync::{Arc, PoisonError};
 
 use crate::module_words::SayWith;
 use fs_components::blinc::core::owner::Owner;
 use fs_components::blinc::layout::div::Div;
 use fs_components::blinc::theme::{ColorScheme, ThemeState};
-#[allow(deprecated)] // `views()`: replaced by the registry in card R2b (CHECKLIST)
-use fs_components::views;
 use fs_components_core::form_read::FormInput;
-use fs_components_core::form_view::{BlincFormView, BlincMounted, DrawCtx};
+use fs_components_core::form_view::{BlincMounted, DrawCtx};
 use fs_components_styles::StyleId;
-use fs_components_widgets::select;
 use fs_components_words::{DateNames, Locale};
 
 use crate::after_write::AfterWrite;
@@ -36,13 +33,19 @@ use crate::page_scope::{HostScope, ScopedWrite};
 use crate::panel_slot::PanelSlot;
 use crate::place_info::PlaceInfo;
 use crate::records::Records;
+use crate::referenced::ReferencedActions;
 use crate::view::ActionView;
 use crate::write_gate::WriteGate;
 
 mod compositions;
 pub(crate) mod mounts;
+mod views;
 
 use compositions::sidebar;
+#[cfg(test)]
+use views::all_views;
+use views::view_for;
+pub(crate) use views::{has, missing};
 
 /// The least height of the board, in pixels.
 pub(crate) const MIN_H: f32 = 380.0;
@@ -94,40 +97,13 @@ pub(crate) struct Ctx {
     pub views: crate::window_views::WindowViews,
     /// The names of the parts of this window (one per window).
     pub names: crate::part_names::PartNames,
+    /// What the host offers on the records a field refers to (default: nothing).
+    pub referenced: Arc<dyn ReferencedActions>,
 }
 
 /// Whether the reader of this window sees the dark scheme.
 pub(crate) fn dark() -> bool {
     ThemeState::try_get().is_some_and(|t| t.scheme() == ColorScheme::Dark)
-}
-
-#[allow(deprecated)] // `views()`: replaced by the registry in card R2b (CHECKLIST)
-/// The views of `fs-components`, made once.
-fn all_views() -> &'static [Box<dyn BlincFormView>] {
-    static VIEWS: OnceLock<Vec<Box<dyn BlincFormView>>> = OnceLock::new();
-    VIEWS.get_or_init(views)
-}
-
-/// The view of the widget the catalog names for `block`.
-fn view_of(block: &str) -> Option<&'static dyn BlincFormView> {
-    let widget = crate::blocks::widget_of(block)?;
-    all_views()
-        .iter()
-        .find(|v| v.widget() == widget)
-        .map(|v| &**v)
-}
-
-/// Whether a function draws the block: the one composition, or a component with a view.
-pub(crate) fn has(name: &str) -> bool {
-    name == "sidebar" || view_of(name).is_some()
-}
-
-/// Why a block of the catalog is not drawn, in words for the list: its widget has no view, or the contract names none.
-pub(crate) fn missing(name: &str) -> String {
-    match crate::blocks::widget_of(name) {
-        Some(w) => format!("widget {w} has no view"),
-        None => "no widget in the contract".to_owned(),
-    }
 }
 
 /// What the view is given besides the data.
@@ -181,33 +157,6 @@ pub(crate) fn draw_ctx(
     ctx.views.lend(made)
 }
 
-/// The view of the block for THIS page: the `select` is given the scope of the page (the shared views hold none), every other block
-/// has the one shared view.
-fn view_for(ctx: &Ctx, name: &str) -> Option<ViewFor> {
-    let shared = view_of(name)?;
-    if shared.widget() == select::form_view::WIDGET {
-        return Some(ViewFor::Own(Box::new(select::form_view::View::with_scope(
-            ctx.scope.clone(),
-        ))));
-    }
-    Some(ViewFor::Shared(shared))
-}
-
-/// A view of this page or the shared one.
-enum ViewFor {
-    Own(Box<dyn BlincFormView>),
-    Shared(&'static dyn BlincFormView),
-}
-
-impl ViewFor {
-    fn mount(&self, input: FormInput, ctx: DrawCtx) -> Box<dyn BlincMounted> {
-        Owner::detached(|| match self {
-            Self::Own(v) => v.mount(input, ctx),
-            Self::Shared(v) => v.mount(input, ctx),
-        })
-    }
-}
-
 /// The new data for a kept component, owned by no build like its mount.
 fn refresh_kept(mounted: &dyn BlincMounted, input: FormInput) {
     Owner::detached(|| mounted.refresh(input));
@@ -235,8 +184,9 @@ fn mount(
         crate::made::choose(&ctx.scope, made);
         return Some(mounted);
     }
-    let mounted: Arc<dyn BlincMounted> =
-        Arc::from(view.mount(input, draw_ctx(ctx, name, (elem, source), look, info)));
+    let made_of = draw_ctx(ctx, name, (elem, source), look, info);
+    let mounted: Arc<dyn BlincMounted> = Arc::from(view.mount(input.clone(), made_of));
+    let mounted = crate::referenced::around(mounted, &input, ctx, (name, source));
     slots.retain(|s| !(s.block == name && s.info == *info && s.elem == elem));
     slots.push(Slot {
         block: name.to_owned(),

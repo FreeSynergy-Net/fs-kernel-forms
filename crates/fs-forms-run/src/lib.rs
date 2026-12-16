@@ -108,6 +108,7 @@ mod records_refusal;
 #[cfg(test)]
 mod records_rescope_delegate_tests;
 mod reference_fields;
+mod referenced;
 mod refusal_id;
 mod repaint;
 mod replaying;
@@ -179,6 +180,8 @@ pub use form_place::{FormPlace, OpenedForm, WindowPlace};
 pub use from_layout::view_of;
 /// The question and the refusal [`Records::asked`] names (also in [`delegate_gestures`]).
 pub use fs_components_core::{ask::CommandAsk, form_write::WriteRefused};
+/// The words a [`ReferencedAction`] is given.
+pub use fs_components_words::Readable;
 pub use fs_interfaces::module::RevisionToken;
 /// The answer of a call to the module (the macro [`delegate_gestures`] names it).
 pub use fs_kernel_decision::{Accepted, Refusal, RequestAnswer, Ruling};
@@ -217,6 +220,9 @@ pub use record_hub::{ChangeSink, Link, Module, RecordGrip, RecordHub, RecordKey}
 pub use records::{
     NoRecords, Records, SideItem, Unavailable, accepted, code_of_answer, field_of, refused,
     refused_field,
+};
+pub use referenced::{
+    ActionState, InvokeAction, NoReferencedActions, ReferencedAction, ReferencedActions,
 };
 pub use repaint::{BlincRepaint, Repaint};
 pub use rules_adapter::ContractRules;

@@ -80,6 +80,7 @@ pub(super) fn ctx_with(skip: Option<&str>) -> Ctx {
     Ctx {
         views: crate::window_views::WindowViews::default(),
         names: crate::part_names::PartNames::default(),
+        referenced: std::sync::Arc::new(crate::referenced::NoReferencedActions),
         style: Arc::new(|| StyleId::Craft),
         records: Arc::new(Planning(decl, naming, Arc::new(vec![data]))),
         say: Arc::new(|key: &str| key.to_owned()),

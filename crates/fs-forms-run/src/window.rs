@@ -20,6 +20,7 @@ use crate::history::{Edit, edit_menu_for};
 use crate::menu_run::Click;
 use crate::menus::{program_menus, with_edit};
 use crate::records::{NoRecords, Records};
+use crate::referenced::NoReferencedActions;
 use crate::repaint::BlincRepaint;
 use crate::standard::Host;
 use crate::style::{StyleCell, StyleSource, resolve};
@@ -33,8 +34,8 @@ use crate::words::words;
 use board_words::CHANNEL_KEYS;
 use board_words::kanban_words;
 pub use failure::failure;
-pub(crate) use hosted::Around;
 pub use hosted::app_hosted;
+pub(crate) use hosted::{Around, PageScopes, window_parts};
 
 /// The drawing context of a window: the style (asked again at every drawing), the records, the words of the board, the actions.
 pub(crate) fn ctx_of(
@@ -86,6 +87,7 @@ pub(crate) fn ctx_of(
         panels: Arc::default(),
         views: crate::window_views::WindowViews::of(view),
         names: crate::part_names::PartNames::default(),
+        referenced: Arc::new(NoReferencedActions),
     }
 }
 
@@ -185,30 +187,6 @@ pub fn app_clocked(
     .map(|(widget, ..)| widget)
 }
 
-/// The scope of each page of a window, by page id.
-pub(crate) type PageScopes = Vec<(String, Arc<crate::page_scope::HostScope>)>;
-
-/// [`app_styled`], the hook its gates fire after an accepted write, and the scope of each page (tests choose in them).
-pub(crate) fn window_parts(
-    texts: &Mf2Texts,
-    locale: &Locale,
-    view: &View,
-    comp: &Composition,
-    records: Arc<dyn Records>,
-    program_style: Arc<dyn StyleSource>,
-    (clock, dates): (Arc<dyn Clock>, Arc<dyn DateData>),
-) -> Result<(AppWidget, AfterWrite, PageScopes), AppError> {
-    window_hosted(
-        texts,
-        locale,
-        view,
-        comp,
-        records,
-        program_style,
-        (clock, dates, None, Arc::default(), None),
-    )
-}
-
 /// [`window_parts`] of a host that may open the settings.
 pub(crate) fn window_hosted(
     texts: &Mf2Texts,
@@ -217,7 +195,7 @@ pub(crate) fn window_hosted(
     comp: &Composition,
     records: Arc<dyn Records>,
     program_style: Arc<dyn StyleSource>,
-    (clock, dates, settings, panels, switch): Around,
+    (clock, dates, settings, panels, switch, referenced): Around,
 ) -> Result<(AppWidget, AfterWrite, PageScopes), AppError> {
     let (sample, down) = (records.is_sample(), records.unavailable());
     let after = AfterWrite::default();
@@ -229,7 +207,7 @@ pub(crate) fn window_hosted(
         program_style,
         (after.clone(), clock, dates),
     );
-    ctx.panels = Arc::clone(&panels);
+    (ctx.panels, ctx.referenced) = (Arc::clone(&panels), referenced);
     let labels = states::Labels::for_locale(locale);
     let title = if view.title.is_empty() {
         texts.plain("host-title")

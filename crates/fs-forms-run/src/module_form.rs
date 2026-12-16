@@ -18,7 +18,7 @@ pub use mode::FormMode;
 pub use page::{ModuleFormPage, PageButton, PageRow};
 pub use said::ModuleSaid;
 pub use session::ModuleFormSession;
-pub(crate) use table::ModuleForms;
+pub(crate) use table::{Entered, ModuleForms};
 
 /// The code of a form the module does not serve (`host-notice-module-form-not-served{form, version}`).
 pub const MODULE_FORM_NOT_SERVED: &str = "host-notice-module-form-not-served";

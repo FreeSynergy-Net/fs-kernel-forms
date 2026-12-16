@@ -125,3 +125,18 @@ fn closing_is_cancelled_once_and_writes_nothing() {
     s.owner.press_confirm(&s.id);
     assert_eq!((writes(&s), s.heard.outcomes().len()), (0, 1));
 }
+
+#[test]
+fn a_second_request_for_the_open_form_makes_no_second_window_and_hears_the_same_end() {
+    let s = setup(None);
+    let second = Arc::new(Heard::default());
+    let again = s
+        .owner
+        .open_module_form(request(me().form, &second))
+        .unwrap();
+    assert_eq!((again.id(), windows(&s)), (&s.id, 1));
+    s.owner.press_confirm(&s.id);
+    assert_eq!((writes(&s), windows(&s)), (1, 0));
+    assert_eq!(s.heard.outcomes(), [Outcome::Confirmed]);
+    assert_eq!(second.outcomes(), [Outcome::Confirmed]);
+}

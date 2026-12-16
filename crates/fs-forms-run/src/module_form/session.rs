@@ -35,8 +35,9 @@ pub struct ModuleFormSession {
     said: ModuleSaid,
     /// `Record` mode: the record as read last; every confirm of a row reads it again.
     record: Mutex<Option<RecordRead>>,
-    /// Taken at the end: the window ends once.
-    observer: Mutex<Option<Arc<dyn FormOutcome>>>,
+    /// Taken at the end: the window ends once. More than one when a second request for the same form waits for the end (single
+    /// instance); all hear the same outcome.
+    observers: Mutex<Option<Vec<Arc<dyn FormOutcome>>>>,
 }
 
 fn coded(why: &WriteRefused) -> Coded {
@@ -82,7 +83,7 @@ impl ModuleFormSession {
             said,
             record: Mutex::new(served.record),
             gate,
-            observer: Mutex::new(Some(Arc::clone(&req.outcome))),
+            observers: Mutex::new(Some(vec![Arc::clone(&req.outcome)])),
         }))
     }
 
@@ -159,22 +160,31 @@ impl ModuleFormSession {
     /// Whether the window has ended (confirmed, refused or cancelled).
     #[must_use]
     pub fn ended(&self) -> bool {
-        lock(&self.observer).is_none()
+        lock(&self.observers).is_none()
     }
 
-    /// The observer, taken once: whoever gets it tells the outcome; every later end finds none.
-    fn take_observer(&self) -> Option<Arc<dyn FormOutcome>> {
-        lock(&self.observer).take()
+    /// A second request for the same form: its observer waits and hears the SAME outcome as the first (single instance).
+    /// `false` = the window has ended already (nothing is added).
+    pub(crate) fn wait_for_end(&self, observer: Arc<dyn FormOutcome>) -> bool {
+        lock(&self.observers)
+            .as_mut()
+            .map(|all| all.push(observer))
+            .is_some()
+    }
+
+    /// The observers, taken once: whoever gets them tells the outcome; every later end finds none.
+    fn take_observers(&self) -> Vec<Arc<dyn FormOutcome>> {
+        lock(&self.observers).take().unwrap_or_default()
     }
 
     /// The window never opened for the person: it ends without a word to the observer.
     pub(crate) fn take_unheard(&self) {
-        drop(self.take_observer());
+        drop(self.take_observers());
     }
 
-    fn tell(&self, outcome: Outcome) {
-        if let Some(observer) = self.take_observer() {
-            observer.done(&self.id, outcome);
+    fn tell(&self, outcome: &Outcome) {
+        for observer in self.take_observers() {
+            observer.done(&self.id, outcome.clone());
         }
     }
 
@@ -183,7 +193,7 @@ impl ModuleFormSession {
     /// # Errors
     /// The code the module or the door refused with (also shown in the page and told to the observer as `Refused`);
     /// `host-notice-module-form-done` when the window has ended already (nothing is sent).
-    pub fn confirm(&self) -> Result<(), Coded> {
+    pub(crate) fn confirm_gesture(&self) -> Result<(), Coded> {
         if self.ended() {
             return Err(Coded::new(MODULE_FORM_DONE));
         }
@@ -201,13 +211,13 @@ impl ModuleFormSession {
         let gesture = Gesture::new("activate").answered();
         match self.gate.fire(gesture, None, &args) {
             Ok(_) => {
-                self.tell(Outcome::Confirmed);
+                self.tell(&Outcome::Confirmed);
                 Ok(())
             }
             Err(why) => {
                 let code = coded(&why);
                 lock(&self.page).notice = Some(code.clone());
-                self.tell(Outcome::Refused(code.clone()));
+                self.tell(&Outcome::Refused(code.clone()));
                 Err(code)
             }
         }
@@ -220,7 +230,7 @@ impl ModuleFormSession {
     /// # Errors
     /// `host-notice-module-form-done` when the window has ended; `host-notice-module-form-row-read-only{form, field}` for a row that
     /// is not editable (nothing is sent); else the code the module or the door refused with.
-    pub fn confirm_row(&self, field: &str) -> Result<(), Coded> {
+    pub(crate) fn confirm_row_gesture(&self, field: &str) -> Result<(), Coded> {
         if self.ended() {
             return Err(Coded::new(MODULE_FORM_DONE));
         }
@@ -277,9 +287,28 @@ impl ModuleFormSession {
         }
     }
 
+    /// Test seam, only with the cargo feature `testing` (no shipped build enables it): the same as the Confirm button. Outside of tests
+    /// no code can confirm for the person; the button of the host window is the only caller ([`ModuleFormSession::confirm_gesture`]).
+    ///
+    /// # Errors
+    /// As the button: the code the module or the door refused with, or `host-notice-module-form-done`.
+    #[cfg(feature = "testing")]
+    pub fn confirm(&self) -> Result<(), Coded> {
+        self.confirm_gesture()
+    }
+
+    /// Test seam like [`ModuleFormSession::confirm`], for one row of a record form.
+    ///
+    /// # Errors
+    /// As the button of the row.
+    #[cfg(feature = "testing")]
+    pub fn confirm_row(&self, field: &str) -> Result<(), Coded> {
+        self.confirm_row_gesture(field)
+    }
+
     /// The window was closed (by `close`, or by the person): without a confirm it is `Cancelled`; after one nothing is told again.
     pub fn cancel(&self) {
-        self.tell(Outcome::Cancelled);
+        self.tell(&Outcome::Cancelled);
     }
 
     /// The code of an owner that cannot draw this page yet, `None` when it can: the fields of `Edit` need input widgets.

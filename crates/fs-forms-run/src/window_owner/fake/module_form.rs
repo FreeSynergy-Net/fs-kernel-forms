@@ -5,7 +5,7 @@
 use std::sync::Arc;
 
 use super::FakeWindows;
-use crate::module_form::{ModuleFormSession, ModuleForms};
+use crate::module_form::{Entered, ModuleFormSession, ModuleForms};
 use crate::open_module_form::{ModuleFormOpened, OpenModuleForm};
 use crate::records::Records;
 use crate::view::Coded;
@@ -20,8 +20,9 @@ impl FakeWindows {
     }
 
     pub(super) fn open_form(&self, req: &OpenModuleForm) -> Result<ModuleFormOpened, Coded> {
-        let session = self.forms.enter(Arc::clone(&self.module_records), req)?;
-        Ok(ModuleForms::handle(&session))
+        match self.forms.enter(Arc::clone(&self.module_records), req)? {
+            Entered::New(session) | Entered::Waiting(session) => Ok(ModuleForms::handle(&session)),
+        }
     }
 
     /// The session of an open module form window: its page, to read what the person sees.
@@ -30,10 +31,11 @@ impl FakeWindows {
         self.forms.get(id)
     }
 
-    /// The person presses Confirm in the window `id` (a test helper: the handle of the contract has no confirm).
+    /// The person presses Confirm in the window `id` (a test helper, only with the cargo feature `testing`: the handle of the contract has no confirm).
     ///
     /// # Errors
     /// The refusal of the module or the door (the window stays and shows it); `host-notice-window-unknown` when it is not open.
+    #[cfg(feature = "testing")]
     pub fn press_confirm(&self, id: &WindowId) -> Result<(), Coded> {
         self.forms.confirm(id)
     }
@@ -42,6 +44,7 @@ impl FakeWindows {
     ///
     /// # Errors
     /// The refusal of the module or the door (shown on that row); `host-notice-window-unknown` when it is not open.
+    #[cfg(feature = "testing")]
     pub fn press_confirm_row(&self, id: &WindowId, field: &str) -> Result<(), Coded> {
         self.forms.confirm_row(id, field)
     }

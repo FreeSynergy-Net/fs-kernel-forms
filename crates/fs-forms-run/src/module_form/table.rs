@@ -14,6 +14,14 @@ use crate::records::Records;
 use crate::view::Coded;
 use crate::window_owner::{OpenedFrontend, Placement, WindowId};
 
+/// What `enter` did.
+pub(crate) enum Entered {
+    /// A new session: the owner shows its window.
+    New(Arc<ModuleFormSession>),
+    /// The form is open already: the observer of the request waits for the end of that window and a second window is NOT made.
+    Waiting(Arc<ModuleFormSession>),
+}
+
 /// The open module form windows.
 #[derive(Default)]
 pub(crate) struct ModuleForms {
@@ -27,20 +35,28 @@ impl ModuleForms {
 
     /// The session of `req`, made and entered, but not shown: `show` of the owner may still fail ([`ModuleForms::drop_failed`]).
     ///
+    /// Single instance: a form that is open already makes no second window; the request waits for its end ([`Entered::Waiting`]).
+    ///
     /// # Errors
-    /// The refusals of [`ModuleFormSession::start`]; `host-notice-window-id-taken{id}` when this form of this module is open already.
+    /// The refusals of [`ModuleFormSession::start`]; `host-notice-window-id-taken{id}` when the open one has ended (refused) but not left yet.
     pub(crate) fn enter(
         &self,
         records: Arc<dyn Records>,
         req: &OpenModuleForm,
-    ) -> Result<Arc<ModuleFormSession>, Coded> {
+    ) -> Result<Entered, Coded> {
         let id = req.window_id();
-        if self.lock().contains_key(&id) {
-            return Err(Coded::new("host-notice-window-id-taken").with("id", id.as_str()));
+        let mut open = self.lock();
+        if let Some(first) = open.get(&id) {
+            // single instance: ONE window per form; the second request waits for its end and hears the same outcome
+            return if first.wait_for_end(Arc::clone(&req.outcome)) {
+                Ok(Entered::Waiting(Arc::clone(first)))
+            } else {
+                Err(Coded::new("host-notice-window-id-taken").with("id", id.as_str()))
+            };
         }
         let session = ModuleFormSession::start(records, req)?;
-        self.lock().insert(id, Arc::clone(&session));
-        Ok(session)
+        open.insert(id, Arc::clone(&session));
+        Ok(Entered::New(session))
     }
 
     /// The handle of a session that was entered.
@@ -77,7 +93,7 @@ impl ModuleForms {
         let session = self
             .get(id)
             .ok_or_else(|| Coded::new("host-notice-window-unknown").with("id", id.as_str()))?;
-        session.confirm()?;
+        session.confirm_gesture()?;
         self.lock().remove(id);
         Ok(())
     }
@@ -89,7 +105,7 @@ impl ModuleForms {
     pub(crate) fn confirm_row(&self, id: &WindowId, field: &str) -> Result<(), Coded> {
         self.get(id)
             .ok_or_else(|| Coded::new("host-notice-window-unknown").with("id", id.as_str()))?
-            .confirm_row(field)
+            .confirm_row_gesture(field)
     }
 
     /// What is open, as data (the module is the program, the form the frontend).

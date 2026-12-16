@@ -110,6 +110,7 @@ fn the_grid_gestures_parse_and_keep_their_place_in_the_round_trip() {
         ("connect", Trigger::Connect),
         ("connector-edit", Trigger::ConnectorEdit),
         ("note", Trigger::Note),
+        ("create", Trigger::Create),
         ("view", Trigger::ViewChanged),
     ] {
         let doc = read(&file_with("at = \"block:board/main\"", word)).expect("read");

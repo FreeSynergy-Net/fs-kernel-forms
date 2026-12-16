@@ -78,6 +78,7 @@ fn model_words_are_in_the_closed_lists() {
         Trigger::Connect,
         Trigger::ConnectorEdit,
         Trigger::Note,
+        Trigger::Create,
         Trigger::ViewChanged,
         Trigger::Submit,
     ] {

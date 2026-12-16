@@ -13,6 +13,7 @@ use fs_components_app::{AppWidget, Element, Screen, Surface};
 use fs_components_widgets::states::{self, EmptyState};
 
 use super::HostWindows;
+use crate::module_form::Entered;
 use crate::module_form::{ModuleFormSession, ModuleForms};
 use crate::open_module_form::{ModuleFormOpened, OpenModuleForm};
 use crate::record_hub::{RecordGrip, RecordKey};
@@ -125,7 +126,11 @@ impl HostWindows {
             scope: None,
         };
         let grip = self.core.hub.attach(&key, &module)?;
-        let session = self.forms.enter(grip.records(), req)?;
+        let session = match self.forms.enter(grip.records(), req)? {
+            Entered::New(session) => session,
+            // open already: one window; the observer of this request hears its end
+            Entered::Waiting(first) => return Ok(ModuleForms::handle(&first)),
+        };
         let id = session.id().clone();
         if let Some(undrawable) = session.undrawable() {
             self.forms.drop_failed(&id);

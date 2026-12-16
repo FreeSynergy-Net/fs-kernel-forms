@@ -58,7 +58,7 @@ impl Switch {
     /// Accepted: the window of the form is done and the program follows; refused: the page shows the code and stays.
     fn confirm(&self) {
         if let Some(session) = self.seq.session()
-            && session.confirm().is_ok()
+            && session.confirm_gesture().is_ok()
         {
             self.seq.window_closed();
         }

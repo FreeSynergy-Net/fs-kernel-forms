@@ -15,37 +15,37 @@ const ROWS: [(&str, &str, &str, &str); 6] = [
         "Read only run",
         "Run",
         "permit.run.read-only",
-        "Reads files, no writes",
+        "Sample only, no rights defined",
     ),
     (
         "Normal run",
         "Run",
         "permit.run.normal",
-        "Reads and writes own data",
+        "Sample only, no rights defined",
     ),
     (
         "Asking run",
         "Run",
         "permit.run.ask",
-        "Asks before every write",
+        "Sample only, no rights defined",
     ),
     (
         "Bot reader",
         "Bot",
         "permit.bot.read",
-        "May read, never write",
+        "Sample only, no rights defined",
     ),
     (
         "Trusted program",
         "Trust",
         "permit.trust.program",
-        "May open other programs' forms",
+        "Sample only, no rights defined",
     ),
     (
         "Guest",
         "Trust",
         "permit.trust.guest",
-        "See own profile only",
+        "Sample only, no rights defined",
     ),
 ];
 

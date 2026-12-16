@@ -2,39 +2,40 @@
 # Map: the module `setting` (same `rows@1.0.0` Setting map) as an interim: fs-module-access has no catalog and no Permit type exists yet.
 # Channels the data do not fill stay unmapped; nothing is made up.
 # Card: the module may bring its own sample; then this copy is replaced by a check against it.
+# The values are placeholders: they name no right (no permit profile defines any yet). Card: this sample moves to the profile kind's form when that exists.
 
 [[records]]
 label = "Read only run"
 group = "Run"
 key = "permit.run.read-only"
-value = "Reads files, no writes"
+value = "Sample only, no rights defined"
 
 [[records]]
 label = "Normal run"
 group = "Run"
 key = "permit.run.normal"
-value = "Reads and writes own data"
+value = "Sample only, no rights defined"
 
 [[records]]
 label = "Asking run"
 group = "Run"
 key = "permit.run.ask"
-value = "Asks before every write"
+value = "Sample only, no rights defined"
 
 [[records]]
 label = "Bot reader"
 group = "Bot"
 key = "permit.bot.read"
-value = "May read, never write"
+value = "Sample only, no rights defined"
 
 [[records]]
 label = "Trusted program"
 group = "Trust"
 key = "permit.trust.program"
-value = "May open other programs' forms"
+value = "Sample only, no rights defined"
 
 [[records]]
 label = "Guest"
 group = "Trust"
 key = "permit.trust.guest"
-value = "See own profile only"
+value = "Sample only, no rights defined"

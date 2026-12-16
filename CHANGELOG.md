@@ -3,8 +3,16 @@
 Version = tag; all crates of the workspace carry the same version.
 
 ## Unreleased
-- Breaking: `fs-forms-layout` `Trigger` has a new variant `Open` (word `open`, also in the store's `TRIGGER` list): an exhaustive `match` of a caller breaks. An `[[action]]` with `trigger = "open"` at a `grid`, `table`, `tree` or `tile-grid` runs on a double click or Ctrl+Enter, through the same write gate as the other gestures. Written with AI help (Claude Sonnet 5.5).
-- Changed (behaviour): `activate` and `open` of a row whose command only reads and answers another id show that scope in the list (new ports `Records::open_scope` and `Writer::open_scope`, both refuse by default: the host that connects the module implements the latter). A refusal is a sentence and the list stays.
+
+## 0.13.0
+- Working version, only lightly tested, may change. A breaking minor (see the lines marked BREAK). Written with AI help (Claude Sonnet 5.5).
+- BREAK (fs-forms-layout): `Trigger` has a new variant `Open` (word `open`, also in the store's `TRIGGER` list): an exhaustive `match` of a caller no longer compiles.
+- BREAK (pins): every fs-kernel-components dependency is the tag v0.11.0 (was v0.10.0). Types of those crates that pass through the forms API are other types than those of 0.10.0: a host pins the same tag.
+- Added (fs-forms-run): new ports `Writer::open_scope` and `Records::open_scope`, both refuse by default (so no implementor breaks); the host that connects the module implements `Writer::open_scope`, and a wrapper of `Records` must pass it on.
+- Added (fs-forms-run): an `[[action]]` with `trigger = "open"` at a `grid`, `table`, `tree` or `tile-grid` runs on a double click or Ctrl+Enter, through the same write gate as the other gestures.
+- Changed (behaviour, fs-forms-run): `activate` and `open` of a row whose command only reads and answers another id show that scope in the list. A refusal is a sentence and the list stays.
+- Fixed (through fs-kernel-components 0.11.0): a double click no longer empties a `grid`, `tree` or `tile-grid` list (test `fs-forms-run/tests/double_click_grid.rs`, a real double click without a window; red on v0.10.0, green on v0.11.0).
+- Changed (behaviour): the drawn components are those of fs-kernel-components 0.11.0 (see its changelog): a command dialog with a refused submit shows the field at fault, its scrolled body keeps off the scroll bar, menu bar titles and toolbar tools show hover and pressed, row-table sort words are text objects.
 
 ## 0.12.0
 - Working version, only lightly tested, may change. Written with AI help (Claude Sonnet 5.5).

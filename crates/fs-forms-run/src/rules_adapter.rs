@@ -13,7 +13,7 @@ use fs_forms_layout::{CatalogRules, PlaceRule};
 
 use crate::block_input::{COLUMNS, ROWS};
 
-/// The blocks whose rows report `open` (fs-kernel-components 0.10.0). A stand-in: it goes once the contract declares the slot.
+/// The blocks whose rows report `open` (fs-kernel-components 0.11.0). A stand-in: it goes once the contract declares the slot.
 const REPORT_OPEN: [&str; 4] = ["grid", "table", "tree", "tile-grid"];
 
 /// The rules of one catalog.

@@ -16,10 +16,12 @@ use fs_components_widgets::detail_page::form_view::{FIELDS, WIDGET, heads};
 use fs_components_words::{Args, Locale, TextId, Words as _};
 use fs_interfaces::module::{RecordId, TargetType};
 
-use super::{ActionState, ReferencedAction, ReferencedActions};
+use super::{ActionState, Companions, ReferencedAction, ReferencedActions};
 use answer::press;
+use confirm::{Pending, ask};
 
 mod answer;
+mod confirm;
 use crate::after_write::AfterWrite;
 use crate::draw::Ctx;
 use crate::feed::Feed;
@@ -77,6 +79,8 @@ struct State {
     input: FormInput,
     /// The groups asked for this content.
     asked: Option<(FormInput, Arc<Vec<Group>>)>,
+    /// The action that brings other things and waits for the yes.
+    pending: Option<Pending>,
     /// The sentence of the last refused press.
     refused: Option<String>,
     /// Counts the presses: a button drawn before a press does nothing after it.
@@ -88,6 +92,7 @@ impl State {
         Self {
             input,
             asked: None,
+            pending: None,
             refused: None,
             round: 0,
         }
@@ -173,10 +178,15 @@ impl ReferencedPage {
                     // weak: a button must not keep the page's module connection alive after the window is gone
                     let (of, state): (_, Weak<Mutex<State>>) =
                         (self.of.clone(), Arc::downgrade(&self.state));
-                    let invoke = invoke.clone();
+                    let (invoke, action) = (invoke.clone(), action.clone());
                     let act = move || {
-                        if let Some(state) = state.upgrade() {
-                            press(&of, &state, round, &*invoke);
+                        let Some(state) = state.upgrade() else {
+                            return;
+                        };
+                        // what brings other things asks first; the yes of that step invokes
+                        match action.brings() {
+                            Some(with) => ask(&state, round, number, with, &invoke, &action),
+                            None => press(&of, &state, round, (&*invoke, &Companions::default())),
                         }
                     };
                     button(&id, &words, Look::Line, true, Arc::new(act))
@@ -225,6 +235,9 @@ impl BlincMounted for ReferencedPage {
             .w(width);
         for (number, group) in groups.iter().enumerate() {
             below = below.child(self.group(number, group, round));
+            if let Some(step) = self.confirm_step(number, round) {
+                below = below.child(step);
+            }
         }
         if let Some(sentence) = refused {
             below = below.child(div().id("referenced-refused").child(text(sentence)));
@@ -240,6 +253,10 @@ impl Mounted for ReferencedPage {
             let first = |i: &FormInput| i.rows.first().map(|r| r.key.clone());
             if first(&state.input) != first(&input) {
                 state.refused = None;
+            }
+            // what the person was shown may no longer be what would run
+            if state.input != input && state.pending.take().is_some() {
+                state.round += 1;
             }
             state.input = input.clone();
         }

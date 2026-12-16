@@ -133,6 +133,8 @@ pub enum Trigger {
     ConnectorEdit,
     /// A note on a canvas was added or changed (gesture: the slot `note` of the block at `at`).
     Note,
+    /// A new shape or item was made on a canvas (gesture: the slot `create` of the block at `at`).
+    Create,
     /// The view (zoom, pan) of a canvas changed (gesture: the slot `view` of the block at `at`).
     ViewChanged,
     /// A form (fields) sent: the values of the fields go to a command channel of the form (SW-3).

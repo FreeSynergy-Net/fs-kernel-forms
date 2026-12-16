@@ -6,6 +6,10 @@
 //! channel name is known here and there is no fallback "the name of the channel is the command": what no action binds, or the
 //! module binds to no channel, is refused `gesture-unbound{trigger}`.
 //!
+//! A THIRD way, the slot REPORT ([`Way::Reported`]): a slot with `args` whose command no channel of the form takes, but whose parameters the
+//! module declares (a canvas `create`: `kind`, `rule`, `x1` ... `y2`), goes to the command with every argument as given, always checked
+//! by the declaration (`form-write-unknown{field}`, `form-write-missing{field}`); nothing is dropped, nothing renamed.
+//!
 //! The ENTRY ([`Gesture::entry`], only at the slot `menu`) is the name of one line of the context menu; the name of an action is its
 //! command (the description gives an action no other name). Every action of the place with that name runs; without an entry the one
 //! action of the place and trigger is taken, several are `gesture-ambiguous`.
@@ -50,6 +54,10 @@ enum Way {
     Channel(String),
     /// A command key with the record only.
     Command(String),
+    /// A slot REPORT: the slot carries `args` named as the parameters the module DECLARES for the command and no channel of the form
+    /// takes them (a canvas: `kind`, `x1`, `id` ...). They go to the command as they are, always checked against the declaration
+    /// (`form-write-unknown{field}`, `form-write-missing{field}`), none dropped.
+    Reported(String),
 }
 
 impl Way {
@@ -58,7 +66,9 @@ impl Way {
     fn allowed(&self, gate: &WriteGate, record: Option<&str>) -> bool {
         match self {
             Self::Channel(channel) => gate.records.can_channel(gate.at(), channel, record),
-            Self::Command(command) => gate.records.can_command(gate.at(), command, record),
+            Self::Command(command) | Self::Reported(command) => {
+                gate.records.can_command(gate.at(), command, record)
+            }
         }
     }
 }
@@ -110,11 +120,21 @@ impl WriteGate {
         {
             return Ok(Way::Command(action.command.clone()));
         }
-        let channel = self
-            .records
-            .channel_of(self.at(), &action.command)
-            .ok_or_else(|| unbound(trigger, "no-channel"))?;
-        Ok(Way::Channel(channel))
+        match self.records.channel_of(self.at(), &action.command) {
+            Some(channel) => Ok(Way::Channel(channel)),
+            // no channel takes the values, but the slot names exactly parameters the module declares for the command: the report goes
+            // to the command (a slot whose `args` are channel names, not parameters, stays unbound)
+            None if self.args_are_params(&action.command, &args) => {
+                Ok(Way::Reported(action.command.clone()))
+            }
+            None => Err(unbound(trigger, "no-channel")),
+        }
+    }
+
+    /// Whether every `arg` of the slot is a parameter the module declares for `command` (and it declares some).
+    fn args_are_params(&self, command: &str, args: &[String]) -> bool {
+        let params = self.records.command_params(self.source, command);
+        !params.is_empty() && args.iter().all(|a| params.iter().any(|p| &p.name == a))
     }
 
     /// Every way of the gesture (one per action), or the first refusal.
@@ -193,6 +213,11 @@ impl WriteGate {
         let mut made = None;
         for way in self.ways(gesture)? {
             *sent = false;
+            let way_kind = if matches!(way, Way::Reported(_)) {
+                Kind::Reported
+            } else {
+                Kind::Plain
+            };
             let (answer, id) = match way {
                 Way::Channel(channel) => {
                     let values = texts_of(args)?;
@@ -200,7 +225,8 @@ impl WriteGate {
                     self.records
                         .invoke_made(self.at(), &channel, record, &values)
                 }
-                Way::Command(command) => {
+                Way::Command(command) | Way::Reported(command) => {
+                    let always = matches!(way_kind, Kind::Reported);
                     // values given (a dialog answered, or a caller that fills fields itself): a required parameter without a value and a
                     // name that is no parameter are never sent. A call without values (a menu delete on a record) is not checked here.
                     // the alternatives the module declares (`one_of`) are asked on every call: the record or its id
@@ -209,7 +235,7 @@ impl WriteGate {
                     // refused here, before anything is sent
                     let expect = self.expect_for(&command, record, gesture.answered)?;
                     let given = !args.is_empty();
-                    if gesture.answered || given {
+                    if gesture.answered || given || always {
                         self.require(&command, record, args)?;
                     }
                     let values = texts_of(args)?;
@@ -234,6 +260,12 @@ impl WriteGate {
         }
         Ok(done(made, record))
     }
+}
+
+/// Whether a command way is a slot report (always checked by the declaration) or a plain command call.
+enum Kind {
+    Plain,
+    Reported,
 }
 
 /// What the caller of a gesture gets: the id of the record a call WITHOUT a record made (a create). A call on a record made nothing

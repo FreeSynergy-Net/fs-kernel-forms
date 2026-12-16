@@ -2,6 +2,11 @@
 
 Version = tag; all crates of the workspace carry the same version.
 
+## Unreleased
+- Changed (BREAK, fs-forms-layout; collect for the next minor; written with AI help, Claude Sonnet 5.5): the public enum `Trigger` gains the variant `Create` (word `create`, a gesture of a canvas block: a new shape; needs `at` like the other gesture words). An exhaustive `match` over `Trigger` needs the new arm. The store list `TRIGGER` gains `create`.
+- Added (fs-forms-run, additive; written with AI help, Claude Sonnet 5.5): `SlotCommands` / `SlotReport` / `SlotAnswer` / `SlotRefusal`, the generic adapter from a slot report of a placed block (slot word, named text arguments, record) to the bound `[[action]]` / `[[page.place.bind]]` row; Yes / No(refusal, unbound, stale) / NotYet. Used by canvas, board, kanban and timeline owners.
+- Changed (behaviour, fs-forms-run; written with AI help, Claude Sonnet 5.5): a slot with `args` whose command no channel of the form takes, but whose parameters the module declares, is no longer `gesture-unbound{why=no-channel}`: the report goes to the command with every argument, checked by the declaration (`form-write-unknown`, `form-write-missing`). Without a declaration it stays `no-channel`.
+
 ## 0.10.0
 - Working version, only lightly tested, may change. This release carries: the fixed sample sources `table.books` and `capture.sample`, twelve gesture trigger words (a breaking minor, see below). Written with AI help (Claude Sonnet 5.5).
 - Changed (BREAK, fs-forms-layout): the public enum `Trigger` is not `#[non_exhaustive]` and gains 12 variants (`CellEdited`, `RowAddRequested`, `CardPlaced`, `SelectItem`, `MoveItem`, `MoveMany`, `Resize`, `OrderItems`, `Connect`, `ConnectorEdit`, `Note`, `ViewChanged`): an exhaustive `match` over `Trigger` in a consumer needs the new arms (no `#[non_exhaustive]` added: the gesture variants leave again at the next release, see the card). Everything else of this release is additive (written with AI help, Claude Sonnet 5.5). Card (temporary): the gesture words below (grid and canvas) are temporary, they move to the components contract list (contract/triggers.toml, C4) and words.rs keeps only form-only words; ends at the next forms release.

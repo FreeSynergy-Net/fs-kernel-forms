@@ -190,3 +190,42 @@ pub(super) fn only(item: MenuItem) -> View {
         ..View::default()
     }
 }
+
+/// A line the description gives no words (its label is the raw command) says the module's label for the command, like the button.
+#[test]
+fn a_line_without_words_of_the_description_says_the_label_of_the_module() {
+    const ADD: &str = "source.add";
+    let line = |label: &str| {
+        let mut i = MenuItem::new(ADD, label, MenuState::Coming);
+        i.command = Some(ADD.to_owned());
+        only(i)
+    };
+    let records = |label: Option<&str>| -> Arc<dyn Records> {
+        let mut decl = crate::command_params::declared(ADD, vec![]);
+        decl.label = label.map(str::to_owned);
+        let mut r = records(&Arc::new(FakeWriter::default()), data());
+        r.declared = vec![decl];
+        Arc::new(r)
+    };
+    let said = |view: &View, records: Arc<dyn Records>| {
+        let mut c = click(records);
+        let ctx = Arc::make_mut(&mut c.ctx);
+        ctx.say = Arc::new(|k: &str| match k {
+            "m.cmd.source-add" => "Add source".to_owned(),
+            _ => k.to_owned(),
+        });
+        resolved(view, Some(&c))[0].label.clone()
+    };
+    let declared = || records(Some("m.cmd.source-add"));
+    assert_eq!(said(&line(ADD), declared()), "Add source");
+    assert_eq!(
+        said(&line("Mine"), declared()),
+        "Mine",
+        "the description wins"
+    );
+    assert_eq!(
+        said(&line(ADD), records(None)),
+        ADD,
+        "no label: the gap shows"
+    );
+}

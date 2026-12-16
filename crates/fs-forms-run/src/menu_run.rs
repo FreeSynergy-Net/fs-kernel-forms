@@ -188,6 +188,18 @@ fn question(click: &Click, item: &MenuItem) -> Option<Question> {
     })
 }
 
+/// The word of a command line the description gives none: the label the serving module declares for its command, as the buttons say
+/// it (`WriteGate::word_of`); `None` = the description has its own words, or the module declares no label (the raw command stays).
+fn module_word(click: &Click, item: &MenuItem) -> Option<String> {
+    let command = item.command.as_deref().filter(|c| *c == item.label)?;
+    let id = click
+        .ctx
+        .records
+        .command_decl(item.source, command)?
+        .label?;
+    Some(click.ctx.say.say(&id))
+}
+
 /// The lines of the program menu as they are NOW: `Coming` becomes `Enabled` where a click has something to do. `click` = `None`
 /// when this window has nothing that could carry a click out (no lines are opened then).
 pub(crate) fn resolved(view: &View, click: Option<&Click>) -> Vec<MenuItem> {
@@ -203,6 +215,9 @@ pub(crate) fn resolved(view: &View, click: Option<&Click>) -> Vec<MenuItem> {
         .iter()
         .map(|i| {
             let mut i = i.clone();
+            if let Some(word) = click.and_then(|c| module_word(c, &i)) {
+                i.label = word;
+            }
             // a view line needs no click, but is on only when this description draws that view (`menus`: on, nothing to switch)
             let opens = if i.command.is_none() {
                 if window.any() {

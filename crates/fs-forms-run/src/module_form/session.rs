@@ -6,6 +6,7 @@
 
 use std::sync::{Arc, Mutex, PoisonError};
 
+use fs_components_core::ask::CommandAsk;
 use fs_components_core::form_write::{FormWrite, Gesture, WriteArg, WriteRefused};
 use fs_types::ProviderName;
 
@@ -15,6 +16,7 @@ use super::page::ModuleFormPage;
 use super::record::RecordRead;
 use super::said::ModuleSaid;
 use super::{MODULE_FORM_DONE, MODULE_FORM_EDIT_UNSUPPORTED};
+use crate::module_words::SayWith;
 use crate::open_module_form::{FormOutcome, OpenModuleForm, Outcome};
 use crate::records::Records;
 use crate::view::Coded;
@@ -169,8 +171,27 @@ impl ModuleFormSession {
             .filter(|r| r.editable && !r.value.is_empty())
             .map(|r| WriteArg::text(&r.name, &r.value))
             .collect();
+        self.fire(&args)
+    }
+
+    /// The person confirmed the fields of an `Edit` page with `args`: one write through the gate. What was typed comes in here and
+    /// nowhere else.
+    ///
+    /// # Errors
+    /// The refusal of the module or the door; on a window that has ended the refusal it ended with, else
+    /// `host-notice-module-form-done` (nothing is sent).
+    pub(crate) fn submit_gesture(&self, args: &[WriteArg]) -> Result<(), Coded> {
+        if self.ended() {
+            let told = lock(&self.page).notice.clone();
+            return Err(told.unwrap_or_else(|| Coded::new(MODULE_FORM_DONE)));
+        }
+        self.fire(args)
+    }
+
+    /// One call of the create command; its end is told to the observer once.
+    fn fire(&self, args: &[WriteArg]) -> Result<(), Coded> {
         let gesture = Gesture::new("activate").answered();
-        match self.gate.fire(gesture, None, &args) {
+        match self.gate.fire(gesture, None, args) {
             Ok(_) => {
                 self.tell(&Outcome::Confirmed);
                 Ok(())
@@ -208,11 +229,41 @@ impl ModuleFormSession {
         self.tell(&Outcome::Cancelled);
     }
 
-    /// The code of an owner that cannot draw this page yet, `None` when it can: the fields of `Edit` need input widgets.
+    /// The code of an owner that cannot draw this page, `None` when it can: a record form has no drawing yet; a form with fields
+    /// needs the question of its create command (the gate's refusal, e.g. `locked`, is then the code).
     #[must_use]
     pub fn undrawable(&self) -> Option<Coded> {
-        (lock(&self.page).mode != FormMode::Confirm)
-            .then(|| Coded::new(MODULE_FORM_EDIT_UNSUPPORTED).with("form", self.form.clone()))
+        let unsupported =
+            || Coded::new(MODULE_FORM_EDIT_UNSUPPORTED).with("form", self.form.clone());
+        let mode = lock(&self.page).mode;
+        match mode {
+            FormMode::Confirm => None,
+            FormMode::Edit => self.ask(Arc::new(|id: &str| id.to_owned())).err(),
+            FormMode::Record => Some(unsupported()),
+        }
+    }
+
+    /// The question of the create command, as the gate builds it for every dialog (fields, groups, choices, defaults), its word ids
+    /// said by `say`.
+    ///
+    /// # Errors
+    /// The refusal of the gate (`locked` ...); `host-notice-module-form-edit-unsupported` when the command asks nothing.
+    pub(crate) fn ask(&self, say: Arc<dyn SayWith>) -> Result<CommandAsk, Coded> {
+        let mut gate = gate_of(
+            Arc::clone(&self.gate.records),
+            &self.form,
+            self.gate.source,
+            &self.command,
+        );
+        gate.say = say;
+        gate.ask_of(Gesture::new("activate"), None)
+            .map_err(|why| coded(&why))?
+            .ok_or_else(|| Coded::new(MODULE_FORM_EDIT_UNSUPPORTED).with("form", self.form.clone()))
+    }
+
+    /// The records of the serving module (the sources of the choices of a field).
+    pub(crate) fn records(&self) -> Arc<dyn Records> {
+        Arc::clone(&self.gate.records)
     }
 
     /// The key of the command the confirm runs.

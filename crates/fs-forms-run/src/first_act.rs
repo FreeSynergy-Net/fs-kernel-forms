@@ -62,7 +62,7 @@ impl FirstAct {
         Self { records, form }
     }
 
-    /// Starts the form. A form the module does not serve, or one the window cannot draw (fields), is no reason to stop: the returned
+    /// Starts the form. A form the module does not serve, or one the window cannot draw (a record form), is no reason to stop: the returned
     /// [`Sequence`] is then already at [`Step::Program`] and the observer was told `Refused` with the code, once.
     #[must_use]
     pub fn begin(self) -> Sequence {

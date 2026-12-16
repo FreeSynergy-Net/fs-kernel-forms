@@ -75,6 +75,11 @@ impl ModuleForms {
         self.lock().get(id).cloned()
     }
 
+    /// An answered session leaves: its window is about to go, nobody is told.
+    pub(crate) fn forget(&self, id: &WindowId) {
+        self.lock().remove(id);
+    }
+
     /// Closes `id`: it leaves the table and, if it was not answered, the observer hears `Cancelled`. `false` = not open here.
     pub(crate) fn close(&self, id: &WindowId) -> bool {
         let gone = self.lock().remove(id);

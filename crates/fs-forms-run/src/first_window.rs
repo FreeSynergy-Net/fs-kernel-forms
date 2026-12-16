@@ -7,20 +7,20 @@
 //! the description and opens the records then, after the host started the modules for the person who confirmed; nothing of the
 //! program is captured at the construction of the window. A maker that fails ends the run with its exit code (the window is closed).
 //!
-//! The title is the text of the serving module for the create command (`ModuleFormSession::title_text`), else the shared "Set up"; the confirm runs in the click itself (the
-//! UI waits for the write, as in `create_ask`).
+//! The title is the text of the serving module for the create command (`ModuleFormSession::title_text`), else the shared "Set up"; the
+//! page is the body of the form (`form_body`).
 //!
-//! Pattern: Lazy Initialization (the maker, once) with State (the sequence decides the content); Command objects ([`Switch`]) for the buttons.
+//! Pattern: Lazy Initialization (the maker, once) with State (the sequence decides the content); Strategy (`form_body`) for the page of the form.
 
 use std::sync::{Arc, Mutex, OnceLock, PoisonError};
 
 use fs_components::blinc::layout::div::{Div, div};
 use fs_components_app::{AppError, AppWidget, Element, Screen, Surface};
 use fs_components_mf2::Mf2Texts;
-use fs_components_widgets::states::EmptyState;
 
 use crate::first_act::{Sequence, Step};
 use crate::first_window_style::{form_only, joined, restyle};
+use crate::form_body::{BodyParts, FormBody, Hooks, body_of};
 use crate::look_follow::LookFollow;
 use crate::repaint::Repaint;
 use crate::words::session_locale;
@@ -48,27 +48,33 @@ impl<F: Fn() -> Result<AppWidget, i32> + Send + Sync> ProgramMaker for F {
     }
 }
 
-/// What the two buttons do: each tells the sequence and wakes the window.
+/// What the body tells the window: done = the form window is gone and the program follows; a refusal only draws again.
 struct Switch {
     seq: Arc<Sequence>,
-    repaint: Arc<dyn Repaint>,
+    /// The body of the form, `None` when the form did not start.
+    body: Option<Arc<dyn FormBody>>,
+    hooks: Hooks,
 }
 
 impl Switch {
-    /// Accepted: the window of the form is done and the program follows; refused: the page shows the code and stays.
-    fn confirm(&self) {
-        if let Some(session) = self.seq.session()
-            && session.confirm_gesture().is_ok()
-        {
-            self.seq.window_closed();
-        }
-        self.repaint.wake();
-    }
-
-    /// "Not now": `Cancelled`, then the program follows.
-    fn cancel(&self) {
-        self.seq.window_closed();
-        self.repaint.wake();
+    fn new(seq: Arc<Sequence>, texts: Mf2Texts, repaint: Arc<dyn Repaint>) -> Self {
+        let (done_seq, done_paint, wake_paint) = (Arc::clone(&seq), Arc::clone(&repaint), repaint);
+        let hooks = Hooks {
+            done: Arc::new(move || {
+                done_seq.window_closed();
+                done_paint.wake();
+            }),
+            wake: Arc::new(move || wake_paint.wake()),
+        };
+        let body = seq.session().map(|session| {
+            body_of(BodyParts {
+                session: Arc::clone(session),
+                locale: session_locale(),
+                texts: Arc::new(texts),
+                hooks: hooks.clone(),
+            })
+        });
+        Self { seq, body, hooks }
     }
 }
 
@@ -89,31 +95,15 @@ fn lock<T>(m: &Mutex<T>) -> std::sync::MutexGuard<'_, T> {
 struct HostSurface {
     switch: Arc<Switch>,
     maker: Arc<dyn ProgramMaker>,
-    texts: Mf2Texts,
     shared: Arc<Shared>,
 }
 
 impl HostSurface {
-    fn form(&self) -> Box<dyn Element> {
-        let Some(session) = self.switch.seq.session() else {
-            return Box::new(div());
-        };
-        let page = session.page();
-        let locale = session_locale();
-        let lines = session.lines(&self.texts, &locale);
-        let mut state =
-            EmptyState::new(&session.title_text(&self.texts, &locale)).id("module-form");
-        if !lines.is_empty() {
-            state = state.text(&lines.join("\n"));
-        }
-        let (yes, no) = (Arc::clone(&self.switch), Arc::clone(&self.switch));
-        let [ok, cancel] = page.buttons().map(|b| self.texts.plain(b.word()));
-        Box::new(
-            state
-                .named_action("confirm", &ok, None, move || yes.confirm())
-                .named_action("cancel", &cancel, None, move || no.cancel())
-                .build(),
-        )
+    fn form(&self, height: f32) -> Box<dyn Element> {
+        self.switch
+            .body
+            .as_ref()
+            .map_or_else(|| Box::new(div()) as Box<dyn Element>, |b| b.build(height))
     }
 
     /// The program, made on the first call after the swap. `None` when it failed: the run ends with the code, the window is closed.
@@ -150,7 +140,7 @@ impl HostSurface {
 impl Surface for HostSurface {
     fn build(&self, width: f32, height: f32) -> Box<dyn Element> {
         if self.switch.seq.step() == Step::First {
-            return self.form();
+            return self.form(height);
         }
         match self.program() {
             Some(program) => Box::new(program.build(width, height)),
@@ -194,13 +184,12 @@ impl FirstWindow {
             .session()
             .map(|s| s.title_text(&texts, &session_locale()))
             .unwrap_or_default();
-        let switch = Arc::new(Switch { seq, repaint });
+        let switch = Arc::new(Switch::new(seq, texts, repaint));
         let shared = Arc::new(Shared::default());
         *lock(&shared.sheet) = form_only();
         let surface = HostSurface {
             switch: Arc::clone(&switch),
             maker,
-            texts,
             shared: Arc::clone(&shared),
         };
         let widget = AppWidget::new(title, vec![Screen::new(SCREEN, SCREEN, Arc::new(surface))])?;
@@ -233,12 +222,14 @@ impl FirstWindow {
     /// The person pressed Confirm. Test seam: only with the cargo feature `testing` (no code may confirm for the person).
     #[cfg(feature = "testing")]
     pub fn press_confirm(&self) {
-        self.switch.confirm();
+        if let Some(body) = &self.switch.body {
+            body.press_confirm();
+        }
     }
 
     /// The person pressed Cancel ("Not now"). Test seam like [`FirstWindow::press_confirm`].
     #[cfg(feature = "testing")]
     pub fn press_cancel(&self) {
-        self.switch.cancel();
+        (self.switch.hooks.done)();
     }
 }

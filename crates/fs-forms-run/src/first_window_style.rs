@@ -34,9 +34,9 @@ pub(crate) fn joined(program: &AppWidget) -> String {
     }
 }
 
-/// The sheet of the form states alone (the host sheet at the launch).
+/// The sheet of the form page alone (the host sheet at the launch).
 pub(crate) fn form_only() -> String {
-    states::STYLES.to_owned()
+    crate::form_body::styles()
 }
 
 /// The theme of the running window takes the sheet `host` has now (with a window; without one nothing is swapped).

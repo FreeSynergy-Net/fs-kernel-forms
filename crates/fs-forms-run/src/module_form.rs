@@ -33,7 +33,8 @@ pub const MODULE_FORM_FIELD_AMBIGUOUS: &str = "host-notice-module-form-field-amb
 pub const MODULE_FORM_ROW_READ_ONLY: &str = "host-notice-module-form-row-read-only";
 /// The code of a window that was answered already (`host-notice-module-form-done`): nothing is sent a second time.
 pub const MODULE_FORM_DONE: &str = "host-notice-module-form-done";
-/// The code of an owner that cannot draw the fields of a form yet (`host-notice-module-form-edit-unsupported{form}`).
+/// The code of an owner that cannot draw the fields of a form yet (`host-notice-module-form-edit-unsupported{form}`): today only a
+/// record form (the fields of a create form are drawn).
 pub const MODULE_FORM_EDIT_UNSUPPORTED: &str = "host-notice-module-form-edit-unsupported";
 /// The code of a `Modules` port that cannot give a module by its provider name (`host-notice-module-form-provider-unsupported`).
 pub const MODULE_FORM_PROVIDER_UNSUPPORTED: &str = "host-notice-module-form-provider-unsupported";

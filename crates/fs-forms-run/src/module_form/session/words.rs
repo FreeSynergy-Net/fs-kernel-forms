@@ -36,7 +36,11 @@ impl ModuleFormSession {
                     r.value
                 )
             })
-            .chain(page.notice.iter().map(|c| texts.plain(&c.code)))
+            .chain(
+                page.notice
+                    .iter()
+                    .map(|c| self.said.refusal(texts, locale, &c.code)),
+            )
             .collect()
     }
 }

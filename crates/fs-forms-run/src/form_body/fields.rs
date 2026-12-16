@@ -10,7 +10,7 @@ use std::sync::{Arc, OnceLock};
 use fs_components_app::{AskEnv, AskWords, CommandDialog, Element};
 use fs_components_core::ask::{AskItem, AskRefused, CommandAsk, ConfirmAsk};
 use fs_components_fields::Look;
-use fs_components_words::{Args, Localized, TextId, Words};
+use fs_components_words::{Localized, TextId};
 
 use super::{BodyParts, FormBody};
 use crate::choice_records::RecordChoices;
@@ -38,19 +38,6 @@ fn fresh(items: &mut [AskItem]) {
             AskItem::Group(group) => fresh(&mut group.items),
         }
     }
-}
-
-/// The sentence of a refusal code: the host's word for it, else the module's, else `None`.
-fn reason_of(parts: &BodyParts, code: &str) -> Option<String> {
-    let texts = &parts.texts;
-    let host = texts.say(&TextId::new(format!("host-reason-{code}")), &Args::new());
-    if host.is_found() {
-        return Some(host.text().to_owned());
-    }
-    parts
-        .session
-        .said()
-        .say(texts, &parts.locale, &TextId::new(code))
 }
 
 impl Fields {
@@ -101,10 +88,17 @@ impl Fields {
             crate::draw::dark(),
         ))
         .words(words)
+        // the dialog asks a refusal as `reason.<code>`; every code gets a sentence
         .say(Arc::new(move |key: &str| {
-            key.strip_prefix("reason.")
-                .and_then(|code| reason_of(&parts, code))
-                .unwrap_or_else(|| key.to_owned())
+            key.strip_prefix("reason.").map_or_else(
+                || key.to_owned(),
+                |code| {
+                    parts
+                        .session
+                        .said()
+                        .refusal(&parts.texts, &parts.locale, code)
+                },
+            )
         }))
         .choices(Arc::new(RecordChoices(p.session.records())))
         .id("module-form")

@@ -118,6 +118,7 @@ accepts-error-contract-missing = Das Modul, das die Bahnliste gibt, ist nicht in
 host-toast-undo = Rückgängig
 host-menu-done = erledigt
 host-reason-locked = Das darfst du hier nicht
+host-reason-unknown = Das wurde nicht angenommen ({$code})
 host-reason-gesture-unbound = Hier ist keine Aktion dafür gebunden
 host-reason-gesture-ambiguous = Mehrere Aktionen sind dafür gebunden; keine wurde gewählt
 host-reason-confirm-needed = Dafür brauche ich zuerst deine Antwort

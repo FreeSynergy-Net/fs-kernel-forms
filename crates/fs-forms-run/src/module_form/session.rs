@@ -2,6 +2,9 @@
 //! is told once how the window ended. The confirm goes through the SAME gate as the dialog of a command (`create_ask`): the expectation,
 //! `in_person`, the declared parameters and the coded refusal are the gate's, nothing is copied here.
 //!
+//! A refusal ends a confirm-only page. A page with fields stays open for another try (a refused name, a module service not up yet) and
+//! the observer hears the end once: `Confirmed`, or on closing `Refused` with the last code, or `Cancelled` when nothing was refused.
+//!
 //! Pattern: State (open, then ended once) with an Observer (`FormOutcome`); Command (the create command of the form) carried out by the gate.
 
 use std::sync::{Arc, Mutex, PoisonError};
@@ -178,12 +181,11 @@ impl ModuleFormSession {
     /// nowhere else.
     ///
     /// # Errors
-    /// The refusal of the module or the door; on a window that has ended the refusal it ended with, else
-    /// `host-notice-module-form-done` (nothing is sent).
+    /// The refusal of the module or the door (the window stays open, another try is possible); `host-notice-module-form-done` on a
+    /// window that has ended (nothing is sent).
     pub(crate) fn submit_gesture(&self, args: &[WriteArg]) -> Result<(), Coded> {
         if self.ended() {
-            let told = lock(&self.page).notice.clone();
-            return Err(told.unwrap_or_else(|| Coded::new(MODULE_FORM_DONE)));
+            return Err(Coded::new(MODULE_FORM_DONE));
         }
         self.fire(args)
     }
@@ -193,13 +195,20 @@ impl ModuleFormSession {
         let gesture = Gesture::new("activate").answered();
         match self.gate.fire(gesture, None, args) {
             Ok(_) => {
+                lock(&self.page).notice = None;
                 self.tell(&Outcome::Confirmed);
                 Ok(())
             }
             Err(why) => {
                 let code = coded(&why);
-                lock(&self.page).notice = Some(code.clone());
-                self.tell(&Outcome::Refused(code.clone()));
+                let mode = {
+                    let mut page = lock(&self.page);
+                    page.notice = Some(code.clone());
+                    page.mode
+                };
+                if mode != FormMode::Edit {
+                    self.tell(&Outcome::Refused(code.clone()));
+                }
                 Err(code)
             }
         }
@@ -224,9 +233,14 @@ impl ModuleFormSession {
         self.confirm_row_gesture(field)
     }
 
-    /// The window was closed (by `close`, or by the person): without a confirm it is `Cancelled`; after one nothing is told again.
+    /// The window was closed (by `close`, or by the person): without a confirm it is `Cancelled`, on a page with fields whose last
+    /// try was refused it is `Refused` with that code; after an end nothing is told again.
     pub fn cancel(&self) {
-        self.tell(&Outcome::Cancelled);
+        let refused = {
+            let page = lock(&self.page);
+            page.notice.clone().filter(|_| page.mode == FormMode::Edit)
+        };
+        self.tell(&refused.map_or(Outcome::Cancelled, Outcome::Refused));
     }
 
     /// The code of an owner that cannot draw this page, `None` when it can: a record form has no drawing yet; a form with fields

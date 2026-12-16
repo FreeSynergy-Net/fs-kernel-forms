@@ -1,7 +1,7 @@
 //! The page of a form with fields (`Edit`): the dialog of the create command (`CommandDialog`, the one the list blocks open), drawn
 //! as the content of the window. The dialog checks a required field itself and says it at the field (nothing is sent); what is typed
-//! stays in its inputs until the person confirms, the page rows never hold it. A refusal of the module shows in the dialog and ends
-//! the session like on every module form page.
+//! stays in its inputs until the person confirms, the page rows never hold it. A refusal of the module shows in the dialog, which
+//! stays open for another try.
 //!
 //! Pattern: Strategy (one [`FormBody`]) over the Adapter `CommandDialog`; the question comes from the same gate as the lists' dialogs.
 

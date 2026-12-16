@@ -1,6 +1,6 @@
 //! The `Edit` page of a module form (the shape of the form `me` of the person module: one required text field and a create command):
 //! the window opens with its fields, an empty required field sends nothing, a confirm is one gate call with the field, a refusal is
-//! shown and ends the form, closing is `Cancelled`, and the first window of a run draws the same page.
+//! shown and the form stays for another try, closing is `Cancelled` (or `Refused` after a refusal), and the first window of a run draws the same page.
 //!
 //! The test seam presses the Confirm button of the drawn dialog (`press_confirm`); what the person typed is the default the command
 //! declares here (the inputs take no text without a running toolkit).
@@ -123,21 +123,32 @@ fn a_confirm_is_one_gate_call_with_the_field_and_the_window_quits() {
 }
 
 #[test]
-fn a_refusal_is_shown_in_the_window_and_ends_the_form() {
+fn a_refusal_is_shown_and_the_form_stays_open_for_another_try() {
     let s = setup(Some("Ann"), Some("person-me-exists"));
     s.owner.press_confirm(&s.id);
-    assert_eq!(windows(&s), 1, "the window stays and shows it");
     let session = s.owner.module_form(&s.id).unwrap();
     let notice = session.page().notice.expect("the code is on the page");
     assert_eq!(notice.code, "person-me-exists");
-    assert_eq!(s.heard.outcomes(), [Outcome::Refused(notice.clone())]);
+    assert_eq!((windows(&s), s.heard.outcomes().len()), (1, 0));
+    assert!(!session.ended());
+    // the module says yes now (the name is free, or the service is up)
+    *s.writer.refuse.lock().unwrap() = None;
     s.owner.press_confirm(&s.id);
-    assert_eq!(session.confirm().unwrap_err().code, MODULE_FORM_DONE);
+    assert_eq!((writes(&s), windows(&s)), (2, 0));
+    assert_eq!(s.heard.outcomes(), [Outcome::Confirmed]);
+}
+
+#[test]
+fn closing_after_a_refusal_is_refused_with_the_last_code_once() {
+    let s = setup(Some("Ann"), Some("person-service-down"));
+    s.owner.press_confirm(&s.id);
+    *s.writer.refuse.lock().unwrap() = Some("person-me-exists".to_owned());
+    s.owner.press_confirm(&s.id);
+    let last = s.owner.module_form(&s.id).unwrap().page().notice.unwrap();
+    assert_eq!(last.code, "person-me-exists");
     s.owner.close(&s.id).unwrap();
-    assert_eq!(
-        (writes(&s), s.heard.outcomes().len(), windows(&s)),
-        (1, 1, 0)
-    );
+    assert_eq!(s.heard.outcomes(), [Outcome::Refused(last)]);
+    assert_eq!((writes(&s), windows(&s)), (2, 0));
 }
 
 #[test]

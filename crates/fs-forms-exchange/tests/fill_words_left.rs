@@ -42,6 +42,11 @@ elem = "action:delete"
 op = "remove"
 kind = "action"
 elem = "action:toolbar.delete"
+
+[[op]]
+op = "remove"
+kind = "action"
+elem = "action:list.delete"
 "#;
 
 fn read(parts: &[&str]) -> Result<LayoutDoc, Vec<Coded<LayoutCode>>> {
@@ -63,7 +68,7 @@ fn problems(parts: &[&str]) -> Vec<(LayoutCode, String, String)> {
 #[test]
 fn a_word_the_ops_took_away_needs_no_value() {
     let doc = read(&[HEAD, NO_MENU_DELETE, NO_ACTION_DELETE]).expect("expand");
-    assert_eq!(doc.actions.len(), 4);
+    assert_eq!(doc.actions.len(), 5);
 }
 
 #[test]

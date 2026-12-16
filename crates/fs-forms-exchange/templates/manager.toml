@@ -186,6 +186,21 @@ source = 1
 command = "{delete-command}"
 confirm = "confirm"
 
+[[action]]
+elem = "action:list.update"
+at = "block:records/list"
+trigger = "menu"
+source = 1
+command = "{update-command}"
+
+[[action]]
+elem = "action:list.delete"
+at = "block:records/list"
+trigger = "menu"
+source = 1
+command = "{delete-command}"
+confirm = "confirm"
+
 [[view]]
 elem = "view:records"
 view = "records"

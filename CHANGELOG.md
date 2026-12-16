@@ -2,7 +2,7 @@
 
 Version = tag; all crates of the workspace carry the same version.
 
-## 0.11.2
+## 0.12.0
 - Working version, only lightly tested, may change. Written with AI help (Claude Sonnet 5.5).
 - Fixed (fs-forms-run): a reference with no name no longer shows its code (`ref-no-owner` ...): the words of a window end in the host's own text files, so every code with a sentence is said.
 - Fixed (fs-forms-run): a refused dialog of a command says a sentence (the host's, else the module's word for the code, else `host-reason-unknown`), never the bare code (`form-source-rejected` ...).

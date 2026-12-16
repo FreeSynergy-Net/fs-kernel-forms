@@ -10,7 +10,7 @@
 schema = 4
 kind = "template"
 id = "manager"
-version = "1.0.0"
+version = "1.1.0"
 exec = "fs-forms-run"
 title = "{title}"
 style = "default"

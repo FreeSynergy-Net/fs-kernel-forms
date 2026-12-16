@@ -85,14 +85,30 @@ fn a_value_for_a_word_that_is_gone_is_refused_with_its_line() {
 
 #[test]
 fn a_word_still_used_elsewhere_stays_required() {
-    for one in [NO_MENU_DELETE, NO_ACTION_DELETE] {
-        assert_eq!(
-            problems(&[HEAD, one]),
-            [(
-                LayoutCode::FillParamMissing,
-                "delete-command".to_owned(),
-                "7".to_owned()
-            )]
-        );
-    }
+    // the menu line still names the word (the actions that name it are dropped by the expander, so only a menu line keeps it)
+    assert_eq!(
+        problems(&[HEAD, NO_ACTION_DELETE]),
+        [(
+            LayoutCode::FillParamMissing,
+            "delete-command".to_owned(),
+            "7".to_owned()
+        )]
+    );
+}
+
+#[test]
+fn a_fill_without_the_delete_word_has_no_delete_action_and_no_error() {
+    // only the menu line of the template is taken away; the actions that name the delete word are dropped by the expander
+    let doc = read(&[HEAD, NO_MENU_DELETE]).expect("expand");
+    assert!(
+        doc.actions
+            .iter()
+            .all(|a| !format!("{:?}", a.v.target).contains("delete")),
+        "no delete action is left"
+    );
+    assert_eq!(
+        doc.actions.len(),
+        5,
+        "create, update, toolbar create, toolbar update, list update"
+    );
 }

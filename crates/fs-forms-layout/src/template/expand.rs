@@ -7,7 +7,7 @@ use std::collections::BTreeSet;
 
 use crate::apply::mutate;
 use crate::codes::LayoutCode;
-use crate::doc::{Item, LayoutDoc};
+use crate::doc::{ActionTarget, Item, LayoutDoc};
 use crate::elems::{find, get};
 use crate::expand_words::fill_words;
 use crate::overlay::{Cause, OpKind, Value};
@@ -50,6 +50,7 @@ impl Template {
                 );
             }
         }
+        drop_unfilled_actions(&mut doc, self, f);
         let left = fill_words(&mut doc, self, f, &mut out);
         self.check_values(f, &left, &mut out);
         if out.is_empty() { Ok(doc) } else { Err(out) }
@@ -89,4 +90,22 @@ fn run(doc: &mut LayoutDoc, op: &Item<OpKind>) -> Result<(), Cause> {
         *expect = get(&node, *field).unwrap_or(Value::None);
     }
     mutate(doc, &kind, false)
+}
+
+/// An `[[action]]` whose command is a declared word the fill gives no value is dropped: a fill without that command has no such
+/// menu entry and no error (one rule for every action of every template; additive for fills written before the action existed).
+fn drop_unfilled_actions(doc: &mut LayoutDoc, template: &Template, f: &Fill) {
+    doc.actions.retain(|a| {
+        let ActionTarget::Command { command, .. } = &a.v.target else {
+            return true;
+        };
+        let Some(name) = command
+            .strip_prefix('{')
+            .and_then(|c| c.strip_suffix('}'))
+            .and_then(ParamName::parse)
+        else {
+            return true;
+        };
+        !(template.params.iter().any(|p| p.name == name) && f.value(&name).is_none())
+    });
 }

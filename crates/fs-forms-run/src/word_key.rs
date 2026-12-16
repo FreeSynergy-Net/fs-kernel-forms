@@ -10,9 +10,53 @@ pub fn word_key(command: &str) -> String {
     command.replace('.', "-")
 }
 
+/// The key under which the MODULE of a command ships its word: the first part of the command id is the module, the rest follows with
+/// dashes (`files.folder.create` -> `files.cmd.folder-create`, `group.member.add` -> `group.cmd.member-add`, `person.update` ->
+/// `person.cmd.update`). `None` for an id with no module part (no dot, or an empty side), so nothing is guessed.
+#[must_use]
+pub fn module_word_key(command: &str) -> Option<String> {
+    let (module, rest) = command.split_once('.')?;
+    if module.is_empty() || rest.is_empty() {
+        return None;
+    }
+    Some(format!("{module}.cmd.{}", word_key(rest)))
+}
+
 #[cfg(test)]
 mod tests {
-    use super::word_key;
+    use super::{module_word_key, word_key};
+
+    #[test]
+    fn the_module_key_of_real_commands() {
+        // evidence: the `label` of each capability in the commands.json of the modules (files: `<type>.cmd.<command>`, texts of the module)
+        assert_eq!(
+            module_word_key("files.folder.create").as_deref(),
+            Some("files.cmd.folder-create")
+        );
+        assert_eq!(
+            module_word_key("group.create").as_deref(),
+            Some("group.cmd.create")
+        );
+        assert_eq!(
+            module_word_key("group.member.add").as_deref(),
+            Some("group.cmd.member-add")
+        );
+        assert_eq!(
+            module_word_key("person.profile.create").as_deref(),
+            Some("person.cmd.profile-create")
+        );
+        assert_eq!(
+            module_word_key("person.update").as_deref(),
+            Some("person.cmd.update")
+        );
+    }
+
+    #[test]
+    fn a_command_without_a_module_part_has_no_module_key() {
+        for c in ["", "create", ".create", "files.", "."] {
+            assert_eq!(module_word_key(c), None, "{c:?}");
+        }
+    }
 
     #[test]
     fn the_dots_become_dashes() {

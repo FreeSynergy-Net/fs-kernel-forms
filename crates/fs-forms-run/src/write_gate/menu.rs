@@ -21,7 +21,7 @@ use super::field_kind::AskedAs;
 use crate::choice_records::bound_to;
 use crate::command_params::{CommandRisk, DeclaredCommand, Param, StoredFact};
 use crate::view::ActionView;
-use crate::word_key::word_key;
+use crate::word_key::{module_word_key, word_key};
 
 impl WriteGate {
     fn say_of(&self, id: &str) -> String {
@@ -45,11 +45,18 @@ impl WriteGate {
             .collect()
     }
 
-    /// The word of the action: the message of the description when it has one, else the title the module declares, else the command.
+    /// The word of the action: the message of the description when it has one, else the word of the module under `<module>.cmd.<name>`, else the title the module declares, else the command.
     pub(crate) fn word_of(&self, a: &ActionView, decl: Option<&DeclaredCommand>) -> String {
         let given = !a.label.is_empty() && a.label != word_key(&a.command);
         if given {
             return a.label.clone();
+        }
+        // the module's OWN key for the command (`files.cmd.folder-create`), when the module says it (a missing word comes back as its key)
+        if let Some(own) = module_word_key(&a.command) {
+            let said = self.say_of(&own);
+            if said != own {
+                return said;
+            }
         }
         decl.and_then(|d| d.label.as_deref())
             .map_or_else(|| a.command.clone(), |id| self.say_of(id))

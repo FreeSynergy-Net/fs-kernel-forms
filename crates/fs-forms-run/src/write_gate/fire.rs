@@ -214,11 +214,8 @@ impl WriteGate {
         let mut made = None;
         for way in self.ways(gesture)? {
             *sent = false;
-            let way_kind = if matches!(way, Way::Reported(_)) {
-                Kind::Reported
-            } else {
-                Kind::Plain
-            };
+            // a slot report is always checked by the declaration
+            let always = matches!(way, Way::Reported(_));
             let (answer, id) = match way {
                 Way::Channel(channel) => {
                     let values = texts_of(args)?;
@@ -227,7 +224,6 @@ impl WriteGate {
                         .invoke_made(self.at(), &channel, record, &values)
                 }
                 Way::Command(command) | Way::Reported(command) => {
-                    let always = matches!(way_kind, Kind::Reported);
                     // values given (a dialog answered, or a caller that fills fields itself): a required parameter without a value and a
                     // name that is no parameter are never sent. A call without values (a menu delete on a record) is not checked here.
                     // the alternatives the module declares (`one_of`) are asked on every call: the record or its id
@@ -261,12 +257,6 @@ impl WriteGate {
         }
         Ok(done(made, record))
     }
-}
-
-/// Whether a command way is a slot report (always checked by the declaration) or a plain command call.
-enum Kind {
-    Plain,
-    Reported,
 }
 
 /// What the caller of a gesture gets: the id of the record a call WITHOUT a record made (a create). A call on a record made nothing

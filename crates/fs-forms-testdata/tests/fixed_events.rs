@@ -257,6 +257,7 @@ fn the_registry_names_the_adapters_of_the_contracts() {
             "events.sample",
             "files.sample",
             "groups.sample",
+            "look.sample",
             "person-directory.sample",
             "settings.sample",
             "table.books"

@@ -70,4 +70,5 @@ pub fn standard_fixed() -> FixedRegistry {
         .with(Box::new(RowsSample::SETTINGS))
         .with(Box::new(RowsSample::GROUPS))
         .with(Box::new(RowsSample::FILES))
+        .with(Box::new(RowsSample::LOOK))
 }

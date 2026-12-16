@@ -1,0 +1,58 @@
+# Sample data of the kind Setting for the look settings (style, scheme, font, icons, motion, accent, density, theme package), served by the fixed source `look.sample` (src/fixed/rows_sample.rs).
+# Map: the module `setting`, catalog/forms.json of FreeSynergy-Net/fs-module-setting, `rows@1.0.0` type Setting: label, columns group/key/value.
+# Channels the data do not fill stay unmapped; nothing is made up.
+# Card: the module may bring its own sample; then this copy is replaced by a check against it.
+
+[[records]]
+label = "Style"
+group = "Look"
+key = "fs.look.style"
+value = "Windows"
+
+[[records]]
+label = "Light or dark"
+group = "Look"
+key = "fs.look.scheme"
+value = "System"
+
+[[records]]
+label = "Font"
+group = "Font"
+key = "fs.look.font"
+value = "Inter"
+
+[[records]]
+label = "Font size"
+group = "Font"
+key = "fs.look.font-size"
+value = "14"
+
+[[records]]
+label = "Icon set"
+group = "Look"
+key = "fs.look.icon-set"
+value = "Adwaita"
+
+[[records]]
+label = "Motion"
+group = "Look"
+key = "fs.look.motion"
+value = "Reduced"
+
+[[records]]
+label = "Accent colour"
+group = "Look"
+key = "fs.look.accent"
+value = "Blue"
+
+[[records]]
+label = "Density"
+group = "Look"
+key = "fs.look.density"
+value = "Comfortable"
+
+[[records]]
+label = "Theme package"
+group = "Look"
+key = "fs.look.theme-package"
+value = "fs-theme-base"

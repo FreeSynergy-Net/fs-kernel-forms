@@ -86,6 +86,21 @@ impl RowsSample {
         columns: &["kind", "size", "modified", "type"],
     };
 
+    /// The look settings (style, scheme, font, icons, motion, accent, density, theme package) (the module `setting`): label, columns group, key, value.
+    pub const LOOK: Self = Self {
+        name: "look.sample",
+        data_type: "Setting",
+        file: include_str!("../../data/look-sample.toml"),
+        label: "label",
+        fields: &[
+            ("label", Basic::Text),
+            ("group", Basic::Text),
+            ("key", Basic::Text),
+            ("value", Basic::Text),
+        ],
+        columns: &["group", "key", "value"],
+    };
+
     fn unsupported(what: impl Into<String>) -> Failure {
         fail(SampleCode::Unsupported, "what", what)
     }

@@ -129,3 +129,11 @@ fn files_sample_fits_the_form_check() {
         Vec::<String>::new()
     );
 }
+
+#[test]
+fn look_sample_fits_the_form_check() {
+    assert_eq!(
+        red("rows@^1.0.0", "Setting", "look.sample"),
+        Vec::<String>::new()
+    );
+}

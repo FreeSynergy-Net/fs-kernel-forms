@@ -78,5 +78,5 @@ fn a_text_parameter_stays_a_text_field_though_the_record_field_of_that_name_is_a
     };
     assert_eq!(field.kind, AskKind::Text);
     assert!(field.locked.is_none());
-    assert!(field.values.is_empty());
+    assert_eq!(field.values, Vec::new());
 }

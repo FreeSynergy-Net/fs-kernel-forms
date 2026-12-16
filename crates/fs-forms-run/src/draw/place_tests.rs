@@ -142,7 +142,6 @@ fn the_choice_of_a_list_is_the_choice_of_the_page() {
 /// The port of the window reaches the mounted detail page: a referring record there is asked about, on another block never.
 #[test]
 fn a_detail_page_asks_the_port_of_the_window_about_the_record_its_field_refers_to() {
-    fs_components::blinc::theme::ThemeState::init_default();
     #[derive(Default)]
     struct Port(std::sync::Mutex<Vec<String>>);
     impl crate::referenced::ReferencedActions for Port {
@@ -156,6 +155,7 @@ fn a_detail_page_asks_the_port_of_the_window_about_the_record_its_field_refers_t
             Vec::new()
         }
     }
+    fs_components::blinc::theme::ThemeState::init_default();
     let port = Arc::new(Port::default());
     let ctx = Ctx {
         records: Arc::new(crate::referenced::offer_records()),

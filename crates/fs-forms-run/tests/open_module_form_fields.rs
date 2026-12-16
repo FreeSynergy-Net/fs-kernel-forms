@@ -14,8 +14,8 @@ use std::sync::Arc;
 
 use fs_forms_run::{
     Blocks, Coded, DeclaredCommand, FakeModule, FirstAct, FirstWindow, FormMode, HoldCounts,
-    HostWindows, MODULE_FORM_DONE, Module, Modules, Outcome, ProgramMaker, Records, Repaint, Step,
-    Surfaces, WindowId, WindowOwner,
+    HostWindows, Module, Modules, Outcome, ProgramMaker, Records, Repaint, Step, Surfaces,
+    WindowId, WindowOwner,
 };
 use fs_types::ProviderName;
 use host_common::{Files, Shown, Wakes, en};

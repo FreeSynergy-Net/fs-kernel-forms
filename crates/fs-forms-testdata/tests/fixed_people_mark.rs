@@ -5,7 +5,7 @@
 use fs_forms_testdata::{Anchor, Period, SampleBuilder, SampleRow, SampleSpec, SetWish};
 use fs_types::Zone;
 
-const LIST: &str = "rows@1.1.0";
+const LIST: &str = "rows@1.2.0";
 const SINGLE: &str = "single-record@1.3.0";
 
 fn rows(wish: SetWish, form: &str) -> Vec<SampleRow> {
@@ -39,12 +39,15 @@ fn only_the_ai_account_is_marked() {
     }
 }
 
-/// A generator never makes up a mark: not even a full record has one.
+/// A generator never makes up a mark or a pin: not even a full record has one (`rows@1.2.0`: the module that serves the rows says
+/// which row is pinned).
 #[test]
 fn generated_records_have_no_mark() {
     let mut full = SetWish::new("rows@^1.1.0", "Profile", 6);
     full.full = true;
     let got = rows(full, LIST);
     assert_eq!(got.len(), 6);
-    assert!(got.iter().all(|r| r.get("mark").is_none()));
+    for channel in ["mark", "pinned", "pinned-order", "pinned-label"] {
+        assert!(got.iter().all(|r| r.get(channel).is_none()), "{channel}");
+    }
 }

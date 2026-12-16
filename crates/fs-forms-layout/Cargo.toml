@@ -15,4 +15,4 @@ semver = "1.0.28"
 # The one reader of the grammar `{name}` (RFC 6570 level 1, `ParamSource`): the words of a template.
 fs-module = { version = "0.7.0", registry = "freesynergy" }
 # V8: the ONE matcher of the vault words a description may never name (`WordMatcher::refuses`, list `VAULT_REFUSED_WORDS`); layout holds no list of its own.
-fs-interfaces = { version = "0.7.7", registry = "freesynergy" }
+fs-interfaces = { version = "0.7.8", registry = "freesynergy" }

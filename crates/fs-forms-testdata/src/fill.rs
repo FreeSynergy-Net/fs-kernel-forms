@@ -3,7 +3,9 @@
 //! Pattern: Builder step (pure; the strategies are the `ValueMaker`s of the builder) + Specification (`many`: what the
 //! declaration of the form says, no form or program is named).
 
-use fs_interfaces::forms::{Art, Channel, Form, MARK_CHANNEL};
+use fs_interfaces::forms::{
+    Art, Channel, Form, MARK_CHANNEL, PINNED_CHANNEL, PINNED_LABEL_CHANNEL, PINNED_ORDER_CHANNEL,
+};
 use rand::rngs::ChaCha8Rng;
 
 use crate::content::ContentCtx;
@@ -17,9 +19,16 @@ pub(crate) fn many(channel: &Channel) -> bool {
 }
 
 /// A channel no generator fills: `mark` is the KEY of a kind of actor that only the owner of the account knows (`MarkKey`); a made-up
-/// word is no key, and a made-up key would call a person an AI.
+/// word is no key, and a made-up key would call a person an AI. The pin channels (`rows@1.2.0`) are the same: only the module that serves
+/// the rows knows which row is pinned, and `pinned-label` is the NAME of a text object, which a made-up word is not.
 pub(crate) fn never_made(name: &str) -> bool {
-    name == MARK_CHANNEL
+    [
+        MARK_CHANNEL,
+        PINNED_CHANNEL,
+        PINNED_ORDER_CHANNEL,
+        PINNED_LABEL_CHANNEL,
+    ]
+    .contains(&name)
 }
 
 /// The channel `media-type` is the media type of `content` (AS2 `mediaType`, RFC 6838): a made-up word is no media type, so it gets a real

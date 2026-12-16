@@ -24,7 +24,7 @@ fs-forms-client = { path = "../fs-forms-client" }
 # No `fs-starter` pin here (forbidden edge, ADR 0105; fs-rpc has no such crate): the host is the repo fs-starter.
 fs-rpc = { version = "0.7.0", registry = "freesynergy" }
 # One source per library: the same tags as fs-rpc and the client.
-fs-interfaces = { version = "0.7.0", registry = "freesynergy" }
+fs-interfaces = { version = "0.7.8", registry = "freesynergy" }
 fs-types = { version = "0.1.13", registry = "freesynergy" }
 
 # The frontend `simple` is a package of its own (one deb/rpm per Cargo package, ADR 0094 draft): the program needs it.

@@ -69,7 +69,7 @@ fn one_record_needs_the_id_of_the_record() {
 #[test]
 fn the_list_and_the_tiles_take_every_record() {
     let m = people();
-    for form in ["rows@1.1.0", "tiles@1.1.0"] {
+    for form in ["rows@1.2.0", "tiles@1.1.0"] {
         assert_eq!(ask(&m, form, ""), Ok(4), "{form}");
     }
 }

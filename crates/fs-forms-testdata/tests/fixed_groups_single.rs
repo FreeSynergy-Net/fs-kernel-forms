@@ -12,7 +12,7 @@ use fs_interfaces::module::{ModuleRead, Page, PageQuery};
 use fs_types::Zone;
 use module_support::{cx, module, run};
 
-const LIST: &str = "rows@1.1.0";
+const LIST: &str = "rows@1.2.0";
 const DETAIL: &str = "single-record@1.3.0";
 
 fn groups() -> SampleModule {

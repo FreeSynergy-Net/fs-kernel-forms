@@ -46,7 +46,7 @@ fn set() -> SampleSet {
 }
 
 fn rows() -> Vec<SampleRow> {
-    set().rows("rows@1.1.0").expect("rows")
+    set().rows("rows@1.2.0").expect("rows")
 }
 
 #[test]

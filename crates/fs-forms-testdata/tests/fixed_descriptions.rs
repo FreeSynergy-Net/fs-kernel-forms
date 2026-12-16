@@ -25,7 +25,7 @@ fn the_calendar_shows_the_fixed_events_of_its_window() {
         assert_eq!(got.len(), 2, "{file}: two sources");
         let calendars = got[1].build().unwrap_or_else(|e| panic!("{file}: {e:?}"));
         let named = calendars
-            .rows("rows@1.1.0")
+            .rows("rows@1.2.0")
             .unwrap_or_else(|e| panic!("{file}: {e:?}"));
         let named: Vec<&str> = named
             .iter()

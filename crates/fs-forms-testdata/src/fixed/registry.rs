@@ -68,4 +68,5 @@ pub fn standard_fixed() -> FixedRegistry {
         .with(Box::new(TableBooksSample))
         .with(Box::new(CaptureSample))
         .with(Box::new(RowsSample::SETTINGS))
+        .with(Box::new(RowsSample::GROUPS))
 }

@@ -56,6 +56,20 @@ impl RowsSample {
         columns: &["group", "key", "value"],
     };
 
+    /// The groups of the module `group`: label name, columns kind, members.
+    pub const GROUPS: Self = Self {
+        name: "groups.sample",
+        data_type: "Group",
+        file: include_str!("../../data/groups-sample.toml"),
+        label: "name",
+        fields: &[
+            ("name", Basic::Text),
+            ("kind", Basic::Text),
+            ("members", Basic::Number),
+        ],
+        columns: &["kind", "members"],
+    };
+
     fn unsupported(what: impl Into<String>) -> Failure {
         fail(SampleCode::Unsupported, "what", what)
     }

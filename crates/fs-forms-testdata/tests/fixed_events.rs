@@ -255,6 +255,7 @@ fn the_registry_names_the_adapters_of_the_contracts() {
             "capture.sample",
             "events.busy-day",
             "events.sample",
+            "groups.sample",
             "person-directory.sample",
             "settings.sample",
             "table.books"

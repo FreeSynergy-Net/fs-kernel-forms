@@ -1,0 +1,34 @@
+# Sample data of the kind Group, served by the fixed source `groups.sample` (src/fixed/rows_sample.rs).
+# Written for the form `rows@^1.0.0` over the type `Group` of the module `group` (catalog/forms.json: label name, columns kind, members).
+# `state` is not given (no group is trashed here), so that channel stays unmapped. The members are a COUNT (the form shows a number);
+# the memberships are a type of their own (`Membership`, a separate source).
+
+[[records]]
+name = "Neighbourhood garden"
+kind = "Team"
+members = 12
+
+[[records]]
+name = "Family"
+kind = "Family"
+members = 5
+
+[[records]]
+name = "Village choir"
+kind = "Club"
+members = 23
+
+[[records]]
+name = "Repair cafe"
+kind = "Team"
+members = 8
+
+[[records]]
+name = "Book circle"
+kind = "Club"
+members = 7
+
+[[records]]
+name = "Board of the association"
+kind = "Committee"
+members = 4

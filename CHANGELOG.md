@@ -4,6 +4,7 @@ Version = tag; all crates of the workspace carry the same version.
 
 ## Unreleased
 - fs-forms-testdata (additive): the fixed source `settings.sample` (`RowsSample::SETTINGS`, in `standard_fixed()`): ten believable settings (language, time zone, date format, week start, theme, font size, sound volume, notifications, links, autosave) of the type `Setting`, read from `data/settings-sample.toml`, served by `rows@^1.0.0` with the map of the module `setting` (label, columns group/key/value); `state` and `layer` stay unmapped (the data have none); new `RowsSample` (one description per rows source, a new kind is a new constant); test `fixed_settings`, and `fixed_form_check` runs the host form check over it. Written with AI help (Claude Sonnet 5.5).
+- fs-forms-testdata (additive): the fixed source `groups.sample` (`RowsSample::GROUPS`, in `standard_fixed()`): six groups (kind, member count) of the type `Group`, read from `data/groups-sample.toml`, served by `rows@^1.0.0` with the map of the module `group` (label name, columns kind/members); `state` stays unmapped; the memberships are a type of their own and not part of this source; test `fixed_groups` and the host form check. Written with AI help (Claude Sonnet 5.5).
 
 ## 0.10.0
 - Working version, only lightly tested, may change. This release carries: the fixed sample sources `table.books` and `capture.sample`, twelve gesture trigger words (a breaking minor, see below). Written with AI help (Claude Sonnet 5.5).

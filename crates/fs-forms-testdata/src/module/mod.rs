@@ -11,6 +11,7 @@
 
 mod apply;
 pub(crate) mod declared;
+mod detail;
 mod rules;
 mod sample;
 mod store;

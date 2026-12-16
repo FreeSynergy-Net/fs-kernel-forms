@@ -1,0 +1,52 @@
+# Sample data of the kind Package for the frontend packages, served by the fixed source `packages.sample` (src/fixed/rows_sample.rs).
+# Map: module `packages`, catalog/forms.json of fs-module-packages 0.1.2 (local clone), `rows@1.0.0` type Package: label, columns version/state/system.
+# Channels the data do not fill stay unmapped; nothing is made up.
+# Card: the module may bring its own sample; then this copy is replaced by a check against it.
+
+[[records]]
+label = "Standard window"
+version = "0.1.4"
+state = "installed"
+system = "no"
+
+[[records]]
+label = "Board frontend"
+version = "0.1.0"
+state = "installed"
+system = "no"
+
+[[records]]
+label = "Windows style frontend"
+version = "0.0.9"
+state = "available"
+system = "no"
+
+[[records]]
+label = "Calendar month frontend"
+version = "0.2.0"
+state = "installed"
+system = "no"
+
+[[records]]
+label = "Calendar week frontend"
+version = "0.2.0"
+state = "available"
+system = "no"
+
+[[records]]
+label = "Groups manager frontend"
+version = "0.0.5"
+state = "update available"
+system = "no"
+
+[[records]]
+label = "Kanban frontend"
+version = "0.1.1"
+state = "available"
+system = "no"
+
+[[records]]
+label = "Installer frontend"
+version = "0.0.7"
+state = "installed"
+system = "yes"

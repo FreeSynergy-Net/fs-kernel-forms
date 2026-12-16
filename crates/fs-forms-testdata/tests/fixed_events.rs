@@ -258,6 +258,7 @@ fn the_registry_names_the_adapters_of_the_contracts() {
             "files.sample",
             "groups.sample",
             "look.sample",
+            "packages.sample",
             "person-directory.sample",
             "settings.sample",
             "sound.sample",

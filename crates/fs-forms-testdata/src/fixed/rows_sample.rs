@@ -116,6 +116,21 @@ impl RowsSample {
         columns: &["group", "key", "value"],
     };
 
+    /// The frontend packages (module `packages`): label, columns version, state, system.
+    pub const PACKAGES: Self = Self {
+        name: "packages.sample",
+        data_type: "Package",
+        file: include_str!("../../data/packages-sample.toml"),
+        label: "label",
+        fields: &[
+            ("label", Basic::Text),
+            ("version", Basic::Text),
+            ("state", Basic::Text),
+            ("system", Basic::Text),
+        ],
+        columns: &["version", "state", "system"],
+    };
+
     fn unsupported(what: impl Into<String>) -> Failure {
         fail(SampleCode::Unsupported, "what", what)
     }

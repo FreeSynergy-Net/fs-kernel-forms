@@ -216,6 +216,8 @@ mod fire_tests;
 #[cfg(test)]
 mod menu_tests;
 #[cfg(test)]
+mod module_command_words_tests;
+#[cfg(test)]
 mod param_source_tests;
 #[cfg(test)]
 mod params_check_tests;

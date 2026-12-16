@@ -124,6 +124,9 @@ mod settings_module;
 mod settings_open;
 mod settings_reach;
 mod settings_records;
+mod slot_commands;
+#[cfg(test)]
+mod slot_commands_tests;
 mod source_state;
 mod sources;
 mod standard;
@@ -214,6 +217,7 @@ pub use rules_adapter::ContractRules;
 pub use run::{run, run_code, run_code_in, run_code_with, run_code_with_first_act, run_with};
 pub use settings_open::{SettingsOpener, SettingsParts, SettingsPort};
 pub use settings_reach::SettingsReach;
+pub use slot_commands::{SlotAnswer, SlotCommands, SlotRefusal, SlotReport};
 pub use sources::{NoSources, Opened, Sources, name_of, open};
 pub use style::{DEFAULT_STYLE, StyleCell, StyleInUse, StyleSource, resolve, unknown};
 pub use view::{ActionView, Coded, MenuItem, MenuState, PageView, PlaceText, PlaceView, View};

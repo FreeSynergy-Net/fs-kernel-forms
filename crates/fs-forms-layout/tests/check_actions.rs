@@ -31,6 +31,7 @@ impl CatalogRules for Cat {
             "connect",
             "connector-edit",
             "note",
+            "create",
             "view",
         ]
         .contains(&slot)
@@ -43,7 +44,7 @@ impl CatalogRules for Cat {
             "drop" => Some(vec!["column".into()]),
             "menu" | "quick-add" | "cell-edited" | "row-add-requested" | "card-placed"
             | "select" | "move" | "move-many" | "resize" | "order" | "connect"
-            | "connector-edit" | "note" | "view" => Some(Vec::new()),
+            | "connector-edit" | "note" | "create" | "view" => Some(Vec::new()),
             _ => None,
         }
     }
@@ -223,6 +224,7 @@ fn the_grid_gestures_pass_with_a_place_and_need_one() {
         Trigger::Connect,
         Trigger::ConnectorEdit,
         Trigger::Note,
+        Trigger::Create,
         Trigger::ViewChanged,
     ] {
         assert_eq!(causes(vec![action(Some(MAIN), t)]), Vec::<String>::new());

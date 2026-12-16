@@ -52,6 +52,7 @@ pub const TRIGGER: &[&str] = &[
     "connect",
     "connector-edit",
     "note",
+    "create",
     "view",
     "submit",
 ];

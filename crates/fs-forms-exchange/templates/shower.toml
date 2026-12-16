@@ -1,6 +1,7 @@
-# The shower template: many objects on one side, the chosen one big beside it. It reads only: no edit menu, no write command.
+# The shower template: many objects on one side, the chosen one big beside it. It reads only: no edit menu; the one command is the
+# optional one of the empty page (since 1.1.0), dropped by the expander when the fill gives `empty-command` no value.
 # Pattern: Prototype - a program's fill copies this file and gives the words of `[[param]]` their values; deviations are `[[op]]`.
-# A template names no module, no program and has no sample data. Cut: shower template, section 2. The mode words come in 1.1.0.
+# A template names no module, no program and has no sample data. Cut: shower template, section 2. The mode words come later.
 # The shapes: `many-block` tile-grid (grid), table (list), tree (page tree); `one-block` lightbox with `one-scope` all (slide),
 # text-view or detail-page with `one-scope` {selected-list} (page, one record), field-groups likewise (settings).
 # Not drawn yet: the frame `split` (the host shows its "frame not built" notice) and the view of `text-view`. A `table`, `tree` or
@@ -8,7 +9,7 @@
 schema = 4
 kind = "template"
 id = "shower"
-version = "1.0.0"
+version = "1.1.0"
 exec = "fs-forms-run"
 title = "{title}"
 style = "default"
@@ -31,6 +32,9 @@ doc = "block of the one: lightbox, text-view, detail-page or field-groups (setti
 [[param]]
 name = "one-scope"
 doc = "what the one reads: all (a slide steps through the list) or {selected-list} (the chosen record)"
+[[param]]
+name = "empty-command"
+doc = "optional: command the button of the empty page runs (for example one that adds a first object); none: no button"
 
 [[requires]]
 elem = "requires:1"
@@ -99,6 +103,13 @@ at = "empty"
 block = "empty-state"
 title = "shower-empty-title"
 text = "shower-empty-text"
+
+[[action]]
+elem = "action:empty"
+at = "block:objects/empty"
+trigger = "activate"
+source = 1
+command = "{empty-command}"
 
 [[view]]
 elem = "view:objects"

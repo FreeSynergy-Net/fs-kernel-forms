@@ -71,3 +71,6 @@ These are the open items for this repo, moved here from the program checklist.
 - [ ] 16.12. Empty sources/offers (advisors): ONE button sending `source.refresh`, three cases as own text objects (never read / read failed, with why / really empty); the case field comes from C3's module part (ideas/VIEW-advisor1-first-catalog-refresh.md).
 - [ ] 16.12. User test (people create): the text param `describes` is drawn as a person reference picker because the record field of the same name is `reference` (person forms.json); no module of the window answers, and the user reads `ref-no-owner`. A `text` param must stay a text field; a picker with no owner must say its sentence (`ref-no-owner` has one in texts/*.mf2), never the code.
 - [ ] 16.12. Advisor N3: while a `--steps` replay plays, `person_only` lets a command pass that the module does not declare (refuse it); undo (`step_back`) is not asked either.
+- [ ] 16.12. Referred-record actions: invoke runs on the UI thread (a long install or polkit wait freezes the window): run it off the thread with a busy state.
+- [ ] 16.12. Referred-record actions: destructive actions without companions (uninstall) have no confirm step.
+- [ ] 16.12. Referred-record actions: windows opened as further windows (HostWindows) get no port; a change made elsewhere is not re-read until the page changes.

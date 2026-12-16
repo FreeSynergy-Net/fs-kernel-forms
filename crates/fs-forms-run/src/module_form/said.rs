@@ -15,8 +15,6 @@ use crate::module_words::ModuleWords;
 pub(crate) const TITLE_FALLBACK: &str = "module-form-title";
 /// The host's sentence for a refusal code is this and the code.
 const REASON_PREFIX: &str = "host-reason-";
-/// The shared text for a refusal code nobody has a sentence for.
-const REASON_FALLBACK: &str = "host-reason-unknown";
 /// What is appended to the key of the title for the explaining sentence of the form (a module that brings none shows none).
 /// The one place the name is decided: wiring the exact key the module brings is a change of this constant.
 pub(crate) const EXPLAIN_SUFFIX: &str = ".explain";
@@ -73,7 +71,7 @@ impl ModuleSaid {
             .unwrap_or_else(|| {
                 let args = Args::new().text("code", code);
                 texts
-                    .say(&TextId::new(REASON_FALLBACK), &args)
+                    .say(&TextId::new(crate::refusal_id::UNKNOWN), &args)
                     .text()
                     .to_owned()
             })

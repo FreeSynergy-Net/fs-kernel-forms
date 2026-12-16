@@ -17,6 +17,7 @@ use fs_components_words::{DateNames, Locale, Localized};
 
 use crate::after_write::AfterWrite;
 use crate::choice_records::RecordChoices;
+use crate::module_form::ModuleSaid;
 use crate::records::Records;
 use crate::view::ActionView;
 
@@ -59,13 +60,25 @@ pub(crate) fn reason(texts: &Mf2Texts, code: &str) -> Option<String> {
         .then(|| texts.plain(&format!("host-reason-{code}")))
 }
 
-/// The sentence of an overlay key, `None` = no word of the host (the caller shows the key or the code).
-fn said(texts: &Mf2Texts, actions: &[ActionView], key: &str) -> Option<String> {
+/// What a dialog or a toast says for the refusal id `key` (`reason.<code>`, `host.refused.<code>` ...): the sentence of
+/// [`ModuleSaid::refusal`] (host, module, general), never the code. `None` = `key` names no code (a ready sentence stays as it is).
+fn refusal(texts: &Mf2Texts, locale: &Locale, module: &ModuleSaid, key: &str) -> Option<String> {
+    let code = crate::refusal_id::code_in(key).filter(|c| crate::refusal_id::is_code(c))?;
+    Some(module.refusal(texts, locale, code))
+}
+
+/// The sentence of an overlay key, `None` = no word of the host (the caller shows the key).
+fn said(
+    texts: &Mf2Texts,
+    actions: &[ActionView],
+    (locale, module): (&Locale, &ModuleSaid),
+    key: &str,
+) -> Option<String> {
     if key == "toast.undo" {
         return Some(texts.plain("host-toast-undo"));
     }
-    if let Some(code) = crate::refusal_id::code_in(key) {
-        return reason(texts, code);
+    if let Some(sentence) = refusal(texts, locale, module, key) {
+        return Some(sentence);
     }
     // `menu.done.<entry>`: the word of the action (its message) and "done"
     let entry = key.strip_prefix("menu.done.")?;
@@ -90,8 +103,20 @@ pub(crate) fn overlays(
     dates: Arc<dyn DateNames>,
 ) -> Arc<BlincOverlays> {
     let (texts, actions) = (crate::words::words(locale), actions.to_vec());
-    let say =
-        Arc::new(move |key: &str| said(&texts, &actions, key).unwrap_or_else(|| key.to_owned()));
+    let module = ModuleSaid::new(records.module_words());
+    // the dialogs ask a refusal as `reason.<code>` through their own `say`: without it they would show the code
+    let dialog_say = {
+        let (texts, locale, module) = (crate::words::words(locale), locale.clone(), module.clone());
+        Arc::new(move |key: &str| {
+            refusal(&texts, &locale, &module, key).unwrap_or_else(|| key.to_owned())
+        })
+    };
+    let say = {
+        let locale = locale.clone();
+        Arc::new(move |key: &str| {
+            said(&texts, &actions, (&locale, &module), key).unwrap_or_else(|| key.to_owned())
+        })
+    };
     let locale = locale.clone();
     // the overlays say the result of an "Undo" through their own toast: the closure holds them weakly (no cycle overlays - undo - overlays)
     Arc::new_cyclic(|me: &std::sync::Weak<BlincOverlays>| {
@@ -106,6 +131,7 @@ pub(crate) fn overlays(
             .with_dialogs(
                 AskEnv::new(first)
                     .words(AskWords::for_locale(&locale))
+                    .say(dialog_say)
                     .dates(dates)
                     .choices(Arc::new(RecordChoices(records.clone()))),
             )
@@ -144,14 +170,23 @@ mod tests {
     use super::*;
 
     fn texts(lang: &str) -> Mf2Texts {
-        crate::words::words(&Locale::from_posix(lang).expect("a locale"))
+        crate::words::words(&locale(lang))
+    }
+
+    fn locale(lang: &str) -> Locale {
+        Locale::from_posix(lang).expect("a locale")
+    }
+
+    /// [`said`] of a window over records that bring no words.
+    fn heard(lang: &str, actions: &[ActionView], key: &str) -> Option<String> {
+        let (t, l) = (texts(lang), locale(lang));
+        said(&t, actions, (&l, &ModuleSaid::default()), key)
     }
 
     #[test]
     fn every_reason_and_the_toast_have_a_sentence_in_both_languages_never_the_raw_key() {
         for lang in ["en", "de"] {
-            let t = texts(lang);
-            let toast = said(&t, &[], "toast.undo").unwrap();
+            let toast = heard(lang, &[], "toast.undo").unwrap();
             assert!(
                 !toast.is_empty() && !toast.starts_with("host-"),
                 "{lang}: {toast}"
@@ -162,7 +197,7 @@ mod tests {
                     format!("menu.refused.{code}"),
                     format!("reason.{code}"),
                 ] {
-                    let s = said(&t, &[], &key).unwrap();
+                    let s = heard(lang, &[], &key).unwrap();
                     assert!(
                         !s.is_empty() && !s.starts_with("host-"),
                         "{lang}: {key} -> {s}"
@@ -173,10 +208,10 @@ mod tests {
     }
 
     #[test]
-    fn a_code_without_a_word_is_left_to_the_caller_and_done_names_the_action() {
-        let t = texts("en");
-        assert_eq!(said(&t, &[], "reason.some-module-code"), None);
-        assert_eq!(said(&t, &[], "unrelated"), None);
+    fn a_key_that_names_no_code_is_left_to_the_caller_and_done_names_the_action() {
+        assert_eq!(heard("en", &[], "unrelated"), None);
+        // a sentence that is already there is not taken for a code
+        assert_eq!(heard("en", &[], "reason.This is a sentence"), None);
         let a = ActionView {
             source: crate::SourceId::UNSAID,
             trigger: "menu".into(),
@@ -188,9 +223,28 @@ mod tests {
             hint: String::new(),
         };
         assert_eq!(
-            said(&t, &[a], "menu.done.person.delete").as_deref(),
+            heard("en", &[a], "menu.done.person.delete").as_deref(),
             Some("Delete: done")
         );
+    }
+
+    #[test]
+    fn a_refused_create_is_a_sentence_in_both_languages_never_the_bare_code() {
+        for lang in ["en", "de"] {
+            for code in [
+                "form-source-rejected",
+                "some-module-code",
+                "unsupported",
+                "no-say",
+            ] {
+                let s = heard(lang, &[], &format!("reason.{code}")).unwrap();
+                assert!(
+                    s != code && !s.starts_with("host-"),
+                    "{lang}: {code} -> {s}"
+                );
+                assert!(s.len() > code.len(), "{lang}: {code} -> {s}");
+            }
+        }
     }
 
     /// Records with a history of `steps` that take the step back as `answer` says.

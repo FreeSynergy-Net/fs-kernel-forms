@@ -5,6 +5,8 @@
 //!
 //! Pattern: Naming (one function names the id, one reads a code back) over the `say` of the window; the fallback is a Chain of Responsibility of two.
 
+use fs_components_words::Args;
+
 use crate::module_words::SayWith;
 
 /// The id the host owns.
@@ -35,6 +37,22 @@ pub(crate) fn code_in(key: &str) -> Option<&str> {
         })
         .filter(|code| !code.is_empty())
 }
+
+/// What a person is told for `code`: the host's sentence, else the module's word for the code, else the general sentence that names
+/// it; the code alone only when `say` has no words at all.
+#[must_use]
+pub(crate) fn sentence(say: &dyn SayWith, code: &str) -> String {
+    ask(say, code)
+        .or_else(|| Some(say.say(code)).filter(|said| said != code))
+        .or_else(|| {
+            let args = Args::new().text("code", code);
+            Some(say.say_with(UNKNOWN, &args)).filter(|said| said != UNKNOWN)
+        })
+        .unwrap_or_else(|| code.to_owned())
+}
+
+/// The shared text for a refusal code nobody has a sentence for.
+pub(crate) const UNKNOWN: &str = "host-reason-unknown";
 
 /// Whether `text` is written like a code (not a sentence): lower-case letters, digits, `-`, `_` and `.`.
 #[must_use]

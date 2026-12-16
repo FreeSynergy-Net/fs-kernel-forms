@@ -111,6 +111,8 @@ mod records_rescope_delegate_tests;
 mod reference_fields;
 mod referenced;
 mod refusal_id;
+#[cfg(test)]
+mod refusal_sentence_tests;
 mod repaint;
 mod replaying;
 mod room;

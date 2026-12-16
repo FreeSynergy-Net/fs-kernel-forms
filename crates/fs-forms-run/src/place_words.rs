@@ -35,8 +35,11 @@ fn refusal(say: &dyn SayWith, key: &str) -> String {
     if said != key {
         return said;
     }
-    let code = key.split_once(".refused.").map_or(key, |(_, code)| code);
-    crate::refusal_id::ask(say, code).unwrap_or(said)
+    match key.split_once(".refused.") {
+        // a refusal is always a sentence, also for a code nobody has a word for
+        Some((_, code)) => crate::refusal_id::sentence(say, code),
+        None => crate::refusal_id::ask(say, key).unwrap_or(said),
+    }
 }
 
 #[cfg(test)]

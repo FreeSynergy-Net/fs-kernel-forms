@@ -148,6 +148,8 @@ codes! {
     FillParamUnused => "fill-param-unused",
     /// `{command, mark, cause}` a row of `[form-by-kind]`: cause = command-unknown (no action or menu line runs that command), mark-empty, form-invalid (not `name@H.N`), row-twice.
     FormByKindInvalid => "form-by-kind-invalid",
+    /// `{elem, word}` V8: a description names a word only the vault door may say (`introduce`, `lease`, `show-once`; the list is the one of `fs-interfaces`); `elem` is the element that names it (empty when the item has none).
+    VaultWordForbidden => "vault-word-forbidden",
 }
 
 /// The error texts of the layouts interface, German (ADR 0057, `MessageFormat` 2); one line per code: `layout-error-<code> = text`.

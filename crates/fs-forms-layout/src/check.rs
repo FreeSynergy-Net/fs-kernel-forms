@@ -9,6 +9,7 @@ use crate::check_frontend::check_frontends;
 use crate::check_kinds::check_form_by_kind;
 use crate::check_places::check_tree;
 use crate::check_sources::check_binding_sources;
+use crate::check_vault::check_vault_words;
 use crate::codes::LayoutCode;
 use crate::doc::{BindingDoc, Item, LayoutDoc};
 use crate::ids::{ElemId, ElemKind};
@@ -122,6 +123,7 @@ impl LayoutDoc {
         check_frontends(&self, &mut out);
         check_actions(&self, catalog, &mut out);
         check_form_by_kind(&self, &mut out);
+        check_vault_words(&self, &mut out);
         doc_rules(&self, limits, &mut out);
         if out.is_empty() {
             Ok(Layout::from_checked(self))

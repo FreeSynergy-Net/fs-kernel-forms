@@ -2458,6 +2458,7 @@ dependencies = [
 name = "fs-forms-layout"
 version = "0.10.0"
 dependencies = [
+ "fs-interfaces",
  "fs-module",
  "semver",
  "sha2 0.10.9",
@@ -2571,9 +2572,9 @@ dependencies = [
 
 [[package]]
 name = "fs-interfaces"
-version = "0.7.0"
+version = "0.7.7"
 source = "registry+https://github.com/FreeSynergy-Net/fs-crates"
-checksum = "6b11384292cfeeb5f884bfd26b334843b219103821fa49cf0acfd553f35db355"
+checksum = "5dd3b2731b5e50adbfd949f03f60af13c0664f205d289a442b94aaa997082cc3"
 dependencies = [
  "fs-kernel-interfaces",
 ]
@@ -2609,9 +2610,9 @@ dependencies = [
 
 [[package]]
 name = "fs-kernel-decision"
-version = "0.7.6"
+version = "0.7.8"
 source = "registry+https://github.com/FreeSynergy-Net/fs-crates"
-checksum = "2fa3baa1ff28bdebc10ec1b2659ef378921a0e8ce3c8d5eb3e3fb8af96d73246"
+checksum = "6d619fccf36d1a94bc7f53121777cdf845f2b6f42561c44dc9e2f35c1be1c34f"
 dependencies = [
  "fs-kernel-registry",
  "fs-types",
@@ -2645,9 +2646,9 @@ dependencies = [
 
 [[package]]
 name = "fs-kernel-formats"
-version = "0.7.0"
+version = "0.7.8"
 source = "registry+https://github.com/FreeSynergy-Net/fs-crates"
-checksum = "856bf7f2718eff63866472de43a73d887de9e02125f1abaac044ce04e2599aff"
+checksum = "fd6200ab6ea7d780335efa4a2bcf92b7415b506deaac32eeef4489ead2be2e71"
 dependencies = [
  "fs-kernel-registry",
  "fs-types",
@@ -2655,16 +2656,19 @@ dependencies = [
 
 [[package]]
 name = "fs-kernel-interfaces"
-version = "0.7.0"
+version = "0.7.8"
 source = "registry+https://github.com/FreeSynergy-Net/fs-crates"
-checksum = "cd2c14cab4fb3e83c051e6a70e074f67d4a30d2f485f1f729d67834baa659aa0"
+checksum = "1724d71858f67b747f0c55eae24bbbbfc44d422664062a0fb576ceb52c8b8fef"
 dependencies = [
+ "async-trait",
  "capnp",
  "fs-kernel-decision",
  "fs-kernel-formats",
  "fs-kernel-registry",
  "fs-types",
  "semver",
+ "serde_json",
+ "toml",
 ]
 
 [[package]]
@@ -2701,9 +2705,9 @@ dependencies = [
 
 [[package]]
 name = "fs-kernel-registry"
-version = "0.7.6"
+version = "0.7.8"
 source = "registry+https://github.com/FreeSynergy-Net/fs-crates"
-checksum = "4e1a75d394b7031f18a8f13a81537dd050f4db34d864ba71183a2c98a42ce113"
+checksum = "24f8e4cacdd79d9f888625e70a0e8dc78e7d748846319b75a5db8610a8135622"
 
 [[package]]
 name = "fs-kernel-rights"
@@ -3401,7 +3405,7 @@ dependencies = [
  "js-sys",
  "log",
  "wasm-bindgen",
- "windows-core 0.58.0",
+ "windows-core 0.62.2",
 ]
 
 [[package]]

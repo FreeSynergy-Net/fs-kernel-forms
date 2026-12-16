@@ -59,3 +59,4 @@ layout-error-fill-word-unknown = Vorlage {$template}, Zeile {$line}: Das Wort {$
 layout-error-fill-op-conflict = Zeile {$line}: Änderung {$op} der Füllung lässt sich nicht anwenden ({$cause}).
 layout-error-fill-param-unused = Zeile {$line}: Der Wert für {$param} wird nicht gebraucht: Das Wort ist nach den Änderungen der Füllung nicht mehr da.
 layout-error-form-by-kind-invalid = {$command}: das Formular für die Art {$mark} passt nicht ({$cause}).
+layout-error-vault-word-forbidden = {$elem}: das Wort {$word} gehört allein dem Tresor; eine Beschreibung, ein Workflow oder ein Lauf darf es nicht nennen.

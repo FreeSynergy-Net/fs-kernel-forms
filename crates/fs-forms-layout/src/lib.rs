@@ -20,6 +20,7 @@ mod check_kinds;
 mod check_places;
 mod check_sources;
 mod check_text;
+mod check_vault;
 mod codes;
 mod doc;
 mod doc_words;

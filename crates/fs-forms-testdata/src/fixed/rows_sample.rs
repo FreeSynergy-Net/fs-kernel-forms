@@ -101,6 +101,21 @@ impl RowsSample {
         columns: &["group", "key", "value"],
     };
 
+    /// The interface-sound settings (the module `setting` (same `rows@1.0.0` Setting map); fs-module-sound has no form (idea only): label, columns group, key, value.
+    pub const SOUND: Self = Self {
+        name: "sound.sample",
+        data_type: "Setting",
+        file: include_str!("../../data/sound-sample.toml"),
+        label: "label",
+        fields: &[
+            ("label", Basic::Text),
+            ("group", Basic::Text),
+            ("key", Basic::Text),
+            ("value", Basic::Text),
+        ],
+        columns: &["group", "key", "value"],
+    };
+
     fn unsupported(what: impl Into<String>) -> Failure {
         fail(SampleCode::Unsupported, "what", what)
     }

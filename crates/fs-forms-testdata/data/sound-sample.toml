@@ -1,0 +1,52 @@
+# Sample data of the kind Setting for the interface-sound settings, served by the fixed source `sound.sample` (src/fixed/rows_sample.rs).
+# Map: the module `setting` (same `rows@1.0.0` Setting map); fs-module-sound has no form (idea only, sound WORKS), so interface sounds are settings.
+# Channels the data do not fill stay unmapped; nothing is made up.
+# Card: the module may bring its own sample; then this copy is replaced by a check against it.
+
+[[records]]
+label = "Interface sounds"
+group = "Sound"
+key = "fs.sound.enabled"
+value = "Yes"
+
+[[records]]
+label = "Sound set"
+group = "Sound"
+key = "fs.sound.set"
+value = "FreeSynergy default"
+
+[[records]]
+label = "Volume"
+group = "Sound"
+key = "fs.sound.volume"
+value = "60"
+
+[[records]]
+label = "Click sound"
+group = "Events"
+key = "fs.sound.click"
+value = "Soft"
+
+[[records]]
+label = "Notification sound"
+group = "Events"
+key = "fs.sound.notify"
+value = "Chime"
+
+[[records]]
+label = "Error sound"
+group = "Events"
+key = "fs.sound.error"
+value = "Low tone"
+
+[[records]]
+label = "Quiet from"
+group = "Quiet hours"
+key = "fs.sound.quiet-from"
+value = "22:00"
+
+[[records]]
+label = "Quiet until"
+group = "Quiet hours"
+key = "fs.sound.quiet-to"
+value = "07:00"

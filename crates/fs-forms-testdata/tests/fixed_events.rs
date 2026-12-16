@@ -260,6 +260,7 @@ fn the_registry_names_the_adapters_of_the_contracts() {
             "look.sample",
             "person-directory.sample",
             "settings.sample",
+            "sound.sample",
             "table.books"
         ]
     );

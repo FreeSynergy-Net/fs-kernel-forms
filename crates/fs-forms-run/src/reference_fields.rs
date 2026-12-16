@@ -65,6 +65,11 @@ impl ReferenceFields {
             .map_or_else(Self::default, Self::of)
     }
 
+    /// The type the field `path` refers to, when it is a reference that names one.
+    pub(crate) fn target(&self, path: &str) -> Option<&TargetType> {
+        self.targets.get(path)?.as_ref()
+    }
+
     /// Tells every reference value of `input` its look; with `lanes` (the channel the lanes follow) the heads too. Never waits:
     /// what is not there yet looks `Waiting`, and the next drawing asks again.
     pub(crate) fn tell(&self, input: &mut FormInput, lanes: Option<&str>, port: &dyn Names) {

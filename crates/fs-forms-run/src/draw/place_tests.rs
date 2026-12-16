@@ -21,6 +21,7 @@ pub(super) fn ctx() -> Ctx {
     Ctx {
         views: crate::window_views::WindowViews::default(),
         names: crate::part_names::PartNames::default(),
+        referenced: std::sync::Arc::new(crate::referenced::NoReferencedActions),
         style: Arc::new(|| StyleId::Craft),
         records: Arc::new(NoRecords),
         say: Arc::new(|key: &str| key.to_owned()),
@@ -136,4 +137,32 @@ fn the_choice_of_a_list_is_the_choice_of_the_page() {
         let chosen = page.scope.chosen(block);
         assert_eq!(chosen.as_deref(), Some("urn:x"), "{block}");
     }
+}
+
+/// The port of the window reaches the mounted detail page: a referring record there is asked about, on another block never.
+#[test]
+fn a_detail_page_asks_the_port_of_the_window_about_the_record_its_field_refers_to() {
+    #[derive(Default)]
+    struct Port(std::sync::Mutex<Vec<String>>);
+    impl crate::referenced::ReferencedActions for Port {
+        fn actions(
+            &self,
+            of: &fs_interfaces::module::TargetType,
+            record: &fs_interfaces::module::RecordId,
+        ) -> Vec<crate::referenced::ReferencedAction> {
+            let asked = format!("{} {}", of.as_str(), record.as_str());
+            self.0.lock().unwrap().push(asked);
+            Vec::new()
+        }
+    }
+    let port = Arc::new(Port::default());
+    let ctx = Ctx {
+        records: Arc::new(crate::referenced::offer_records()),
+        referenced: port.clone(),
+        ..ctx()
+    };
+    let info = PlaceInfo::default();
+    let page = mount(&ctx, "detail-page", ("block:p/d", SourceId::UNSAID), &info).expect("a page");
+    let _ = page.build(600.0, 400.0);
+    assert_eq!(*port.0.lock().unwrap(), vec!["Package fs-maps".to_owned()]);
 }

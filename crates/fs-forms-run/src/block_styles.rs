@@ -12,7 +12,14 @@ use crate::parts::Part;
 type Sheet = fn() -> String;
 
 /// The widgets (crates of `fs-components`) whose sheet is not part of the sheets every page loads, with the function that makes it.
-const SHEETS: [(&str, Sheet); 1] = [("fs-components-kanban", fs_components_kanban::styles)];
+const SHEETS: [(&str, Sheet); 2] = [
+    ("fs-components-kanban", fs_components_kanban::styles),
+    // the buttons of the referred actions below a detail page (`referenced`)
+    (
+        fs_components_widgets::detail_page::form_view::WIDGET,
+        || fs_components_styles::styles::craft_sheet::SHEET.to_owned(),
+    ),
+];
 
 /// The sheets of the widgets of `parts`, each once, in the order of the table.
 pub(crate) fn of(parts: &[Part]) -> String {

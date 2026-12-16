@@ -15,7 +15,8 @@ use fs_components_core::form_view::{BlincFormView, BlincMounted, DrawCtx, FormVi
 use fs_components_styles::StyleId;
 
 use super::place_tests::ctx;
-use super::{ViewFor, draw_ctx, input_for, refresh_kept};
+use super::views::ViewFor;
+use super::{draw_ctx, input_for, refresh_kept};
 use crate::place_info::PlaceInfo;
 use crate::records::NoRecords;
 

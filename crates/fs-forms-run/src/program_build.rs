@@ -106,7 +106,14 @@ pub(crate) fn build(
         &comp,
         records,
         program_style.clone(),
-        (clock, sources.dates(), settings, panels, switch),
+        (
+            clock,
+            sources.dates(),
+            settings,
+            panels,
+            switch,
+            sources.referenced_actions(),
+        ),
     ) {
         Ok((w, ..)) => w,
         Err(e) => {

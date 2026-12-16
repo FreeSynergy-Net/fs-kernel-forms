@@ -1,0 +1,40 @@
+# Sample data of the kind Setting for the permit profiles, served by the fixed source `permit.sample` (src/fixed/rows_sample.rs).
+# Map: the module `setting` (same `rows@1.0.0` Setting map) as an interim: fs-module-access has no catalog and no Permit type exists yet.
+# Channels the data do not fill stay unmapped; nothing is made up.
+# Card: the module may bring its own sample; then this copy is replaced by a check against it.
+
+[[records]]
+label = "Read only run"
+group = "Run"
+key = "permit.run.read-only"
+value = "Reads files, no writes"
+
+[[records]]
+label = "Normal run"
+group = "Run"
+key = "permit.run.normal"
+value = "Reads and writes own data"
+
+[[records]]
+label = "Asking run"
+group = "Run"
+key = "permit.run.ask"
+value = "Asks before every write"
+
+[[records]]
+label = "Bot reader"
+group = "Bot"
+key = "permit.bot.read"
+value = "May read, never write"
+
+[[records]]
+label = "Trusted program"
+group = "Trust"
+key = "permit.trust.program"
+value = "May open other programs' forms"
+
+[[records]]
+label = "Guest"
+group = "Trust"
+key = "permit.trust.guest"
+value = "See own profile only"

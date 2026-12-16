@@ -131,6 +131,21 @@ impl RowsSample {
         columns: &["version", "state", "system"],
     };
 
+    /// The permit profiles (the module `setting` (same `rows@1.0.0` Setting map) as an interim: fs-module-access has no catalog and no Permit type exists yet): label, columns group, key, value.
+    pub const PERMIT: Self = Self {
+        name: "permit.sample",
+        data_type: "Setting",
+        file: include_str!("../../data/permit-sample.toml"),
+        label: "label",
+        fields: &[
+            ("label", Basic::Text),
+            ("group", Basic::Text),
+            ("key", Basic::Text),
+            ("value", Basic::Text),
+        ],
+        columns: &["group", "key", "value"],
+    };
+
     fn unsupported(what: impl Into<String>) -> Failure {
         fail(SampleCode::Unsupported, "what", what)
     }

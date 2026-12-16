@@ -153,3 +153,11 @@ fn packages_sample_fits_the_form_check() {
         Vec::<String>::new()
     );
 }
+
+#[test]
+fn permit_sample_fits_the_form_check() {
+    assert_eq!(
+        red("rows@^1.0.0", "Setting", "permit.sample"),
+        Vec::<String>::new()
+    );
+}

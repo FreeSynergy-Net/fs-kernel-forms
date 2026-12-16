@@ -73,4 +73,5 @@ pub fn standard_fixed() -> FixedRegistry {
         .with(Box::new(RowsSample::LOOK))
         .with(Box::new(RowsSample::SOUND))
         .with(Box::new(RowsSample::PACKAGES))
+        .with(Box::new(RowsSample::PERMIT))
 }

@@ -61,7 +61,10 @@ fn codes() -> BTreeSet<String> {
     );
     let mut out = BTreeSet::new();
     for file in files {
-        let text = std::fs::read_to_string(file).expect("a source");
+        // a Windows checkout has CRLF line ends
+        let text = std::fs::read_to_string(file)
+            .expect("a source")
+            .replace("\r\n", "\n");
         let text = text.split("#[cfg(test)]\nmod").next().unwrap_or("");
         for start in CONSTRUCTORS {
             for rest in text.split(start).skip(1) {

@@ -24,14 +24,7 @@ use crate::form_at::{FormAt, SourceId};
 use crate::form_data::FormData;
 use crate::view::Coded;
 
-/// One entry of a side list (a project, a label).
-#[derive(Clone, Debug, PartialEq, Eq)]
-pub struct SideItem {
-    /// The key given back on selection.
-    pub key: String,
-    /// What is shown.
-    pub label: String,
-}
+pub use crate::side_item::SideItem;
 
 /// What the blocks of the host draw their records from, and which changes they take.
 pub trait Records: Send + Sync {
@@ -206,6 +199,10 @@ pub trait Records: Send + Sync {
     /// The code of the refusal or of the failure of the module.
     fn page(&self, _at: FormAt<'_>, _scope: &str) -> Result<Option<Vec<crate::FormRow>>, Coded> {
         Err(Coded::new("form-source-unknown"))
+    }
+    /// Show `scope` (`folder?id=...`) in the source of `at` from now on. Refused = that source stays as it was, never emptied.
+    fn open_scope(&self, _at: FormAt<'_>, _scope: &str) -> RequestAnswer {
+        refused("host-open-scope-unsupported")
     }
     /// The field of the module that names a record of the form `at`, as the one thing a person types to make a new one (the last
     /// required text channel of the form, mapped by the module): `None` = the form has none or the module maps none.

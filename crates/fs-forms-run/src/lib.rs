@@ -133,6 +133,7 @@ mod settings_module;
 mod settings_open;
 mod settings_reach;
 mod settings_records;
+mod side_item;
 mod slot_commands;
 #[cfg(test)]
 mod slot_commands_tests;

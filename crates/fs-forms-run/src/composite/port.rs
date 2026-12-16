@@ -167,6 +167,10 @@ impl Records for CompositeRecords {
             .is_some_and(|h| h.records.can_revert(source, command))
     }
 
+    fn open_scope(&self, at: FormAt<'_>, scope: &str) -> RequestAnswer {
+        self.of_form(at)
+            .map_or_else(|| refused(NOBODY), |h| h.records.open_scope(at, scope))
+    }
     fn invoke(
         &self,
         at: FormAt<'_>,

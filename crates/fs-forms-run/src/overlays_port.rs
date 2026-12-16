@@ -28,6 +28,7 @@ const REASONS: &[&str] = &[
     "gesture-ambiguous",
     "confirm-needed",
     "open-unsupported",
+    "host-open-scope-unsupported",
     "form-write-missing",
     "form-write-unknown",
     "form-write-undeclared",

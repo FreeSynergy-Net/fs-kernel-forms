@@ -55,6 +55,7 @@ pub const TRIGGER: &[&str] = &[
     "create",
     "view",
     "submit",
+    "open",
 ];
 pub const TARGET: &[&str] = &["command", "workflow"];
 pub const CONFIRM: &[&str] = &["none", "confirm", "choice"];

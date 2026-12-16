@@ -19,6 +19,7 @@ use crate::module_words::SayWith;
 use fs_components::blinc::core::owner::Owner;
 use fs_components::blinc::layout::div::Div;
 use fs_components::blinc::theme::{ColorScheme, ThemeState};
+#[allow(deprecated)] // `views()`: replaced by the registry in card R2b (CHECKLIST)
 use fs_components::views;
 use fs_components_core::form_read::FormInput;
 use fs_components_core::form_view::{BlincFormView, BlincMounted, DrawCtx};
@@ -100,6 +101,7 @@ pub(crate) fn dark() -> bool {
     ThemeState::try_get().is_some_and(|t| t.scheme() == ColorScheme::Dark)
 }
 
+#[allow(deprecated)] // `views()`: replaced by the registry in card R2b (CHECKLIST)
 /// The views of `fs-components`, made once.
 fn all_views() -> &'static [Box<dyn BlincFormView>] {
     static VIEWS: OnceLock<Vec<Box<dyn BlincFormView>>> = OnceLock::new();

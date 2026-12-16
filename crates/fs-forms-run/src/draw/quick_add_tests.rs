@@ -3,6 +3,7 @@
 //! the scope `boards`) and a spy as the module. No board is handed to a call by the test: only the page's choice is made.
 //!
 //! Pattern: none (tests).
+#![allow(deprecated)] // `views()`: replaced by the registry in card R2b (CHECKLIST)
 
 use fs_types::CheckedName as _;
 use std::sync::Arc;

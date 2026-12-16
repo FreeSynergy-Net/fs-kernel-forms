@@ -16,7 +16,6 @@ use fs_types::{BasicValue, Utc};
 
 use super::apply::{refuse, refuse_saying};
 use super::declared;
-use super::detail;
 use super::rules::SampleRules;
 use super::store::{Entry, Store};
 use crate::error::{Failure, SampleCode};
@@ -114,7 +113,10 @@ fn form_name(key: &str) -> Option<&str> {
     parse_key(key).map(|(name, _)| name)
 }
 
-use detail::bare;
+/// The id without the `urn:uuid:` of an IRI: a module takes both `urn:uuid:<uuid>` and the bare UUID as the scope.
+fn bare(id: &str) -> &str {
+    id.strip_prefix("urn:uuid:").unwrap_or(id)
+}
 
 /// The record a `single-record` scope names (as `fs-person-service` `record_page`): a scope that is no id (empty, `all`, no UUID and no
 /// key of a record) is a refusal `404`; an id nobody has is an EMPTY page (`Ok`, no record), never "all records".
@@ -165,18 +167,10 @@ impl ModuleRead for SampleModule {
 
     async fn page(&self, _cx: &Context, q: PageQuery) -> Result<Page, Refusal> {
         let store = self.store.borrow();
-        let at = Self::table_of(&store.tables, &q.form)?;
-        let table = &store.tables[at];
+        let table = &store.tables[Self::table_of(&store.tables, &q.form)?];
         let (on_record, on_set) = declared::offered(&table.form, &table.kind);
         let mut alive: Vec<_> = table.recs.iter().filter(|r| r.alive).collect();
-        // A record of a list of the same kind is shown as the detail form shows it, unless the detail table holds that id itself.
-        let listed = (form_name(&q.form) == Some(SINGLE_RECORD)
-            && !alive.iter().any(|r| bare(&r.id) == bare(&q.scope)))
-        .then(|| detail::of_list(&store.tables, at, &q.scope))
-        .flatten();
-        if let Some(rec) = &listed {
-            alive = vec![rec];
-        } else if form_name(&q.form) == Some(SINGLE_RECORD) {
+        if form_name(&q.form) == Some(SINGLE_RECORD) {
             alive = one_record(alive, &q.scope)?;
         }
         let from = cursor(&q.cursor, alive.len())?;

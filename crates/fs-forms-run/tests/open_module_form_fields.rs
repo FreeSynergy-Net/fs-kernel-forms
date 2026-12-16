@@ -159,6 +159,18 @@ fn closing_is_cancelled_once_and_writes_nothing() {
     assert_eq!((writes(&s), windows(&s)), (0, 0));
 }
 
+/// The person closes the window with its X: the window goes without the app asking it to (the surfaces run `on_closed`).
+#[test]
+fn closing_the_window_itself_lets_the_connection_go() {
+    let s = setup(Some("Ann"), None);
+    assert_eq!(s.owner.records_alive(), 1);
+    let app = s.shown.widgets.lock().unwrap()[0].1.clone();
+    app.quit();
+    drop(app);
+    assert_eq!(s.heard.outcomes(), [Outcome::Cancelled]);
+    assert_eq!((windows(&s), s.owner.records_alive()), (0, 0));
+}
+
 fn first(typed: Option<&str>) -> (FirstWindow, Arc<Calls>, Arc<Heard>) {
     let (writer, heard) = (Arc::new(Calls::default()), Arc::new(Heard::default()));
     let records: Arc<dyn Records> = module(me(), me_with_name(typed), Vec::new(), &writer);

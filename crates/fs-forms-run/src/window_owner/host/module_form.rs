@@ -54,10 +54,27 @@ impl Surface for FormSurface {
     }
 }
 
+/// The window leaves its cell. The widget holds the surface, the surface the body and the body this cell: taking it out breaks
+/// that circle, else the connection of the window to its module stays open.
+fn take(window: &Cell) -> Option<AppWidget> {
+    window.lock().unwrap_or_else(PoisonError::into_inner).take()
+}
+
 fn quit(window: &Cell) {
-    let app = window.lock().unwrap_or_else(PoisonError::into_inner).take();
-    if let Some(app) = app {
+    if let Some(app) = take(window) {
         app.quit();
+    }
+}
+
+/// The window of `id` is gone: it leaves the table and its widget falls.
+fn forget_window(cells: &Cells, id: &WindowId) {
+    let gone = cells
+        .lock()
+        .unwrap_or_else(PoisonError::into_inner)
+        .remove(id);
+    // dropped outside the lock of the table
+    if let Some(open) = gone {
+        drop(take(&open.window));
     }
 }
 
@@ -141,17 +158,11 @@ impl HostWindows {
             Box::new(move || {
                 // the window is gone (the person closed it, or Cancel): not confirmed = Cancelled; the grip falls with the surface
                 forms.close(&id);
-                cells
-                    .lock()
-                    .unwrap_or_else(PoisonError::into_inner)
-                    .remove(&id);
+                forget_window(&cells, &id);
             }),
         );
         if shown.is_err() {
-            self.form_cells
-                .lock()
-                .unwrap_or_else(PoisonError::into_inner)
-                .remove(session.id());
+            forget_window(&self.form_cells, session.id());
         }
         shown
     }

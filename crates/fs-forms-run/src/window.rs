@@ -55,7 +55,8 @@ pub(crate) fn ctx_of(
     let said = SayChain::new(
         kanban_words(texts, locale, &view.heads),
         records.module_words().map(|m| m.in_locale(locale)),
-    );
+    )
+    .backed_by(locale);
     let named = view.style.clone();
     // the date data are injected at the port (`Sources::dates`, default `NoDates`: the neutral names, ISO forms, the first day of
     // the week from the locale); a host with a date package hands out `DateDir`, nothing is fixed here

@@ -35,3 +35,34 @@ fn nobody_having_a_sentence_the_key_stays() {
     let alone = SayChain::new(HashMap::new(), None);
     assert_eq!(alone.say("person.emails"), "person.emails");
 }
+
+#[test]
+fn a_reference_with_no_name_is_a_sentence_in_both_languages_never_its_code() {
+    use crate::names::Referred;
+    use fs_interfaces::module::Named;
+
+    for lang in ["en", "de"] {
+        let locale = Locale::from_posix(lang).expect("a locale");
+        let chain = SayChain::new(HashMap::new(), None).backed_by(&locale);
+        for referred in [
+            Referred::NoOwner,
+            Referred::OwnerTwice,
+            Referred::Unreachable,
+            Referred::Answer(Named::Gone),
+            Referred::Answer(Named::NotShown),
+            Referred::Pending,
+        ] {
+            let said = referred.look().shown(&|key| chain.say(key)).into_string();
+            assert!(
+                !said.starts_with("ref-") && !said.starts_with("host-"),
+                "{lang}: {said}"
+            );
+        }
+        for code in ["ref-kind-unknown", "ref-search-absent", "ref-no-owner"] {
+            for key in [code.to_owned(), format!("reason.{code}")] {
+                let said = chain.say(&key);
+                assert!(said != key && said != code, "{lang}: {key}");
+            }
+        }
+    }
+}

@@ -65,6 +65,7 @@ mod frontend_cell;
 mod head_words;
 mod heads_use;
 pub mod history;
+mod host_files;
 mod host_word;
 mod kind_forms;
 pub mod known_types;

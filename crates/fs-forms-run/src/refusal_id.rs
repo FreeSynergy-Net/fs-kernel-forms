@@ -36,6 +36,15 @@ pub(crate) fn code_in(key: &str) -> Option<&str> {
         .filter(|code| !code.is_empty())
 }
 
+/// Whether `text` is written like a code (not a sentence): lower-case letters, digits, `-`, `_` and `.`.
+#[must_use]
+pub(crate) fn is_code(text: &str) -> bool {
+    !text.is_empty()
+        && text
+            .bytes()
+            .all(|b| b.is_ascii_lowercase() || b.is_ascii_digit() || b"-_.".contains(&b))
+}
+
 /// The sentence of the refusal `code`: the host's id first, then the id of before; `None` = the host has no sentence (`say` answers an
 /// id nobody says as itself).
 #[must_use]

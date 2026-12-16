@@ -7,7 +7,7 @@ use fixed_support::{KEY, ZONE, anchor, builder, golden, rows, set, standard_wind
 use fs_events::draft::{Appointments, When};
 use fs_events::ids::calendar_iri;
 use fs_events::sample::sample;
-use fs_forms_testdata::{Period, SampleCode, SampleRow, SetWish, standard_fixed};
+use fs_forms_testdata::{Period, SampleCode, SampleRow, SetWish};
 use fs_interfaces::forms::{self, Art};
 use fs_types::BasicValue;
 

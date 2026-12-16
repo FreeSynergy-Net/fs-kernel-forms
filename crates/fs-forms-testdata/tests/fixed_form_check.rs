@@ -121,3 +121,11 @@ fn groups_sample_fits_the_form_check() {
         Vec::<String>::new()
     );
 }
+
+#[test]
+fn files_sample_fits_the_form_check() {
+    assert_eq!(
+        red("rows@^1.0.0", "Entry", "files.sample"),
+        Vec::<String>::new()
+    );
+}

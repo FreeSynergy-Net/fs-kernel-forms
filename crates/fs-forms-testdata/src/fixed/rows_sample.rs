@@ -70,6 +70,22 @@ impl RowsSample {
         columns: &["kind", "members"],
     };
 
+    /// The entries of the root folder of the module `files`: label name, columns kind, size, modified, type.
+    pub const FILES: Self = Self {
+        name: "files.sample",
+        data_type: "Entry",
+        file: include_str!("../../data/files-sample.toml"),
+        label: "name",
+        fields: &[
+            ("name", Basic::Text),
+            ("kind", Basic::Text),
+            ("size", Basic::Number),
+            ("modified", Basic::DateTime),
+            ("type", Basic::Text),
+        ],
+        columns: &["kind", "size", "modified", "type"],
+    };
+
     fn unsupported(what: impl Into<String>) -> Failure {
         fail(SampleCode::Unsupported, "what", what)
     }

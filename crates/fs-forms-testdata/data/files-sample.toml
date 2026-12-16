@@ -1,0 +1,57 @@
+# Sample data of the kind Entry, served by the fixed source `files.sample` (src/fixed/rows_sample.rs): the entries of the ROOT folder.
+# Written for the form `rows@^1.0.0` over the type `Entry` of the module `files` (catalog/forms.json: label name, columns kind, size,
+# modified, type). The form shows one folder at a time (scope `root`), so this is one level, not a tree. `kind` is one of the module's
+# words (file, folder, link, other). `id` and `state` are not given, so `state` stays unmapped.
+
+[[records]]
+name = "Documents"
+kind = "folder"
+modified = "2026-12-10T18:20:00+01:00"
+type = "inode/directory"
+
+[[records]]
+name = "Pictures"
+kind = "folder"
+modified = "2026-12-08T09:41:00+01:00"
+type = "inode/directory"
+
+[[records]]
+name = "Music"
+kind = "folder"
+modified = "2026-11-29T20:15:00+01:00"
+type = "inode/directory"
+
+[[records]]
+name = "Notes.txt"
+kind = "file"
+size = 2048
+modified = "2026-12-12T07:55:00+01:00"
+type = "text/plain"
+
+[[records]]
+name = "Budget 2027.ods"
+kind = "file"
+size = 48213
+modified = "2026-12-11T16:30:00+01:00"
+type = "application/vnd.oasis.opendocument.spreadsheet"
+
+[[records]]
+name = "Holiday plan.pdf"
+kind = "file"
+size = 1310720
+modified = "2026-12-03T12:05:00+01:00"
+type = "application/pdf"
+
+[[records]]
+name = "Cover photo.jpg"
+kind = "file"
+size = 3407872
+modified = "2026-11-21T14:48:00+01:00"
+type = "image/jpeg"
+
+[[records]]
+name = "Garden club.url"
+kind = "link"
+size = 112
+modified = "2026-11-02T10:00:00+01:00"
+type = "application/x-mswinurl"

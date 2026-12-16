@@ -256,6 +256,7 @@ fn the_registry_names_the_adapters_of_the_contracts() {
             "events.busy-day",
             "events.sample",
             "person-directory.sample",
+            "settings.sample",
             "table.books"
         ]
     );

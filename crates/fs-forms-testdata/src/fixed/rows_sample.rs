@@ -1,0 +1,168 @@
+//! `rows` samples of the kinds of three modules (`settings.sample`, `groups.sample`, `files.sample`), each read from a data file in `data/`.
+//!
+//! Pattern: Object Mother behind a Registry (the data are files read at run time, this code names no setting, group or file) + Value Object
+//! (`RowsSample` is one description of such a source; a new kind is a new constant, no new code). Departures: the files are copies made
+//! for this crate until the modules bring their own samples (card); the map is the `rows@1.0.0` map of the module's `catalog/forms.json`
+//! (label channel -> label field, `columns` -> the column fields); a channel the data do not fill (`state`, `layer`, `actions` fields …)
+//! is left UNMAPPED, nothing is made up; the data have no time of their own, so there is no fixed "now".
+
+use fs_forms_bind::{Basic, ModuleForm};
+use fs_interfaces::forms::{Art, Form};
+use fs_objects::StoredObject;
+use fs_types::Zone;
+use serde::Deserialize;
+use serde_json::{Map, Value as Json};
+
+use super::{FixedSlice, FixedSource, Names};
+use crate::assemble::{label_of, module_form, object_id, wrapped};
+use crate::content::{self, ContentCtx, Parts};
+use crate::error::{Failure, SampleCode, fail};
+use crate::spec::Span;
+use crate::value::Moment;
+
+#[derive(Deserialize)]
+struct Doc {
+    #[serde(default)]
+    records: Vec<Map<String, Json>>,
+}
+
+/// One `rows` source: the name it is asked for, the AS2 type, the data file, and the map of the module's form.
+#[derive(Clone, Copy, Debug)]
+pub struct RowsSample {
+    name: &'static str,
+    data_type: &'static str,
+    file: &'static str,
+    /// The field that is the name of a record (`map.label` of the module).
+    label: &'static str,
+    /// The fields of the kind and their basic type (`fields` of the module's form).
+    fields: &'static [(&'static str, Basic)],
+    /// The fields of the many-valued channel (`map.columns` of the module).
+    columns: &'static [&'static str],
+}
+
+impl RowsSample {
+    /// The settings of the module `setting`: label, columns group, key, value.
+    pub const SETTINGS: Self = Self {
+        name: "settings.sample",
+        data_type: "Setting",
+        file: include_str!("../../data/settings-sample.toml"),
+        label: "label",
+        fields: &[
+            ("label", Basic::Text),
+            ("group", Basic::Text),
+            ("key", Basic::Text),
+            ("value", Basic::Text),
+        ],
+        columns: &["group", "key", "value"],
+    };
+
+    fn unsupported(what: impl Into<String>) -> Failure {
+        fail(SampleCode::Unsupported, "what", what)
+    }
+
+    fn records(&self) -> Result<Vec<Map<String, Json>>, Failure> {
+        let doc: Doc = toml::from_str(self.file)
+            .map_err(|e| fail(SampleCode::SectionBad, "what", e.message().to_owned()))?;
+        if doc.records.is_empty() {
+            return Err(Self::unsupported(format!(
+                "the sample file of {} has no records",
+                self.name
+            )));
+        }
+        Ok(doc.records)
+    }
+
+    fn objects(&self, form: &Form, window: Span) -> Result<Vec<StoredObject>, Failure> {
+        let content = content::for_type(self.data_type);
+        let key = form.key();
+        let mut out = Vec::new();
+        for (i, json) in self.records()?.into_iter().enumerate() {
+            let name = json
+                .get(self.label)
+                .and_then(Json::as_str)
+                .filter(|t| !t.trim().is_empty())
+                .ok_or_else(|| {
+                    Self::unsupported(format!("record {} has no {}", i + 1, self.label))
+                })?
+                .to_owned();
+            let parts = Parts {
+                name,
+                json: json.into(),
+                instants: None,
+            };
+            let id = object_id(&key, window, i)?;
+            let iri = format!("urn:fs-sample:{key}:{}", i + 1);
+            out.push(wrapped(
+                (id, content.content_type()),
+                parts,
+                (self.data_type, window),
+                (&iri, None),
+            ));
+        }
+        Ok(out)
+    }
+
+    /// What the module declares: the label channel reads the label field, the many-valued channel the columns; a channel the data never
+    /// fill (`state`, `layer`) is not declared (the generator would map it to a field of its own and the host check would say
+    /// `form-basic-mismatch`).
+    fn declared(&self, form: &Form, ctx: &ContentCtx) -> ModuleForm {
+        let mut declared = module_form(
+            form,
+            &*content::for_type(self.data_type),
+            ctx,
+            self.data_type,
+        );
+        let label = label_of(form).map(|c| c.name.clone());
+        let keeps = |channel: &str| {
+            form.channel(channel).is_some_and(|c| {
+                label.as_deref() == Some(channel)
+                    || crate::fill::many(c)
+                    || c.arts
+                        .iter()
+                        .any(|a| matches!(a, Art::Records | Art::Command))
+            })
+        };
+        declared.map.retain(|(c, _)| keeps(c));
+        declared.fields = self
+            .fields
+            .iter()
+            .map(|(f, b)| ((*f).to_owned(), *b))
+            .collect();
+        if let Some(label) = &label {
+            declared.map.retain(|(c, _)| c != label);
+            declared
+                .map
+                .insert(0, (label.clone(), vec![self.label.to_owned()]));
+        }
+        declared
+    }
+}
+
+impl FixedSource for RowsSample {
+    fn name(&self) -> &str {
+        self.name
+    }
+
+    fn data_type(&self) -> &str {
+        self.data_type
+    }
+
+    fn now(&self, _zone: &Zone) -> Result<Option<Moment>, Failure> {
+        Ok(None)
+    }
+
+    fn fill(&self, form: &Form, window: &Span, zone: &Zone) -> Result<FixedSlice, Failure> {
+        let ctx = ContentCtx {
+            zone: zone.id().to_owned(),
+            label: label_of(form).map(|c| c.name.clone()),
+            order: None,
+            fields: self.columns.iter().map(|c| (*c).to_owned()).collect(),
+        };
+        Ok(FixedSlice {
+            objects: self.objects(form, *window)?,
+            declared: self.declared(form, &ctx),
+            ctx,
+            names: Names::new(),
+        })
+    }
+}

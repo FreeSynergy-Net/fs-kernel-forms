@@ -16,6 +16,7 @@ mod person_card;
 mod person_directory;
 mod place;
 mod registry;
+mod rows_sample;
 mod source;
 mod table_books;
 
@@ -28,5 +29,6 @@ pub(crate) use package::adopt;
 pub use person_directory::PersonDirectorySample;
 pub(crate) use place::place;
 pub use registry::{FixedRegistry, standard_fixed};
+pub use rows_sample::RowsSample;
 pub use source::{FixedSlice, FixedSource, Names};
 pub use table_books::TableBooksSample;

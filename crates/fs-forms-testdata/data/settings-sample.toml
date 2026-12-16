@@ -1,0 +1,64 @@
+# Sample data of the kind Setting (the rows of the settings module), served by the fixed source `settings.sample` (src/fixed/rows_sample.rs).
+# Written for the form `rows@^1.0.0` of the module `setting` (catalog/forms.json: label, columns group, key, value). No `layer`, `reason`
+# or `lock-reason` is given: the sample has no layers and no locks, so those channels stay unmapped.
+# Card: the module `setting` may bring its own sample; then this copy is replaced by a check against it.
+
+[[records]]
+label = "Language"
+group = "Language"
+key = "desktop.language"
+value = "English"
+
+[[records]]
+label = "Time zone"
+group = "Language"
+key = "desktop.time-zone"
+value = "Europe/Berlin"
+
+[[records]]
+label = "Date format"
+group = "Language"
+key = "desktop.date-format"
+value = "Day.Month.Year"
+
+[[records]]
+label = "First day of the week"
+group = "Language"
+key = "desktop.week-start"
+value = "Monday"
+
+[[records]]
+label = "Theme"
+group = "Look"
+key = "desktop.theme"
+value = "Dark"
+
+[[records]]
+label = "Font size"
+group = "Look"
+key = "desktop.font-size"
+value = "14"
+
+[[records]]
+label = "Sound volume"
+group = "System"
+key = "desktop.sound-volume"
+value = "60"
+
+[[records]]
+label = "Notifications"
+group = "System"
+key = "desktop.notifications"
+value = "Only from people"
+
+[[records]]
+label = "Open links in"
+group = "Open"
+key = "desktop.open-links"
+value = "The same window"
+
+[[records]]
+label = "Save automatically"
+group = "System"
+key = "desktop.autosave"
+value = "Every 5 minutes"

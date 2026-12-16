@@ -2,6 +2,9 @@
 
 Version = tag; all crates of the workspace carry the same version.
 
+## Unreleased
+- fs-forms-testdata (additive): the fixed source `settings.sample` (`RowsSample::SETTINGS`, in `standard_fixed()`): ten believable settings (language, time zone, date format, week start, theme, font size, sound volume, notifications, links, autosave) of the type `Setting`, read from `data/settings-sample.toml`, served by `rows@^1.0.0` with the map of the module `setting` (label, columns group/key/value); `state` and `layer` stay unmapped (the data have none); new `RowsSample` (one description per rows source, a new kind is a new constant); test `fixed_settings`, and `fixed_form_check` runs the host form check over it. Written with AI help (Claude Sonnet 5.5).
+
 ## 0.10.0
 - Working version, only lightly tested, may change. This release carries: the fixed sample sources `table.books` and `capture.sample`, twelve gesture trigger words (a breaking minor, see below). Written with AI help (Claude Sonnet 5.5).
 - Changed (BREAK, fs-forms-layout): the public enum `Trigger` is not `#[non_exhaustive]` and gains 12 variants (`CellEdited`, `RowAddRequested`, `CardPlaced`, `SelectItem`, `MoveItem`, `MoveMany`, `Resize`, `OrderItems`, `Connect`, `ConnectorEdit`, `Note`, `ViewChanged`): an exhaustive `match` over `Trigger` in a consumer needs the new arms (no `#[non_exhaustive]` added: the gesture variants leave again at the next release, see the card). Everything else of this release is additive (written with AI help, Claude Sonnet 5.5). Card (temporary): the gesture words below (grid and canvas) are temporary, they move to the components contract list (contract/triggers.toml, C4) and words.rs keeps only form-only words; ends at the next forms release.

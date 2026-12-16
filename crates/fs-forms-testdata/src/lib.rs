@@ -52,7 +52,7 @@ pub use described::{DEFAULT_SEED, SourceSpec};
 pub use error::{Failure, SampleCode};
 pub use fixed::{
     CalendarsSample, CaptureSample, EventsSample, FixedRegistry, FixedSlice, FixedSource, Names,
-    PackageRecords, PersonDirectorySample, TableBooksSample, standard_fixed,
+    PackageRecords, PersonDirectorySample, RowsSample, TableBooksSample, standard_fixed,
 };
 pub use fs_interfaces::module::{ProviderKind, SAMPLE_PROVIDER};
 pub use makers::standard as standard_makers;

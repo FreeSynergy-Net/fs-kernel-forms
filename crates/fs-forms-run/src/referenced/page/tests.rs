@@ -123,6 +123,80 @@ fn first_enabled(page: &ReferencedPage) -> (Arc<dyn InvokeAction>, u64) {
     }
 }
 
+/// One press, then what the next build of the window does once the answer is there.
+fn pressed(page: &ReferencedPage, round: u64, invoke: &Arc<dyn InvokeAction>, shown: Companions) {
+    press(
+        &page.of,
+        &page.state,
+        round,
+        "Install".to_owned(),
+        (invoke.clone(), shown),
+    );
+    answered(page);
+}
+
+fn answered(page: &ReferencedPage) {
+    loop {
+        let running = lock(&page.state).running.clone();
+        match running {
+            Some(running) if !running.answered() => std::thread::yield_now(),
+            _ => break,
+        }
+    }
+    settle(&page.of, &page.state);
+}
+
+#[test]
+fn while_the_command_runs_the_window_is_free_and_a_second_press_runs_nothing() {
+    let page = mounted(Arc::new(Fake::default()));
+    let (go, wait) = std::sync::mpsc::channel::<()>();
+    let wait = std::sync::Mutex::new(wait);
+    let invoke: Arc<dyn InvokeAction> = Arc::new(move |_: &Companions| {
+        let _ = wait.lock().unwrap().recv();
+        crate::accepted()
+    });
+    let (_, round) = page.groups();
+    let none = Companions::default;
+    press(
+        &page.of,
+        &page.state,
+        round,
+        "Install".to_owned(),
+        (invoke.clone(), none()),
+    );
+    let now = lock(&page.state).round;
+    let _ = page.build(600.0, 400.0);
+    press(
+        &page.of,
+        &page.state,
+        now,
+        "Install".to_owned(),
+        (invoke, none()),
+    );
+    assert_eq!(lock(&page.state).round, now, "the second press is ignored");
+    assert!(lock(&page.state).said.is_none(), "nothing has ended yet");
+    go.send(()).unwrap();
+    answered(&page);
+    assert_eq!(lock(&page.state).said.as_deref(), Some("Install: done."));
+    assert!(lock(&page.state).running.is_none());
+}
+
+#[test]
+fn a_command_that_dies_leaves_no_page_busy_for_ever() {
+    let page = mounted(Arc::new(Fake::default()));
+    let invoke: Arc<dyn InvokeAction> =
+        Arc::new(|_: &Companions| -> fs_kernel_decision::RequestAnswer {
+            panic!("the module connection broke")
+        });
+    let (_, round) = page.groups();
+    pressed(&page, round, &invoke, Companions::default());
+    assert!(lock(&page.state).running.is_none());
+    assert_eq!(
+        lock(&page.state).said.as_deref(),
+        Some("That did not apply here: nothing was done.")
+    );
+}
+
 #[test]
 fn the_port_is_asked_with_type_and_record_once_and_a_press_runs_once() {
     let fake = Fake::default();
@@ -135,21 +209,11 @@ fn the_port_is_asked_with_type_and_record_once_and_a_press_runs_once() {
         vec![("Package".to_owned(), "fs-maps".to_owned())]
     );
     assert_eq!(ran.load(Ordering::SeqCst), 0, "drawing runs nothing");
-    press(
-        &page.of,
-        &page.state,
-        round,
-        (&*invoke, &Companions::default()),
-    );
+    pressed(&page, round, &invoke, Companions::default());
     // a second press of the same drawn button does nothing
-    press(
-        &page.of,
-        &page.state,
-        round,
-        (&*invoke, &Companions::default()),
-    );
+    pressed(&page, round, &invoke, Companions::default());
     assert_eq!(ran.load(Ordering::SeqCst), 1);
-    assert_eq!(lock(&page.state).refused, None);
+    assert_eq!(lock(&page.state).said.as_deref(), Some("Install: done."));
     let _ = page.groups();
     assert_eq!(
         asked.lock().unwrap().len(),
@@ -166,13 +230,8 @@ fn a_refusal_is_a_sentence_and_never_the_code() {
     };
     let page = mounted(Arc::new(fake));
     let (invoke, round) = first_enabled(&page);
-    press(
-        &page.of,
-        &page.state,
-        round,
-        (&*invoke, &Companions::default()),
-    );
-    let said = lock(&page.state).refused.clone().expect("said");
+    pressed(&page, round, &invoke, Companions::default());
+    let said = lock(&page.state).said.clone().expect("said");
     assert!(
         said.contains(' ') && !said.contains("not-allowed"),
         "{said}"
@@ -186,16 +245,8 @@ fn a_refusal_that_brings_its_own_sentence_shows_it() {
         ..Fake::default()
     }));
     let (invoke, round) = first_enabled(&page);
-    press(
-        &page.of,
-        &page.state,
-        round,
-        (&*invoke, &Companions::default()),
-    );
-    assert_eq!(
-        lock(&page.state).refused.as_deref(),
-        Some("The disk is full")
-    );
+    pressed(&page, round, &invoke, Companions::default());
+    assert_eq!(lock(&page.state).said.as_deref(), Some("The disk is full"));
 }
 
 #[test]
@@ -205,21 +256,16 @@ fn a_replayed_press_runs_nothing() {
     let page = mounted(Arc::new(fake));
     let (invoke, round) = first_enabled(&page);
     let _replay = Replay::begin();
-    press(
-        &page.of,
-        &page.state,
-        round,
-        (&*invoke, &Companions::default()),
-    );
+    pressed(&page, round, &invoke, Companions::default());
     assert_eq!(ran.load(Ordering::SeqCst), 0);
-    assert!(lock(&page.state).refused.is_some());
+    assert!(lock(&page.state).said.is_some());
 }
 
 #[test]
 fn without_a_port_nothing_is_asked_or_drawn() {
     let page = mounted(Arc::new(NoReferencedActions));
     assert!(page.groups().0.is_empty());
-    assert!(lock(&page.state).refused.is_none());
+    assert!(lock(&page.state).said.is_none());
 }
 
 mod confirm;

@@ -49,10 +49,7 @@ fn a_click_of_a_steps_run_on_the_drawn_button_runs_nothing() {
     let page = mounted(Arc::new(fake));
     let state = page.state.clone();
     if clicked(page) {
-        assert!(
-            lock(&state).refused.is_some(),
-            "the click reached the button"
-        );
+        assert!(lock(&state).said.is_some(), "the click reached the button");
         assert_eq!(ran.load(Ordering::SeqCst), 0);
     }
 }

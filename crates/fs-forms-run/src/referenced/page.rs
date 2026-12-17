@@ -17,11 +17,12 @@ use fs_components_words::{Args, Locale, TextId, Words as _};
 use fs_interfaces::module::{RecordId, TargetType};
 
 use super::{ActionState, Companions, ReferencedAction, ReferencedActions};
-use answer::press;
 use confirm::{Pending, ask};
+use run::{Running, press, settle};
 
 mod answer;
 mod confirm;
+mod run;
 use crate::after_write::AfterWrite;
 use crate::draw::Ctx;
 use crate::feed::Feed;
@@ -81,8 +82,10 @@ struct State {
     asked: Option<(FormInput, Arc<Vec<Group>>)>,
     /// The action that brings other things and waits for the yes.
     pending: Option<Pending>,
-    /// The sentence of the last refused press.
-    refused: Option<String>,
+    /// The press that waits for its answer.
+    running: Option<Running>,
+    /// How the last press ended.
+    said: Option<String>,
     /// Counts the presses: a button drawn before a press does nothing after it.
     round: u64,
 }
@@ -93,9 +96,15 @@ impl State {
             input,
             asked: None,
             pending: None,
-            refused: None,
+            running: None,
+            said: None,
             round: 0,
         }
+    }
+
+    /// The record the page shows.
+    fn record(&self) -> Option<String> {
+        self.input.rows.first().map(|r| r.key.clone())
     }
 }
 
@@ -167,7 +176,7 @@ impl ReferencedPage {
         (groups, state.round)
     }
 
-    fn group(&self, number: usize, group: &Group, round: u64) -> Div {
+    fn group(&self, number: usize, group: &Group, round: u64, busy: bool) -> Div {
         let mut buttons = div().flex_row().gap_px(8.0);
         let mut off = Vec::new();
         for (n, action) in group.actions.iter().enumerate() {
@@ -186,10 +195,16 @@ impl ReferencedPage {
                         // what brings other things asks first; the yes of that step invokes
                         match action.brings() {
                             Some(with) => ask(&state, round, number, with, &invoke, &action),
-                            None => press(&of, &state, round, (&*invoke, &Companions::default())),
+                            None => press(
+                                &of,
+                                &state,
+                                round,
+                                of.read(action.label()),
+                                (invoke.clone(), Companions::default()),
+                            ),
                         }
                     };
-                    button(&id, &words, Look::Line, true, Arc::new(act))
+                    button(&id, &words, Look::Line, !busy, Arc::new(act))
                 }
                 ActionState::Disabled(why) => {
                     let why = self.of.read(&**why);
@@ -221,10 +236,15 @@ impl ReferencedPage {
 
 impl BlincMounted for ReferencedPage {
     fn build(&self, width: f32, height: f32) -> Div {
+        settle(&self.of, &self.state);
         let page = self.inner.build(width, height);
         let (groups, round) = self.groups();
-        let refused = lock(&self.state).refused.clone();
-        if groups.is_empty() && refused.is_none() {
+        let (said, running) = {
+            let state = lock(&self.state);
+            let running = state.running.as_ref().map(|r| r.action().to_owned());
+            (state.said.clone(), running)
+        };
+        if groups.is_empty() && said.is_none() && running.is_none() {
             return page;
         }
         let mut below = div()
@@ -234,13 +254,17 @@ impl BlincMounted for ReferencedPage {
             .gap_px(16.0)
             .w(width);
         for (number, group) in groups.iter().enumerate() {
-            below = below.child(self.group(number, group, round));
+            below = below.child(self.group(number, group, round, running.is_some()));
             if let Some(step) = self.confirm_step(number, round) {
                 below = below.child(step);
             }
         }
-        if let Some(sentence) = refused {
-            below = below.child(div().id("referenced-refused").child(text(sentence)));
+        if let Some(action) = running {
+            let line = self.of.about("host-referenced-running", &action);
+            below = below.child(div().id("referenced-running").child(text(line)));
+        }
+        if let Some(sentence) = said {
+            below = below.child(div().id("referenced-outcome").child(text(sentence)));
         }
         div().w(width).flex_col().child(page).child(below)
     }
@@ -252,7 +276,7 @@ impl Mounted for ReferencedPage {
             let mut state = lock(&self.state);
             let first = |i: &FormInput| i.rows.first().map(|r| r.key.clone());
             if first(&state.input) != first(&input) {
-                state.refused = None;
+                state.said = None;
             }
             // what the person was shown may no longer be what would run
             if state.input != input && state.pending.take().is_some() {

@@ -79,7 +79,8 @@ These are the open items for this repo, moved here from the program checklist.
 - [ ] 16.12. A refusal keeps only its code: the module's own sentence (door message) is dropped by the records (`refused(code)`); carry it in the `Refusal` and say it first.
 - [ ] 16.12. `cards-on-canvas@1.0.0` is not in the form catalog (fs-kernel-interfaces `data/forms.txt`), so fs-whiteboard shows `sample-error-form-unknown` with `--sample-data`.
 - [ ] 16.12. Advisor N3: while a `--steps` replay plays, `person_only` lets a command pass that the module does not declare (refuse it); undo (`step_back`) is not asked either.
-- [ ] 16.12. Referred-record actions: invoke runs on the UI thread (a long install or polkit wait freezes the window): run it off the thread with a busy state.
+- [x] 17.12. 16.12. Referred-record actions: invoke runs on the UI thread (a long install or polkit wait freezes the window): run it off the thread with a busy state.
 - [ ] 16.12. Referred-record actions: destructive actions without companions (uninstall) have no confirm step.
 - [ ] 16.12. Referred-record actions: windows opened as further windows (HostWindows) get no port; a change made elsewhere is not re-read until the page changes.
-- [ ] 16.12. Advisor N1: `actions()` also runs on the UI thread while drawing. When invoke moves off that thread, the replay check must stay before the hand-over (the mark is per thread).
+- [x] 17.12. 16.12. Advisor N1: `actions()` also runs on the UI thread while drawing. When invoke moves off that thread, the replay check must stay before the hand-over (the mark is per thread).
+- [ ] 17.12. Referred-record actions: a page left or changed while the command runs shows no outcome (the records come back only through their watch): an outcome toast of the window.

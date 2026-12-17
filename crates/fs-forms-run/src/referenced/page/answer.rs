@@ -1,8 +1,6 @@
-//! What the window says and does with an answer of the port: the words of a `Readable`, the sentence of a refusal, one press.
+//! What the window says about an action and its answer: the words of a `Readable`, the sentence of a refusal.
 //!
-//! Pattern: Command execution behind a guard (the press), split from the drawing (`page`).
-
-use std::sync::Mutex;
+//! Pattern: Adapter (answers of the port into words of the reader).
 
 use fs_components_mf2::Mf2Texts;
 use fs_components_words::{Args, Locale, Readable, TextId, Words as _};
@@ -10,10 +8,8 @@ use fs_kernel_decision::{RequestAnswer, Ruling};
 use fs_types::variants::{CommonSets, LanguageChain};
 use fs_types::{CheckedName as _, Language, Surroundings};
 
-use super::{State, Window, lock};
-use crate::referenced::{Companions, InvokeAction};
-use crate::repaint::{BlincRepaint, Repaint as _};
-use crate::replaying::Replay;
+use super::Window;
+use crate::referenced::Companions;
 
 impl Window {
     pub(super) fn texts(&self) -> Mf2Texts {
@@ -31,10 +27,13 @@ impl Window {
         } else {
             "host-referenced-with"
         };
-        let head = self
-            .texts()
-            .say(&TextId::new(id), &Args::new().text("action", action));
-        head.text().to_owned()
+        self.about(id, action)
+    }
+
+    /// The sentence `id` about the action `action`.
+    pub(super) fn about(&self, id: &str, action: &str) -> String {
+        let args = Args::new().text("action", action);
+        self.texts().say(&TextId::new(id), &args).text().to_owned()
     }
 
     /// The reader's languages, English last.
@@ -71,39 +70,4 @@ impl Window {
             Ruling::NotYet(_) => Some(self.texts().plain("host-referenced-not-yet")),
         }
     }
-}
-
-/// One press of the button drawn in `round`.
-pub(super) fn press(
-    of: &Window,
-    state: &Mutex<State>,
-    round: u64,
-    (invoke, shown): (&dyn InvokeAction, &Companions),
-) {
-    if lock(state).round != round {
-        return;
-    }
-    // a replayed click is not a person
-    if Replay::active() {
-        lock(state).refused = Some(of.texts().plain("host-reason-human-only"));
-        return;
-    }
-    {
-        let mut state = lock(state);
-        state.round += 1;
-        state.pending = None;
-    }
-    // no lock is held while the module answers: it may take long and may draw again
-    let answer = invoke.invoke(shown);
-    let refused = of.sentence(&answer);
-    let done = refused.is_none();
-    {
-        let mut state = lock(state);
-        state.refused = refused;
-        state.asked = None;
-    }
-    if done {
-        of.after.fire();
-    }
-    BlincRepaint.wake();
 }

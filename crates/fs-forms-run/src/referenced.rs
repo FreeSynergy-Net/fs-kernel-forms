@@ -28,7 +28,8 @@ pub(crate) use page::around;
 
 /// Pattern: Command - what a press on an enabled action does. A closure is one.
 pub trait InvokeAction: Send + Sync {
-    /// Run it on the person's own seat. `shown` is exactly what the person was shown before the yes (empty when the action brings
+    /// Run it on the person's own seat. Called on a thread of its own, so it blocks until the work has ENDED (an install: installed,
+    /// denied or failed) and must not need the window's thread; the page says meanwhile that it runs. `shown` is exactly what the person was shown before the yes (empty when the action brings
     /// nothing): the command carries it, so the owner can refuse a set that changed. A refusal is shown in the window as a sentence.
     fn invoke(&self, shown: &Companions) -> RequestAnswer;
 }

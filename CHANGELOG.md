@@ -4,6 +4,10 @@ Version = tag; all crates of the workspace carry the same version.
 
 ## Unreleased
 
+## 0.13.1
+- Working version, only lightly tested, may change. Written with AI help (Claude Sonnet 5.5).
+- Changed (behaviour, fs-forms-run): an action of a referred record (`InvokeAction::invoke`) is called on a thread of its own, so a long install or a password wait no longer freezes the window. The page says that the action runs and locks its buttons; at the end it says how it ended (also "done") and reads the records and actions again.
+
 ## 0.13.0
 - Working version, only lightly tested, may change. A breaking minor (see the lines marked BREAK). Written with AI help (Claude Sonnet 5.5).
 - BREAK (fs-forms-layout): `Trigger` has a new variant `Open` (word `open`, also in the store's `TRIGGER` list): an exhaustive `match` of a caller no longer compiles.

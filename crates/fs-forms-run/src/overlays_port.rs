@@ -39,6 +39,9 @@ const REASONS: &[&str] = &[
     "missing-expectation",
     "human-only",
     "set-changed",
+    "host-job-failed",
+    "host-job-cancelled",
+    "host-job-unfinished",
 ];
 
 /// The sentences of the host's refusal codes as `host.refused.<code>` (and `reason.<code>`), for the words of a window: a component asks for its own

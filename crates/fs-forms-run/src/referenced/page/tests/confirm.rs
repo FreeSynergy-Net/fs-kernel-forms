@@ -9,12 +9,7 @@ use super::*;
 /// What the yes of the open step does.
 fn yes(page: &ReferencedPage, round: u64) {
     let pending = lock(&page.state).pending.clone().expect("a step");
-    press(
-        &page.of,
-        &page.state,
-        round,
-        (&*pending.invoke, &pending.with),
-    );
+    pressed(page, round, &pending.invoke, pending.with.clone());
 }
 
 #[test]
@@ -49,12 +44,7 @@ fn the_yes_hands_the_shown_set_to_the_command_and_nothing_else() {
     let got = plain.got.clone();
     let page = mounted(Arc::new(plain));
     let (invoke, round) = first_enabled(&page);
-    press(
-        &page.of,
-        &page.state,
-        round,
-        (&*invoke, &Companions::default()),
-    );
+    pressed(&page, round, &invoke, Companions::default());
     assert_eq!(*got.lock().unwrap(), vec![Vec::<String>::new()]);
 }
 
@@ -67,13 +57,8 @@ fn a_changed_set_is_said_and_the_actions_are_read_again() {
     let asked = fake.asked.clone();
     let page = mounted(Arc::new(fake));
     let (invoke, round) = first_enabled(&page);
-    press(
-        &page.of,
-        &page.state,
-        round,
-        (&*invoke, &Companions::default()),
-    );
-    let said = lock(&page.state).refused.clone().expect("said");
+    pressed(&page, round, &invoke, Companions::default());
+    let said = lock(&page.state).said.clone().expect("said");
     assert!(said.contains("has changed"), "{said}");
     let _ = page.groups();
     assert_eq!(asked.lock().unwrap().len(), 2);
@@ -121,12 +106,7 @@ fn a_no_and_a_changed_record_run_nothing() {
     super::super::confirm::dismiss(&page.state, round);
     let (invoke, _) = first_enabled(&page);
     // the yes of the closed step is stale
-    press(
-        &page.of,
-        &page.state,
-        round,
-        (&*invoke, &Companions::default()),
-    );
+    pressed(&page, round, &invoke, Companions::default());
     assert_eq!(ran.load(Ordering::SeqCst), 0);
     let now = lock(&page.state).round;
     assert!(page.confirm_step(0, now).is_none());
@@ -135,12 +115,7 @@ fn a_no_and_a_changed_record_run_nothing() {
     let mut changed = lock(&page.state).input.clone();
     changed.rows.clear();
     page.refresh(changed);
-    press(
-        &page.of,
-        &page.state,
-        round,
-        (&*invoke, &Companions::default()),
-    );
+    pressed(&page, round, &invoke, Companions::default());
     assert_eq!(ran.load(Ordering::SeqCst), 0);
     assert!(lock(&page.state).pending.is_none());
 }

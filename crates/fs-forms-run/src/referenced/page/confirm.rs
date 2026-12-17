@@ -36,7 +36,7 @@ pub(super) fn ask(
             return;
         }
         state.round += 1;
-        state.refused = None;
+        state.said = None;
         state.pending = Some(Pending {
             group,
             with: with.clone(),
@@ -83,9 +83,16 @@ impl ReferencedPage {
         let (of, state, invoke) = (self.of.clone(), weak(), pending.invoke.clone());
         // the yes hands over exactly the set drawn here
         let shown = pending.with.clone();
+        let said = words.clone();
         let yes = move || {
             if let Some(state) = state.upgrade() {
-                press(&of, &state, round, (&*invoke, &shown));
+                press(
+                    &of,
+                    &state,
+                    round,
+                    said.clone(),
+                    (invoke.clone(), shown.clone()),
+                );
             }
         };
         let state = weak();

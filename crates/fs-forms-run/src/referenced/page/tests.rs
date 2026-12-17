@@ -193,7 +193,7 @@ fn a_command_that_dies_leaves_no_page_busy_for_ever() {
     assert!(lock(&page.state).running.is_none());
     assert_eq!(
         lock(&page.state).said.as_deref(),
-        Some("That did not apply here: nothing was done.")
+        Some("It is not known yet how it ended. Look again later")
     );
 }
 

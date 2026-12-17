@@ -4,8 +4,8 @@ Version = tag; all crates of the workspace carry the same version.
 
 ## Unreleased
 
-## 0.13.1
-- Working version, only lightly tested, may change. Written with AI help (Claude Sonnet 5.5).
+## 0.14.0
+- Working version, only lightly tested, may change. A breaking minor (changed behaviour). Written with AI help (Claude Sonnet 5.5).
 - Changed (behaviour, fs-forms-run): an action of a referred record (`InvokeAction::invoke`) is called on a thread of its own, so a long install or a password wait no longer freezes the window. The page says that the action runs and locks its buttons; at the end it says how it ended (also "done") and reads the records and actions again.
 
 ## 0.13.0

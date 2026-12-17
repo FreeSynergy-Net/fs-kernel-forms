@@ -6,7 +6,7 @@
 use std::sync::{Arc, Mutex, PoisonError};
 use std::thread;
 
-use fs_kernel_decision::{RequestAnswer, Ruling};
+use fs_kernel_decision::RequestAnswer;
 
 use super::{State, Window, lock};
 use crate::referenced::{Companions, InvokeAction};
@@ -42,7 +42,7 @@ impl Running {
     }
 }
 
-/// Puts the answer in the slot and wakes the window; a command that dies without one says "nothing".
+/// Puts the answer in the slot and wakes the window; a command that dies without one is unfinished: what it did is not known.
 struct Delivery {
     slot: Slot,
     answer: Option<RequestAnswer>,
@@ -50,7 +50,10 @@ struct Delivery {
 
 impl Drop for Delivery {
     fn drop(&mut self) {
-        let answer = self.answer.take().unwrap_or(Ruling::Nothing);
+        let answer = self
+            .answer
+            .take()
+            .unwrap_or_else(|| crate::refused("host-job-unfinished"));
         *self.slot.lock().unwrap_or_else(PoisonError::into_inner) = Some(answer);
         BlincRepaint.wake();
     }

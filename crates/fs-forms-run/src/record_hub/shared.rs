@@ -104,6 +104,9 @@ impl Records for Shared {
     fn unavailable(&self) -> Option<String> {
         self.cache.unavailable()
     }
+    fn wire_page(&self, at: FormAt<'_>, scope: &str) -> Result<Option<Vec<crate::WireRow>>, Coded> {
+        self.cache.wire_page(at, scope)
+    }
     fn source_problems(&self) -> Vec<(u32, Coded)> {
         self.cache.source_problems()
     }

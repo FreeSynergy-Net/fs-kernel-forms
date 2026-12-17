@@ -69,6 +69,7 @@ mod heads_use;
 pub mod history;
 mod host_files;
 mod host_word;
+mod kind_columns;
 mod kind_forms;
 pub mod known_types;
 mod lanes;
@@ -251,7 +252,7 @@ pub use window_owner::{
 };
 pub use word_key::word_key;
 pub use words::{TEXTS, session_locale, words};
-pub use write::{Invocation, Writer, allowed, args_of, command_key};
+pub use write::{Invocation, WireRow, Writer, allowed, args_of, command_key};
 pub use write_gate::{
     DialogKey, Expectation, MISSING_EXPECTATION, OpenDialogs, Pin, ask_refused, ask_refused_said,
 };

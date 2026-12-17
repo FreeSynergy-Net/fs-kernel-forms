@@ -240,6 +240,13 @@ impl Records for Inner {
     ) -> Result<Option<Vec<crate::form_data::FormRow>>, crate::view::Coded> {
         self.shared().page(at, scope)
     }
+    fn wire_page(
+        &self,
+        at: FormAt<'_>,
+        scope: &str,
+    ) -> Result<Option<Vec<crate::WireRow>>, crate::view::Coded> {
+        self.shared().wire_page(at, scope)
+    }
     /// A step back or forward is a write: it goes through the own connection with the seen revision (a conflict is refused, never
     /// overwritten).
     fn step_back(&self, redo: bool) -> RequestAnswer {

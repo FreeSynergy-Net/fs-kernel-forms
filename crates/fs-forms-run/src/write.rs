@@ -81,6 +81,24 @@ pub trait Writer: Send + Sync + std::fmt::Debug {
     fn page(&self, _form: &str, _scope: &str) -> Result<Option<Vec<FormRow>>, Coded> {
         Err(Coded::new("form-source-unknown"))
     }
+
+    /// One page of the form `form` for `scope` as the module sends it: EVERY value by its path, also the ones the form maps to no
+    /// channel (the columns of a kind that exists only at run time). `Ok(None)` = not there, or this connection gives no such page.
+    ///
+    /// # Errors
+    /// The code of the refusal or of the failure.
+    fn wire_page(&self, _form: &str, _scope: &str) -> Result<Option<Vec<WireRow>>, Coded> {
+        Ok(None)
+    }
+}
+
+/// Pattern: Value Object - one record of a page as the module sends it: its id and its values as `(path, text)`.
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct WireRow {
+    /// The id of the record.
+    pub id: String,
+    /// The values in the order of the module.
+    pub values: Vec<(String, String)>,
 }
 
 /// [`FormData::command_key`].

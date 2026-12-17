@@ -139,6 +139,14 @@ macro_rules! delegate_gestures_core {
             let $me = self;
             $inner.page(at, scope)
         }
+        fn wire_page(
+            &self,
+            at: $crate::FormAt<'_>,
+            scope: &str,
+        ) -> Result<Option<Vec<$crate::WireRow>>, $crate::Coded> {
+            let $me = self;
+            $inner.wire_page(at, scope)
+        }
         fn names_port(&self) -> std::sync::Arc<dyn $crate::Names> {
             let $me = self;
             $inner.names_port()

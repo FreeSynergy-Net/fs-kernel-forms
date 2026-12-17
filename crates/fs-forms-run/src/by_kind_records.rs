@@ -49,6 +49,9 @@ pub(crate) fn of_host(
 ) -> Arc<dyn Records> {
     let records =
         crate::settings_records::of_window(records, view, layout, sources.window_settings_reach());
+    let scopes = view.wants_or_ranges();
+    let scopes = scopes.iter().map(|w| (w.n, w.scope.clone())).collect();
+    let records = crate::kind_columns::KindColumns::of(records, scopes);
     of_window(records, layout, sources.module_form_opener())
 }
 

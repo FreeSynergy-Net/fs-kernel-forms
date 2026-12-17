@@ -44,13 +44,11 @@ pub trait Records: Send + Sync {
     fn names_port(&self) -> Arc<dyn crate::names::Names> {
         Arc::new(crate::names::NoNames)
     }
-    /// The forms the connected module offers, with the rows by channel (the blocks tree and table draw from these). Read again
-    /// after an accepted call, so a block takes the answer once per drawing, never keeps it.
+    /// The forms the module offers, with the rows by channel; read again after an accepted call, never kept by a block.
     fn forms(&self) -> Arc<Vec<FormData>> {
         Arc::default()
     }
-    /// The key of the command the channel `channel` of the form `at` is bound to by the module (`move` is `card.move`); `None`
-    /// = not bound. The description's `[[action]]` names a command by this key.
+    /// The key of the command the module binds the channel to (`move` is `card.move`; the `[[action]]` names it); `None` = none.
     fn command_of(&self, _at: FormAt<'_>, _channel: &str) -> Option<String> {
         None
     }
@@ -60,8 +58,7 @@ pub trait Records: Send + Sync {
     fn channel_of(&self, _at: FormAt<'_>, _command: &str) -> Option<String> {
         None
     }
-    /// Whether the channel `channel` of the form `at` may be used now on `record` (`None` = without a record, or on any: see
-    /// [`crate::write::allowed`]). Default `false`: what is not said is locked.
+    /// Whether the channel may be used now on `record` (`None` = any, [`crate::write::allowed`]). Default `false`: locked.
     fn can_channel(&self, _at: FormAt<'_>, _channel: &str, _record: Option<&str>) -> bool {
         false
     }
@@ -190,22 +187,29 @@ pub trait Records: Send + Sync {
     fn rescope(&self, _scope: &str, _chosen: Option<&str>) -> bool {
         false
     }
-    /// One page of the form `at` (`rows@1.0.0`, as the module names it) for `scope` (`lanes:column:<board>`): the rows by channel, read
-    /// from the module NOW, for the options of a parameter with a `source` (the columns of the chosen board). `Ok(None)` = not there yet
-    /// (the dialog asks again at its next draw, the interface thread never waits); an error leaves the field as declared (free text).
-    /// Default: no module to ask (`form-source-unknown`).
+    /// One page of the form `at` (`rows@1.0.0`) for `scope`, rows by channel, read NOW, for the options of a parameter with a
+    /// `source`. `Ok(None)` = not there yet. Default: no module to ask.
     ///
     /// # Errors
     /// The code of the refusal or of the failure of the module.
     fn page(&self, _at: FormAt<'_>, _scope: &str) -> Result<Option<Vec<crate::FormRow>>, Coded> {
         Err(Coded::new("form-source-unknown"))
     }
+    /// [`crate::Writer::wire_page`] of `at`.
+    /// # Errors
+    /// Refused.
+    fn wire_page(
+        &self,
+        _at: FormAt<'_>,
+        _scope: &str,
+    ) -> Result<Option<Vec<crate::WireRow>>, Coded> {
+        Ok(None)
+    }
     /// Show `scope` (`folder?id=...`) in the source of `at` from now on. Refused = that source stays as it was, never emptied.
     fn open_scope(&self, _at: FormAt<'_>, _scope: &str) -> RequestAnswer {
         refused("host-open-scope-unsupported")
     }
-    /// The field of the module that names a record of the form `at`, as the one thing a person types to make a new one (the last
-    /// required text channel of the form, mapped by the module): `None` = the form has none or the module maps none.
+    /// The field that names a new record of the form `at` (the last required text channel the module maps); `None` = none.
     fn naming_field(&self, _at: FormAt<'_>) -> Option<String> {
         None
     }
@@ -219,8 +223,7 @@ pub trait Records: Send + Sync {
     fn step_back(&self, _redo: bool) -> RequestAnswer {
         unsupported()
     }
-    /// The change counter: grows whenever the records changed behind the window's back. A window that sees it grow reads the
-    /// records again ([`crate::ChangeWatch`]). Default `0` = never changes by itself.
+    /// Grows when the records changed behind the window's back ([`crate::ChangeWatch`] reads them again). Default `0`.
     fn changed(&self) -> u64 {
         0
     }

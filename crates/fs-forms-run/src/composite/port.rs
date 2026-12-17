@@ -153,6 +153,10 @@ impl Records for CompositeRecords {
         self.of_form(at)
             .map_or_else(|| Err(Coded::new(NOBODY)), |h| h.records.page(at, scope))
     }
+    fn wire_page(&self, at: FormAt<'_>, scope: &str) -> Result<Option<Vec<crate::WireRow>>, Coded> {
+        self.of_form(at)
+            .map_or(Ok(None), |h| h.records.wire_page(at, scope))
+    }
     fn command_decl(&self, source: SourceId, command: &str) -> Option<DeclaredCommand> {
         self.of_command(source, command)?
             .records

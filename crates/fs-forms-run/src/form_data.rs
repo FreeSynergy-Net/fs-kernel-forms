@@ -21,7 +21,7 @@ use crate::clock::{Clock, SystemClock};
 use crate::form_at::{FormAt, SourceId};
 use crate::records::{Records, SideItem};
 use crate::view::Coded;
-use crate::write::Writer;
+use crate::write::{WireRow, Writer};
 
 pub use fs_components_core::form_read::FormRow;
 
@@ -128,6 +128,11 @@ impl Records for FormRecords {
             || Err(Coded::new("form-source-unknown")),
             |w| w.page(at.form, scope),
         )
+    }
+    fn wire_page(&self, at: FormAt<'_>, scope: &str) -> Result<Option<Vec<WireRow>>, Coded> {
+        self.writer
+            .as_ref()
+            .map_or(Ok(None), |w| w.wire_page(at.form, scope))
     }
     fn open_scope(&self, at: FormAt<'_>, scope: &str) -> RequestAnswer {
         self.open(at, scope)

@@ -5,6 +5,7 @@ Version = tag; all crates of the workspace carry the same version.
 ## Unreleased
 
 ## 0.15.0
+- Not tried.
 - Working version, only lightly tested, may change. Written with AI help (Claude Sonnet 5.5).
 - Changed (behaviour, fs-forms-run): a command with a template parameter `value.<field>` is asked with one input per column of the kind the source shows; its parameter `kind` is that scope and is not asked. Empty inputs are not sent.
 - Added (fs-forms-run): `Writer::wire_page` / `Records::wire_page` and `WireRow`, a page with every value the module sends; both default to "no page", so no implementor breaks. A host that connects a module implements `Writer::wire_page`, or template commands stay as declared.

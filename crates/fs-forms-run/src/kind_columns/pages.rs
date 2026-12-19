@@ -1,5 +1,6 @@
-//! The pages of the source the dialogs read their columns and current values from: one `wire_page` per scope, kept for a few seconds
-//! so a dialog (many parameters, each asking a value) reads the module once. Every write through the decorator forgets them.
+//! The pages of the source the dialogs read their columns and current values from: one `wire_page` per source and scope, kept for a
+//! few seconds (a page the module does not give too), so a dialog or a drawing reads the module once. Every write through the
+//! decorator forgets them.
 //!
 //! Pattern: Cache (time-boxed, cleared by writes) over the port `Records::wire_page`.
 
@@ -9,30 +10,39 @@ use std::time::{Duration, Instant};
 
 use crate::WireRow;
 
-/// How long a page may be used again.
+/// How long an answer may be used again.
 const KEEP: Duration = Duration::from_secs(3);
 
-type Page = Arc<Vec<WireRow>>;
+type Page = Option<Arc<Vec<WireRow>>>;
 
-/// The pages read lately, by scope.
+/// The answers read lately, by source number and scope.
 #[derive(Default)]
-pub(super) struct Pages(Mutex<HashMap<String, (Instant, Page)>>);
+pub(super) struct Pages(Mutex<HashMap<(u32, String), (Instant, Page)>>);
 
 impl Pages {
-    /// The page of `scope`: kept, or read by `read` now (`None` = the module gives none).
+    /// The page of `scope` of source `n`: kept, or read by `read` now (`None` = the module gives none).
     pub(super) fn of(
         &self,
-        scope: &str,
+        (n, scope): (u32, &str),
         read: impl FnOnce() -> Option<Vec<WireRow>>,
-    ) -> Option<Page> {
-        let mut held = self.0.lock().unwrap_or_else(PoisonError::into_inner);
-        if let Some((at, page)) = held.get(scope).filter(|(at, _)| at.elapsed() < KEEP) {
-            let _ = at;
-            return Some(page.clone());
+    ) -> Page {
+        let key = (n, scope.to_owned());
+        if let Some((_, page)) = self
+            .0
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner)
+            .get(&key)
+            .filter(|(at, _)| at.elapsed() < KEEP)
+        {
+            return page.clone();
         }
-        let page = Arc::new(read()?);
-        held.insert(scope.to_owned(), (Instant::now(), page.clone()));
-        Some(page)
+        // the module is asked without the lock: it may be slow
+        let page = read().map(Arc::new);
+        self.0
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner)
+            .insert(key, (Instant::now(), page.clone()));
+        page
     }
 
     /// A write happened: nothing kept is true any more.

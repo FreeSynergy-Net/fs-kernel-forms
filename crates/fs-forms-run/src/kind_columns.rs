@@ -69,8 +69,9 @@ impl KindColumns {
         let f = &list.declared.form;
         let form = format!("{}@{}.{}.0", f.name, f.major, f.minor);
         let at = FormAt::new(SourceId::from_layout(n), &form);
-        self.pages
-            .of(scope, || self.inner.wire_page(at, scope).ok().flatten())
+        self.pages.of((n, scope), || {
+            self.inner.wire_page(at, scope).ok().flatten()
+        })
     }
 
     /// The names of the columns of the kind of `source`.
@@ -94,10 +95,11 @@ impl KindColumns {
     /// another module's scope `rows` is no kind) and, for a shape that asks the columns, when they can be read.
     fn shape_of(&self, source: SourceId, command: &str) -> Option<Shape> {
         let (n, kind) = self.kind_of(source)?;
+        let decl = self.inner.command_decl(source, command);
+        // the shape first: the module is asked only about a command that could be one of them
+        let shape = Shape::of(decl.as_ref(), &self.inner.command_params(source, command))?;
         let kinds = self.page(n, KINDS)?;
         kinds.iter().any(|row| row.id == kind).then_some(())?;
-        let decl = self.inner.command_decl(source, command);
-        let shape = Shape::of(decl.as_ref(), &self.inner.command_params(source, command))?;
         (!shape.wants_columns() || !self.columns(source).is_empty()).then_some(shape)
     }
 

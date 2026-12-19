@@ -90,11 +90,15 @@ impl KindColumns {
             .collect()
     }
 
-    /// The shape of the command, when the source has a kind.
+    /// The shape of the command, when the scope of the source is a kind the module lists (else every command stays as declared:
+    /// another module's scope `rows` is no kind) and, for a shape that asks the columns, when they can be read.
     fn shape_of(&self, source: SourceId, command: &str) -> Option<Shape> {
-        self.kind_of(source)?;
+        let (n, kind) = self.kind_of(source)?;
+        let kinds = self.page(n, KINDS)?;
+        kinds.iter().any(|row| row.id == kind).then_some(())?;
         let decl = self.inner.command_decl(source, command);
-        Shape::of(decl.as_ref(), &self.inner.command_params(source, command))
+        let shape = Shape::of(decl.as_ref(), &self.inner.command_params(source, command))?;
+        (!shape.wants_columns() || !self.columns(source).is_empty()).then_some(shape)
     }
 
     /// The value `record` has now in `column`.
@@ -121,9 +125,6 @@ impl Records for KindColumns {
         } else {
             Vec::new()
         };
-        if shape.wants_columns() && columns.is_empty() {
-            return params;
-        }
         shape.asked(&params, &columns)
     }
     fn prefill(&self, at: FormAt<'_>, record: &str, field: &str) -> Vec<String> {

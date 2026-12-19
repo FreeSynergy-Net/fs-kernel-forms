@@ -93,3 +93,19 @@ fn a_source_without_a_kind_keeps_the_command_as_declared() {
     let asked = records.command_params(SourceId::from_layout(1), "table.record.add");
     assert_eq!(asked.len(), 2);
 }
+
+#[test]
+fn a_scope_that_is_no_kind_of_the_module_leaves_every_command_as_it_is() {
+    let sent = Sent::default();
+    let records = KindColumns::of(Arc::new(Table(sent.clone())), vec![(1, "rows".to_owned())]);
+    let source = SourceId::from_layout(1);
+    let names = |p: Vec<Param>| p.into_iter().map(|p| p.name).collect::<Vec<_>>();
+    assert_eq!(
+        names(records.command_params(source, "picture.update")),
+        ["kind", "value.<field>"]
+    );
+    let typed = [pair("kind", "frame"), pair("value.x", "")];
+    let at = FormAt::new(source, "rows@1.0.0");
+    let _ = records.invoke_command(at, "picture.update", None, &typed);
+    assert_eq!(*sent.lock().unwrap(), typed);
+}

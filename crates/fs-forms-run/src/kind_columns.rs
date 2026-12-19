@@ -69,7 +69,7 @@ impl KindColumns {
         let f = &list.declared.form;
         let form = format!("{}@{}.{}.0", f.name, f.major, f.minor);
         let at = FormAt::new(SourceId::from_layout(n), &form);
-        self.pages.of((n, scope), || {
+        self.pages.of((n, scope), self.inner.clock().now(), || {
             self.inner.wire_page(at, scope).ok().flatten()
         })
     }

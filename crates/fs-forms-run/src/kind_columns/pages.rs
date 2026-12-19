@@ -4,26 +4,25 @@
 //!
 //! Pattern: Cache (time-boxed, cleared by writes) over the port `Records::wire_page`.
 
+use crate::{Moment, WireRow};
 use std::collections::HashMap;
 use std::sync::{Arc, Mutex, PoisonError};
-use std::time::{Duration, Instant};
 
-use crate::WireRow;
-
-/// How long an answer may be used again.
-const KEEP: Duration = Duration::from_secs(3);
+/// How many seconds an answer may be used again.
+const KEEP: i64 = 3;
 
 type Page = Option<Arc<Vec<WireRow>>>;
 
 /// The answers read lately, by source number and scope.
 #[derive(Default)]
-pub(super) struct Pages(Mutex<HashMap<(u32, String), (Instant, Page)>>);
+pub(super) struct Pages(Mutex<HashMap<(u32, String), (Moment, Page)>>);
 
 impl Pages {
     /// The page of `scope` of source `n`: kept, or read by `read` now (`None` = the module gives none).
     pub(super) fn of(
         &self,
         (n, scope): (u32, &str),
+        now: Moment,
         read: impl FnOnce() -> Option<Vec<WireRow>>,
     ) -> Page {
         let key = (n, scope.to_owned());
@@ -32,7 +31,7 @@ impl Pages {
             .lock()
             .unwrap_or_else(PoisonError::into_inner)
             .get(&key)
-            .filter(|(at, _)| at.elapsed() < KEEP)
+            .filter(|(at, _)| (now - *at).num_seconds() < KEEP)
         {
             return page.clone();
         }
@@ -41,7 +40,7 @@ impl Pages {
         self.0
             .lock()
             .unwrap_or_else(PoisonError::into_inner)
-            .insert(key, (Instant::now(), page.clone()));
+            .insert(key, (now, page.clone()));
         page
     }
 

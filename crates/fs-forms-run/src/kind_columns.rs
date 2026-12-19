@@ -1,13 +1,14 @@
-//! A command with a template parameter (`value.<field>`: kinds are made at run time) is asked with ONE input per column of
-//! the kind the source shows. The columns are the `field.<name>` values of the record of the kinds list (`rows`, scope `kinds`)
-//! whose id is the source's scope; the parameter `kind` is that scope, sent and never asked. Without columns nothing changes.
+//! A command on the records of a run-time kind is asked and sent by the columns of the kind the source shows (the shapes: `shape`):
+//! a template `value.<field>` (add) and a setter `field` + `value` (change) give ONE input per column, the change dialog with the
+//! values the record has now and one call per changed column; `kind` is never asked, it is the scope of the source. The columns are
+//! the `field.<name>` values of the kind's record in the list of kinds (`rows`, scope `kinds`), the values those of the page of
+//! the kind (`Records::wire_page`). Without columns nothing changes.
 //!
-//! Pattern: Decorator over the port [`Records`] (the parameters and the arguments of template commands, the rest delegated).
+//! Pattern: Decorator over the port [`Records`] (the parameters, the values and the arguments of such commands, the rest delegated).
 
 use std::sync::Arc;
 
 use fs_interfaces::module::RevisionToken;
-use fs_kernel_decision::RequestAnswer;
 use fs_objects::UndoState;
 use fs_types::ProviderName;
 
@@ -17,10 +18,15 @@ use crate::form_at::{FormAt, SourceId};
 use crate::form_data::FormData;
 use crate::records::{Records, SideItem};
 use crate::view::Coded;
+use fs_kernel_decision::RequestAnswer;
+use pages::Pages;
+use shape::Shape;
 
-/// The end of a template parameter's name; the parameter that names the kind; the scope that lists the kinds.
-const TEMPLATE: &str = ".<field>";
-const KIND: &str = "kind";
+mod pages;
+mod send;
+mod shape;
+
+/// The scope that lists the kinds, and the path of a column in a page.
 const KINDS: &str = "kinds";
 const COLUMN: &str = "field.";
 
@@ -28,6 +34,7 @@ const COLUMN: &str = "field.";
 pub(crate) struct KindColumns {
     inner: Arc<dyn Records>,
     scopes: Vec<(u32, String)>,
+    pages: Pages,
 }
 
 impl KindColumns {
@@ -37,7 +44,11 @@ impl KindColumns {
         if scopes.is_empty() {
             return inner;
         }
-        Arc::new(Self { inner, scopes })
+        Arc::new(Self {
+            inner,
+            scopes,
+            pages: Pages::default(),
+        })
     }
 
     /// The kind the source shows: of `source`, or the only one when the caller does not say.
@@ -49,88 +60,78 @@ impl KindColumns {
         hit.map(|(n, s)| (*n, s.as_str()))
     }
 
-    /// The names of the columns of the kind of `source`, read from the module now.
+    /// The page of `scope` of source `n` with every value, kept for a moment.
+    fn page(&self, n: u32, scope: &str) -> Option<Arc<Vec<crate::WireRow>>> {
+        let forms = self.inner.forms();
+        let list = forms
+            .iter()
+            .find(|d| (d.source == 0 || d.source == n) && d.declared.form.name == "rows")?;
+        let f = &list.declared.form;
+        let form = format!("{}@{}.{}.0", f.name, f.major, f.minor);
+        let at = FormAt::new(SourceId::from_layout(n), &form);
+        self.pages
+            .of(scope, || self.inner.wire_page(at, scope).ok().flatten())
+    }
+
+    /// The names of the columns of the kind of `source`.
     fn columns(&self, source: SourceId) -> Vec<String> {
         let Some((n, kind)) = self.kind_of(source) else {
             return Vec::new();
         };
-        let forms = self.inner.forms();
-        let Some(list) = forms
-            .iter()
-            .find(|d| (d.source == 0 || d.source == n) && d.declared.form.name == "rows")
-        else {
+        let Some(kinds) = self.page(n, KINDS) else {
             return Vec::new();
         };
-        let f = &list.declared.form;
-        let form = format!("{}@{}.{}.0", f.name, f.major, f.minor);
-        let at = FormAt::new(SourceId::from_layout(n), &form);
-        let rows = self.inner.wire_page(at, KINDS).ok().flatten();
-        rows.into_iter()
-            .flatten()
-            .find(|row| row.id == kind)
-            .map(|row| {
-                row.values
-                    .iter()
-                    .filter_map(|(path, _)| path.strip_prefix(COLUMN))
-                    .map(str::to_owned)
-                    .collect()
-            })
-            .unwrap_or_default()
+        let found = kinds.iter().find(|row| row.id == kind);
+        found
+            .into_iter()
+            .flat_map(|row| &row.values)
+            .filter_map(|(path, _)| path.strip_prefix(COLUMN))
+            .map(str::to_owned)
+            .collect()
     }
 
-    /// `params` with each template replaced by one parameter per column; `None` = no template or no columns.
-    fn expanded(&self, source: SourceId, params: &[Param]) -> Option<Vec<Param>> {
-        if !params.iter().any(|p| p.name.ends_with(TEMPLATE)) {
-            return None;
-        }
-        let columns = self.columns(source);
-        if columns.is_empty() {
-            return None;
-        }
-        let mut out = Vec::new();
-        for p in params.iter().filter(|p| p.name != KIND) {
-            let Some(prefix) = p.name.strip_suffix(TEMPLATE) else {
-                out.push(p.clone());
-                continue;
-            };
-            for column in &columns {
-                let mut one = p.clone();
-                one.name = format!("{prefix}.{column}");
-                one.label = Some(format!("{COLUMN}{column}"));
-                one.hint = None;
-                out.push(one);
-            }
-        }
-        Some(out)
+    /// The shape of the command, when the source has a kind.
+    fn shape_of(&self, source: SourceId, command: &str) -> Option<Shape> {
+        self.kind_of(source)?;
+        let decl = self.inner.command_decl(source, command);
+        Shape::of(decl.as_ref(), &self.inner.command_params(source, command))
     }
 
-    /// The arguments of the call: for a template command the empty ones are left out and the kind is added.
-    fn filled(
-        &self,
-        source: SourceId,
-        command: &str,
-        args: &[(String, String)],
-    ) -> Vec<(String, String)> {
-        let template = self
-            .inner
-            .command_params(source, command)
+    /// The value `record` has now in `column`.
+    fn current(&self, source: SourceId, record: &str, column: &str) -> Option<String> {
+        let (n, kind) = self.kind_of(source)?;
+        let page = self.page(n, kind)?;
+        let path = format!("{COLUMN}{column}");
+        let row = page.iter().find(|r| r.id == record)?;
+        row.values
             .iter()
-            .any(|p| p.name.ends_with(TEMPLATE));
-        let mut out = args.to_vec();
-        if let Some((_, kind)) = self.kind_of(source).filter(|_| template) {
-            out.retain(|(name, value)| !(value.is_empty() && name.contains('.')));
-            if !out.iter().any(|(name, _)| name == KIND) {
-                out.push((KIND.to_owned(), kind.to_owned()));
-            }
-        }
-        out
+            .find(|(p, _)| *p == path)
+            .map(|(_, v)| v.clone())
     }
 }
 
 impl Records for KindColumns {
     fn command_params(&self, source: SourceId, command: &str) -> Vec<Param> {
         let params = self.inner.command_params(source, command);
-        self.expanded(source, &params).unwrap_or(params)
+        let Some(shape) = self.shape_of(source, command) else {
+            return params;
+        };
+        let columns = if shape.wants_columns() {
+            self.columns(source)
+        } else {
+            Vec::new()
+        };
+        if shape.wants_columns() && columns.is_empty() {
+            return params;
+        }
+        shape.asked(&params, &columns)
+    }
+    fn prefill(&self, at: FormAt<'_>, record: &str, field: &str) -> Vec<String> {
+        let held = self.inner.prefill(at, record, field);
+        if !held.is_empty() {
+            return held;
+        }
+        self.current(at.source, record, field).into_iter().collect()
     }
     fn invoke_command(
         &self,
@@ -139,8 +140,7 @@ impl Records for KindColumns {
         record: Option<&str>,
         args: &[(String, String)],
     ) -> RequestAnswer {
-        let args = self.filled(at.source, command, args);
-        self.inner.invoke_command(at, command, record, &args)
+        self.send(at, command, record, args, None).0
     }
     fn invoke_command_made(
         &self,
@@ -149,8 +149,7 @@ impl Records for KindColumns {
         record: Option<&str>,
         args: &[(String, String)],
     ) -> (RequestAnswer, Option<String>) {
-        let args = self.filled(at.source, command, args);
-        self.inner.invoke_command_made(at, command, record, &args)
+        self.send(at, command, record, args, None)
     }
     fn invoke_command_expecting(
         &self,
@@ -160,9 +159,7 @@ impl Records for KindColumns {
         args: &[(String, String)],
         expect: Option<&RevisionToken>,
     ) -> (RequestAnswer, Option<String>) {
-        let args = self.filled(at.source, command, args);
-        self.inner
-            .invoke_command_expecting(at, command, record, &args, expect)
+        self.send(at, command, record, args, expect)
     }
     fn command_of(&self, at: crate::FormAt<'_>, channel: &str) -> Option<String> {
         self.inner.command_of(at, channel)
@@ -217,9 +214,6 @@ impl Records for KindColumns {
         ask: crate::CommandAsk,
     ) -> Result<crate::CommandAsk, crate::WriteRefused> {
         self.inner.asked(at, record, ask)
-    }
-    fn prefill(&self, at: crate::FormAt<'_>, record: &str, field: &str) -> Vec<String> {
-        self.inner.prefill(at, record, field)
     }
     fn dialogs(&self, at: crate::FormAt<'_>) -> Option<crate::OpenDialogs> {
         self.inner.dialogs(at)

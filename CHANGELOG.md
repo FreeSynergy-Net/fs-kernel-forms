@@ -4,6 +4,10 @@ Version = tag; all crates of the workspace carry the same version.
 
 ## Unreleased
 
+## 0.16.0
+- Working version, not tried. A breaking minor (changed behaviour). Written with AI help (Claude Sonnet 5.5).
+- Changed (behaviour, fs-forms-run): a command with the parameters `field` and `value` (a setter of one column) is asked with one input per column of the kind, filled with the values the record has now; each changed input is one call, each on the revision the call before left. A command with `kind` and a record in `one_of` no longer asks the kind: it is the scope of the source.
+
 ## 0.15.0
 - Not tried.
 - Working version, only lightly tested, may change. Written with AI help (Claude Sonnet 5.5).

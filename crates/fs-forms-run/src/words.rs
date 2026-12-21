@@ -25,6 +25,16 @@ pub fn words(locale: &Locale) -> Mf2Texts {
     Mf2Texts::new(TEXTS, locale)
 }
 
+/// The entries of a list kept as data in the word files: the text `id` holds them separated by blanks (none when the text is missing).
+#[must_use]
+pub(crate) fn listed(texts: &Mf2Texts, id: &str) -> Vec<String> {
+    let said = texts.plain(id);
+    if said == id {
+        return Vec::new();
+    }
+    said.split_whitespace().map(str::to_owned).collect()
+}
+
 /// The language of this session: `LC_ALL`, `LC_MESSAGES`, `LANG` in this order, else English.
 #[must_use]
 pub fn session_locale() -> Locale {

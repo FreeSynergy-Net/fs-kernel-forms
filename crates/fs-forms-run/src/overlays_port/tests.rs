@@ -26,7 +26,9 @@ fn every_reason_and_the_toast_have_a_sentence_in_both_languages_never_the_raw_ke
             !toast.is_empty() && !toast.starts_with("host-"),
             "{lang}: {toast}"
         );
-        for code in REASONS {
+        let codes = codes(&texts(lang));
+        assert_eq!(codes.len(), 19, "{lang}: the codes are data");
+        for code in &codes {
             for key in [
                 crate::refusal_id::text_id(code),
                 format!("menu.refused.{code}"),

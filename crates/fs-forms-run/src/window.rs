@@ -31,7 +31,7 @@ mod failure;
 mod hosted;
 use crate::words::words;
 #[cfg(test)]
-use board_words::CHANNEL_KEYS;
+use board_words::channel_keys;
 use board_words::kanban_words;
 pub use failure::failure;
 pub use hosted::app_hosted;

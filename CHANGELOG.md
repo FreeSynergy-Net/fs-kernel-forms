@@ -3,6 +3,10 @@
 Version = tag; all crates of the workspace carry the same version.
 
 
+## 0.17.1
+- Working version, only lightly tested, may change. A patch: pins only. Written with AI help (Claude Sonnet 5.5).
+- Changed (pins): follows fs-kernel-components v0.12.1 (live language, LA-1; the pin of 0.17.0 was v0.12.0, so a host on components 0.12.1 got two copies of the components crates). No code change.
+
 ## 0.17.0
 - Working version, only lightly tested, may change. A breaking minor (changed API and behaviour). Written with AI help (Claude Sonnet 5.5).
 - Changed (R2b, fs-forms-run, breaking): `fs-forms-run` no longer depends on `fs-components-kanban` and names no component kind. The registry of components is handed in by the host: `Components` (a handle over `fs_components_core::components::ComponentRegistry`), `Sources::components()` (default `Components::standard()`), `Catalog::components()`, `Blocks::new(Components)` / `Blocks::standard()`, the field `View::components` (`View::with_components`) and `Ctx::components`. `Blocks` is no longer `Copy` and no longer a unit struct: write `Blocks::standard()` where `Blocks` stood. The `OnceLock` list behind the deprecated `fs_components::views()` is gone; a block is drawn by the package the registry holds for its widget, its style sheet is the package's (`PackageAssets::sheets_of`), its word keys are the package's `words()`. `Placed::plan` (`LanePlan`) is `Placed::lanes` (`LaneChoice`, `Heads`, `HeadRow`). Pinned to fs-kernel-components v0.12.0. Written with AI help (Claude Sonnet 5.5).

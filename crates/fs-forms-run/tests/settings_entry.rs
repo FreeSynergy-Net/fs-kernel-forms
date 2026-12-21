@@ -160,7 +160,7 @@ fn everything_shows_every_owner_with_the_general_words() {
     let (title, empty, keys) = paged(reach, "en");
     assert_eq!(title, "FreeSynergy Settings");
     assert_eq!(empty, Some(said("No package has declared settings.")));
-    assert_eq!(keys.len(), 4);
+    assert_eq!(keys.len(), 7);
 }
 
 #[test]

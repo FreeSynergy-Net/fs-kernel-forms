@@ -7,8 +7,6 @@ Version = tag; all crates of the workspace carry the same version.
 
 - Settings page (ST-1, additive): a setting the module lists no choices for is no longer refused. The host reads the value kind and bounds the module states for that record (`basic`, `min`, `max`, `value` of `fields-in-groups@1.0.0`) and asks the fitting editor: yes/no (`flag`), whole number with bounds (`whole`), one line of text (`text`, `language`, `zone`; the module checks the value and refuses what does not fit). A kind nobody knows still has no editor (`settings-not-changeable-yet`). Written with AI help (Claude Sonnet 5.5).
 
-## Unreleased
-
 ## 0.16.0
 - Working version, not tried. A breaking minor (changed behaviour). Written with AI help (Claude Sonnet 5.5).
 - Changed (behaviour, fs-forms-run): a command with the parameters `field` and `value` (a setter of one column) is asked with one input per column of the kind, filled with the values the record has now; each changed input is one call, each on the revision the call before left. A command with `kind` and a record in `one_of` no longer asks the kind: it is the scope of the source.

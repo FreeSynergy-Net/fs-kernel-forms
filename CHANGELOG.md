@@ -3,6 +3,8 @@
 Version = tag; all crates of the workspace carry the same version.
 
 ## Unreleased
+
+## 0.19.0
 - Working version, only lightly tested, may change. Written with AI help (Claude Sonnet 5.5).
 - Added (fs-forms-run): the secret field. A command parameter whose type word is `secret` (basic type `Secret` of the contract) is the masked entry `AskKind::Secret` of fs-kernel-components 0.13.0, as one more `FieldKind` object (`write_gate/field_kind.rs`; it outranks every other kind: a secret is never a colour, never a choice). The typed text goes ONLY to the host's `SecretSink`: new `Sources::secrets()` (default `NoSecretSink`: no vault, the field is refused with the reason `unsupported`, nothing is kept) is handed to the dialogs through `AskEnv::secrets`. The argument of the call is the id of the vault entry (`WriteValue::Secret(SecretId)` written as the canonical id text) and never the text.
 - Changed (behaviour, fs-forms-run): a parameter typed `secret` was a plain text field; it is now the masked entry and, on a host without a vault sink, refused. A module that declares a value or default for a secret has it neither shown nor kept (the component drops it).

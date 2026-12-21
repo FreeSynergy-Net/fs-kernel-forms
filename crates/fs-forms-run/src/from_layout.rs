@@ -179,6 +179,8 @@ pub fn view_of(layout: &Layout, lang: &str) -> View {
         menu,
         notices,
         heads: crate::head_words::of(layout, lang),
+        // the host that composes the window says which components draw it (`Sources::components`, `Catalog::components`)
+        components: crate::components::Components::none(),
     };
     crate::window_views::add_swap_feeds(&mut view);
     view

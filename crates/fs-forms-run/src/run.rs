@@ -96,7 +96,9 @@ fn run_in_window(args: &[String], sources: &dyn Sources, frontend_places: &[Path
             CODE_SUCCESS
         }
         Ok(Command::ListBlocks) => {
-            for (block, why) in crate::blocks::not_built_list() {
+            for (block, why) in
+                crate::blocks::not_built_list(&crate::Blocks::new(sources.components()))
+            {
                 println!("{block}: {why}");
             }
             CODE_SUCCESS

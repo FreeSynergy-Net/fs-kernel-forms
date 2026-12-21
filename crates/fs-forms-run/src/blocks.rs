@@ -11,6 +11,7 @@ use std::sync::OnceLock;
 use fs_components_catalog::{BLOCK_FILES, BlockCatalog, CONTRACT, FormRef};
 
 use crate::catalog::Catalog;
+use crate::components::Components;
 use crate::draw;
 use crate::frame_run::run_of;
 
@@ -93,8 +94,7 @@ pub(crate) fn names_widget(widget: &str) -> bool {
 }
 
 /// Every block of the contract with how this build stands for it: `None` = drawn (or a frame or a state), `Some(reason)` = not built.
-pub(crate) fn not_built_list() -> Vec<(String, String)> {
-    let b = Blocks;
+pub(crate) fn not_built_list(b: &Blocks) -> Vec<(String, String)> {
     catalog()
         .iter()
         .filter(|s| !b.built(&s.name) && !b.draws(&s.name))
@@ -111,11 +111,34 @@ pub(crate) fn forms_of_blocks() -> Vec<(String, Vec<FormRef>)> {
         .collect()
 }
 
-/// The registry of this build.
-#[derive(Clone, Copy, Debug, Default)]
-pub struct Blocks;
+/// The catalog of this host: the blocks of the contract, drawn by the components of the registry the host hands in.
+///
+/// Not `Copy` any more: it holds the (cheap, shared) handle of the registry, so the catalog answers `draws` for the components THIS host
+/// has, and no global list stands behind it. A cheap clone is as good as the original.
+#[derive(Clone, Debug)]
+pub struct Blocks {
+    components: Components,
+}
 
 impl Blocks {
+    /// The catalog over the components the host composed.
+    #[must_use]
+    pub fn new(components: Components) -> Self {
+        Self { components }
+    }
+
+    /// The catalog over the components this build links ([`Components::standard`]): the composition root of a host with all of them.
+    #[must_use]
+    pub fn standard() -> Self {
+        Self::new(Components::standard())
+    }
+
+    /// The components this catalog asks.
+    #[must_use]
+    pub fn components(&self) -> &Components {
+        &self.components
+    }
+
     /// Whether the block is a frame: a screen of the shell, not an element inside it.
     #[must_use]
     pub fn is_frame(block: &str) -> bool {
@@ -132,9 +155,15 @@ impl Catalog for Blocks {
         self.known(block) && (Self::is_frame(block) || self.draws(block))
     }
 
+    fn components(&self) -> Components {
+        self.components.clone()
+    }
+
     fn draws(&self, block: &str) -> bool {
         self.known(block)
-            && (STATE_BLOCKS.contains(&block) || run_of(block).builds() || draw::has(block))
+            && (STATE_BLOCKS.contains(&block)
+                || run_of(block).builds()
+                || draw::has(&self.components, block))
     }
 }
 
@@ -160,7 +189,7 @@ mod tests {
 
     #[test]
     fn a_name_the_contract_does_not_have_is_unknown_and_never_built() {
-        let b = super::Blocks;
+        let b = super::Blocks::standard();
         assert!(
             !b.known("no-such-block") && !b.built("no-such-block") && !b.draws("no-such-block")
         );
@@ -173,13 +202,13 @@ mod tests {
     #[test]
     fn a_block_the_catalog_gives_a_widget_is_drawn_when_the_widget_has_a_view_and_listed_when_not()
     {
-        let b = super::Blocks;
+        let b = super::Blocks::standard();
         // widgets with a view: drawn without a name of the block anywhere in the host
         for block in ["board", "contact-row", "field-card", "tree", "table"] {
             assert!(b.draws(block), "{block} is not drawn");
         }
         // a widget without a view stays honestly not built and is in the list with its reason
-        let list = super::not_built_list();
+        let list = super::not_built_list(&b);
         assert!(
             list.iter()
                 .any(|(n, why)| n == "avatar-group" && why.contains("AvatarGroup"))

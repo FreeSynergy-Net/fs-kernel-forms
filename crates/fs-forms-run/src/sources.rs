@@ -11,6 +11,7 @@ use fs_components_mf2::{DateData, Mf2Texts, NoDates};
 
 use crate::args::Config;
 use crate::clock::{Clock, FixedClock, SystemClock};
+use crate::components::Components;
 use crate::described::Described;
 use crate::feed::Want;
 use crate::host_word::HostFill;
@@ -41,6 +42,12 @@ pub trait Sources: Send + Sync {
     /// e.g. `DateDir::new(<root>)`. Default: [`NoDates`] (neutral names, ISO forms).
     fn dates(&self) -> Arc<dyn DateData> {
         Arc::new(NoDates)
+    }
+
+    /// The components the windows of this host draw with: the registry it composes. Default: every component this build links
+    /// ([`Components::standard`]), the composition root of a host that has no other set.
+    fn components(&self) -> Components {
+        Components::standard()
     }
 
     /// How far a window of its own reaches whose description has a source of the contract `settings`. The host answers by the PROGRAM

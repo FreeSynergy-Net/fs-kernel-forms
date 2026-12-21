@@ -73,7 +73,8 @@ pub(crate) fn opened() -> OpenedForm {
         .load("net.freesynergy.Settings", "settings")
         .expect("loads")
         .view;
-    let composition = crate::compose::compose(&view, &crate::blocks::Blocks);
+    let view = view.with_components(crate::components::Components::standard());
+    let composition = crate::compose::compose(&view, &crate::blocks::Blocks::standard());
     OpenedForm {
         view,
         composition,
@@ -88,7 +89,8 @@ fn window(answer: Result<(), &'static str>) -> (AppWidget, Arc<Spy>) {
         .load(CALENDARS, "calendar")
         .expect("month")
         .view;
-    let composition = crate::compose::compose(&view, &crate::blocks::Blocks);
+    let view = view.with_components(crate::components::Components::standard());
+    let composition = crate::compose::compose(&view, &crate::blocks::Blocks::standard());
     let style = Arc::new(StyleCell::default());
     let place = PanelPlace::of_window(&locale, style.clone());
     let slot = place.slot.clone();

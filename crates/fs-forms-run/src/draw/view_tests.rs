@@ -1,16 +1,22 @@
-//! Every view of `fs-components` this host holds belongs to a block of the catalog.
+//! Every widget the standard registry draws belongs to a block of the catalog.
 //!
-//! Pattern: Specification (over every view).
+//! Pattern: Specification (over every package of the registry).
 
-use super::all_views;
+use fs_types::CheckedName;
+
+use crate::components::Components;
 
 #[test]
-fn every_view_is_the_widget_of_a_block_of_the_catalog() {
-    for view in all_views() {
+fn every_package_is_the_widget_of_a_block_of_the_catalog() {
+    let components = Components::standard();
+    assert!(
+        !components.widgets().is_empty(),
+        "the standard has components"
+    );
+    for widget in components.widgets() {
         assert!(
-            crate::blocks::names_widget(view.widget()),
-            "view {} matches no widget in the catalog",
-            view.widget()
+            crate::blocks::names_widget(widget.as_str()),
+            "component {widget} matches no widget in the catalog"
         );
     }
 }

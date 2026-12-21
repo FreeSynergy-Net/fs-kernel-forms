@@ -126,7 +126,7 @@ fn a_lock_of_the_slot_columns_does_not_shut_the_lanes() {
     all.push(rows_entry(3, "Lane", true, four()));
     let p = placed(&records(all), "board", &f);
     assert!(
-        matches!(p.plan, fs_components_kanban::LanePlan::On { .. }),
+        lanes_support::is_on(&p.lanes),
         "lanes stay on: {:?}",
         codes(&p)
     );

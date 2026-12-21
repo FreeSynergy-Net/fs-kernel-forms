@@ -27,6 +27,7 @@ pub(super) fn description(file: &str, lang: &str) -> View {
     FileLink::new(path, lang)
         .resolve("", "")
         .expect("the description reads")
+        .with_components(crate::components::Components::standard())
 }
 
 pub(crate) fn click(records: Arc<dyn Records>) -> Click {
@@ -34,7 +35,7 @@ pub(crate) fn click(records: Arc<dyn Records>) -> Click {
     Click::of(&ctx_of(
         &words(&locale),
         &locale,
-        &View::default(),
+        &View::default().with_components(crate::components::Components::standard()),
         records,
         Arc::new(crate::style::StyleCell::default()),
         (

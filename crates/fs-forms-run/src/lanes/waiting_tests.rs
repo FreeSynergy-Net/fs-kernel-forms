@@ -23,7 +23,7 @@ fn tasks_board() -> View {
 
 fn opened(mut view: View, records: &FormRecords) -> Composition {
     super::show_notices(&mut view, records);
-    compose(&view, &Blocks)
+    compose(&view, &Blocks::standard())
 }
 
 #[test]
@@ -80,5 +80,5 @@ fn a_lock_of_the_plan_on_the_columns_is_still_said_with_its_heading() {
         .map(|c| c.code.as_str())
         .collect();
     assert!(codes.len() > 1, "heading and cause: {codes:?}");
-    assert_eq!(compose(&view, &Blocks).lacking, ["main"]);
+    assert_eq!(compose(&view, &Blocks::standard()).lacking, ["main"]);
 }

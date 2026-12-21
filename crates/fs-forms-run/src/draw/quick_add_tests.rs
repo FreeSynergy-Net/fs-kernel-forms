@@ -1,20 +1,19 @@
-//! The CLICK path of "+ Add card": the board's own adapter (`FormEvents::new_card`, what the quick entry calls) over the write port
+//! The CLICK path of "+ Add card": the gesture `quick-add` (what the quick entry of a component fires) over the write port
 //! exactly as `draw_ctx` mounts it, the real `FormRecords` with the commands of planning 0.3.0 (`board` of `task.create` is bound to
 //! the scope `boards`) and a spy as the module. No board is handed to a call by the test: only the page's choice is made.
 //!
 //! Pattern: none (tests).
-#![allow(deprecated)] // `views()`: replaced by the registry in card R2b (CHECKLIST)
 
 use fs_types::CheckedName as _;
 use std::sync::Arc;
 
+use fs_components_core::form_write::{Gesture, WriteArg, trigger::QUICK_ADD};
 use fs_components_core::page_scope::PageScope;
-use fs_components_kanban::{Answer, BoardEvents, FormEvents, FormSource, NewCard};
 use fs_components_styles::StyleId;
 use fs_components_words::Locale;
 use fs_module::CommandKind;
 
-use super::{Ctx, draw_ctx, input_for};
+use super::{Ctx, draw_ctx};
 use crate::SourceId;
 use crate::after_write::AfterWrite;
 use crate::command_params::param;
@@ -70,8 +69,15 @@ fn window(writer: &Arc<FakeWriter>, lang: &str) -> Ctx {
     )
 }
 
+/// What the person is told when the quick entry is refused: the code and the sentence (the host's `host.refused.<code>`).
+#[derive(Debug, PartialEq, Eq)]
+struct Said {
+    code: String,
+    said: String,
+}
+
 /// Enter in the quick entry of the column `todo` of the mounted board.
-fn add_card(ctx: &Ctx) -> Answer {
+fn add_card(ctx: &Ctx) -> Result<(), Said> {
     let info = PlaceInfo::default();
     let drawn = draw_ctx(
         ctx,
@@ -80,15 +86,21 @@ fn add_card(ctx: &Ctx) -> Answer {
         (StyleId::Craft, false),
         &info,
     );
-    let said = drawn.say.clone();
-    let say = Arc::new(move |k: &str| said(k));
-    let input = input_for(&*ctx.records, ("board", SourceId::UNSAID), &ctx.feeds);
-    let source = Arc::new(FormSource::new(input, drawn.write.clone(), say.clone()));
-    FormEvents::new(drawn.write.clone(), source, say).new_card(&NewCard::new(
-        "todo",
-        "Buy bread",
-        false,
-    ))
+    let refused = |r: fs_components_core::form_write::WriteRefused| Said {
+        said: (drawn.say)(&crate::refusal_id::text_id(&r.code)),
+        code: r.code,
+    };
+    let gesture = || Gesture::new(QUICK_ADD);
+    drawn.write.may_fire(gesture(), None).map_err(refused)?;
+    let args = [
+        WriteArg::text("title", "Buy bread"),
+        WriteArg::text("column", "todo"),
+    ];
+    drawn
+        .write
+        .fire(gesture(), None, &args)
+        .map(|_| ())
+        .map_err(refused)
 }
 
 #[test]
@@ -98,7 +110,7 @@ fn add_card_creates_the_task_on_the_board_chosen_on_the_page() {
     // two boards exist; the reader looks at the second one
     ctx.scope.choose("boards", Some("urn:uuid:board-1"));
     ctx.scope.choose("boards", Some(BOARD_2));
-    assert_eq!(add_card(&ctx), Answer::Accepted);
+    assert_eq!(add_card(&ctx), Ok(()));
     let calls = writer.calls.lock().unwrap();
     assert_eq!(calls.len(), 1, "{calls:?}");
     assert_eq!(calls[0].command, CREATE);
@@ -134,12 +146,8 @@ fn add_card_with_nothing_chosen_says_one_sentence_and_sends_nothing() {
             writer.calls.lock().unwrap().is_empty(),
             "nothing may be sent"
         );
-        match answer {
-            Answer::Refused(reason) => {
-                assert_eq!(reason.code, "context-unbound");
-                assert_eq!(reason.said(), sentence);
-            }
-            other => panic!("{other:?}"),
-        }
+        let said = answer.expect_err("refused");
+        assert_eq!(said.code, "context-unbound");
+        assert_eq!(said.said, sentence);
     }
 }

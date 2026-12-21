@@ -24,11 +24,14 @@ fn month() -> fs_components_app::AppWidget {
         .load("", "calendar")
         .expect("the description");
     let locale = Locale::from_posix("de").expect("a locale");
-    let comp = crate::compose::compose(&loaded.view, &crate::Blocks);
+    let view = loaded
+        .view
+        .with_components(crate::components::Components::standard());
+    let comp = crate::compose::compose(&view, &crate::Blocks::standard());
     crate::window::window_parts(
         &crate::words::words(&locale),
         &locale,
-        &loaded.view,
+        &view,
         &comp,
         Arc::new(records(&Arc::new(FakeWriter::default()))),
         Arc::new(crate::style::StyleCell::default()),

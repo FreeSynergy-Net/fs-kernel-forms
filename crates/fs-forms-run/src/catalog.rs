@@ -5,6 +5,8 @@
 
 use std::collections::BTreeSet;
 
+use crate::components::Components;
+
 /// What the host needs from the catalog.
 pub trait Catalog {
     /// Whether the catalog knows the block at all (it is a block of the contract). The default is `built`.
@@ -19,6 +21,11 @@ pub trait Catalog {
     /// default is `built`.
     fn draws(&self, block: &str) -> bool {
         self.built(block)
+    }
+
+    /// The components this catalog asks, handed on to the windows composed with it. Default: none (a test double draws nothing).
+    fn components(&self) -> Components {
+        Components::none()
     }
 }
 

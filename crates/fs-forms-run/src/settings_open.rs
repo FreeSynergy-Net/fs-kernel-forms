@@ -117,6 +117,7 @@ impl SettingsOpener {
                     .with("frontend", key.frontend)
             })?;
         let mut view = loaded.view;
+        view.components = parts.sources.components();
         parts
             .reach
             .word(&mut view, &loaded.layout, &lang, &self.caller);
@@ -133,7 +134,7 @@ impl SettingsOpener {
 
     fn opened(&self) -> Result<OpenedForm, Coded> {
         let (view, records) = self.page()?;
-        let composition = compose(&view, &Blocks);
+        let composition = compose(&view, &Blocks::new(view.components.clone()));
         Ok(OpenedForm {
             view,
             composition,

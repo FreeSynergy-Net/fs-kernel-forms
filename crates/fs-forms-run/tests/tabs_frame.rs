@@ -21,7 +21,7 @@ fn layout(text: &str) -> Layout {
 }
 
 fn composed(text: &str) -> Composition {
-    compose(&view_of(&layout(text), "en"), &Blocks)
+    compose(&view_of(&layout(text), "en"), &Blocks::standard())
 }
 
 #[test]
@@ -188,7 +188,8 @@ fn a_locked_slot_of_a_block_inside_the_frame_makes_the_window_partial() {
         .expect("the board is placed")
         .slot_locks
         .push(fs_forms_run::Coded::new("form-source-unknown"));
-    let comp = compose(&view, &Blocks);
+    let view = view.with_components(fs_forms_run::Components::standard());
+    let comp = compose(&view, &Blocks::standard());
     assert_eq!(comp.state, HostState::Partial);
     assert_eq!(comp.lacking, ["tab"]);
 }

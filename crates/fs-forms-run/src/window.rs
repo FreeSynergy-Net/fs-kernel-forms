@@ -26,18 +26,18 @@ use crate::standard::Host;
 use crate::style::{StyleCell, StyleSource, resolve};
 use crate::view::View;
 
-mod board_words;
+mod component_words;
 mod failure;
 mod hosted;
 use crate::words::words;
 #[cfg(test)]
-use board_words::channel_keys;
-use board_words::kanban_words;
+use component_words::channel_keys;
+use component_words::component_words;
 pub use failure::failure;
 pub use hosted::app_hosted;
 pub(crate) use hosted::{Around, PageScopes, window_parts};
 
-/// The drawing context of a window: the style (asked again at every drawing), the records, the words of the board, the actions.
+/// The drawing context of a window: the style (asked again at every drawing), the records, the words of the components, the actions.
 pub(crate) fn ctx_of(
     texts: &Mf2Texts,
     locale: &Locale,
@@ -51,9 +51,9 @@ pub(crate) fn ctx_of(
             "fs-forms-run: the description has a head word `{key}` that names no channel or field of the forms offered"
         );
     }
-    // the words of the board are asked by key while drawing; they are read once, here, from the host's own MF2 files
+    // the words of the components are asked by key while drawing; they are read once, here, from the host's own MF2 files
     let said = SayChain::new(
-        kanban_words(texts, locale, &view.heads),
+        component_words(texts, &view.components, &view.heads),
         records.module_words().map(|m| m.in_locale(locale)),
     )
     .backed_by(locale);
@@ -78,6 +78,7 @@ pub(crate) fn ctx_of(
         say: Arc::new(said),
         actions: Arc::new(view.actions.clone()),
         selections: Arc::new(crate::selection::Selections::of(view)),
+        components: view.components.clone(),
         locale: locale.clone(),
         mounts: Arc::default(),
         after_write,

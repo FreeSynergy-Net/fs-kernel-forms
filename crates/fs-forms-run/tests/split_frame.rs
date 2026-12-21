@@ -37,7 +37,7 @@ fn layout(text: &str) -> Layout {
 }
 
 fn composed(text: &str) -> Composition {
-    compose(&view_of(&layout(text), "en"), &Blocks)
+    compose(&view_of(&layout(text), "en"), &Blocks::standard())
 }
 
 #[test]

@@ -128,8 +128,11 @@ fn the_sheet_of_a_person_carries_the_name_and_every_value_under_its_field() {
 fn the_host_draws_the_page_and_the_cards_and_keeps_the_page_as_a_frame() {
     use fs_forms_run::Catalog;
     for block in ["detail-page", "tile-grid"] {
-        assert!(Blocks.draws(block), "{block} has no view in the host");
-        assert!(Blocks.built(block), "{block} is not built");
+        assert!(
+            Blocks::standard().draws(block),
+            "{block} has no view in the host"
+        );
+        assert!(Blocks::standard().built(block), "{block} is not built");
     }
     assert!(
         Blocks::is_frame("detail-page"),

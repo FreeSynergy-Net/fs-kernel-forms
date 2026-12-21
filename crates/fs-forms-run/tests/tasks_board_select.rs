@@ -22,7 +22,10 @@ fn doc() -> fs_forms_layout::LayoutDoc {
 fn the_strict_check_finds_no_problem_and_the_host_draws_the_select() {
     let found = doc().check(&Blocks::rules(), &Limits::declared());
     assert!(found.is_ok(), "{:?}", found.err());
-    assert!(Blocks.built("select"), "the host draws the select");
+    assert!(
+        Blocks::standard().built("select"),
+        "the host draws the select"
+    );
 }
 
 #[test]

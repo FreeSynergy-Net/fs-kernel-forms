@@ -78,7 +78,9 @@ pub(crate) fn build(
             // the lane list that cannot be used is said in the place (a slot lock), never left out silently
             crate::lanes::show_notices(&mut view, opened.records.as_ref());
             crate::unsaid::show_notices(&mut view, opened.records.as_ref());
-            let comp = compose(&view, &Blocks);
+            let blocks = Blocks::new(sources.components());
+            view.components = blocks.components().clone();
+            let comp = compose(&view, &blocks);
             (view, comp, opened.records, opened.clock)
         }
         // fatal: the starter falls back to the standard frontend and says why; the others are shown here

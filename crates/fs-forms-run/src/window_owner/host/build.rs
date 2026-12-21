@@ -80,6 +80,7 @@ impl Core {
         let grip = self.hub.attach(&key, &module).map_err(|c| refused(&c))?;
         let records = granted_nothing(&mut view, grip.records());
         crate::unsaid::show_notices(&mut view, &*records);
+        view.components = self.catalog.components();
         let comp = compose(&view, &*self.catalog);
         let texts = words(&self.locale);
         let mut above = chain.to_vec();

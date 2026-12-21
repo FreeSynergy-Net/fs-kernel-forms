@@ -6,7 +6,7 @@
 //! Pattern: Decorator (over the data of a block, before the component reads it).
 
 use fs_components_core::form_read::FormInput;
-use fs_components_kanban::LanePlan;
+use fs_types::CheckedName;
 
 use crate::feed::Feed;
 use crate::form_at::SourceId;
@@ -18,7 +18,8 @@ use crate::reference_fields::ReferenceFields;
 pub(crate) const COLUMNS: &str = "columns";
 /// The form the switch is about.
 pub(crate) const ROWS: &str = "rows";
-/// The channels of `rows` whose fields are columns.
+/// The channels of `rows` whose fields are columns: a fact of the FORM shape `rows` (every module that serves it names these two), not of a
+/// component or a registry; the block catalog has no key for the channels of a form yet (card in `CHECKLIST.md`, R2b follow-up).
 const SHOWN_AS_COLUMNS: [&str; 2] = ["columns", "state"];
 
 /// The form `block` is fed with (the first one its contract names), as the module gives it now, its references told their names.
@@ -29,10 +30,7 @@ pub(crate) fn input_for(
 ) -> FormInput {
     let placed = crate::lanes::placed_at(records, (block, source), feeds);
     let mut input = placed.input;
-    let lanes = match &placed.plan {
-        LanePlan::On { grouping, .. } => Some(grouping.as_str()),
-        _ => None,
-    };
+    let lanes = placed.lanes.grouping().map(CheckedName::as_str);
     // the names of THIS window's connection, told to its own copy
     ReferenceFields::placed(records, (block, source), feeds).tell(
         &mut input,

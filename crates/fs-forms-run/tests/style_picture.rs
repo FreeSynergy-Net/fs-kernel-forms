@@ -71,7 +71,8 @@ fn a_change_of_the_style_set_for_the_program_shows_in_the_next_drawing_of_the_sa
     let view = fs_forms_run::FileLink::new(board(), "en")
         .resolve("", "")
         .unwrap();
-    let comp = fs_forms_run::compose(&view, &fs_forms_run::Blocks);
+    let view = view.with_components(fs_forms_run::Components::standard());
+    let comp = fs_forms_run::compose(&view, &fs_forms_run::Blocks::standard());
     let cell = Arc::new(fs_forms_run::StyleCell::default());
     let widget = fs_forms_run::app_styled(
         &texts,

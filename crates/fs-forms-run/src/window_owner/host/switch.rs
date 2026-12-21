@@ -106,6 +106,7 @@ impl Core {
         let mut view = connected(self_arc.descriptions.view(&key).map_err(|c| refused(&c))?);
         let records = granted_nothing(&mut view, e.grip.records());
         let texts = words(&self_arc.locale);
+        view.components = self_arc.catalog.components();
         let comp = compose(&view, &*self_arc.catalog);
         let mut above = ancestors(&open, id);
         above.push(key.clone());

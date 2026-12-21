@@ -1,13 +1,14 @@
 //! R: a board with two sources (the cards of `Task`, the lane list of `Lane`, both read as forms of one module). The data goes to the
-//! block by (source, form, type); the lane list is the heads of the lanes slot; a lane list that cannot be used is a plan `Missing` with
+//! block by (source, form, type); the lane list is the heads of the lanes slot; a lane list that cannot be used is lanes `Missing` with
 //! the code that says why, never a silent plain board. One test per row of the table of failures (ENTWURF section 2.4).
 mod lanes_support;
 
-use fs_components_kanban::{LaneCard, LaneHead, LanePlan, lanes_of};
+use fs_components_core::form_read::HeadRow;
 use fs_forms_bind::SlotRole;
 use fs_forms_run::placed;
 use lanes_support::{
-    all_forms, card, cards_entry, codes, feeds, lane, lanes_rows, records, rows_entry,
+    all_forms, card, cards_entry, codes, feeds, is_missing, is_off, is_on, lane, lanes_rows, on,
+    records, rows_entry,
 };
 
 #[test]
@@ -21,12 +22,10 @@ fn lane_rows_and_task_rows_land_at_their_own_place() {
     assert_eq!(keys(&heads), ["urn:p:anna", "urn:p:ben", "urn:p:cleo"]);
     assert_eq!(p.notices, vec![]);
     // the cards carry NAMES, the heads are IRIs: the lane takes the name as key, the label is the name (an empty lane stays)
-    let LanePlan::On { grouping, heads } = p.plan else {
-        panic!("lanes are on");
-    };
+    let (grouping, heads) = on(&p.lanes);
     assert_eq!(grouping, "assignee");
-    assert_eq!(heads[0], LaneHead::new("Anna", "Anna"));
-    assert_eq!(heads[2], LaneHead::new("Cleo", "Cleo"));
+    assert_eq!(heads[0], HeadRow::new("Anna", "Anna"));
+    assert_eq!(heads[2], HeadRow::new("Cleo", "Cleo"));
 }
 
 #[test]
@@ -34,11 +33,9 @@ fn cards_that_carry_the_iri_keep_the_iri_as_the_key() {
     let mut forms = all_forms();
     forms[0] = cards_entry(vec![card("t1", "urn:p:anna")]);
     let p = placed(&records(forms), "board", &feeds());
-    let LanePlan::On { heads, .. } = p.plan else {
-        panic!("on");
-    };
-    assert_eq!(heads[0], LaneHead::new("urn:p:anna", "Anna"));
-    assert_eq!(heads[1], LaneHead::new("urn:p:ben", "Ben"));
+    let (_, heads) = on(&p.lanes);
+    assert_eq!(heads[0], HeadRow::new("urn:p:anna", "Anna"));
+    assert_eq!(heads[1], HeadRow::new("urn:p:ben", "Ben"));
 }
 
 #[test]
@@ -46,7 +43,7 @@ fn a_block_without_heads_gets_no_lanes_and_the_old_assignment_by_form_name_still
     let mut f = feeds();
     f[0].heads = Vec::new();
     let p = placed(&records(all_forms()), "board", &f);
-    assert_eq!((p.heads, p.plan), (None, LanePlan::Off));
+    assert!(p.heads.is_none() && is_off(&p.lanes));
     // old callers: source 0 and no type serve every source
     let mut old = cards_entry(vec![card("t1", "Anna")]);
     (old.source, old.data_type) = (0, String::new());
@@ -57,7 +54,7 @@ fn a_block_without_heads_gets_no_lanes_and_the_old_assignment_by_form_name_still
 #[test]
 fn failure_1_the_head_source_is_not_there_says_so_and_the_columns_stay() {
     let p = placed(&records(vec![all_forms().remove(0)]), "board", &feeds());
-    assert_eq!(p.plan, LanePlan::Missing);
+    assert!(is_missing(&p.lanes));
     assert_eq!(
         codes(&p),
         [
@@ -80,7 +77,7 @@ fn failure_1b_a_shut_slot_of_the_plan_is_said_with_its_cause() {
         fs_forms_run::Coded::new("bind-error-locked").with("part", "order"),
     ];
     let p = placed(&records(all_forms()), "board", &f);
-    assert_eq!(p.plan, LanePlan::Missing);
+    assert!(is_missing(&p.lanes));
     assert_eq!(
         codes(&p),
         [
@@ -98,17 +95,14 @@ fn failure_2_the_module_does_not_know_the_scope() {
         fs_forms_run::Coded::new("form-source-unknown-scope").with("scope", "lanes:nope"),
     )];
     let p = placed(&r, "board", &feeds());
-    assert_eq!(p.plan, LanePlan::Missing);
+    assert!(is_missing(&p.lanes));
     assert_eq!(
         codes(&p),
         ["host-notice-lanes-missing", "form-source-unknown-scope"]
     );
     // a problem of ANOTHER source does not touch the lanes
     r.problems = vec![(1, fs_forms_run::Coded::new("form-source-unknown-scope"))];
-    assert!(matches!(
-        placed(&r, "board", &feeds()).plan,
-        LanePlan::On { .. }
-    ));
+    assert!(is_on(&placed(&r, "board", &feeds()).lanes));
 }
 
 #[test]
@@ -119,7 +113,7 @@ fn failure_3_the_module_declares_no_entry_with_the_type() {
         rows_entry(2, "Task", true, vec![lane("t1", "x")]),
     ];
     let p = placed(&records(forms), "board", &feeds());
-    assert_eq!(p.plan, LanePlan::Missing);
+    assert!(is_missing(&p.lanes));
     assert_eq!(
         codes(&p),
         ["host-notice-lanes-missing", "bind-error-heads-form-missing"]
@@ -138,7 +132,7 @@ fn failure_4_the_rows_do_not_fit_the_head_form() {
     let mut forms = all_forms();
     forms[2] = rows_entry(2, "Lane", false, lanes_rows());
     let p = placed(&records(forms), "board", &feeds());
-    assert_eq!(p.plan, LanePlan::Missing);
+    assert!(is_missing(&p.lanes));
     assert_eq!(
         codes(&p),
         ["host-notice-lanes-missing", "form-channel-unmapped"]
@@ -146,35 +140,15 @@ fn failure_4_the_rows_do_not_fit_the_head_form() {
 }
 
 #[test]
-fn failure_5_a_card_value_without_a_head_gets_its_lane_at_the_end() {
+fn failure_5_a_card_value_without_a_head_is_left_to_the_component_and_never_hidden() {
     let mut forms = all_forms();
     forms[0] = cards_entry(vec![card("t1", "Anna"), card("t9", "Zoe")]);
     let p = placed(&records(forms), "board", &feeds());
-    let LanePlan::On { grouping, heads } = p.plan else {
-        panic!("on");
-    };
-    let cards: Vec<LaneCard> = p
-        .input
-        .rows
-        .iter()
-        .map(|r| {
-            let v = r.all("assignee");
-            LaneCard::new(&r.key).with(&grouping, &v)
-        })
-        .collect();
-    let lanes = lanes_of(&heads, &cards, &grouping);
-    let keys: Vec<_> = lanes.iter().map(|l| (l.key.as_str(), l.headed)).collect();
-    assert_eq!(
-        keys,
-        [
-            ("Anna", true),
-            ("Ben", true),
-            ("Cleo", true),
-            ("Zoe", false)
-        ],
-        "empty lanes stay, Zoe is appended and never hidden"
-    );
-    assert_eq!(lanes[3].cards, ["t9"]);
+    // the host gives the heads of the module in its order; the lane of a value without a head is the component's (its own tests)
+    let (_, heads) = on(&p.lanes);
+    let keys: Vec<_> = heads.iter().map(|h| h.key.as_str()).collect();
+    assert_eq!(keys, ["Anna", "Ben", "Cleo"]);
+    assert_eq!(p.input.rows.len(), 2, "the card of Zoe is not lost");
 }
 
 #[test]
@@ -187,7 +161,7 @@ fn the_host_filters_slot_locks_by_the_slot_role_not_by_the_code_text() {
         fs_forms_run::Coded::new("form-source-unknown-scope"),
     ];
     let p = placed(&records(all_forms()), "board", &f);
-    assert!(matches!(p.plan, LanePlan::On { .. }), "{:?}", codes(&p));
+    assert!(is_on(&p.lanes), "{:?}", codes(&p));
 }
 
 #[test]
@@ -208,7 +182,7 @@ fn a_block_that_names_no_heads_form_is_an_error_not_the_form_rows() {
     let mut f = feeds();
     f[0].block = "no-such-block".into();
     let p = placed(&records(all_forms()), "no-such-block", &f);
-    assert_eq!(p.plan, LanePlan::Missing);
+    assert!(is_missing(&p.lanes));
     assert_eq!(
         codes(&p),
         [

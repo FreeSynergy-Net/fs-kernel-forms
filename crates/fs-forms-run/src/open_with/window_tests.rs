@@ -58,7 +58,8 @@ fn window(port: Arc<dyn OpenWith>) -> (AppWidget, MenuState) {
         .find(|m| m.id == "other-view-dispatch")
         .expect("the line")
         .state;
-    let composition = crate::compose::compose(&view, &crate::blocks::Blocks);
+    let view = view.with_components(crate::components::Components::standard());
+    let composition = crate::compose::compose(&view, &crate::blocks::Blocks::standard());
     let (app, ..) = crate::window::window_hosted(
         &crate::words::words(&locale),
         &locale,

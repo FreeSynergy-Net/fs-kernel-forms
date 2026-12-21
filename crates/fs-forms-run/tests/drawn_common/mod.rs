@@ -38,7 +38,8 @@ impl Drawn {
         let source = SourceSpec::from_wish_text(&text).expect("the wish reads");
         let loc = Locale::from_posix("en").expect("a locale");
         let view = FileLink::new(&path, "en").resolve("", "").expect("reads");
-        let comp = compose(&view, &Blocks);
+        let view = view.with_components(fs_forms_run::Components::standard());
+        let comp = compose(&view, &Blocks::standard());
         let records = records_may(source, may);
         let app = app_with(&words(&loc), &loc, &view, &comp, records).expect("a window");
         let mut ui = Headless::new(1000, 760).expect("a surface");

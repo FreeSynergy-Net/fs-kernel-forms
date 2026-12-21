@@ -144,10 +144,13 @@ pub(super) fn window_over(
         .load("", frontend)
         .expect("the description");
     let locale = Locale::from_posix("en").expect("a locale");
+    let view = loaded
+        .view
+        .with_components(crate::components::Components::standard());
     let ctx = crate::window::ctx_of(
         &crate::words::words(&locale),
         &locale,
-        &loaded.view,
+        &view,
         Arc::new(records),
         Arc::new(crate::style::StyleCell::default()),
         (
@@ -156,7 +159,10 @@ pub(super) fn window_over(
             Arc::new(fs_components_mf2::NoDates),
         ),
     );
-    (ctx, crate::compose::compose(&loaded.view, &crate::Blocks))
+    (
+        ctx,
+        crate::compose::compose(&view, &crate::Blocks::standard()),
+    )
 }
 
 #[test]

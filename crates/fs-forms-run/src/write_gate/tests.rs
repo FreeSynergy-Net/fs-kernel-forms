@@ -13,7 +13,6 @@
 use std::sync::Arc;
 
 use fs_components_core::form_write::{FormWrite, Gesture, WriteArg, WriteValue, trigger};
-use fs_components_kanban::{COLUMN_CREATE, COLUMN_LIMIT, COLUMN_RENAME};
 
 use super::WriteGate;
 use crate::records::{NoRecords, Records};
@@ -42,6 +41,11 @@ pub(super) fn action(trigger: &str, command: &str) -> ActionView {
 }
 
 /// The actions of a description that names the commands by the key of the contract.
+/// The channels of the column dialogs of a board (a fact of the form `cards-in-columns`, not a component).
+const COLUMN_CREATE: &str = "column.create";
+const COLUMN_RENAME: &str = "column.rename";
+const COLUMN_LIMIT: &str = "column.limit";
+
 fn described() -> Vec<ActionView> {
     vec![action("drop", MOVE_KEY), action("quick-add", CREATE_KEY)]
 }

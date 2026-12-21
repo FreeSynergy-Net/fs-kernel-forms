@@ -123,3 +123,30 @@ pub fn all_forms() -> Vec<FormData> {
 pub fn codes(p: &fs_forms_run::Placed) -> Vec<&str> {
     p.notices.iter().map(|c| c.code.as_str()).collect()
 }
+
+/// The lanes asked and usable: the field they follow and the heads, in order.
+pub fn on(
+    c: &fs_components_core::form_read::LaneChoice,
+) -> (&str, &[fs_components_core::form_read::HeadRow]) {
+    use fs_components_core::form_read::Heads;
+    use fs_types::CheckedName;
+    match (c.grouping(), c.heads()) {
+        (Some(g), Heads::Rows(rows)) => (g.as_str(), rows),
+        other => panic!("lanes are not on: {other:?}"),
+    }
+}
+
+/// Whether lanes were asked for and the list did not come.
+pub fn is_missing(c: &fs_components_core::form_read::LaneChoice) -> bool {
+    c.grouping().is_some() && matches!(c.heads(), fs_components_core::form_read::Heads::Missing)
+}
+
+/// Whether lanes are asked for and usable.
+pub fn is_on(c: &fs_components_core::form_read::LaneChoice) -> bool {
+    c.grouping().is_some() && matches!(c.heads(), fs_components_core::form_read::Heads::Rows(_))
+}
+
+/// Whether no lanes were asked for.
+pub fn is_off(c: &fs_components_core::form_read::LaneChoice) -> bool {
+    c.grouping().is_none()
+}

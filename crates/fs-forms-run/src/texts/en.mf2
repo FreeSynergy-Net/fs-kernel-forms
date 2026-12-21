@@ -171,3 +171,19 @@ host-notice-undo-empty = There is nothing left to undo or redo
 host-notice-undo-lost = That step is no longer available
 menu-duplicate = Two menu entries have the same name, so the menu was not changed
 host-notice-unknown = Something went wrong here ({$code})
+
+# The words the components ask for by key (the keys come from their packages; the host owns the sentences). A refusal the host has a
+# sentence for (`host-reason-<code>`) is answered with that; the ones below are the component's own, for codes the host has none for.
+kanban-rename = Rename
+kanban-limit = Set the limit
+kanban-new_column = New column
+kanban-column_name = Name of the column
+kanban-limit_placeholder = Number of cards
+kanban-limit_hint = The most cards the column should hold; 0 = no limit
+kanban-limit_invalid = That is not a whole number; type 0 for no limit
+kanban-refused-unsupported = The data source cannot do this
+kanban-refused-ask-unsupported = The data source wants a confirmation first, this window cannot ask it yet
+kanban-refused-unreachable = The data source does not answer
+kanban-refused-rejected = The data source refused this
+kanban-refused-no-board = There is no board
+kanban-refused-failed = That did not work

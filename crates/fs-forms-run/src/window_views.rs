@@ -63,7 +63,7 @@ fn drawable(view: &View) -> Vec<ViewName> {
         return Vec::new();
     }
     let can = |name: &ViewName| match view.views.block_of(name) {
-        Some(block) => crate::draw::has(block),
+        Some(block) => crate::draw::has(&view.components, block),
         None => followers(view).any(|(block, _)| {
             crate::blocks::views_of(block)
                 .iter()

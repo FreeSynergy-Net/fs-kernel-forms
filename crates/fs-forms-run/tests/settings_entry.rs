@@ -63,7 +63,8 @@ fn opener(program: &'static str, shown: &Arc<Shown>) -> Arc<SettingsOpener> {
 
 fn window(settings: Option<Arc<SettingsOpener>>) -> AppWidget {
     let (locale, view) = (Locale::english(), month("en"));
-    let comp = compose(&view, &Blocks);
+    let view = view.with_components(fs_forms_run::Components::standard());
+    let comp = compose(&view, &Blocks::standard());
     app_hosted(&words(&locale), &locale, &view, &comp, settings).expect("window")
 }
 

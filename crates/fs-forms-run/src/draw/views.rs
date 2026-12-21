@@ -2,36 +2,23 @@
 //!
 //! Pattern: Abstract Factory (widget of the contract in, view out).
 
-use std::sync::OnceLock;
-
 use fs_components::blinc::core::owner::Owner;
-#[allow(deprecated)] // `views()`: replaced by the registry in card R2b (CHECKLIST)
-use fs_components::views;
 use fs_components_core::form_read::FormInput;
 use fs_components_core::form_view::{BlincFormView, BlincMounted, DrawCtx};
 use fs_components_widgets::select;
 
 use super::Ctx;
+use crate::components::Components;
 
-#[allow(deprecated)] // `views()`: replaced by the registry in card R2b (CHECKLIST)
-/// The views of `fs-components`, made once.
-pub(super) fn all_views() -> &'static [Box<dyn BlincFormView>] {
-    static VIEWS: OnceLock<Vec<Box<dyn BlincFormView>>> = OnceLock::new();
-    VIEWS.get_or_init(views)
+/// The view of the widget the catalog names for `block`, made by the package the registry holds for it.
+fn view_of(components: &Components, block: &str) -> Option<Box<dyn BlincFormView>> {
+    components.view_of(&crate::blocks::widget_of(block)?)
 }
 
-/// The view of the widget the catalog names for `block`.
-fn view_of(block: &str) -> Option<&'static dyn BlincFormView> {
-    let widget = crate::blocks::widget_of(block)?;
-    all_views()
-        .iter()
-        .find(|v| v.widget() == widget)
-        .map(|v| &**v)
-}
-
-/// Whether a function draws the block: the one composition, or a component with a view.
-pub(crate) fn has(name: &str) -> bool {
-    name == "sidebar" || view_of(name).is_some()
+/// Whether a function draws the block: the one composition, or a component of the registry with a view.
+pub(crate) fn has(components: &Components, name: &str) -> bool {
+    name == "sidebar"
+        || crate::blocks::widget_of(name).is_some_and(|widget| components.draws(&widget))
 }
 
 /// Why a block of the catalog is not drawn, in words for the list: its widget has no view, or the contract names none.
@@ -42,29 +29,23 @@ pub(crate) fn missing(name: &str) -> String {
     }
 }
 
-/// The view of the block for THIS page: the `select` is given the scope of the page (the shared views hold none), every other block
-/// has the one shared view.
+/// The view of the block for THIS page: the `select` is given the scope of the page (the package's view holds none), every other block
+/// has the view its package makes.
 pub(super) fn view_for(ctx: &Ctx, name: &str) -> Option<ViewFor> {
-    let shared = view_of(name)?;
+    let shared = view_of(&ctx.components, name)?;
     if shared.widget() == select::form_view::WIDGET {
-        return Some(ViewFor::Own(Box::new(select::form_view::View::with_scope(
+        return Some(ViewFor(Box::new(select::form_view::View::with_scope(
             ctx.scope.clone(),
         ))));
     }
-    Some(ViewFor::Shared(shared))
+    Some(ViewFor(shared))
 }
 
-/// A view of this page or the shared one.
-pub(super) enum ViewFor {
-    Own(Box<dyn BlincFormView>),
-    Shared(&'static dyn BlincFormView),
-}
+/// The view of one placement, made for it by the package of its widget.
+pub(super) struct ViewFor(pub(super) Box<dyn BlincFormView>);
 
 impl ViewFor {
     pub(super) fn mount(&self, input: FormInput, ctx: DrawCtx) -> Box<dyn BlincMounted> {
-        Owner::detached(|| match self {
-            Self::Own(v) => v.mount(input, ctx),
-            Self::Shared(v) => v.mount(input, ctx),
-        })
+        Owner::detached(|| self.0.mount(input, ctx))
     }
 }

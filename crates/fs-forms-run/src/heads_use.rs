@@ -4,8 +4,8 @@
 //!
 //! Pattern: Strategy – what one heads slot does with usable heads, or with heads that cannot be used.
 
-use fs_components_core::form_read::{FormInput, HeadRow, Heads};
-use fs_components_kanban::{LaneHead, LanePlan};
+use fs_components_core::form_read::{FormInput, HeadRow, Heads, LaneChoice};
+use fs_types::{CheckedName, PartName};
 
 use crate::columns_use::ColumnsUse;
 use crate::feed::HeadsRef;
@@ -16,7 +16,7 @@ pub(crate) struct Got {
     /// The rows of the source of the heads.
     pub rows: FormInput,
     /// The heads in the order of the module.
-    pub heads: Vec<LaneHead>,
+    pub heads: Vec<HeadRow>,
 }
 
 /// One use of the heads of one slot.
@@ -51,24 +51,14 @@ impl HeadsUse for LanesUse {
     }
 
     fn apply(&self, mut p: Placed, h: &HeadsRef, got: Result<&Got, ()>) -> Placed {
-        p.plan = match got {
-            Ok(g) => LanePlan::On {
-                grouping: h.grouping.clone(),
-                heads: g.heads.clone(),
-            },
-            Err(()) => LanePlan::Missing,
+        let heads = match got {
+            Ok(g) => Heads::Rows(g.heads.clone()),
+            Err(()) => Heads::Missing,
         };
+        // a grouping that is no name of a field names no lanes: nothing is asked of the board
+        p.lanes = LaneChoice::new(PartName::parse(&h.grouping).ok(), heads);
         p.heads = got.ok().map(|g| g.rows.clone());
-        p.input.heads = match &p.plan {
-            LanePlan::Off => None,
-            LanePlan::Missing => Some(Heads::Missing),
-            LanePlan::On { heads, .. } => Some(Heads::Rows(
-                heads
-                    .iter()
-                    .map(|h| HeadRow::new(h.key.clone(), h.label.clone()))
-                    .collect(),
-            )),
-        };
+        p.input.heads = p.lanes.grouping().map(|_| p.lanes.heads().clone());
         p
     }
 }

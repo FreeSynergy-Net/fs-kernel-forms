@@ -170,14 +170,32 @@ fn create_comes_only_from_the_page_never_from_the_may_of_a_row() {
     assert!(allowed(&d, "create", None), "the page says create");
 }
 
-/// The columns of the board of the form `cards-in-columns` as the component reads them from the records.
-fn columns(r: &FormRecords) -> Vec<fs_components_kanban::Column> {
+/// One column of the board of the form `cards-in-columns` as the records show it: its key and the keys of its cards.
+struct Column {
+    key: String,
+    cards: Vec<String>,
+}
+
+/// The columns of the form `cards-in-columns` from the records, in the order the cards first name them.
+fn columns(r: &FormRecords) -> Vec<Column> {
     use crate::records::Records as _;
     let forms = r.forms();
-    let data = forms
+    let Some(d) = forms
         .iter()
-        .find(|d| d.declared.form.name == "cards-in-columns");
-    data.map_or_else(Vec::new, |d| {
-        fs_components_kanban::columns_of(&crate::form_data::input_of(d))
-    })
+        .find(|d| d.declared.form.name == "cards-in-columns")
+    else {
+        return Vec::new();
+    };
+    let mut out: Vec<Column> = Vec::new();
+    for row in &crate::form_data::input_of(d).rows {
+        let key = row.get("column").unwrap_or_default().to_owned();
+        match out.iter_mut().find(|c| c.key == key) {
+            Some(c) => c.cards.push(row.key.clone()),
+            None => out.push(Column {
+                key,
+                cards: vec![row.key.clone()],
+            }),
+        }
+    }
+    out
 }

@@ -1,21 +1,21 @@
 //! The data of one block with lanes: the cards of its own source, and, when a binding names a second source for the heads of a grouping,
-//! the rows of that source as the lanes (`LanePlan`: off, missing, on). Data goes to the block by (source, form, type), so the lane
+//! the rows of that source as the lanes (`LaneChoice`: off, missing, on). Data goes to the block by (source, form, type), so the lane
 //! list `rows@1.0.0` of type `Lane` is never taken for the `rows@1.0.0` of type `Task`.
 //!
 //! A lane list that cannot be used (not installed, scope unknown, no entry for the type, rows that do not fit the form, the slot shut by
-//! the plan) is never silent: the result is `LanePlan::Missing` and the codes that say why (`host-notice-lanes-missing` first); the
+//! the plan) is never silent: the result is a `LaneChoice` whose heads are `Heads::Missing` and the codes that say why (`host-notice-lanes-missing` first); the
 //! block with its columns is still drawn.
 //!
 //! The key of a lane is the IRI of the head (the key of its row). The cards of a module carry the NAME of the assignee for now: a lane
 //! then takes the name as its key (`align`), until the cards carry IRIs; the card is never lost, a value without a head gets a lane at the
-//! end (the component's `lanes_of`).
+//! end (the component's own lane list).
 //!
 //! Pattern: Adapter (rows of two sources in, the input of the cards, the heads and the lane plan out); the checks are Specifications.
 
 use std::collections::HashSet;
 
 use fs_components_core::form_read::FormInput;
-use fs_components_kanban::{LaneHead, LanePlan};
+use fs_components_core::form_read::{HeadRow, LaneChoice};
 use fs_forms_bind::SlotRole;
 
 use crate::feed::{Feed, HeadsRef, Want};
@@ -25,15 +25,15 @@ use crate::heads_use::{Got, HEADS_USES};
 use crate::records::Records;
 use crate::view::{Coded, View};
 
-/// What one block is given: the cards, the rows of the heads for the lanes slot, the plan for the board, the words for the notice.
+/// What one block is given: the cards, the rows of the heads for the lanes slot, the lanes the board is told, the words for the notice.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Placed {
     /// The rows of the cards (the block's own source).
     pub input: FormInput,
     /// The rows of the heads (the source of the binding), when they are usable.
     pub heads: Option<FormInput>,
-    /// What the board is told about lanes.
-    pub plan: LanePlan,
+    /// What the board is told about lanes: the field they follow and the heads (the neutral choice of the standard).
+    pub lanes: LaneChoice,
     /// The codes the window shows as a `partial-notice` (empty = nothing to say).
     pub notices: Vec<Coded>,
 }
@@ -74,7 +74,7 @@ pub(crate) fn heads_form(block: &str, slot: &str) -> Result<String, Coded> {
 }
 
 /// The heads in the order the module gave them; the key of a head is its IRI unless the cards carry names (then all keys are names).
-pub(crate) fn align(heads: &FormInput, cards: &FormInput, grouping: &str) -> Vec<LaneHead> {
+pub(crate) fn align(heads: &FormInput, cards: &FormInput, grouping: &str) -> Vec<HeadRow> {
     let used: HashSet<&str> = cards.rows.iter().flat_map(|r| r.all(grouping)).collect();
     let label =
         |r: &fs_components_core::form_read::FormRow| r.get("label").unwrap_or(&r.key).to_owned();
@@ -86,7 +86,7 @@ pub(crate) fn align(heads: &FormInput, cards: &FormInput, grouping: &str) -> Vec
         .iter()
         .map(|r| {
             let name = label(r);
-            LaneHead::new(if by_name { &name } else { &r.key }, &name)
+            HeadRow::new(if by_name { &name } else { &r.key }, &name)
         })
         .collect()
 }
@@ -188,7 +188,7 @@ pub(crate) fn placed_at(
     let mut out = Placed {
         input,
         heads: None,
-        plan: LanePlan::Off,
+        lanes: LaneChoice::off(),
         notices: Vec::new(),
     };
     let Some(feed) = feed else {

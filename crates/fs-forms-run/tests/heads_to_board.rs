@@ -1,38 +1,18 @@
 //! The lanes the host matched (`placed`) reach the board component: `FormInput::heads` of the cards is `None` when no lane list is asked,
-//! `Missing` when it is asked and not usable (the notice stays), `Rows` with the key and label `align` made otherwise; the component's
-//! `FormSource::lane_plan` turns them into the bands. The decision stays in `lanes.rs`; nothing here decides again.
+//! `Missing` when it is asked and not usable (the notice stays), `Rows` with the key and label `align` made otherwise; the component
+//! turns them into the bands (its own tests). The decision stays in `lanes.rs`; nothing here decides again.
 //!
 //! Mutants: heads of the input ignored (`rows_become_bands_in_order_with_the_empty_one`, `missing_says_so_and_none_draws_no_lanes`).
 //!
 //! Pattern: none (tests).
 mod lanes_support;
 
-use std::sync::Arc;
-
-use fs_components_core::form_read::{FieldValue, FormInput, HeadRow, Heads};
-use fs_components_core::form_write::{FormWrite, WriteArg, WriteDone, WriteRefused};
-use fs_components_fields::KeysAsText;
-use fs_components_kanban::{BoardSource, FormSource, LaneCard, LaneHead, LanePlan, lanes_of};
+use fs_components_core::form_read::{FieldValue, HeadRow, Heads};
 use fs_forms_run::placed;
 use lanes_support::{
-    all_forms, card, cards_entry, codes, feeds, lane, lanes_rows, records, rows_entry,
+    all_forms, card, cards_entry, codes, feeds, is_missing, is_off, lane, lanes_rows, on, records,
+    rows_entry,
 };
-
-struct Host;
-
-impl FormWrite for Host {
-    fn can(&self, _: &str, _: Option<&str>) -> bool {
-        false
-    }
-    fn send(&self, _: &str, _: Option<&str>, _: &[WriteArg]) -> Result<WriteDone, WriteRefused> {
-        Ok(WriteDone::default())
-    }
-}
-
-/// What the board component makes of the input the host drew with.
-fn plan_of(input: FormInput) -> LanePlan {
-    FormSource::new(input, Arc::new(Host), Arc::new(KeysAsText)).lane_plan()
-}
 
 fn head(key: &str, label: &str) -> HeadRow {
     HeadRow::new(key, label)
@@ -50,9 +30,7 @@ fn rows_become_bands_in_order_with_the_empty_one() {
             head("Cleo", "Cleo")
         ]))
     );
-    let LanePlan::On { grouping, heads } = plan_of(p.input) else {
-        panic!("the component turns Rows into lanes");
-    };
+    let (grouping, heads) = on(&p.lanes);
     assert_eq!(grouping, "assignee");
     let keys: Vec<_> = heads.iter().map(|h| h.key.as_str()).collect();
     assert_eq!(keys, ["Anna", "Ben", "Cleo"]);
@@ -76,22 +54,25 @@ fn missing_says_so_and_none_draws_no_lanes() {
     let p = placed(&records(vec![all_forms().remove(0)]), "board", &feeds());
     assert_eq!(p.input.heads, Some(Heads::Missing));
     assert_eq!(codes(&p)[0], "host-notice-lanes-missing");
-    assert_eq!(plan_of(p.input), LanePlan::Missing);
+    assert!(is_missing(&p.lanes));
     // not asked: None, plain columns, nothing to say
     let mut f = feeds();
     f[0].heads = Vec::new();
     let p = placed(&records(all_forms()), "board", &f);
     assert_eq!(p.input.heads, None);
     assert_eq!(p.notices, vec![]);
-    assert_eq!(plan_of(p.input), LanePlan::Off);
+    assert!(is_off(&p.lanes));
 }
 
 #[test]
 fn one_decision_the_input_agrees_with_the_plan_of_the_host() {
     for forms in [all_forms(), vec![all_forms().remove(0)]] {
         let p = placed(&records(forms), "board", &feeds());
-        let fed = plan_of(p.input.clone());
-        assert_eq!(fed, p.plan);
+        assert_eq!(
+            p.input.heads,
+            p.lanes.grouping().map(|_| p.lanes.heads().clone()),
+            "the heads the block is given are the heads of the choice"
+        );
     }
 }
 
@@ -114,22 +95,14 @@ fn a_card_with_two_people_stands_in_two_lanes_and_the_empty_lane_stays() {
         r
     });
     let p = placed(&records(forms), "board", &feeds());
-    let LanePlan::On { grouping, heads } = plan_of(p.input.clone()) else {
-        panic!("on");
-    };
-    let cards: Vec<LaneCard> = p
-        .input
-        .rows
-        .iter()
-        .map(|r| {
-            let v = r.all("assignee");
-            LaneCard::new(&r.key).with(&grouping, &v)
-        })
-        .collect();
-    let lanes = lanes_of(&heads, &cards, &grouping);
-    let at = |k: &str| lanes.iter().find(|l| l.key == k).map(|l| l.cards.clone());
-    assert_eq!(at("Anna"), Some(vec!["t1".to_owned()]));
-    assert_eq!(at("Ben"), Some(vec!["t1".to_owned()]));
-    assert_eq!(at("Dora"), Some(Vec::new()), "the empty lane has a head");
-    assert_eq!(heads[0], LaneHead::new("Anna", "Anna"));
+    let (_, heads) = on(&p.lanes);
+    let keys: Vec<_> = heads.iter().map(|h| h.key.as_str()).collect();
+    assert_eq!(
+        keys,
+        ["Anna", "Ben", "Cleo", "Dora"],
+        "the empty lane has a head"
+    );
+    assert_eq!(heads[0], HeadRow::new("Anna", "Anna"));
+    // the card is in both of its lanes: the values stay in the card for the component to place
+    assert_eq!(p.input.rows[0].all("assignee"), ["Anna", "Ben"]);
 }

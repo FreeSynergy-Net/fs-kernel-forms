@@ -77,7 +77,8 @@ fn each_action_on_the_sample_board_shows_in_the_next_drawing_of_the_same_window(
     let view = fs_forms_run::FileLink::new(board(), "en")
         .resolve("", "")
         .unwrap();
-    let comp = fs_forms_run::compose(&view, &fs_forms_run::Blocks);
+    let view = view.with_components(fs_forms_run::Components::standard());
+    let comp = fs_forms_run::compose(&view, &fs_forms_run::Blocks::standard());
     for (name, source, act) in actions() {
         let records = source();
         let widget = fs_forms_run::app_styled(

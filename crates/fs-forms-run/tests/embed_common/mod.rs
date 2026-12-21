@@ -137,7 +137,7 @@ pub fn world(mode: &str) -> World {
     ]);
     let shown = Arc::new(Shown::default());
     let owner = HostWindows::new(
-        Arc::new(Blocks),
+        Arc::new(Blocks::standard()),
         fs_forms_run::session_locale(),
         (
             Arc::new(Dir(dir.path().to_owned())),

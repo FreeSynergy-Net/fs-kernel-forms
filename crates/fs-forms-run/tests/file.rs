@@ -197,7 +197,7 @@ fn what_the_host_cannot_draw_is_locked_visibly() {
     let d = dir("draw");
     fs::write(d.join("a.toml"), BOARD).unwrap();
     let v = resolve(&d.join("a.toml"), "").unwrap();
-    let c = compose(&v, &Blocks);
+    let c = compose(&v, &Blocks::standard());
     let nodes = &c.screens[0].nodes;
     let locked: Vec<&Node> = nodes
         .iter()

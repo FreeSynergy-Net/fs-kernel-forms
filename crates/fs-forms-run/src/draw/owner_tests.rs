@@ -58,7 +58,7 @@ impl BlincMounted for Probe {
 #[test]
 fn signals_of_mount_and_refresh_outlive_a_discarded_build() {
     let made = Made::default();
-    let view = ViewFor::Own(Box::new(Probe(made.clone())));
+    let view = ViewFor(Box::new(Probe(made.clone())));
     let given = draw_ctx(
         &ctx(),
         "select",

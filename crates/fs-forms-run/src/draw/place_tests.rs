@@ -19,6 +19,7 @@ use crate::records::NoRecords;
 
 pub(super) fn ctx() -> Ctx {
     Ctx {
+        components: crate::components::Components::standard(),
         views: crate::window_views::WindowViews::default(),
         names: crate::part_names::PartNames::default(),
         referenced: std::sync::Arc::new(crate::referenced::NoReferencedActions),
@@ -70,7 +71,7 @@ fn two_placements_with_other_view_are_two_mounts() {
     let name = crate::blocks::forms_of_blocks()
         .into_iter()
         .map(|(n, _)| n)
-        .find(|n| has(n))
+        .find(|n| has(&crate::components::Components::standard(), n))
         .expect("a block with a view");
     let ctx = ctx();
     let (week, month) = (from_set([("view", "week")]), from_set([("view", "month")]));
@@ -87,7 +88,7 @@ fn two_places_of_one_block_keep_each_its_mount_over_a_rebuild() {
     let name = crate::blocks::forms_of_blocks()
         .into_iter()
         .map(|(n, _)| n)
-        .find(|n| has(n))
+        .find(|n| has(&crate::components::Components::standard(), n))
         .expect("a block with a view");
     let ctx = ctx();
     let same = from_set([("view", "week")]);

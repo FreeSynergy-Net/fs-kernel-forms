@@ -218,6 +218,13 @@ pub struct ActionView {
 }
 
 impl View {
+    /// The same plan, drawn with these components (what the host composed the window with).
+    #[must_use]
+    pub fn with_components(mut self, components: crate::components::Components) -> Self {
+        self.components = components;
+        self
+    }
+
     /// What to read per source: the `wants` the layout gave, or (a view made by hand with only `sources`) the ranges alone.
     #[must_use]
     pub fn wants_or_ranges(&self) -> Vec<crate::feed::Want> {
@@ -288,4 +295,6 @@ pub struct View {
     pub views: crate::window_views::DeclaredViews,
     /// Notices of the whole window.
     pub notices: Vec<Coded>,
+    /// The components the window draws with: what the host composed the window with (`Catalog::components`), never a global list.
+    pub components: crate::components::Components,
 }

@@ -1,5 +1,5 @@
 //! The blocks of `fs-components` this host draws as elements of a page, and the data each one is given. Which block has which widget is
-//! the catalog's (`widget` of the contract) and which component draws a widget is `fs_components::views()`; the host only feeds the
+//! the catalog's (`widget` of the contract) and which component draws a widget is the registry the host hands in (`Ctx::components`); the host only feeds the
 //! view with the form the block names (`forms=` of the contract) and keeps the mounted component over a rebuild, so its state stays.
 //! There is no name of a block here except `sidebar`, the one composition left (it needs `tree@1.1.0`); nothing is painted here and
 //! nothing is decided here. A control is unlocked only when the description has an action for it and the records can do it (see
@@ -28,6 +28,7 @@ use crate::after_write::AfterWrite;
 use crate::block_input::{input_for, narrowed};
 use crate::clock::Clock;
 use crate::clock_port::ClockPort;
+use crate::components::Components;
 use crate::feed::Feed;
 use crate::page_scope::{HostScope, ScopedWrite};
 use crate::panel_slot::PanelSlot;
@@ -42,8 +43,6 @@ pub(crate) mod mounts;
 mod views;
 
 use compositions::sidebar;
-#[cfg(test)]
-use views::all_views;
 use views::view_for;
 pub(crate) use views::{has, missing};
 
@@ -75,6 +74,8 @@ pub(crate) struct Ctx {
     pub actions: Arc<Vec<ActionView>>,
     /// The commands that work on a selection (`on = "selected"` of the menu lines).
     pub selections: Arc<Selections>,
+    /// The components that draw the widgets of the blocks (handed in by the host, one registry for the window).
+    pub components: Components,
     /// The language of the reader.
     pub locale: Locale,
     /// The components of this page (one set per page).

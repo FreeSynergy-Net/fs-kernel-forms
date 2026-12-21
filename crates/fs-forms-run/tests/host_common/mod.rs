@@ -150,7 +150,7 @@ pub fn world_with(surfaces: Arc<dyn Surfaces>) -> (Arc<HostWindows>, Arc<HoldCou
     );
     let wakes = Arc::new(Wakes::default());
     let owner = HostWindows::new(
-        Arc::new(Blocks),
+        Arc::new(Blocks::standard()),
         en(),
         (Arc::new(Files), Arc::new(One(module)), surfaces),
         Arc::clone(&wakes) as Arc<dyn Repaint>,
@@ -168,7 +168,7 @@ pub fn world_over(descriptions: Arc<dyn Descriptions>, records: RecordsOf) -> Wo
     let module = FakeModule::new(Arc::clone(&counts), records);
     let wakes = Arc::new(Wakes::default());
     let owner = HostWindows::new(
-        Arc::new(Blocks),
+        Arc::new(Blocks::standard()),
         en(),
         (
             descriptions,

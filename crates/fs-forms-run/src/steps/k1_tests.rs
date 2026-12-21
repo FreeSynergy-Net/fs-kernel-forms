@@ -60,7 +60,8 @@ fn window(
     let locale = crate::words::session_locale();
     let texts = crate::words::words(&locale);
     let view = FileLink::new(file, "en").resolve("", "").unwrap();
-    let comp = crate::compose::compose(&view, &crate::blocks::Blocks);
+    let view = view.with_components(crate::components::Components::standard());
+    let comp = crate::compose::compose(&view, &crate::blocks::Blocks::standard());
     let widget = crate::window::app_styled(
         &texts,
         &locale,

@@ -56,7 +56,7 @@ fn setup(typed: Option<&str>, refuse: Option<&str>) -> Setup {
     );
     let shown = Arc::new(Shown::default());
     let owner = HostWindows::new(
-        Arc::new(Blocks),
+        Arc::new(Blocks::standard()),
         en(),
         (
             Arc::new(Files),

@@ -45,6 +45,7 @@ fn page(name: &str, seq: u32, places: Vec<PlaceView>) -> PageView {
 fn tasks_board() -> View {
     View {
         views: fs_forms_run::DeclaredViews::default(),
+        components: fs_forms_run::Components::none(),
         wants: Vec::new(),
         feeds: Vec::new(),
         frontend: "board".into(),
@@ -216,21 +217,29 @@ fn an_empty_page_says_so() {
 
 #[test]
 fn the_real_registry_draws_the_board_and_the_state_blocks_and_locks_the_rest() {
-    assert!(Blocks.built("workbench") && Blocks.built("partial-notice") && Blocks.built("board"));
-    assert!(Blocks.draws("board") && Blocks.draws("sidebar") && Blocks.draws("empty-state"));
     assert!(
-        !Blocks.draws("workbench"),
+        Blocks::standard().built("workbench")
+            && Blocks::standard().built("partial-notice")
+            && Blocks::standard().built("board")
+    );
+    assert!(
+        Blocks::standard().draws("board")
+            && Blocks::standard().draws("sidebar")
+            && Blocks::standard().draws("empty-state")
+    );
+    assert!(
+        !Blocks::standard().draws("workbench"),
         "a frame is a screen, no element"
     );
     assert!(
-        !Blocks.built("board-detail") && !Blocks.draws("board-detail"),
+        !Blocks::standard().built("board-detail") && !Blocks::standard().draws("board-detail"),
         "no component is mapped yet"
     );
     assert!(
-        Blocks.known("board-detail") && !Blocks.known("no-such-block"),
+        Blocks::standard().known("board-detail") && !Blocks::standard().known("no-such-block"),
         "the contract of the catalog knows the block; the host's own list does not decide that"
     );
-    let c = compose(&tasks_board(), &Blocks);
+    let c = compose(&tasks_board(), &Blocks::standard());
     assert_eq!(
         c.state,
         HostState::Partial,

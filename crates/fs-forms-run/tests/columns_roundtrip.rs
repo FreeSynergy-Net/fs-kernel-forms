@@ -25,15 +25,12 @@ fn broken_columns_do_not_shut_the_lanes_on_the_next_draw() {
     let mut all = all_forms();
     all.push(rows_entry(3, "Other", true, vec![lane("todo", "To do")]));
     let first = placed(&records(all.clone()), "board", &f);
-    assert!(matches!(
-        first.plan,
-        fs_components_kanban::LanePlan::On { .. }
-    ));
+    assert!(lanes_support::is_on(&first.lanes));
     assert_eq!(codes(&first)[0], "host-notice-columns-missing");
     f[0].slot_locks = first.notices.clone();
     let second = placed(&records(all), "board", &f);
     assert!(
-        matches!(second.plan, fs_components_kanban::LanePlan::On { .. }),
+        lanes_support::is_on(&second.lanes),
         "lanes shut by columns: {:?}",
         codes(&second)
     );

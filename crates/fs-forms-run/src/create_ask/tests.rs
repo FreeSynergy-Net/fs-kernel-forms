@@ -78,6 +78,7 @@ pub(super) fn ctx_with(skip: Option<&str>) -> Ctx {
     let mut data = crate::write::fixture::data();
     forms[0].name().clone_into(&mut data.declared.form.name);
     Ctx {
+        components: crate::components::Components::standard(),
         views: crate::window_views::WindowViews::default(),
         names: crate::part_names::PartNames::default(),
         referenced: std::sync::Arc::new(crate::referenced::NoReferencedActions),

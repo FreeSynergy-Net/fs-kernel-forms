@@ -36,6 +36,7 @@ mod clock_port;
 mod codes_tests;
 mod columns_use;
 mod command_params;
+mod components;
 mod compose;
 mod composite;
 #[cfg(test)]
@@ -173,6 +174,7 @@ pub use catalog::{Catalog, TestCatalog};
 pub use changes::{ChangeCounter, ChangeWatch};
 pub use clock::{Clock, FixedClock, Moment, SystemClock};
 pub use command_params::{Access, Choice, DeclaredCommand, Param, ParamKind, declared, param};
+pub use components::Components;
 pub use compose::{Composition, HostState, Node, ScreenTree, compose};
 pub use composite::{CompositeRecords, RecordsPart};
 pub use described::{Described, open_described, package_dir};

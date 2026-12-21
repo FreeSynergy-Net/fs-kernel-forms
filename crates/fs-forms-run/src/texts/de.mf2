@@ -171,3 +171,19 @@ host-notice-undo-empty = Es gibt nichts mehr rückgängig zu machen oder zu wied
 host-notice-undo-lost = Dieser Schritt ist nicht mehr verfügbar
 menu-duplicate = Zwei Menüeinträge heißen gleich, darum wurde das Menü nicht geändert
 host-notice-unknown = Hier ist etwas schiefgegangen ({$code})
+
+# Die Worte, die die Bausteine per Schlüssel erfragen (die Schlüssel kommen aus ihren Paketen; die Sätze gehören dem Host). Eine
+# Ablehnung, zu der der Host einen Satz hat (`host-reason-<code>`), wird damit beantwortet; die folgenden sind die eigenen des Bausteins.
+kanban-rename = Umbenennen
+kanban-limit = Grenze setzen
+kanban-new_column = Neue Spalte
+kanban-column_name = Name der Spalte
+kanban-limit_placeholder = Anzahl Karten
+kanban-limit_hint = Wie viele Karten die Spalte höchstens fassen soll; 0 = keine Grenze
+kanban-limit_invalid = Das ist keine ganze Zahl; 0 bedeutet keine Grenze
+kanban-refused-unsupported = Die Datenquelle kann das nicht
+kanban-refused-ask-unsupported = Die Datenquelle will erst eine Bestätigung, dieses Fenster kann sie noch nicht fragen
+kanban-refused-unreachable = Die Datenquelle antwortet nicht
+kanban-refused-rejected = Die Datenquelle hat das abgelehnt
+kanban-refused-no-board = Es gibt keine Tafel
+kanban-refused-failed = Das hat nicht geklappt

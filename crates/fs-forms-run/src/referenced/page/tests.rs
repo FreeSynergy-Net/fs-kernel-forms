@@ -86,6 +86,15 @@ impl ReferencedActions for Fake {
 fn mounted(port: Arc<dyn ReferencedActions>) -> ReferencedPage {
     let records: Arc<FormRecords> = Arc::new(offer_records());
     let input = crate::block_input::input_for(&*records, ("detail-page", SourceId::UNSAID), &[]);
+    let seen = input.clone();
+    let made = DrawCtx::new(
+        fs_components_core::form_view::PlaceInfo::default(),
+        (fs_components_styles::StyleId::Admin, false),
+        Arc::new(|k: &str| k.to_owned()),
+        Locale::english(),
+        Arc::new(fs_components_core::form_write::NoWrite),
+        Arc::new(move || seen.clone()),
+    );
     ReferencedPage {
         inner: Arc::new(Blank),
         of: Arc::new(Window {
@@ -97,8 +106,11 @@ fn mounted(port: Arc<dyn ReferencedActions>) -> ReferencedPage {
             after: AfterWrite::default(),
             block: "detail-page".into(),
             source: SourceId::UNSAID,
+            run: Arc::new(FireRow::in_window(&made)),
+            made,
         }),
         state: Arc::new(Mutex::new(State::new(input))),
+        scroll: Arc::default(),
     }
 }
 

@@ -43,6 +43,7 @@ mod composite;
 mod composite_form_tests;
 mod create_ask;
 mod described;
+mod detail_buttons;
 mod draw;
 mod drawn_places;
 mod empty_page;

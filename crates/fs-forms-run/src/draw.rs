@@ -186,8 +186,8 @@ fn mount(
         return Some(mounted);
     }
     let made_of = draw_ctx(ctx, name, (elem, source), look, info);
-    let mounted: Arc<dyn BlincMounted> = Arc::from(view.mount(input.clone(), made_of));
-    let mounted = crate::referenced::around(mounted, &input, ctx, (name, source));
+    let mounted: Arc<dyn BlincMounted> = Arc::from(view.mount(input.clone(), made_of.clone()));
+    let mounted = crate::referenced::around(mounted, &input, ctx, (name, source), &made_of);
     slots.retain(|s| !(s.block == name && s.info == *info && s.elem == elem));
     slots.push(Slot {
         block: name.to_owned(),

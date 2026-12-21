@@ -166,6 +166,9 @@ pub fn view_of(layout: &Layout, lang: &str) -> View {
     // a command bound to a slot (`create` of a select) is the action of that place when no `[[action]]` says it
     let from_binds = crate::bind_actions::from_binds(layout, &actions, &|k| text(layout, k, lang));
     actions.extend(from_binds);
+    // a `button` action of a record the detail page shows is a line of its menu, so the page draws it as a button
+    let from_buttons = crate::detail_buttons::from_buttons(layout, &actions);
+    actions.extend(from_buttons);
     let mut view = View {
         views: crate::window_views::DeclaredViews::of(doc),
         actions,

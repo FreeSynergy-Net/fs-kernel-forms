@@ -25,9 +25,16 @@ pub fn words(locale: &Locale) -> Mf2Texts {
     Mf2Texts::new(TEXTS, locale)
 }
 
-/// The language of this session: `LC_ALL`, `LC_MESSAGES`, `LANG` in this order, else English.
+/// The language of this session: the first language of the session's surroundings (the environment only gives the start value, a
+/// changed `fs.shell.language` replaces it, see [`crate::session_surroundings`]), read at EACH call; no caller keeps it.
 #[must_use]
 pub fn session_locale() -> Locale {
+    crate::session_language::locale_of(&crate::session_surroundings().current())
+}
+
+/// The language the environment gives at the start: `LC_ALL`, `LC_MESSAGES`, `LANG` in this order, else English.
+#[must_use]
+pub fn environment_locale() -> Locale {
     ["LC_ALL", "LC_MESSAGES", "LANG"]
         .iter()
         .filter_map(|name| std::env::var(name).ok())

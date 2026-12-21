@@ -4,6 +4,8 @@ Version = tag; all crates of the workspace carry the same version.
 
 ## Unreleased
 
+- **Live language, first slice (LA-1, additive).** The language of a running host window follows `fs.shell.language`: `LookFollow` registers the language follower with the look followers (`fs_components_app::follow_settings`), which REPLACES the languages of the session's surroundings (`session_surroundings()`, one `fs_types::variants::Surroundings` in a `SessionSurroundings` cell; the environment is only its start value, `environment_locale()`). `session_locale()` reads the session surroundings at each call. `PanelPlace` and the new `WindowPlace::following(surfaces)` read the language at each opening instead of holding a copy (`WindowPlace::new(locale, ..)` stays as the fixed-language place). Test `tests/language_live.rs`. NOT yet: the window's own texts and `Ctx.locale` are still made once per window (see the checklist). Working version, only lightly tested, may change. Written with AI help, Claude Sonnet 5.5.
+
 ## 0.16.0
 - Working version, not tried. A breaking minor (changed behaviour). Written with AI help (Claude Sonnet 5.5).
 - Changed (behaviour, fs-forms-run): a command with the parameters `field` and `value` (a setter of one column) is asked with one input per column of the kind, filled with the values the record has now; each changed input is one call, each on the revision the call before left. A command with `kind` and a record in `one_of` no longer asks the kind: it is the scope of the source.

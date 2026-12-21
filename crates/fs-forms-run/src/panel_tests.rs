@@ -90,7 +90,7 @@ fn window(answer: Result<(), &'static str>) -> (AppWidget, Arc<Spy>) {
         .view;
     let composition = crate::compose::compose(&view, &crate::blocks::Blocks);
     let style = Arc::new(StyleCell::default());
-    let place = PanelPlace::of_window(&locale, style.clone());
+    let place = PanelPlace::of_window_in(&locale, style.clone());
     let slot = place.slot.clone();
     let spy = Arc::new(Spy {
         place,

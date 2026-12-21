@@ -46,14 +46,26 @@ pub trait FormPlace: Send + Sync {
 
 /// A window of its own. The head is the title the window takes from the description itself.
 pub struct WindowPlace {
-    locale: Locale,
+    /// `None`: the language of the session, read at each opening; `Some`: a fixed language (a picture, a test).
+    locale: Option<Locale>,
     surfaces: Arc<dyn Surfaces>,
 }
 
 impl WindowPlace {
-    /// Windows in the language `locale`, opened through `surfaces`.
+    /// Windows in the fixed language `locale`, opened through `surfaces`.
     pub fn new(locale: Locale, surfaces: Arc<dyn Surfaces>) -> Self {
-        Self { locale, surfaces }
+        Self {
+            locale: Some(locale),
+            surfaces,
+        }
+    }
+
+    /// Windows in the language of the session (it follows `fs.shell.language`), opened through `surfaces`.
+    pub fn following(surfaces: Arc<dyn Surfaces>) -> Self {
+        Self {
+            locale: None,
+            surfaces,
+        }
     }
 }
 
@@ -65,9 +77,10 @@ impl FormPlace for WindowPlace {
         opened: OpenedForm,
         on_closed: Box<dyn FnOnce() + Send>,
     ) -> Result<(), Coded> {
+        let locale = self.locale.clone().unwrap_or_else(crate::session_locale);
         let app = crate::window::app_with(
-            &words(&self.locale),
-            &self.locale,
+            &words(&locale),
+            &locale,
             &opened.view,
             &opened.composition,
             opened.records,

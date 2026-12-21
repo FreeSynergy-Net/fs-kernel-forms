@@ -139,8 +139,6 @@ mod tests {
     use std::sync::Arc;
     use std::sync::atomic::{AtomicUsize, Ordering};
 
-    use fs_components_words::Locale;
-
     use super::PanelSlot;
     use crate::panel::beside;
     use crate::panel_place::PanelPlace;
@@ -157,7 +155,7 @@ mod tests {
     }
 
     fn child() -> crate::panel::Embedded {
-        let place = PanelPlace::of_window(&Locale::english(), Arc::<crate::StyleCell>::default());
+        let place = PanelPlace::of_window(Arc::<crate::StyleCell>::default());
         let opened = crate::panel_tests::opened();
         crate::FormPlace::show(
             &place,

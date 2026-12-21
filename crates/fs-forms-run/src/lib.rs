@@ -128,6 +128,7 @@ mod sample_probe;
 mod scope_template;
 mod screens;
 mod selection;
+mod session_language;
 #[cfg(test)]
 #[path = "../tests/settings_module/mod.rs"]
 mod settings_module;
@@ -235,6 +236,7 @@ pub use referenced::{
 pub use repaint::{BlincRepaint, Repaint};
 pub use rules_adapter::ContractRules;
 pub use run::{run, run_code, run_code_in, run_code_with, run_code_with_first_act, run_with};
+pub use session_language::{session_surroundings, start_surroundings};
 pub use settings_open::{SettingsOpener, SettingsParts, SettingsPort};
 pub use settings_reach::SettingsReach;
 pub use slot_commands::{SlotAnswer, SlotCommands, SlotRefusal, SlotReport};
@@ -251,7 +253,7 @@ pub use window_owner::{
     WindowOwner, decide, notice_of,
 };
 pub use word_key::word_key;
-pub use words::{TEXTS, session_locale, words};
+pub use words::{TEXTS, environment_locale, session_locale, words};
 pub use write::{Invocation, WireRow, Writer, allowed, args_of, command_key};
 pub use write_gate::{
     DialogKey, Expectation, MISSING_EXPECTATION, OpenDialogs, Pin, ask_refused, ask_refused_said,

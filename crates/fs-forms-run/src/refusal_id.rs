@@ -54,6 +54,11 @@ pub(crate) fn sentence(say: &dyn SayWith, code: &str) -> String {
 /// The shared text for a refusal code nobody has a sentence for.
 pub(crate) const UNKNOWN: &str = "host-reason-unknown";
 
+/// The codes whose `host-reason-<code>` text is a general fallback (it names the code or says "not finished"), not the sentence of one
+/// refusal the host raises: they are never listed as "a code the host has a sentence for". Defined once, here.
+pub(crate) const FALLBACK_CODES: &[&str] =
+    &["unknown", "unsupported", "no-say", "form-source-rejected"];
+
 /// Whether `text` is written like a code (not a sentence): lower-case letters, digits, `-`, `_` and `.`.
 #[must_use]
 pub(crate) fn is_code(text: &str) -> bool {

@@ -25,14 +25,17 @@ pub fn words(locale: &Locale) -> Mf2Texts {
     Mf2Texts::new(TEXTS, locale)
 }
 
-/// The entries of a list kept as data in the word files: the text `id` holds them separated by blanks (none when the text is missing).
+/// The ids of the word files that start with `prefix`: the ids ARE the data (a list of codes is "which ids exist"), the same in every
+/// language because `check_pairs` makes the files twins; so the first file answers.
 #[must_use]
-pub(crate) fn listed(texts: &Mf2Texts, id: &str) -> Vec<String> {
-    let said = texts.plain(id);
-    if said == id {
-        return Vec::new();
-    }
-    said.split_whitespace().map(str::to_owned).collect()
+pub(crate) fn ids_with_prefix(prefix: &str) -> Vec<&'static str> {
+    TEXTS.first().map_or_else(Vec::new, |file| {
+        file.text
+            .lines()
+            .filter_map(|line| line.split_once('=').map(|(id, _)| id.trim()))
+            .filter(|id| id.starts_with(prefix))
+            .collect()
+    })
 }
 
 /// The language of this session: `LC_ALL`, `LC_MESSAGES`, `LANG` in this order, else English.

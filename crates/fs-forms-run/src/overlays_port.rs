@@ -21,16 +21,21 @@ use crate::module_form::ModuleSaid;
 use crate::records::Records;
 use crate::view::ActionView;
 
-/// The refusal codes the host has a sentence for (`host-reason-<code>`): the list is DATA, the text `host-reason-codes` of the host's
-/// word files (§7a.10); any other code is shown as itself.
-pub(crate) fn codes(texts: &Mf2Texts) -> Vec<String> {
-    crate::words::listed(texts, "host-reason-codes")
+/// The refusal codes the host has a sentence for: the ids `host-reason-<code>` of its word files (the ids are the data), without the
+/// general fallbacks (`refusal_id::FALLBACK_CODES`); any other code is shown as itself.
+pub(crate) fn codes() -> Vec<String> {
+    crate::words::ids_with_prefix("host-reason-")
+        .into_iter()
+        .filter_map(|id| id.strip_prefix("host-reason-"))
+        .filter(|code| !crate::refusal_id::FALLBACK_CODES.contains(code))
+        .map(str::to_owned)
+        .collect()
 }
 
 /// The sentences of the host's refusal codes as `host.refused.<code>` (and `reason.<code>`), for the words of a window: a component asks for its own
 /// `<component>.refused.<code>`, and a code it has no word for is answered from these (`place_words`).
 pub(crate) fn reasons(texts: &Mf2Texts) -> impl Iterator<Item = (String, String)> + '_ {
-    codes(texts).into_iter().flat_map(|code| {
+    codes().into_iter().flat_map(|code| {
         let said = texts.plain(&format!("host-reason-{code}"));
         // the host's own id, and the one of before (still answered)
         [
@@ -42,7 +47,7 @@ pub(crate) fn reasons(texts: &Mf2Texts) -> impl Iterator<Item = (String, String)
 
 /// The host's sentence for the refusal `code`; `None` = it has none.
 pub(crate) fn reason(texts: &Mf2Texts, code: &str) -> Option<String> {
-    codes(texts)
+    codes()
         .iter()
         .any(|c| c == code)
         .then(|| texts.plain(&format!("host-reason-{code}")))

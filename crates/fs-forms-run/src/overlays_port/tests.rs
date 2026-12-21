@@ -26,8 +26,12 @@ fn every_reason_and_the_toast_have_a_sentence_in_both_languages_never_the_raw_ke
             !toast.is_empty() && !toast.starts_with("host-"),
             "{lang}: {toast}"
         );
-        let codes = codes(&texts(lang));
+        let codes = codes();
         assert_eq!(codes.len(), 19, "{lang}: the codes are data");
+        for fallback in crate::refusal_id::FALLBACK_CODES {
+            assert!(!codes.iter().any(|c| c == fallback), "{fallback} listed");
+            assert!(reason(&texts(lang), fallback).is_none());
+        }
         for code in &codes {
             for key in [
                 crate::refusal_id::text_id(code),

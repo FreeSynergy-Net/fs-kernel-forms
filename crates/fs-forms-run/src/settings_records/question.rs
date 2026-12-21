@@ -6,8 +6,26 @@ use fs_components_core::ask::{AskField, AskItem, AskKind, AskSource};
 use fs_components_core::form_write::{WriteRefused, WriteValue};
 use fs_module::ParamSource;
 
-use super::{LABEL, SettingsRecords};
+use super::{LABEL, SettingsRecords, field};
 use crate::form_at::FormAt;
+
+/// The form of the module that carries ONE setting with its value kind and bounds.
+const RECORD_FORM: &str = "fields-in-groups@1.0.0";
+const BASIC: &str = "basic";
+const MIN: &str = "min";
+const MAX: &str = "max";
+const VALUE: &str = "value";
+
+/// The input of a value kind the module names. A language tag and a time zone name are one line of text the module checks (it refuses
+/// what does not fit: `settings.does-not-fit`); a kind nobody knows has no editor, never a guessed one.
+fn editor_kind(basic: &str) -> Option<AskKind> {
+    match basic {
+        "flag" => Some(AskKind::Flag),
+        "whole" => Some(AskKind::Integer),
+        "text" | "language" | "zone" => Some(AskKind::Text),
+        _ => None,
+    }
+}
 
 /// The refusal of a change of a setting the module lists no choices for.
 const NO_EDITOR: &str = "settings-not-changeable-yet";
@@ -46,7 +64,8 @@ impl SettingsRecords {
                 .collect(),
         };
         if rows.is_some() && options.is_empty() {
-            return Err(no_editor());
+            // no list: a value of a kind that is typed, not chosen (yes/no, number, language, time zone, text)
+            return self.typed(at, record, asked);
         }
         asked
             .values
@@ -57,6 +76,35 @@ impl SettingsRecords {
         let mut filled = AskSource::new(&source.form, &scope, &[]);
         filled.token.clone_from(&source.token);
         asked.source = Some(filled);
+        Ok(asked)
+    }
+
+    /// The editor of a setting the module lists no choices for: by the value kind (`basic`) the module states for that record.
+    ///
+    /// Pattern: Strategy by value kind (one table, [`editor_kind`]); the module says the kind and the bounds, nothing is guessed here.
+    fn typed(
+        &self,
+        at: FormAt<'_>,
+        record: Option<&str>,
+        mut asked: AskField,
+    ) -> Result<AskField, WriteRefused> {
+        let no_editor = || WriteRefused::new(NO_EDITOR);
+        let key = record.ok_or_else(no_editor)?;
+        let rows = self
+            .inner
+            .page(FormAt::new(at.source, RECORD_FORM), key)
+            .map_err(|c| WriteRefused::new(&c.code))?
+            .ok_or_else(no_editor)?;
+        let row = rows.iter().find(|r| r.key == key).ok_or_else(no_editor)?;
+        let number = |path: &str| field(row, path).and_then(|t| t.parse::<f64>().ok());
+        asked.kind = editor_kind(field(row, BASIC).ok_or_else(no_editor)?).ok_or_else(no_editor)?;
+        asked.min = number(MIN);
+        asked.max = number(MAX);
+        asked.source = None;
+        asked.default.clear();
+        asked.values = field(row, VALUE)
+            .map(|v| vec![WriteValue::Text(v.to_owned())])
+            .unwrap_or_default();
         Ok(asked)
     }
 

@@ -18,6 +18,28 @@ use fs_module::ParamSource;
 
 const BOTH: [&str; 2] = ["value.set", "value.reset"];
 
+/// Settings with no list of choices and what the module says of their value kind (`fields-in-groups@1.0.0`).
+const KINDS: &[(&str, &[(&str, &str)])] = &[
+    (
+        "program.tasks.confirm-delete",
+        &[("basic", "flag"), ("value", "true")],
+    ),
+    (
+        "fs.shell.page-size",
+        &[
+            ("basic", "whole"),
+            ("value", "20"),
+            ("min", "5"),
+            ("max", "100"),
+        ],
+    ),
+    (
+        "fs.shell.time-zone",
+        &[("basic", "zone"), ("value", "Europe/Berlin")],
+    ),
+    ("fs.shell.odd", &[("basic", "other"), ("value", "x")]),
+];
+
 /// What reached the module.
 #[derive(Debug, Default)]
 pub struct Sent(pub Mutex<Vec<Invocation>>);
@@ -41,6 +63,19 @@ impl Writer for Module {
     fn page(&self, _form: &str, scope: &str) -> Result<Option<Vec<FormRow>>, Coded> {
         if self.unread {
             return Ok(None);
+        }
+        if let Some((_, wire)) = KINDS.iter().find(|(key, _)| *key == scope) {
+            // `fields-in-groups@1.0.0`: ONE setting with its value kind and bounds
+            let map = vec![(
+                "editor".to_owned(),
+                ["basic", "value", "min", "max"].map(str::to_owned).to_vec(),
+            )];
+            return Ok(Some(vec![FormRow::from_values(
+                scope,
+                Vec::new(),
+                &map,
+                wire.to_vec(),
+            )]));
         }
         let words: &[&str] = match scope {
             "setting-choices:fs.look.style" => &["admin", "calm"],
@@ -105,6 +140,9 @@ fn form(map: Vec<(String, Vec<String>)>) -> FormData {
             Some(("settings.locked", "set by the house")),
         ),
         row(&map, "program.tasks.confirm-delete", "true", None),
+        row(&map, "fs.shell.page-size", "20", None),
+        row(&map, "fs.shell.time-zone", "Europe/Berlin", None),
+        row(&map, "fs.shell.odd", "x", None),
         row(
             &map,
             "program.tasks.week-start",

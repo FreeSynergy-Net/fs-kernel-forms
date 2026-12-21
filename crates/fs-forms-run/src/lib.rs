@@ -151,6 +151,7 @@ mod unfinished;
 mod unsaid;
 mod view;
 mod view_told;
+mod week_read;
 mod window_views;
 pub use window_views::DeclaredViews;
 mod window;

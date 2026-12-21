@@ -5,6 +5,7 @@ Version = tag; all crates of the workspace carry the same version.
 
 ## Unreleased
 
+- Added (ST-3, fs-forms-run): the reader of the setting `fs.shell.week-start`. A window opened by a program with look settings (`Sources::look_settings`) takes the effective value (program over person over `auto`) and hangs it on its locale as `-u-fw-<day>` (`fs_components_words::with_week_start`), so the calendar grid and the date picker start the week on that day; `auto` or no settings leaves the week to the region. The week is its own axis: it is not derived from the language. The texts of the setting (en, de) are in `fs-settings`. Written with AI help (Claude Sonnet 5.5).
 - Settings page (ST-1, additive): a setting the module lists no choices for is no longer refused. The host reads the value kind and bounds the module states for that record (`basic`, `min`, `max`, `value` of `fields-in-groups@1.0.0`) and asks the fitting editor: yes/no (`flag`), whole number with bounds (`whole`), one line of text (`text`, `language`, `zone`; the module checks the value and refuses what does not fit). A kind nobody knows still has no editor (`settings-not-changeable-yet`). Written with AI help (Claude Sonnet 5.5).
 
 ## 0.16.0

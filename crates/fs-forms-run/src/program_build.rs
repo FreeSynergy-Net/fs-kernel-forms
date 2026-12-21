@@ -99,9 +99,11 @@ pub(crate) fn build(
         let place = Arc::new(place);
         Arc::new(SettingsOpener::new(program, locale.clone(), port, place))
     });
+    // the person's first day of the week (`fs.shell.week-start`) rides on the locale of the window; the date names read it from there
+    let window_locale = crate::week_read::with_week_of(&locale, sources.look_settings().as_deref());
     let widget = match crate::window::window_hosted(
         &texts,
-        &locale,
+        &window_locale,
         &view,
         &comp,
         records,

@@ -21,37 +21,20 @@ use crate::module_form::ModuleSaid;
 use crate::records::Records;
 use crate::view::ActionView;
 
-/// The refusal codes the host has a sentence for (`host-reason-<code>`); any other code is shown as itself.
-const REASONS: &[&str] = &[
-    "locked",
-    "gesture-unbound",
-    "gesture-ambiguous",
-    "confirm-needed",
-    "open-unsupported",
-    "host-open-scope-unsupported",
-    "form-write-missing",
-    "form-write-unknown",
-    "form-write-undeclared",
-    "form-write-unsupported-value",
-    "context-unbound",
-    "conflict",
-    "form-source-conflict",
-    "missing-expectation",
-    "human-only",
-    "set-changed",
-    "host-job-failed",
-    "host-job-cancelled",
-    "host-job-unfinished",
-];
+/// The refusal codes the host has a sentence for (`host-reason-<code>`): the list is DATA, the text `host-reason-codes` of the host's
+/// word files (§7a.10); any other code is shown as itself.
+pub(crate) fn codes(texts: &Mf2Texts) -> Vec<String> {
+    crate::words::listed(texts, "host-reason-codes")
+}
 
 /// The sentences of the host's refusal codes as `host.refused.<code>` (and `reason.<code>`), for the words of a window: a component asks for its own
 /// `<component>.refused.<code>`, and a code it has no word for is answered from these (`place_words`).
 pub(crate) fn reasons(texts: &Mf2Texts) -> impl Iterator<Item = (String, String)> + '_ {
-    REASONS.iter().flat_map(|code| {
+    codes(texts).into_iter().flat_map(|code| {
         let said = texts.plain(&format!("host-reason-{code}"));
         // the host's own id, and the one of before (still answered)
         [
-            (crate::refusal_id::text_id(code), said.clone()),
+            (crate::refusal_id::text_id(&code), said.clone()),
             (format!("reason.{code}"), said),
         ]
     })
@@ -59,8 +42,9 @@ pub(crate) fn reasons(texts: &Mf2Texts) -> impl Iterator<Item = (String, String)
 
 /// The host's sentence for the refusal `code`; `None` = it has none.
 pub(crate) fn reason(texts: &Mf2Texts, code: &str) -> Option<String> {
-    REASONS
-        .contains(&code)
+    codes(texts)
+        .iter()
+        .any(|c| c == code)
         .then(|| texts.plain(&format!("host-reason-{code}")))
 }
 

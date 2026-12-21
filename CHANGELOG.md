@@ -3,8 +3,8 @@
 Version = tag; all crates of the workspace carry the same version.
 
 
-## Unreleased
-
+## 0.17.0
+- Working version, only lightly tested, may change. A breaking minor (changed API and behaviour). Written with AI help (Claude Sonnet 5.5).
 - Changed (R2b, fs-forms-run, breaking): `fs-forms-run` no longer depends on `fs-components-kanban` and names no component kind. The registry of components is handed in by the host: `Components` (a handle over `fs_components_core::components::ComponentRegistry`), `Sources::components()` (default `Components::standard()`), `Catalog::components()`, `Blocks::new(Components)` / `Blocks::standard()`, the field `View::components` (`View::with_components`) and `Ctx::components`. `Blocks` is no longer `Copy` and no longer a unit struct: write `Blocks::standard()` where `Blocks` stood. The `OnceLock` list behind the deprecated `fs_components::views()` is gone; a block is drawn by the package the registry holds for its widget, its style sheet is the package's (`PackageAssets::sheets_of`), its word keys are the package's `words()`. `Placed::plan` (`LanePlan`) is `Placed::lanes` (`LaneChoice`, `Heads`, `HeadRow`). Pinned to fs-kernel-components v0.12.0. Written with AI help (Claude Sonnet 5.5).
 - Changed (behaviour, fs-forms-run): the kanban refusal prefix `kanban.refused.<code>` is gone as a host list: the host asks `host.refused.<code>` first, and a component's own refusal sentence is only used for a code the host has no sentence for (the words are in the host word files).
 - Added (ST-3, fs-forms-run): the reader of the setting `fs.shell.week-start`. A window opened by a program with look settings (`Sources::look_settings`) takes the effective value (program over person over `auto`) and hangs it on its locale as `-u-fw-<day>` (`fs_components_words::with_week_start`), so the calendar grid and the date picker start the week on that day; `auto` or no settings leaves the week to the region. The week is its own axis: it is not derived from the language. The texts of the setting (en, de) are in `fs-settings`. Written with AI help (Claude Sonnet 5.5).

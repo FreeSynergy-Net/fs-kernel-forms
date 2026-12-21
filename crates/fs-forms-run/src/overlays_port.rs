@@ -11,6 +11,7 @@ use std::sync::Arc;
 use fs_components_app::{AskEnv, AskWords, BlincOverlays};
 use fs_components_core::overlays::Overlays as _;
 use fs_components_fields::Look;
+use fs_components_form::secret::SecretSink;
 use fs_components_mf2::Mf2Texts;
 use fs_components_styles::StyleId;
 use fs_components_words::{DateNames, Locale, Localized};
@@ -94,6 +95,7 @@ pub(crate) fn overlays(
     style: Arc<dyn Fn() -> StyleId + Send + Sync>,
     (records, after): (Arc<dyn Records>, AfterWrite),
     dates: Arc<dyn DateNames>,
+    secrets: Arc<dyn SecretSink>,
 ) -> Arc<BlincOverlays> {
     let (texts, actions) = (crate::words::words(locale), actions.to_vec());
     let module = ModuleSaid::new(records.module_words());
@@ -126,7 +128,9 @@ pub(crate) fn overlays(
                     .words(AskWords::for_locale(&locale))
                     .say(dialog_say)
                     .dates(dates)
-                    .choices(Arc::new(RecordChoices(records.clone()))),
+                    .choices(Arc::new(RecordChoices(records.clone())))
+                    // a secret field's typed text goes ONLY to this sink (the vault input of the host), default: refused
+                    .secrets(secrets),
             )
             .with_style(Arc::new(move || look_now(&style, crate::draw::dark)))
             .with_undo(undo_with(records, locale, after, show))

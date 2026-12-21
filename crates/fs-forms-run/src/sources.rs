@@ -7,6 +7,7 @@
 use std::path::Path;
 use std::sync::Arc;
 
+use fs_components_form::secret::{NoSecretSink, SecretSink};
 use fs_components_mf2::{DateData, Mf2Texts, NoDates};
 
 use crate::args::Config;
@@ -42,6 +43,13 @@ pub trait Sources: Send + Sync {
     /// e.g. `DateDir::new(<root>)`. Default: [`NoDates`] (neutral names, ISO forms).
     fn dates(&self) -> Arc<dyn DateData> {
         Arc::new(NoDates)
+    }
+
+    /// The vault input a secret field of a command dialog hands its typed text to (the ONLY place that text goes; the form, its history,
+    /// the arguments, the logs and the texts see an id). The adapter over the vault module's input door is the host's. Default:
+    /// [`NoSecretSink`] - no vault, every secret field is refused (`unsupported`), nothing is kept (fail closed).
+    fn secrets(&self) -> Arc<dyn SecretSink> {
+        Arc::new(NoSecretSink)
     }
 
     /// The components the windows of this host draw with: the registry it composes. Default: every component this build links

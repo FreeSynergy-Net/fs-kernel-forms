@@ -25,6 +25,12 @@ trait FieldKind: Keyed + Send + Sync {
         false
     }
 
+    /// Whether this kind is asked before the others whatever the order of the registry (a kind that must never be taken for another:
+    /// a secret). Default: no.
+    fn outranks(&self) -> bool {
+        false
+    }
+
     /// The field; `options` are the declared answers as `(value, sentence)`.
     fn ask(&self, options: Vec<(String, String)>) -> AskKind;
 }
@@ -71,11 +77,37 @@ impl FieldKind for Colour {
     }
 }
 
+/// A secret parameter (its type word is `secret`, the basic type `Secret` of the contract): a masked single-line entry whose text goes
+/// straight to the vault port of the host (`AskEnv::secrets`), never to the form. It outranks every other kind (the registry is ordered by word, a secret named `color` must stay a secret): a secret is never a
+/// colour, never a choice (no list of answers shows a secret), and a declared default or example is not shown (the component drops it).
+struct Secret;
+
+impl Keyed for Secret {
+    fn key(&self) -> &'static str {
+        "secret"
+    }
+}
+
+impl FieldKind for Secret {
+    fn outranks(&self) -> bool {
+        true
+    }
+
+    fn claims(&self, p: &Param) -> bool {
+        matches!(&p.kind, Some(ParamKind::Other(w)) if w == self.key())
+    }
+
+    fn ask(&self, _options: Vec<(String, String)>) -> AskKind {
+        AskKind::Secret
+    }
+}
+
 /// Every type word outside the art list there is a field for.
 fn all() -> &'static Registry<dyn FieldKind> {
     static ALL: OnceLock<Registry<dyn FieldKind>> = OnceLock::new();
     ALL.get_or_init(|| {
-        let kinds: [Box<dyn FieldKind>; 5] = [
+        let kinds: [Box<dyn FieldKind>; 6] = [
+            Box::new(Secret),
             Box::new(Colour),
             Box::new(Word("date", AskKind::Date)),
             Box::new(Word("time-of-day", AskKind::Time)),
@@ -98,7 +130,11 @@ impl AskedAs for Param {
             .iter()
             .map(|c| (c.value.clone(), say(&c.label)))
             .collect();
-        if let Some(kind) = all().iter().find(|k| k.claims(self)) {
+        let claimed = all()
+            .iter()
+            .find(|k| k.outranks() && k.claims(self))
+            .or_else(|| all().iter().find(|k| k.claims(self)));
+        if let Some(kind) = claimed {
             return kind.ask(options);
         }
         if !options.is_empty() {

@@ -95,6 +95,9 @@ fn text_of(value: &WriteValue) -> Option<String> {
         WriteValue::Number(n) => n.to_string(),
         WriteValue::Flag(f) => f.to_string(),
         WriteValue::Clear => String::new(),
+        // the vault entry the typed text went to: ONLY its id is the argument (the module reads the word `secret` of its own
+        // declaration and asks the vault for the entry); the text was never here
+        WriteValue::Secret(id) => id.to_string(),
         _ => return None,
     })
 }
@@ -236,6 +239,8 @@ mod record_params_tests;
 mod replay_tests;
 #[cfg(test)]
 mod review_tests;
+#[cfg(test)]
+mod secret_tests;
 #[cfg(test)]
 mod soll_tests;
 #[cfg(test)]

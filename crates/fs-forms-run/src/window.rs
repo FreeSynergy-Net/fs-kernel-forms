@@ -6,9 +6,8 @@
 
 use std::sync::Arc;
 
-use crate::module_words::SayChain;
 use fs_components_app::{AppError, AppWidget};
-use fs_components_mf2::{DateData, Mf2Texts, NoDates, date_names};
+use fs_components_mf2::{DateData, Mf2Texts, NoDates};
 use fs_components_widgets::states;
 use fs_components_words::{Locale, Localized};
 
@@ -20,78 +19,23 @@ use crate::history::{Edit, edit_menu_for};
 use crate::menu_run::Click;
 use crate::menus::{program_menus, with_edit};
 use crate::records::{NoRecords, Records};
-use crate::referenced::NoReferencedActions;
 use crate::repaint::BlincRepaint;
 use crate::standard::Host;
-use crate::style::{StyleCell, StyleSource, resolve};
+use crate::style::{StyleCell, StyleSource};
 use crate::view::View;
 
 mod component_words;
+mod ctx;
 mod failure;
 mod hosted;
 use crate::words::words;
 #[cfg(test)]
 use component_words::channel_keys;
 use component_words::component_words;
+pub(crate) use ctx::{ctx_of, ctx_with_secrets};
 pub use failure::failure;
 pub use hosted::app_hosted;
 pub(crate) use hosted::{Around, PageScopes, window_parts};
-
-/// The drawing context of a window: the style (asked again at every drawing), the records, the words of the components, the actions.
-pub(crate) fn ctx_of(
-    texts: &Mf2Texts,
-    locale: &Locale,
-    view: &View,
-    records: Arc<dyn Records>,
-    program_style: Arc<dyn StyleSource>,
-    (after_write, clock, dates): (AfterWrite, Arc<dyn Clock>, Arc<dyn DateData>),
-) -> Ctx {
-    for key in crate::head_words::unknown(&view.heads, &records.forms()) {
-        eprintln!(
-            "fs-forms-run: the description has a head word `{key}` that names no channel or field of the forms offered"
-        );
-    }
-    // the words of the components are asked by key while drawing; they are read once, here, from the host's own MF2 files
-    let said = SayChain::new(
-        component_words(texts, &view.components, &view.heads),
-        records.module_words().map(|m| m.in_locale(locale)),
-    )
-    .backed_by(locale);
-    let named = view.style.clone();
-    // the date data are injected at the port (`Sources::dates`, default `NoDates`: the neutral names, ISO forms, the first day of
-    // the week from the locale); a host with a date package hands out `DateDir`, nothing is fixed here
-    let dates = date_names(&*dates, locale);
-    let overlays = crate::overlays_port::overlays(
-        locale,
-        &view.actions,
-        {
-            let (named, program_style) = (named.clone(), program_style.clone());
-            Arc::new(move || resolve(named.as_deref(), program_style.current()))
-        },
-        (Arc::clone(&records), after_write.clone()),
-        Arc::clone(&dates),
-    );
-    Ctx {
-        overlays,
-        style: Arc::new(move || resolve(named.as_deref(), program_style.current())),
-        records,
-        say: Arc::new(said),
-        actions: Arc::new(view.actions.clone()),
-        selections: Arc::new(crate::selection::Selections::of(view)),
-        components: view.components.clone(),
-        locale: locale.clone(),
-        mounts: Arc::default(),
-        after_write,
-        feeds: Arc::new(view.feeds_now()),
-        clock,
-        dates,
-        scope: crate::page_scope::HostScope::for_page(),
-        panels: Arc::default(),
-        views: crate::window_views::WindowViews::of(view),
-        names: crate::part_names::PartNames::default(),
-        referenced: Arc::new(NoReferencedActions),
-    }
-}
 
 /// The click of the menu bar: its dialogs ask the scope of the page that is shown now.
 pub(crate) fn menu_click(
@@ -197,17 +141,17 @@ pub(crate) fn window_hosted(
     comp: &Composition,
     records: Arc<dyn Records>,
     program_style: Arc<dyn StyleSource>,
-    (clock, dates, settings, panels, switch, referenced): Around,
+    (clock, dates, settings, panels, switch, (referenced, secrets)): Around,
 ) -> Result<(AppWidget, AfterWrite, PageScopes), AppError> {
     let (sample, down) = (records.is_sample(), records.unavailable());
     let after = AfterWrite::default();
-    let mut ctx = ctx_of(
+    let mut ctx = ctx_with_secrets(
         texts,
         locale,
         view,
         Arc::clone(&records),
         program_style,
-        (after.clone(), clock, dates),
+        ((after.clone(), clock, dates), secrets),
     );
     (ctx.panels, ctx.referenced) = (Arc::clone(&panels), referenced);
     let labels = states::Labels::for_locale(locale);

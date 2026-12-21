@@ -116,7 +116,7 @@ pub(crate) fn build(
             settings,
             panels,
             switch,
-            sources.referenced_actions(),
+            (sources.referenced_actions(), sources.secrets()),
         ),
     ) {
         Ok((w, ..)) => w,

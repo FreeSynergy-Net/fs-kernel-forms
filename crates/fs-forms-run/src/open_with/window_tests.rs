@@ -73,7 +73,10 @@ fn window(port: Arc<dyn OpenWith>) -> (AppWidget, MenuState) {
             None,
             Arc::default(),
             Switch::of(port, CALENDARS),
-            Arc::new(crate::referenced::NoReferencedActions),
+            (
+                Arc::new(crate::referenced::NoReferencedActions),
+                Arc::new(fs_components_form::secret::NoSecretSink),
+            ),
         ),
     )
     .expect("window");

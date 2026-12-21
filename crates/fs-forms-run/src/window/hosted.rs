@@ -5,6 +5,7 @@
 use std::sync::Arc;
 
 use fs_components_app::{AppError, AppWidget};
+use fs_components_form::secret::{NoSecretSink, SecretSink};
 use fs_components_mf2::{DateData, Mf2Texts, NoDates};
 use fs_components_words::Locale;
 
@@ -26,7 +27,7 @@ pub(crate) type Around = (
     Option<Arc<SettingsOpener>>,
     Arc<PanelSlot>,
     Option<Arc<Switch>>,
-    Arc<dyn ReferencedActions>,
+    (Arc<dyn ReferencedActions>, Arc<dyn SecretSink>),
 );
 
 /// [`super::app`] whose line `app.settings` opens the settings with `settings`; `None` keeps it locked.
@@ -53,7 +54,7 @@ pub fn app_hosted(
             settings,
             Arc::default(),
             None,
-            Arc::new(NoReferencedActions),
+            (Arc::new(NoReferencedActions), Arc::new(NoSecretSink)),
         ),
     )
     .map(|(widget, ..)| widget)
@@ -85,7 +86,7 @@ pub(crate) fn window_parts(
             None,
             Arc::default(),
             None,
-            Arc::new(NoReferencedActions),
+            (Arc::new(NoReferencedActions), Arc::new(NoSecretSink)),
         ),
     )
 }

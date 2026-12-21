@@ -117,7 +117,10 @@ fn window(answer: Result<(), &'static str>) -> (AppWidget, Arc<Spy>) {
             Some(Arc::new(opener)),
             slot,
             None,
-            Arc::new(crate::referenced::NoReferencedActions),
+            (
+                Arc::new(crate::referenced::NoReferencedActions),
+                Arc::new(fs_components_form::secret::NoSecretSink),
+            ),
         ),
     )
     .expect("window");

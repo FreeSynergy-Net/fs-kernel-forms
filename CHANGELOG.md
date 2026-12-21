@@ -3,7 +3,7 @@
 Version = tag; all crates of the workspace carry the same version.
 
 
-## 0.18.0 (not released yet)
+## 0.18.0
 - Working version, only lightly tested, may change. Written with AI help (Claude Sonnet 5.5).
 - Changed (behaviour, fs-forms-run): the `detail-page` has a PINNED action row. The page is drawn in the height of its place (a pane of a `split`, the region): the body scrolls, the actions stand below it as a footer that is never cut. The footer holds one button per line of the menu of the shown record (the `[[action]]`s with `trigger = "menu"` of the place; a locked one is drawn off with its reason) and the buttons of the referred records. A press goes the one way a menu line goes (`FireRow::run_entry`: the question first, then the gesture).
 - Added (fs-forms-run): an `[[action]]` with `trigger = "button"` is a button of the detail page it names (`at`), or of every detail page that reads the source the action calls (no `at`); the description needs no new word. A command has no icon in its declaration yet, so the buttons are text only.

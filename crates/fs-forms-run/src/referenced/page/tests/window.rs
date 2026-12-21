@@ -80,3 +80,28 @@ fn clicked(page: ReferencedPage) -> bool {
         Err((why, code)) => panic!("{why} ({code})"),
     }
 }
+
+/// A port that offers the install only (a package that is not on the system) gives one group with one enabled action; the page keeps
+/// it, whatever else it says (the module's "absent" answer is not dropped on this side).
+struct InstallOnly;
+
+impl ReferencedActions for InstallOnly {
+    fn actions(&self, _of: &TargetType, _record: &RecordId) -> Vec<ReferencedAction> {
+        vec![ReferencedAction::enabled(
+            line("Install"),
+            Arc::new(|_: &Companions| crate::accepted()),
+        )]
+    }
+}
+
+#[test]
+fn an_install_only_answer_is_a_group_with_the_install_button() {
+    let page = mounted(Arc::new(InstallOnly));
+    let (groups, _) = page.groups();
+    assert_eq!(groups.len(), 1);
+    assert_eq!(groups[0].actions.len(), 1);
+    assert!(matches!(
+        groups[0].actions[0].state(),
+        ActionState::Enabled(_)
+    ));
+}

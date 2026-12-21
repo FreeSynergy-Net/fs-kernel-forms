@@ -38,13 +38,22 @@ use crate::words::words;
 /// What the change needs from the owner; the owner holds it in an `Arc`, a menu handler only a `Weak` of it (no cycle through the entry).
 pub(super) struct Core {
     pub(super) catalog: Arc<dyn Catalog + Send + Sync>,
-    pub(super) locale: Locale,
+    /// The language the owner was given; the language of the session wins once it changed (see [`Core::locale`]).
+    pub(super) given: Locale,
+    pub(super) live: crate::LiveLanguage,
     pub(super) descriptions: Arc<dyn Descriptions>,
     pub(super) modules: Arc<dyn Modules>,
     pub(super) hub: RecordHub,
     pub(super) serial: AtomicU64,
     pub(super) open: Arc<Mutex<Open>>,
     pub(super) repaint: Arc<dyn Repaint>,
+}
+
+impl Core {
+    /// The language windows are made in NOW (read at each build, never kept).
+    pub(super) fn locale(&self) -> Locale {
+        self.live.wanted(&self.given)
+    }
 }
 
 /// The rows of the menu `View` of the program `extends`: its frontends, as the port lists them (no table here). A source that cannot
@@ -105,14 +114,14 @@ impl Core {
         };
         let mut view = connected(self_arc.descriptions.view(&key).map_err(|c| refused(&c))?);
         let records = granted_nothing(&mut view, e.grip.records());
-        let texts = words(&self_arc.locale);
+        let texts = words(&self_arc.locale());
         let comp = compose(&view, &*self_arc.catalog);
         let mut above = ancestors(&open, id);
         above.push(key.clone());
         let inside = self_arc.inside_of(id, &comp, &above);
         let page = root_page(
             &texts,
-            &self_arc.locale,
+            &self_arc.locale(),
             &view,
             &comp,
             Arc::clone(&records),
@@ -169,16 +178,19 @@ impl Core {
         records: &Arc<dyn Records>,
         (attached, cell): (&Attached, &Arc<FrontendCell>),
     ) -> Result<(), AppError> {
-        let (view, chosen, locale) = (view.clone(), chosen.to_owned(), core.locale.clone());
+        let (view, chosen) = (view.clone(), chosen.to_owned());
+        let (given, live) = (core.given.clone(), core.live.clone());
         let for_menus = Arc::clone(records);
         let (cell, frontend_cell) = (Arc::clone(cell), Arc::clone(cell));
         let items = view.menu.clone();
         let frontend = Self::handler(core, token);
         let edit = Edit {
             records: Arc::clone(records),
-            locale: core.locale.clone(),
+            locale: core.given.clone(),
+            live: core.live.clone(),
             repaint: Arc::clone(&core.repaint),
             menus: Arc::new(move || {
+                let locale = live.wanted(&given);
                 let edit = edit_menu_for(&*for_menus, &locale);
                 let click = Click::of(&cell.page().ctx);
                 menus_of(&words(&locale), &view, &rows, &chosen, (edit, Some(&click)))
@@ -191,6 +203,7 @@ impl Core {
             app: attached.cell(),
             after: attached.hook(),
         };
+        crate::window::follow_language::follow(app, edit.clone(), None);
         edit.install(app)
     }
 
@@ -218,7 +231,7 @@ impl Core {
                 Ok(windows) => {
                     // the menu has only the shared state and cannot open a window (the owner does, `use_frontend`): until S6-7b
                     // that is said, in the data (`missing_of`) and in the status line, never dropped
-                    let texts = words(&core.locale);
+                    let texts = words(&core.locale());
                     for w in windows {
                         let why = Coded::new("host-notice-window-not-opened-by-menu")
                             .with("frontend", w.key.frontend.clone());
@@ -234,7 +247,7 @@ impl Core {
                     }
                 }
                 Err(refused) => {
-                    let sentence = line(&words(&core.locale), &refused);
+                    let sentence = line(&words(&core.locale()), &refused);
                     app.set_status(Some(Status::Problem(sentence)));
                 }
             }

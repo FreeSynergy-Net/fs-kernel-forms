@@ -110,7 +110,7 @@ pub(crate) fn region(slot: &Arc<PanelSlot>, shown: &[Shown], (width, height): (f
         let button = head_button(
             &format!("{CLOSE_ID}-{at}"),
             Glyph::Close,
-            slot.close_word(),
+            &slot.close_word(),
             false,
             &press,
         );

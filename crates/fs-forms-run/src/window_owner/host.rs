@@ -64,7 +64,8 @@ impl HostWindows {
         let open: Arc<Mutex<Open>> = Arc::default();
         let core = Arc::new(Core {
             catalog,
-            locale,
+            given: locale,
+            live: crate::LiveLanguage::now(),
             descriptions: Arc::clone(&descriptions),
             modules,
             hub: RecordHub::with_repaint(Arc::clone(&repaint)),

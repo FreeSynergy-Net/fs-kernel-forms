@@ -74,6 +74,7 @@ pub trait SettingsPort: Send + Sync {
 pub struct SettingsOpener {
     caller: String,
     locale: Locale,
+    live: crate::LiveLanguage,
     port: Arc<dyn SettingsPort>,
     place: Arc<dyn FormPlace>,
     open: Arc<AtomicBool>,
@@ -90,6 +91,7 @@ impl SettingsOpener {
         Self {
             caller: caller.into(),
             locale,
+            live: crate::LiveLanguage::now(),
             port,
             place,
             open: Arc::default(),
@@ -102,7 +104,7 @@ impl SettingsOpener {
     /// The code of the host, of a description that is not there, or of the source.
     pub fn page(&self) -> Result<(View, Arc<dyn Records>), Coded> {
         let parts = self.port.settings()?;
-        let lang = self.locale.primary().to_owned();
+        let lang = self.live.wanted(&self.locale).primary().to_owned();
         let loaded = FileLink::new(&parts.description, lang.clone())
             .with_frontend_places(parts.frontend_places.clone())
             .load(EXTENDS, FRONTEND)

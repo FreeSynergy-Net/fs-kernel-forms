@@ -41,16 +41,17 @@ impl Edit {
                 again.repaint.wake();
                 // the reading after the write failed: the board shows the old state, the status line says so (never silent)
                 // and a later good reading takes the notice back (only this one)
-                let texts = crate::words::words(&again.locale);
+                let texts = crate::words::words(&again.language());
                 crate::status::follow_stale(&app, &texts, again.records.stale().as_deref());
             }
         });
         Ok(())
     }
 
-    pub(super) fn menus_into(&self, app: &AppWidget) -> Result<(), AppError> {
+    pub(crate) fn menus_into(&self, app: &AppWidget) -> Result<(), AppError> {
         let mut menus = (self.menus)();
-        crate::standard::dress(&mut menus, &self.locale);
+        let locale = self.language();
+        crate::standard::dress(&mut menus, &locale);
         let platform = Platform::current();
         // undo and redo keep their own rule (not in a text field); the open standard lines come on top
         let map = crate::standard::keymap(commands(), &menus, platform);
@@ -59,8 +60,8 @@ impl Edit {
             .map(CommandId::new)
             .fold(map, |map, id| map.only_in(&id, FocusContext::Global));
         app.set_menus(menus, self.handler())?;
-        let say = shell_words(&self.locale);
-        app.set_shortcuts(map, move |key: &TextKey| say(key), self.locale.clone());
+        let say = shell_words(&locale);
+        app.set_shortcuts(map, move |key: &TextKey| say(key), locale);
         Ok(())
     }
 }

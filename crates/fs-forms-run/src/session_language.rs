@@ -39,3 +39,25 @@ fn start_chain(locale: &Locale) -> LanguageChain {
 pub(crate) fn locale_of(around: &Surroundings) -> Locale {
     Locale::parse(&around.languages().first().canonical()).unwrap_or_else(|_| Locale::english())
 }
+
+/// Which language a window is in: the one it was given, until the language of the session changes; then the session's.
+///
+/// Pattern: Value Object (the session language at the moment the window was made, as the baseline of "changed"). A window made for
+/// a fixed language (a picture, a test) keeps it while nobody changes the setting; a window of the host follows it.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct LiveLanguage(Locale);
+
+impl LiveLanguage {
+    /// The baseline: the session as it is now.
+    #[must_use]
+    pub fn now() -> Self {
+        Self(crate::words::session_locale())
+    }
+
+    /// The language to word things in: the session's when it changed since the baseline, else `own`.
+    #[must_use]
+    pub fn wanted(&self, own: &Locale) -> Locale {
+        let now = crate::words::session_locale();
+        if now == self.0 { own.clone() } else { now }
+    }
+}

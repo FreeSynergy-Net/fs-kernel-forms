@@ -187,6 +187,7 @@ fn a3_the_window_wakes_after_a_step_that_was_taken_not_after_a_refusal() {
         let edit = Edit {
             records: records.clone(),
             locale: en(),
+            live: crate::LiveLanguage::now(),
             repaint: wakes.clone(),
             menus: Arc::new(move || vec![edit_menu_for(&*for_menu, &en())]),
             inner: Arc::new(|_| {}),
@@ -216,6 +217,7 @@ fn a4_an_accepted_write_wakes_the_window_so_the_sources_are_read_again() {
         let edit = Edit {
             records: records.clone(),
             locale: en(),
+            live: crate::LiveLanguage::now(),
             repaint: wakes.clone(),
             menus: Arc::new(move || vec![edit_menu_for(&*for_menu, &en())]),
             inner: Arc::new(|_| {}),

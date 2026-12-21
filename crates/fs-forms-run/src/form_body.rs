@@ -28,9 +28,43 @@ pub(crate) struct Hooks {
 /// What a body is made from.
 pub(crate) struct BodyParts {
     pub session: Arc<ModuleFormSession>,
-    pub locale: Locale,
-    pub texts: Arc<Mf2Texts>,
+    /// The language the body was given; [`BodyParts::locale`] is the one it is worded in NOW.
+    pub given: Locale,
+    pub live: crate::LiveLanguage,
+    texts: Arc<Mf2Texts>,
     pub hooks: Hooks,
+}
+
+impl BodyParts {
+    /// The parts of a body; its words are `texts` in `given` until the language of the session changes.
+    pub(crate) fn new(
+        session: Arc<ModuleFormSession>,
+        (given, texts): (Locale, Arc<Mf2Texts>),
+        hooks: Hooks,
+    ) -> Self {
+        Self {
+            session,
+            given,
+            live: crate::LiveLanguage::now(),
+            texts,
+            hooks,
+        }
+    }
+
+    /// The language the body is worded in now (read at each build, never kept).
+    pub(crate) fn locale(&self) -> Locale {
+        self.live.wanted(&self.given)
+    }
+
+    /// The words of the body in that language.
+    pub(crate) fn texts(&self) -> Arc<Mf2Texts> {
+        let now = self.locale();
+        if now == self.given {
+            Arc::clone(&self.texts)
+        } else {
+            Arc::new(crate::words::words(&now))
+        }
+    }
 }
 
 /// Pattern: Strategy – one kind of page of a module form.

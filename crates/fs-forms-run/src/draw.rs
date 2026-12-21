@@ -99,6 +99,30 @@ pub(crate) struct Ctx {
     pub names: crate::part_names::PartNames,
     /// What the host offers on the records a field refers to (default: nothing).
     pub referenced: Arc<dyn ReferencedActions>,
+    /// Makes the parts that depend on the language again when the language of the session changed (shared by all pages of a window).
+    pub relocalize: crate::window::localized::Relocalize,
+}
+
+impl Ctx {
+    /// This context in the language `locale`: the sentences, the date names, the overlays and the language itself are the ones of
+    /// that language (made once per language for the whole window); the same context when `locale` is the one it has or when there is no
+    /// maker (a fixed language).
+    #[must_use]
+    pub(crate) fn in_language(&self, locale: &Locale) -> Self {
+        if *locale == self.locale {
+            return self.clone();
+        }
+        match self.relocalize.parts(locale) {
+            Some(parts) => Self {
+                locale: locale.clone(),
+                say: parts.say,
+                dates: parts.dates,
+                overlays: parts.overlays,
+                ..self.clone()
+            },
+            None => self.clone(),
+        }
+    }
 }
 
 /// Whether the reader of this window sees the dark scheme.

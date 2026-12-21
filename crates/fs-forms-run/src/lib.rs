@@ -88,6 +88,7 @@ mod other_views;
 mod overlays_port;
 mod owner_filter;
 mod page;
+mod page_language;
 mod page_scope;
 mod panel;
 mod panel_place;
@@ -236,7 +237,7 @@ pub use referenced::{
 pub use repaint::{BlincRepaint, Repaint};
 pub use rules_adapter::ContractRules;
 pub use run::{run, run_code, run_code_in, run_code_with, run_code_with_first_act, run_with};
-pub use session_language::{session_surroundings, start_surroundings};
+pub use session_language::{LiveLanguage, session_surroundings, start_surroundings};
 pub use settings_open::{SettingsOpener, SettingsParts, SettingsPort};
 pub use settings_reach::SettingsReach;
 pub use slot_commands::{SlotAnswer, SlotCommands, SlotRefusal, SlotReport};

@@ -57,6 +57,8 @@ impl FormPlace for PanelPlace {
     ) -> Result<(), Coded> {
         // the language is read now, at this build: the person may have changed it since the window opened
         let locale = self.locale.clone().unwrap_or_else(session_locale);
+        self.slot
+            .set_close_word(words(&locale).plain("host-panel-close"));
         let page = root_page(
             &words(&locale),
             &locale,

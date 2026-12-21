@@ -6,9 +6,8 @@
 
 use std::sync::Arc;
 
-use crate::module_words::SayChain;
 use fs_components_app::{AppError, AppWidget};
-use fs_components_mf2::{DateData, Mf2Texts, NoDates, date_names};
+use fs_components_mf2::{DateData, Mf2Texts, NoDates};
 use fs_components_widgets::states;
 use fs_components_words::{Locale, Localized};
 
@@ -28,10 +27,13 @@ use crate::view::View;
 
 mod board_words;
 mod failure;
+pub(crate) mod follow_language;
 mod hosted;
+pub(crate) mod localized;
 use crate::words::words;
 #[cfg(test)]
 use board_words::CHANNEL_KEYS;
+#[cfg(test)]
 use board_words::kanban_words;
 pub use failure::failure;
 pub use hosted::app_hosted;
@@ -51,31 +53,24 @@ pub(crate) fn ctx_of(
             "fs-forms-run: the description has a head word `{key}` that names no channel or field of the forms offered"
         );
     }
-    // the words of the board are asked by key while drawing; they are read once, here, from the host's own MF2 files
-    let said = SayChain::new(
-        kanban_words(texts, locale, &view.heads),
-        records.module_words().map(|m| m.in_locale(locale)),
-    )
-    .backed_by(locale);
+    let inputs = Arc::new(localized::Inputs::of(
+        view,
+        (Arc::clone(&records), program_style.clone()),
+        (after_write.clone(), dates),
+    ));
+    let first = localized::localized(texts, locale, &inputs);
     let named = view.style.clone();
-    // the date data are injected at the port (`Sources::dates`, default `NoDates`: the neutral names, ISO forms, the first day of
-    // the week from the locale); a host with a date package hands out `DateDir`, nothing is fixed here
-    let dates = date_names(&*dates, locale);
-    let overlays = crate::overlays_port::overlays(
-        locale,
-        &view.actions,
-        {
-            let (named, program_style) = (named.clone(), program_style.clone());
-            Arc::new(move || resolve(named.as_deref(), program_style.current()))
-        },
-        (Arc::clone(&records), after_write.clone()),
-        Arc::clone(&dates),
-    );
+    let relocalize = localized::Relocalize::of({
+        let inputs = Arc::clone(&inputs);
+        move |now: &Locale| localized::localized(&words(now), now, &inputs)
+    })
+    .started(locale, &first);
     Ctx {
-        overlays,
+        overlays: first.overlays,
+        relocalize,
         style: Arc::new(move || resolve(named.as_deref(), program_style.current())),
         records,
-        say: Arc::new(said),
+        say: first.say,
         actions: Arc::new(view.actions.clone()),
         selections: Arc::new(crate::selection::Selections::of(view)),
         locale: locale.clone(),
@@ -83,7 +78,7 @@ pub(crate) fn ctx_of(
         after_write,
         feeds: Arc::new(view.feeds_now()),
         clock,
-        dates,
+        dates: first.dates,
         scope: crate::page_scope::HostScope::for_page(),
         panels: Arc::default(),
         views: crate::window_views::WindowViews::of(view),
@@ -219,6 +214,8 @@ pub(crate) fn window_hosted(
         crate::screens::screens_of(texts, comp, &ctx, &labels, (&title, &view.menu));
     let widget = AppWidget::new(title, screens)?;
     // the program's menu and the menu "Edit" (undo, redo); a click or a shortcut reaches the one handler of `history::Edit`
+    let live = crate::LiveLanguage::now();
+    let menu_live = live.clone();
     let (mut menu_view, menu_locale, menu_records) =
         (view.clone(), locale.clone(), Arc::clone(&records));
     let host = Host {
@@ -231,16 +228,20 @@ pub(crate) fn window_hosted(
     let edit = Edit {
         records,
         locale: locale.clone(),
+        live: live.clone(),
         repaint: Arc::new(BlincRepaint),
         menus: Arc::new(move || {
+            let locale = menu_live.wanted(&menu_locale);
             with_edit(
-                program_menus(&words(&menu_locale), &menu_view, Some(&menu_click)),
-                edit_menu_for(&*menu_records, &menu_locale),
+                program_menus(&words(&locale), &menu_view, Some(&menu_click)),
+                edit_menu_for(&*menu_records, &locale),
             )
         }),
         inner: {
-            let (app, texts) = (widget.clone(), words(locale));
+            let (app, given, run_live) = (widget.clone(), locale.clone(), live.clone());
             Arc::new(move |id: &str| {
+                // worded in the language of the window NOW (it may have changed since the window opened)
+                let texts = words(&run_live.wanted(&given));
                 if id == crate::panel_slot::CLOSE {
                     panels.close_last();
                 } else if switch.as_deref().is_some_and(|s| s.run(id, (&app, &texts))) {
@@ -253,6 +254,17 @@ pub(crate) fn window_hosted(
         after,
     };
     edit.install(&widget)?;
+    follow_language::follow(
+        &widget,
+        edit.clone(),
+        Some(follow_language::Wording {
+            title: view.title.clone(),
+            state: comp.state,
+            lacking: comp.lacking.clone(),
+            sample: sample.then(|| Arc::clone(&ctx.clock)),
+            down: down.clone(),
+        }),
+    );
     widget.set_status(Some(crate::status::status(
         texts,
         comp.state,
@@ -269,6 +281,8 @@ mod after_tests;
 mod dates_tests;
 #[cfg(test)]
 mod heads_tests;
+#[cfg(test)]
+mod language_tests;
 #[cfg(test)]
 mod menu_scope_tests;
 #[cfg(test)]

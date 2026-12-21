@@ -51,20 +51,16 @@ impl Fields {
     /// The question of the create command, titled like the window, with the explaining sentence of the form above the fields.
     fn ask(&self) -> Result<CommandAsk, Coded> {
         let p = &self.parts;
-        let (said, texts, locale) = (
-            p.session.said().clone(),
-            Arc::clone(&p.texts),
-            p.locale.clone(),
-        );
+        let (said, texts, locale) = (p.session.said().clone(), p.texts(), p.locale());
         let mut ask = p.session.ask(Arc::new(move |id: &str| {
             said.say_or_id(&texts, &locale, &TextId::new(id))
         }))?;
-        ask.title = p.session.title_text(&p.texts, &p.locale);
+        ask.title = p.session.title_text(&p.texts(), &p.locale());
         fresh(&mut ask.items);
         if ask.confirm.is_none() {
             ask.confirm = p
                 .session
-                .explaining_text(&p.texts, &p.locale)
+                .explaining_text(&p.texts(), &p.locale())
                 .map(|message| ConfirmAsk {
                     message,
                     danger: false,
@@ -75,14 +71,14 @@ impl Fields {
 
     fn env(&self) -> AskEnv {
         let p = &self.parts;
-        let mut words = AskWords::for_locale(&p.locale);
-        words.cancel = p.texts.plain("module-form-cancel");
-        let parts = Arc::new(BodyParts {
-            session: Arc::clone(&p.session),
-            locale: p.locale.clone(),
-            texts: Arc::clone(&p.texts),
-            hooks: p.hooks.clone(),
-        });
+        let mut words = AskWords::for_locale(&p.locale());
+        words.cancel = p.texts().plain("module-form-cancel");
+        // a snapshot of the language of THIS build (`env` is made at each build)
+        let parts = Arc::new(BodyParts::new(
+            Arc::clone(&p.session),
+            (p.locale(), p.texts()),
+            p.hooks.clone(),
+        ));
         AskEnv::new(Look::new(
             StyleCell::default().current(),
             crate::draw::dark(),
@@ -96,7 +92,7 @@ impl Fields {
                     parts
                         .session
                         .said()
-                        .refusal(&parts.texts, &parts.locale, code)
+                        .refusal(&parts.texts(), &parts.locale(), code)
                 },
             )
         }))
@@ -111,7 +107,7 @@ impl Fields {
             title: self
                 .parts
                 .session
-                .title_text(&self.parts.texts, &self.parts.locale),
+                .title_text(&self.parts.texts(), &self.parts.locale()),
             items: Vec::new(),
             confirm: None,
         });
@@ -120,7 +116,7 @@ impl Fields {
             Arc::clone(&self.parts.hooks.done),
             Arc::clone(&self.parts.hooks.wake),
         );
-        let yes = self.parts.texts.plain("module-form-confirm");
+        let yes = self.parts.texts().plain("module-form-confirm");
         CommandDialog::from_ask(&ask, self.env())
             .save_label(&yes)
             .on_submit(move |args| {

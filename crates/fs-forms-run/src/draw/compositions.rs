@@ -8,7 +8,15 @@ use fs_components_widgets::{TreeNode, TreeView};
 
 use super::Ctx;
 
-pub(super) fn sidebar(ctx: &Ctx, width: f32, _height: f32) -> Div {
+/// The composition the host has for a block whose role in the contract is `composition`; none for any other name.
+pub(super) fn of(block: &str) -> Option<fn(&Ctx, f32, f32) -> Div> {
+    match block {
+        "sidebar" => Some(sidebar),
+        _ => None,
+    }
+}
+
+fn sidebar(ctx: &Ctx, width: f32, _height: f32) -> Div {
     let nodes: Vec<TreeNode> = ctx
         .records
         .side()

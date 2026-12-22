@@ -3,6 +3,9 @@
 mod support;
 
 use fs_forms_layout::*;
+use fs_kernel_types::coded::Coded;
+use fs_kernel_types::{BasicValue, Reference};
+use support::ParamText as _;
 use support::*;
 
 fn text_key(r: &Resolved) -> Option<String> {
@@ -120,9 +123,9 @@ fn unknown_target_and_field_are_refused_and_nothing_is_stored() {
         },
     };
     let r = block_on(s.replace_ops(&o, Rev(1), vec![ghost], &who())).unwrap();
-    assert_eq!(r.problems[0].code, LayoutCode::ElemUnknown);
+    assert_eq!(r.problems[0].code(), LayoutCode::ElemUnknown);
     let r = block_on(s.replace_ops(&o, Rev(1), vec![set_text(Field::Style, "x")], &who())).unwrap();
-    assert_eq!(r.problems[0].param("cause"), Some("field-unknown"));
+    assert_eq!(r.problems[0].param_text("cause"), Some("field-unknown"));
     assert_eq!(block_on(s.overlay(&o)).unwrap().unwrap().rev, Rev(1));
 }
 
@@ -136,7 +139,7 @@ fn overlays_only_on_package_originals() {
     assert_eq!(
         block_on(s.create_overlay(&id, None, None, &who()))
             .unwrap_err()
-            .code,
+            .code(),
         LayoutCode::NotOverlayable
     );
 }
@@ -155,7 +158,7 @@ fn overlay_count_follows_the_limit() {
     block_on(t.create_overlay(&id, None, None, &who())).unwrap();
     let e = block_on(t.create_overlay(&id, None, None, &who())).unwrap_err();
     assert_eq!(
-        (e.code, e.param("by")),
+        (e.code(), e.param_text("by")),
         (LayoutCode::TooMany, Some("default"))
     );
 }
@@ -192,7 +195,7 @@ fn k82_locks_need_the_instance_service_and_a_reason() {
     let id = install(&person_only, doc("board"), "1.0");
     let e = block_on(person_only.lock(&id, None, "why", &who())).unwrap_err();
     assert_eq!(
-        (e.code, e.param("what")),
+        (e.code(), e.param_text("what")),
         (LayoutCode::Unsupported, Some("admin"))
     );
     let s = store().as_instance();
@@ -201,7 +204,7 @@ fn k82_locks_need_the_instance_service_and_a_reason() {
     assert_eq!(
         block_on(s.lock(&id, Some(&b), "  ", &who()))
             .unwrap_err()
-            .code,
+            .code(),
         LayoutCode::ReasonMissing
     );
     assert!(block_on(s.lock(&id, Some(&b), " frozen ", &who())).unwrap());
@@ -209,13 +212,13 @@ fn k82_locks_need_the_instance_service_and_a_reason() {
     let r =
         block_on(s.replace_ops(&o, Rev(1), vec![set_text(Field::TextKey, "x")], &who())).unwrap();
     assert_eq!(
-        (r.problems[0].code, r.problems[0].param("reason")),
+        (r.problems[0].code(), r.problems[0].param_text("reason")),
         (LayoutCode::Locked, Some("frozen"))
     );
     assert_eq!(
         block_on(s.unlock(&id, Some(&b), "", &who()))
             .unwrap_err()
-            .code,
+            .code(),
         LayoutCode::ReasonMissing
     );
     assert!(block_on(s.unlock(&id, Some(&b), "done", &who())).unwrap());
@@ -242,10 +245,10 @@ fn k78_an_ai_acting_on_behalf_is_refused_for_now() {
     let s = store().as_instance();
     let id = install(&s, doc("board"), "1.0");
     let ai = Who {
-        actor: Reference("https://example.org/ai/helper".to_owned()),
+        actor: Reference::parse("https://example.org/ai/helper").unwrap(),
         author: who().author,
     };
-    let no = |e: Coded<LayoutCode>| (e.code, e.param("what").map(str::to_owned));
+    let no = |e: Coded<LayoutCode>| (e.code(), e.param_text("what").map(str::to_owned));
     let want = (LayoutCode::Unsupported, Some("on-behalf".to_owned()));
     assert_eq!(
         no(block_on(s.create_overlay(&id, None, None, &ai)).unwrap_err()),

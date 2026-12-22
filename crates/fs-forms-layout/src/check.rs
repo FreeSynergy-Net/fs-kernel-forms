@@ -16,8 +16,9 @@ use crate::ids::{ElemId, ElemKind};
 use crate::layout::{FORMAT_KNOWN, Layout};
 use crate::limits::{Limits, Technical};
 use crate::rules::doc_rules;
-use crate::shim::Coded;
 use crate::walk::{menu_depth, walk};
+use fs_kernel_types::BasicValue;
+use fs_kernel_types::coded::Coded;
 
 type Problems = Vec<Coded<LayoutCode>>;
 
@@ -87,12 +88,14 @@ impl LayoutDoc {
     ) -> Result<Layout, Problems> {
         let mut out: Problems = Vec::new();
         if self.format == 0 {
-            out.push(Coded::new(LayoutCode::FormatInvalid).with("found", self.format));
+            out.push(
+                Coded::new(LayoutCode::FormatInvalid).with_text("found", self.format.to_string()),
+            );
         } else if self.format > FORMAT_KNOWN {
             out.push(
                 Coded::new(LayoutCode::FormatNewer)
-                    .with("found", self.format)
-                    .with("known", FORMAT_KNOWN),
+                    .with_text("found", self.format.to_string())
+                    .with_text("known", FORMAT_KNOWN.to_string()),
             );
         }
         if !out.is_empty() {
@@ -103,17 +106,17 @@ impl LayoutDoc {
         if count > limits.elements_max as usize {
             out.push(
                 Coded::new(LayoutCode::TooMany)
-                    .with("what", "elements")
-                    .with("max", limits.elements_max)
-                    .with("by", limits.by.elements.as_str()),
+                    .with_text("what", "elements")
+                    .with_text("max", limits.elements_max.to_string())
+                    .with_text("by", limits.by.elements.as_str().to_string()),
             );
         }
         if menu_depth(&self.menu) > limits.menu_depth_max {
             out.push(
                 Coded::new(LayoutCode::TooMany)
-                    .with("what", "menu-depth")
-                    .with("max", limits.menu_depth_max)
-                    .with("by", limits.by.menu_depth.as_str()),
+                    .with_text("what", "menu-depth")
+                    .with_text("max", limits.menu_depth_max.to_string())
+                    .with_text("by", limits.by.menu_depth.as_str().to_string()),
             );
         }
         self.check_names(catalog, &mut out);
@@ -141,7 +144,10 @@ impl LayoutDoc {
             count += 1;
             if v.elem.is_none() {
                 if format >= 2 && v.kind != ElemKind::Attr {
-                    out.push(Coded::new(LayoutCode::ElemMissing).with("line", *v.line));
+                    out.push(
+                        Coded::new(LayoutCode::ElemMissing)
+                            .with_text("line", (*v.line).to_string()),
+                    );
                 } else {
                     let parts: Vec<&str> = v.parts.iter().map(String::as_str).collect();
                     *v.elem = Some(ElemId::natural(v.kind, &parts));
@@ -154,8 +160,8 @@ impl LayoutDoc {
             {
                 out.push(
                     Coded::new(LayoutCode::ElemTwice)
-                        .with("elem", e.as_str())
-                        .with("kind", v.kind.as_str()),
+                        .with_text("elem", e.as_str().to_string())
+                        .with_text("kind", v.kind.as_str().to_string()),
                 );
             }
             *v.line = 0;
@@ -180,11 +186,11 @@ impl LayoutDoc {
         self.views.sort_by(|x, y| {
             (
                 x.v.view.as_bytes(),
-                x.v.owner.as_ref().map(|o| o.0.as_bytes()),
+                x.v.owner.as_ref().map(BasicValue::canonical),
             )
                 .cmp(&(
                     y.v.view.as_bytes(),
-                    y.v.owner.as_ref().map(|o| o.0.as_bytes()),
+                    y.v.owner.as_ref().map(BasicValue::canonical),
                 ))
         });
     }
@@ -195,8 +201,8 @@ impl LayoutDoc {
             if !pages.insert(p.v.page.as_str()) {
                 out.push(
                     Coded::new(LayoutCode::KeyTwice)
-                        .with("kind", "page")
-                        .with("key", &p.v.page),
+                        .with_text("kind", "page")
+                        .with_text("key", p.v.page.to_string()),
                 );
             }
             let mut places = HashSet::new();
@@ -205,8 +211,8 @@ impl LayoutDoc {
                 if !places.insert(b.v.place.as_str()) {
                     out.push(
                         Coded::new(LayoutCode::KeyTwice)
-                            .with("kind", "block")
-                            .with("key", format!("{}/{}", p.v.page, b.v.place)),
+                            .with_text("kind", "block")
+                            .with_text("key", format!("{}/{}", p.v.page, b.v.place).to_string()),
                     );
                 }
             }
@@ -218,8 +224,8 @@ impl LayoutDoc {
                 } else {
                     out.push(
                         Coded::new(LayoutCode::BlockUnknown)
-                            .with("elem", elem)
-                            .with("block", &b.v.block),
+                            .with_text("elem", elem.to_string())
+                            .with_text("block", b.v.block.to_string()),
                     );
                 }
             }
@@ -238,8 +244,8 @@ fn check_bindings(
         let elem = b.elem.as_ref().map_or("", ElemId::as_str);
         let bad = |cause: &str| {
             Coded::new(LayoutCode::BindingInvalid)
-                .with("elem", elem)
-                .with("cause", cause)
+                .with_text("elem", elem.to_string())
+                .with_text("cause", cause.to_string())
         };
         if !catalog.slot_known(block, &b.v.slot) {
             out.push(bad("slot-unknown"));
@@ -249,17 +255,17 @@ fn check_bindings(
         if b.v.nth >= Technical::NTH_MAX {
             out.push(
                 Coded::new(LayoutCode::TooMany)
-                    .with("what", "binding-nth")
-                    .with("max", Technical::NTH_MAX)
-                    .with("by", "technical")
-                    .with("elem", elem),
+                    .with_text("what", "binding-nth")
+                    .with_text("max", Technical::NTH_MAX.to_string())
+                    .with_text("by", "technical")
+                    .with_text("elem", elem.to_string()),
             );
         }
         if !used.insert((b.v.slot.as_str(), b.v.nth)) {
             out.push(
                 Coded::new(LayoutCode::KeyTwice)
-                    .with("kind", "binding")
-                    .with("key", format!("{}/{}", b.v.slot, b.v.nth)),
+                    .with_text("kind", "binding")
+                    .with_text("key", format!("{}/{}", b.v.slot, b.v.nth).to_string()),
             );
         }
     }

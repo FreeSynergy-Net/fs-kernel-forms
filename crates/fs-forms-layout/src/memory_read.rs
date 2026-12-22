@@ -11,8 +11,9 @@ use crate::overlay::{Conflict, Overlay, OverlayScope};
 use crate::port::{LayoutRead, Pending};
 use crate::providers::{check_providers, split_provider_codes, unchecked_capabilities};
 use crate::resolved::{LayerInfo, Resolved};
-use crate::shim::{Coded, ObjectId};
 use crate::types::{Health, LayoutFilter, LogEntry, Page, Summary};
+use fs_kernel_types::ObjectId;
+use fs_kernel_types::coded::Coded;
 
 /// Biggest page a caller may ask for.
 const PAGE_MAX: u32 = 1000;
@@ -120,8 +121,8 @@ impl LayoutRead for MemoryLayoutStore {
     ) -> Pending<'a, Page<Summary>> {
         if size == 0 || size > PAGE_MAX {
             return ready(Err(Coded::new(LayoutCode::PageSize)
-                .with("size", size)
-                .with("max", PAGE_MAX)));
+                .with_text("size", size.to_string())
+                .with_text("max", PAGE_MAX.to_string())));
         }
         let st = self.st.borrow();
         let hit = |s: &&Stored| {

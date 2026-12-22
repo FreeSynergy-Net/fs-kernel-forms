@@ -9,8 +9,10 @@ use crate::elems::{find, get};
 use crate::ids::{LayoutId, OverlayId, PackageRef, Rev, Who};
 use crate::memory::{MemoryLayoutStore, Res, State, rev_changed, unknown};
 use crate::overlay::{Conflict, Op, OpKind, Overlay, OverlayScope, OverlayState, Value};
-use crate::shim::{Coded, Utc};
 use crate::types::{LogAction, Origin, Report};
+use fs_kernel_types::BasicValue;
+use fs_kernel_types::Utc;
+use fs_kernel_types::coded::Coded;
 impl MemoryLayoutStore {
     #[allow(clippy::too_many_arguments)] // the unit of work and the overlay's data; a struct would only rename them
     /// Creates an overlay on a live package original. `scope` is the person (default) or the instance (admin port).
@@ -26,10 +28,12 @@ impl MemoryLayoutStore {
     ) -> Res<OverlayId> {
         let i = st
             .live(layout)
-            .ok_or_else(|| unknown("layout", &layout.0.0))?;
+            .ok_or_else(|| unknown("layout", &layout.0.to_string()))?;
         let s = &st.layouts[i];
         if s.origin != Origin::Package {
-            return Err(Coded::new(LayoutCode::NotOverlayable).with("id", &layout.0.0));
+            return Err(
+                Coded::new(LayoutCode::NotOverlayable).with_text("id", layout.0.to_string())
+            );
         }
         let base = s.package.clone().unwrap_or(PackageRef {
             package: String::new(),
@@ -38,9 +42,9 @@ impl MemoryLayoutStore {
         let live = st.overlays.iter().filter(|o| &o.layout == layout).count();
         if live >= self.limits.overlays_max as usize {
             return Err(Coded::new(LayoutCode::TooMany)
-                .with("what", "overlays")
-                .with("max", self.limits.overlays_max)
-                .with("by", self.limits.by.overlays.as_str()));
+                .with_text("what", "overlays")
+                .with_text("max", self.limits.overlays_max.to_string())
+                .with_text("by", self.limits.by.overlays.as_str().to_string()));
         }
         let id = st.new_overlay_id();
         st.overlays.push(Overlay {
@@ -75,19 +79,19 @@ impl MemoryLayoutStore {
             .overlays
             .iter()
             .position(|o| &o.id == id && self.visible(o))
-            .ok_or_else(|| unknown("overlay", &id.0.0))?;
+            .ok_or_else(|| unknown("overlay", &id.0.to_string()))?;
         let o = st.overlays[oi].clone();
         if o.state == OverlayState::Orphaned {
-            return Err(Coded::new(LayoutCode::Orphaned).with("overlay", &id.0.0));
+            return Err(Coded::new(LayoutCode::Orphaned).with_text("overlay", id.0.to_string()));
         }
         if o.rev != expected {
-            return Err(rev_changed(&id.0.0, expected, o.rev));
+            return Err(rev_changed(&id.0.to_string(), expected, o.rev));
         }
         if ops.len() > self.limits.ops_max as usize {
             let c = Coded::new(LayoutCode::TooMany)
-                .with("what", "ops")
-                .with("max", self.limits.ops_max)
-                .with("by", self.limits.by.ops.as_str());
+                .with_text("what", "ops")
+                .with_text("max", self.limits.ops_max.to_string())
+                .with_text("by", self.limits.by.ops.as_str().to_string());
             return Ok((
                 Report {
                     problems: vec![c],
@@ -98,11 +102,11 @@ impl MemoryLayoutStore {
         }
         let li = st
             .live(&o.layout)
-            .ok_or_else(|| unknown("layout", &o.layout.0.0))?;
+            .ok_or_else(|| unknown("layout", &o.layout.0.to_string()))?;
         let mut original = st.layouts[li]
             .layout
             .clone()
-            .ok_or_else(|| unknown("layout", &o.layout.0.0))?;
+            .ok_or_else(|| unknown("layout", &o.layout.0.to_string()))?;
         let locks = st.locks_of(&o.layout);
         let person = matches!(o.scope, OverlayScope::Person(_));
         let (mut problems, mut stored) = (Vec::new(), Vec::new());
@@ -191,9 +195,9 @@ pub(crate) fn check_op(
 ) -> Result<OpKind, Coded<LayoutCode>> {
     let bad = |cause: &str| {
         Coded::new(LayoutCode::OpInvalid)
-            .with("overlay", &id.0.0)
-            .with("seq", seq)
-            .with("cause", cause)
+            .with_text("overlay", id.0.to_string())
+            .with_text("seq", seq.to_string())
+            .with_text("cause", cause.to_string())
     };
     let target = match &kind {
         OpKind::Set { target, .. } | OpKind::Remove { target } | OpKind::Move { target, .. } => {
@@ -203,17 +207,17 @@ pub(crate) fn check_op(
     };
     let node = find(doc, &target).ok_or_else(|| {
         Coded::new(LayoutCode::ElemUnknown)
-            .with("elem", target.elem.as_str())
-            .with("kind", target.kind.as_str())
+            .with_text("elem", target.elem.as_str().to_string())
+            .with_text("kind", target.kind.as_str().to_string())
     })?;
     if let Some(l) = locks
         .iter()
         .find(|l| person && l.target.as_ref().is_none_or(|t| *t == target))
     {
         return Err(Coded::new(LayoutCode::Locked)
-            .with("elem", target.elem.as_str())
-            .with("reason", &l.reason)
-            .with("by", &l.locked_by.0));
+            .with_text("elem", target.elem.as_str().to_string())
+            .with_text("reason", l.reason.to_string())
+            .with_text("by", l.locked_by.canonical()));
     }
     match kind {
         OpKind::Set {

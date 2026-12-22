@@ -16,8 +16,9 @@ use crate::limits::Limits;
 use crate::overlay::{Conflict, ElemLock, Overlay};
 use crate::port::Pending;
 use crate::providers::ProviderCatalogs;
-use crate::shim::{Coded, ObjectId, Reference, Utc};
 use crate::types::{LogAction, LogEntry, Origin};
+use fs_kernel_types::coded::Coded;
+use fs_kernel_types::{ObjectId, Reference, Utc};
 
 /// One stored layout row. A tombstone has `deleted` set and no layout; its key stays as the identity.
 #[derive(Clone)]
@@ -69,7 +70,7 @@ impl MemoryLayoutStore {
             let ms = SystemTime::now()
                 .duration_since(UNIX_EPOCH)
                 .map_or(0, |d| d.as_millis());
-            Utc(i64::try_from(ms).unwrap_or(i64::MAX))
+            Utc::from_millis(i64::try_from(ms).unwrap_or(i64::MAX))
         };
         Self {
             st: RefCell::default(),
@@ -112,7 +113,7 @@ impl MemoryLayoutStore {
         f: impl FnOnce(&mut State, Utc) -> Res<(T, bool)>,
     ) -> Res<T> {
         if who.actor != who.author {
-            return Err(Coded::new(LayoutCode::Unsupported).with("what", "on-behalf"));
+            return Err(Coded::new(LayoutCode::Unsupported).with_text("what", "on-behalf"));
         }
         self.tx(apply, f)
     }
@@ -133,14 +134,27 @@ impl MemoryLayoutStore {
     }
 }
 
+/// A version-7 id from a kind byte and a counter: the store never reads the clock for ids, so a run is repeatable.
+fn counted_id(kind: u8, n: u64) -> ObjectId {
+    let mut bytes = [0u8; 16];
+    bytes[0] = kind;
+    bytes[6] = 0x70;
+    bytes[8] = 0x80;
+    bytes[8..16]
+        .iter_mut()
+        .zip(n.to_be_bytes())
+        .for_each(|(b, v)| *b |= v);
+    ObjectId(bytes)
+}
+
 impl State {
     pub(crate) fn new_layout_id(&mut self) -> LayoutId {
         self.next += 1;
-        LayoutId(ObjectId(format!("layout-{:06}", self.next)))
+        LayoutId(counted_id(0x01, self.next))
     }
     pub(crate) fn new_overlay_id(&mut self) -> OverlayId {
         self.next += 1;
-        OverlayId(ObjectId(format!("overlay-{:06}", self.next)))
+        OverlayId(counted_id(0x02, self.next))
     }
     pub(crate) fn live(&self, id: &LayoutId) -> Option<usize> {
         self.layouts
@@ -161,7 +175,7 @@ impl State {
     }
     /// Appends one log row (never changed afterwards).
     pub(crate) fn log(&mut self, at: Utc, who: &Who, action: LogAction) -> &mut LogEntry {
-        let id = ObjectId(format!("log-{:06}", self.log.len() + 1));
+        let id = counted_id(0x03, self.log.len() as u64 + 1);
         self.log.push(LogEntry {
             id,
             at,
@@ -185,12 +199,12 @@ impl State {
 
 pub(crate) fn unknown(what: &str, id: &str) -> Coded<LayoutCode> {
     Coded::new(LayoutCode::Unknown)
-        .with("what", what)
-        .with("id", id)
+        .with_text("what", what.to_string())
+        .with_text("id", id.to_string())
 }
 pub(crate) fn rev_changed(id: &str, expected: Rev, found: Rev) -> Coded<LayoutCode> {
     Coded::new(LayoutCode::RevChanged)
-        .with("id", id)
-        .with("expected", expected.0)
-        .with("found", found.0)
+        .with_text("id", id.to_string())
+        .with_text("expected", expected.0.to_string())
+        .with_text("found", found.0.to_string())
 }

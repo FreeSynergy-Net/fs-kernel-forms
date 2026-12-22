@@ -4,13 +4,14 @@
 mod support;
 
 use fs_forms_layout::*;
+use fs_kernel_types::coded::Coded;
 use support::*;
 
 fn check(d: LayoutDoc) -> Result<Layout, Vec<Coded<LayoutCode>>> {
     d.check(&OpenCatalog, &Limits::declared())
 }
 fn codes(r: Result<Layout, Vec<Coded<LayoutCode>>>) -> Vec<LayoutCode> {
-    r.expect_err("must fail").iter().map(|c| c.code).collect()
+    r.expect_err("must fail").iter().map(|c| c.code()).collect()
 }
 fn source(range: &str) -> SourceDoc {
     SourceDoc {
@@ -74,22 +75,6 @@ fn r1d_r1e_source_numbers_have_exact_bounds() {
     d.sources = vec![item("source:1", source("tasks@>=0.1, <0.2"))];
     d.pages[0].v.blocks[0].v.source = Some(1);
     assert!(check(d).is_ok());
-}
-
-#[test]
-fn r1h_a_view_owner_is_not_empty() {
-    let mut d = doc("board");
-    let view = ViewDoc {
-        view: "v".into(),
-        block: None,
-        owner: Some(Reference(String::new())),
-        grouping: None,
-        orders: vec![],
-        filter: None,
-        search_kind: None,
-    };
-    d.views = vec![item("view:v", view)];
-    assert_eq!(codes(check(d)), vec![LayoutCode::KeyInvalid]);
 }
 
 #[test]

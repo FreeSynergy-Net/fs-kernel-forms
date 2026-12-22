@@ -4,7 +4,7 @@
 
 use crate::ids::{ElemId, ElemKind, ElemRef, LayoutId, OverlayId, PackageRef, Rev, Who};
 use crate::insert::NewBody;
-use crate::shim::{Reference, Utc};
+use fs_kernel_types::{Reference, Utc};
 
 /// Whose overlay it is.
 #[derive(Clone, Debug, PartialEq, Eq)]

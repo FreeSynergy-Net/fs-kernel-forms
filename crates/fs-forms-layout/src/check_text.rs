@@ -10,7 +10,7 @@ use crate::codes::LayoutCode;
 use crate::doc::{Item, MessageDoc};
 use crate::ids::ElemId;
 use crate::limits::Limits;
-use crate::shim::Coded;
+use fs_kernel_types::coded::Coded;
 
 type Problems = Vec<Coded<LayoutCode>>;
 
@@ -18,7 +18,7 @@ type Problems = Vec<Coded<LayoutCode>>;
 /// (the table holds them as integers), the lower one below the upper one.
 pub(crate) fn check_range(text: &str, out: &mut Problems) {
     if !range_ok(text) {
-        out.push(Coded::new(LayoutCode::RangeInvalid).with("text", text));
+        out.push(Coded::new(LayoutCode::RangeInvalid).with_text("text", text.to_string()));
     }
 }
 
@@ -109,33 +109,33 @@ pub(crate) fn check_messages(list: &[Item<MessageDoc>], limits: &Limits, out: &m
         let (key, lang) = (m.v.key.as_str(), m.v.lang.as_str());
         let elem = m.elem.as_ref().map_or("", ElemId::as_str);
         if !key_ok(key) {
-            out.push(Coded::new(LayoutCode::KeyInvalid).with("key", key));
+            out.push(Coded::new(LayoutCode::KeyInvalid).with_text("key", key.to_string()));
         }
         if !lang_ok(lang) {
-            out.push(Coded::new(LayoutCode::LangInvalid).with("lang", lang));
+            out.push(Coded::new(LayoutCode::LangInvalid).with_text("lang", lang.to_string()));
         }
         if !braces_ok(&m.v.message) {
             out.push(
                 Coded::new(LayoutCode::MessageInvalid)
-                    .with("key", key)
-                    .with("lang", lang)
-                    .with("cause", "braces"),
+                    .with_text("key", key.to_string())
+                    .with_text("lang", lang.to_string())
+                    .with_text("cause", "braces"),
             );
         }
         if m.v.message.len() > limits.text_bytes_max as usize {
             out.push(
                 Coded::new(LayoutCode::TextTooLong)
-                    .with("elem", elem)
-                    .with("bytes", m.v.message.len())
-                    .with("max", limits.text_bytes_max)
-                    .with("by", limits.by.text_bytes.as_str()),
+                    .with_text("elem", elem.to_string())
+                    .with_text("bytes", m.v.message.len().to_string())
+                    .with_text("max", limits.text_bytes_max.to_string())
+                    .with_text("by", limits.by.text_bytes.as_str().to_string()),
             );
         }
         if !seen.insert((key, lang)) {
             out.push(
                 Coded::new(LayoutCode::KeyTwice)
-                    .with("kind", "message")
-                    .with("key", format!("{key}/{lang}")),
+                    .with_text("kind", "message")
+                    .with_text("key", format!("{key}/{lang}").to_string()),
             );
         }
     }

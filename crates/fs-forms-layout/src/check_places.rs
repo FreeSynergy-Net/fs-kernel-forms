@@ -12,7 +12,7 @@ use crate::doc::{Item, LayoutDoc, PageDoc};
 use crate::ids::{ElemId, ElemKind};
 use crate::limits::Limits;
 use crate::place::{AttrDoc, PlaceNode};
-use crate::shim::Coded;
+use fs_kernel_types::coded::Coded;
 
 type Problems = Vec<Coded<LayoutCode>>;
 
@@ -55,10 +55,10 @@ pub(crate) fn check_tree(
     if depth(&p.places) > limits.place_depth_max {
         out.push(
             Coded::new(LayoutCode::TooMany)
-                .with("what", "place-depth")
-                .with("max", limits.place_depth_max)
-                .with("by", limits.by.place_depth.as_str())
-                .with("elem", elem(page)),
+                .with_text("what", "place-depth")
+                .with_text("max", limits.place_depth_max.to_string())
+                .with_text("by", limits.by.place_depth.as_str().to_string())
+                .with_text("elem", elem(page).to_string()),
         );
     }
     level(&p.frame, elem(page), &p.places, catalog, out);
@@ -79,9 +79,9 @@ fn level(
             let Some(rule) = rules.iter().find(|r| r.place == place) else {
                 out.push(
                     Coded::new(LayoutCode::PlaceUnknown)
-                        .with("elem", elem(k))
-                        .with("frame", frame)
-                        .with("place", place),
+                        .with_text("elem", elem(k).to_string())
+                        .with_text("frame", frame.to_string())
+                        .with_text("place", place.to_string()),
                 );
                 continue;
             };
@@ -89,9 +89,9 @@ fn level(
             if !rule.takes.is_empty() && !rule.takes.iter().any(|t| t == n) {
                 out.push(
                     Coded::new(LayoutCode::PlaceTakes)
-                        .with("elem", elem(k))
-                        .with("place", place)
-                        .with("name", n),
+                        .with_text("elem", elem(k).to_string())
+                        .with_text("place", place.to_string())
+                        .with_text("name", n.to_string()),
                 );
             }
         }
@@ -101,11 +101,11 @@ fn level(
             if count < r.min || count > r.max {
                 out.push(
                     Coded::new(LayoutCode::PlaceCount)
-                        .with("elem", owner)
-                        .with("place", &r.place)
-                        .with("count", count)
-                        .with("min", r.min)
-                        .with("max", r.max),
+                        .with_text("elem", owner.to_string())
+                        .with_text("place", r.place.to_string())
+                        .with_text("count", count.to_string())
+                        .with_text("min", r.min.to_string())
+                        .with_text("max", r.max.to_string()),
                 );
             }
         }
@@ -159,8 +159,8 @@ fn note(
     {
         out.push(
             Coded::new(LayoutCode::ElemTwice)
-                .with("elem", id.as_str())
-                .with("kind", kind.as_str()),
+                .with_text("elem", id.as_str().to_string())
+                .with_text("kind", kind.as_str().to_string()),
         );
     }
 }
@@ -175,9 +175,9 @@ pub(crate) fn set_warnings(doc: &LayoutDoc, catalog: &dyn CatalogRules) -> Probl
         for a in set.iter().filter(|a| !allowed.contains(&a.v.name)) {
             out.push(
                 Coded::new(LayoutCode::SetUnknown)
-                    .with("elem", elem(a))
-                    .with("name", &a.v.name)
-                    .with("owner", name),
+                    .with_text("elem", elem(a).to_string())
+                    .with_text("name", a.v.name.to_string())
+                    .with_text("owner", name.to_string()),
             );
         }
     }

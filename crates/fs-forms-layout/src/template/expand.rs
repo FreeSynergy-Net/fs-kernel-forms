@@ -11,8 +11,8 @@ use crate::doc::{ActionTarget, Item, LayoutDoc};
 use crate::elems::{find, get};
 use crate::expand_words::fill_words;
 use crate::overlay::{Cause, OpKind, Value};
-use crate::shim::Coded;
 use crate::template_names::ParamName;
+use fs_kernel_types::coded::Coded;
 
 use super::{Fill, Template};
 
@@ -44,9 +44,9 @@ impl Template {
             if let Err(cause) = run(&mut doc, op) {
                 out.push(
                     Coded::new(LayoutCode::FillOpConflict)
-                        .with("op", n)
-                        .with("cause", cause.as_str())
-                        .with("line", op.line),
+                        .with_text("op", n.to_string())
+                        .with_text("cause", cause.as_str().to_string())
+                        .with_text("line", op.line.to_string()),
                 );
             }
         }
@@ -59,7 +59,11 @@ impl Template {
     /// The values against the declared words; `left` are the words found in the copy after the ops.
     fn check_values(&self, f: &Fill, left: &BTreeSet<ParamName>, out: &mut Problems) {
         let mut problem = |code, name: String| {
-            out.push(Coded::new(code).with("param", name).with("line", 0));
+            out.push(
+                Coded::new(code)
+                    .with_text("param", name.to_string())
+                    .with_text("line", 0.to_string()),
+            );
         };
         for p in &self.params {
             if !left.contains(&p.name) {

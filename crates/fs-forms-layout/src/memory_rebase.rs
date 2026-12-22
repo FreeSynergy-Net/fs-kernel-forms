@@ -6,7 +6,7 @@ use crate::apply::apply;
 use crate::ids::PackageRef;
 use crate::memory::{MemoryLayoutStore, State};
 use crate::overlay::{Conflict, OverlayState, Value};
-use crate::shim::Utc;
+use fs_kernel_types::Utc;
 
 impl MemoryLayoutStore {
     /// Applies every overlay of a layout again after its original changed; writes conflicts, never drops one.

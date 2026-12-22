@@ -3,7 +3,7 @@
 //! Pattern: Value Object: closed enums with a 1:1 text form in the exchange format.
 
 use crate::scope_token::ScopeToken;
-use crate::shim::Reference;
+use fs_kernel_types::Reference;
 
 /// Which records a source delivers. `All` and `SelectedList` are words of the host; any other valid token goes unchanged to the module.
 #[derive(Clone, Debug, PartialEq, Eq)]

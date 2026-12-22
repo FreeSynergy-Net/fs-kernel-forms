@@ -3,7 +3,8 @@
 //! Pattern: Value Object: every id is a small value with its own rule.
 
 use crate::codes::LayoutCode;
-use crate::shim::{Coded, ObjectId, Reference};
+use fs_kernel_types::coded::Coded;
+use fs_kernel_types::{ObjectId, Reference};
 
 /// Stable element id: 1..=128 bytes of `[a-z0-9:/._-]`, first char `[a-z0-9]`, unique per (layout, element kind).
 #[derive(Clone, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
@@ -28,7 +29,7 @@ impl ElemId {
         if b.len() <= Self::MAX_BYTES && first_ok && rest_ok {
             Ok(Self(text.to_owned()))
         } else {
-            Err(Coded::new(LayoutCode::ElemInvalid).with("elem", text))
+            Err(Coded::new(LayoutCode::ElemInvalid).with_text("elem", text.to_string()))
         }
     }
 

@@ -9,7 +9,7 @@ use crate::codes::LayoutCode;
 use crate::doc::{ActionTarget, Item, LayoutDoc};
 use crate::ids::ElemId;
 use crate::place::{EmbedDoc, PlaceNode};
-use crate::shim::Coded;
+use fs_kernel_types::coded::Coded;
 
 type Problems = Vec<Coded<LayoutCode>>;
 
@@ -32,8 +32,8 @@ fn nodes<'a>(
 
 fn bad(elem: &str, cause: &str) -> Coded<LayoutCode> {
     Coded::new(LayoutCode::FrontendInvalid)
-        .with("elem", elem)
-        .with("cause", cause)
+        .with_text("elem", elem.to_string())
+        .with_text("cause", cause.to_string())
 }
 
 /// The checks; a layout without frontend nodes costs one walk and says nothing.
@@ -50,7 +50,7 @@ pub(crate) fn check_frontends(doc: &LayoutDoc, out: &mut Problems) {
         }
         for (i, e) in all.iter().filter_map(|(i, e)| e.map(|e| (*i, e))) {
             let Some(id) = &i.elem else {
-                out.push(Coded::new(LayoutCode::ElemMissing).with("line", i.line));
+                out.push(Coded::new(LayoutCode::ElemMissing).with_text("line", i.line.to_string()));
                 continue;
             };
             frontends.push(id.clone());
@@ -65,12 +65,15 @@ pub(crate) fn check_frontends(doc: &LayoutDoc, out: &mut Problems) {
                 .iter()
                 .filter(|f| !EmbedDoc::USER_FLAGS.contains(&f.as_str()))
             {
-                out.push(bad(id.as_str(), "user-unknown").with("flag", flag));
+                out.push(bad(id.as_str(), "user-unknown").with_text("flag", flag.to_string()));
             }
             if let Some(from) = &e.scope_from
                 && (from == id || !all.iter().any(|(n, _)| n.elem.as_ref() == Some(from)))
             {
-                out.push(bad(id.as_str(), "scope-from-unknown").with("scope-from", from.as_str()));
+                out.push(
+                    bad(id.as_str(), "scope-from-unknown")
+                        .with_text("scope-from", from.as_str().to_string()),
+                );
             }
         }
     }
@@ -78,8 +81,8 @@ pub(crate) fn check_frontends(doc: &LayoutDoc, out: &mut Problems) {
         if ids.get(id.as_str()).copied().unwrap_or(0) > 1 {
             out.push(
                 Coded::new(LayoutCode::ElemTwice)
-                    .with("elem", id.as_str())
-                    .with("kind", "frontend"),
+                    .with_text("elem", id.as_str().to_string())
+                    .with_text("kind", "frontend"),
             );
         }
     }
@@ -89,8 +92,8 @@ pub(crate) fn check_frontends(doc: &LayoutDoc, out: &mut Problems) {
         {
             out.push(
                 Coded::new(LayoutCode::ElemUnknown)
-                    .with("elem", elem.as_str())
-                    .with("kind", "frontend"),
+                    .with_text("elem", elem.as_str().to_string())
+                    .with_text("kind", "frontend"),
             );
         }
     }

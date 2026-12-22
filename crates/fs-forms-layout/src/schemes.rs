@@ -10,7 +10,7 @@ use std::collections::HashSet;
 use std::sync::Arc;
 
 use crate::codes::LayoutCode;
-use crate::shim::Coded;
+use fs_kernel_types::coded::Coded;
 
 /// The schemes a layout may list by default (positive list; only what the descriptions and tests really use). Everything else is
 /// `scheme-not-allowed` until the instance gives a wider `SchemePolicy`.
@@ -57,7 +57,7 @@ impl SchemePolicy {
         for n in names {
             let n = n.as_ref();
             if !scheme_grammar(n) {
-                return Err(Coded::new(LayoutCode::SchemeBad).with("scheme", n));
+                return Err(Coded::new(LayoutCode::SchemeBad).with_text("scheme", n.to_string()));
             }
             let lower = n.to_ascii_lowercase();
             if seen.insert(lower.clone()) {
@@ -104,11 +104,15 @@ pub fn scheme_names_rule_with(
 ) -> Vec<Coded<LayoutCode>> {
     let mut out = Vec::new();
     if list.is_empty() {
-        out.push(Coded::new(LayoutCode::SchemesEmpty).with("elem", elem));
+        out.push(Coded::new(LayoutCode::SchemesEmpty).with_text("elem", elem.to_string()));
     }
     let mut seen = HashSet::new();
     for name in list {
-        let p = |c| Coded::new(c).with("elem", elem).with("scheme", name);
+        let p = |c| {
+            Coded::new(c)
+                .with_text("elem", elem.to_string())
+                .with_text("scheme", name.to_string())
+        };
         if !seen.insert(name.to_ascii_lowercase()) {
             out.push(p(LayoutCode::SchemeTwice));
         } else if !scheme_grammar(name) {
@@ -143,14 +147,14 @@ pub fn schemes_rule(
     match (carries_schemes, list) {
         (true, None) => vec![
             Coded::new(LayoutCode::SchemesMissing)
-                .with("elem", elem)
-                .with("path", path),
+                .with_text("elem", elem.to_string())
+                .with_text("path", path.to_string()),
         ],
         (true, Some(l)) => scheme_names_rule_with(elem, l, policy),
         (false, Some(_)) => vec![
             Coded::new(LayoutCode::SchemesUnexpected)
-                .with("elem", elem)
-                .with("path", path),
+                .with_text("elem", elem.to_string())
+                .with_text("path", path.to_string()),
         ],
         (false, None) => Vec::new(),
     }

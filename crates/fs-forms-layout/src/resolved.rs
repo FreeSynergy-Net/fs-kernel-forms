@@ -6,7 +6,7 @@ use crate::codes::LayoutCode;
 use crate::ids::{ElemRef, FrontendKey, LayoutId, OverlayId, Rev, Stamp};
 use crate::layout::Layout;
 use crate::overlay::{Cause, Conflict, ElemLock, OverlayScope, OverlayState};
-use crate::shim::Coded;
+use fs_kernel_types::coded::Coded;
 
 /// The result of [`apply`](crate::apply).
 #[derive(Clone, Debug)]

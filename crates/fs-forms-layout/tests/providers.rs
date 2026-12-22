@@ -5,6 +5,8 @@ mod support;
 use std::rc::Rc;
 
 use fs_forms_layout::*;
+use fs_kernel_types::coded::Coded;
+use support::ParamText as _;
 use support::*;
 
 struct Fake(Result<Option<bool>, ()>);
@@ -17,7 +19,7 @@ impl ProviderCatalogs for Fake {
     ) -> Pending<'a, Option<bool>> {
         let r = self
             .0
-            .map_err(|()| Coded::new(LayoutCode::Unreachable).with("socket", "tasks"));
+            .map_err(|()| Coded::new(LayoutCode::Unreachable).with_text("socket", "tasks"));
         Box::pin(std::future::ready(r))
     }
 }
@@ -43,7 +45,7 @@ fn resolved(p: Fake) -> Resolved {
 #[test]
 fn missing_list_blocks() {
     let r = resolved(Fake(Ok(Some(true))));
-    assert_eq!(r.problems[0].code, LayoutCode::SchemesMissing);
+    assert_eq!(r.problems[0].code(), LayoutCode::SchemesMissing);
     assert!(r.warnings.is_empty());
 }
 
@@ -53,15 +55,15 @@ fn unexpected_list_blocks_and_plain_field_is_clean() {
     // the provider does not know the field: said as a warning, never silent
     let unknown = resolved(Fake(Ok(None)));
     assert!(unknown.problems.is_empty());
-    assert_eq!(unknown.warnings[0].code, LayoutCode::ProviderUnchecked);
+    assert_eq!(unknown.warnings[0].code(), LayoutCode::ProviderUnchecked);
 }
 
 #[test]
 fn provider_away_is_a_warning_never_a_lock() {
     let r = resolved(Fake(Err(())));
     assert!(r.problems.is_empty());
-    assert_eq!(r.warnings[0].code, LayoutCode::ProviderUnchecked);
-    assert_eq!(r.warnings[0].param("capability"), Some("tasks"));
+    assert_eq!(r.warnings[0].code(), LayoutCode::ProviderUnchecked);
+    assert_eq!(r.warnings[0].param_text("capability"), Some("tasks"));
 }
 
 /// The instance policy reaches `resolve`: a store whose instance allows `mailto` does not report the line it just accepted on write.

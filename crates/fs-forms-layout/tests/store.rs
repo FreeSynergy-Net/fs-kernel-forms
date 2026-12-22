@@ -3,6 +3,8 @@
 mod support;
 
 use fs_forms_layout::*;
+use fs_kernel_types::coded::Coded;
+use support::ParamText as _;
 use support::*;
 
 fn err<T>(r: Result<T, Coded<LayoutCode>>) -> Coded<LayoutCode> {
@@ -18,7 +20,7 @@ fn bad_doc_is_a_report_and_changes_nothing() {
     let mut d = doc("board");
     d.messages[0].v.key = "A b".into();
     let r = block_on(s.create(d, &who())).unwrap();
-    assert_eq!(r.problems[0].code, LayoutCode::KeyInvalid);
+    assert_eq!(r.problems[0].code(), LayoutCode::KeyInvalid);
     assert_eq!(block_on(s.stamp()).unwrap(), Stamp(0));
     assert!(
         block_on(s.list(&LayoutFilter::default(), None, 10))
@@ -45,7 +47,7 @@ fn k73_rev_is_compared() {
         .unwrap();
     let e = err(block_on(s.save(&id, Rev(0), doc("board"), &who())));
     assert_eq!(
-        (e.code, e.param("expected"), e.param("found")),
+        (e.code(), e.param_text("expected"), e.param_text("found")),
         (LayoutCode::RevChanged, Some("0"), Some("1"))
     );
     let stamp = block_on(s.stamp()).unwrap();
@@ -59,11 +61,11 @@ fn k53_package_originals_are_read_only() {
     let s = store();
     let id = install(&s, doc("board"), "1.0");
     assert_eq!(
-        err(block_on(s.save(&id, Rev(1), doc("board"), &who()))).code,
+        err(block_on(s.save(&id, Rev(1), doc("board"), &who()))).code(),
         LayoutCode::PackageOwned
     );
     assert_eq!(
-        err(block_on(s.delete(&id, Rev(1), &who()))).code,
+        err(block_on(s.delete(&id, Rev(1), &who()))).code(),
         LayoutCode::PackageOwned
     );
 }
@@ -73,7 +75,7 @@ fn k74_one_live_key_and_tombstone_frees_it() {
     let s = store();
     install(&s, doc("board"), "1.0");
     assert_eq!(
-        err(block_on(s.create(doc("board"), &who()))).code,
+        err(block_on(s.create(doc("board"), &who()))).code(),
         LayoutCode::Exists
     );
     block_on(s.uninstall("net.example.pkg", &who())).unwrap();
@@ -87,7 +89,7 @@ fn k74_one_live_key_and_tombstone_frees_it() {
         Mode::Apply,
         &who(),
     )));
-    assert_eq!(e.code, LayoutCode::Exists);
+    assert_eq!(e.code(), LayoutCode::Exists);
     assert!(block_on(s.original(&mine)).unwrap().is_some());
 }
 
@@ -133,7 +135,7 @@ fn list_pages_and_page_size() {
     let p2 = block_on(s.list(&LayoutFilter::default(), p1.next.as_ref(), 2)).unwrap();
     assert_eq!((p2.items.len(), p2.next), (1, None));
     assert_eq!(
-        err(block_on(s.list(&LayoutFilter::default(), None, 0))).code,
+        err(block_on(s.list(&LayoutFilter::default(), None, 0))).code(),
         LayoutCode::PageSize
     );
 }
@@ -168,7 +170,7 @@ fn k94_uninstall_orphans_and_reinstall_revives_the_same_id() {
         OverlayState::Orphaned
     );
     assert_eq!(
-        err(block_on(s.replace_ops(&o, Rev(2), vec![], &who()))).code,
+        err(block_on(s.replace_ops(&o, Rev(2), vec![], &who()))).code(),
         LayoutCode::Orphaned
     );
     let again = install(&s, doc("board"), "1.0");

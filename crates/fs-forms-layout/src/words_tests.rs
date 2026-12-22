@@ -22,7 +22,7 @@ fn a_menu_kind_splits_into_the_pair_and_back() {
 
 #[test]
 fn a_person_scope_keeps_its_owner() {
-    let who = Reference("urn:person:a".to_owned());
+    let who = <Reference as fs_kernel_types::BasicValue>::parse("urn:person:a").unwrap();
     let person = OverlayScope::Person(who.clone());
     assert_eq!((person.word(), person.owner()), ("person", Some(&who)));
     assert_eq!(OverlayScope::Instance.owner(), None);

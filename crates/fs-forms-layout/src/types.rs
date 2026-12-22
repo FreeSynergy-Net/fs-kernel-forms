@@ -6,7 +6,8 @@ use crate::codes::LayoutCode;
 use crate::doc::Item;
 use crate::ids::{ElemId, FrontendKey, LayoutId, OverlayId, PackageRef, Rev, Who};
 use crate::overlay::{Conflict, OpKind};
-use crate::shim::{Coded, ObjectId, Reference, Utc};
+use fs_kernel_types::coded::Coded;
+use fs_kernel_types::{ObjectId, Reference, Utc};
 
 /// Health of the store. In emergency mode reads are empty and writes say `read-only`.
 #[non_exhaustive]

@@ -7,7 +7,7 @@ use crate::doc::{
     Trigger,
 };
 use crate::overlay::{Field, OpKind, OpName, OverlayScope, Position};
-use crate::shim::Reference;
+use fs_kernel_types::Reference;
 
 /// A closed word list: every variant has exactly one word.
 pub trait Words: Sized + Copy {

@@ -4,7 +4,7 @@
 //! Pattern: Value Object: plain data, checked by [`LayoutDoc::check`](crate::LayoutDoc).
 
 use crate::ids::{ElemId, FrontendKey};
-use crate::shim::Reference;
+use fs_kernel_types::Reference;
 
 /// A raw element: its optional id, its source line, its value.
 #[derive(Clone, Debug, PartialEq, Eq)]

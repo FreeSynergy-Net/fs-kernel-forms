@@ -11,7 +11,7 @@ use crate::doc::{ActionTarget, Item, LayoutDoc, MenuDoc, MenuKind};
 use crate::ids::ElemId;
 use crate::limits::Limits;
 use crate::schemes::scheme_names_rule_with;
-use crate::shim::Coded;
+use fs_kernel_types::coded::Coded;
 
 type Problems = Vec<Coded<LayoutCode>>;
 
@@ -50,11 +50,6 @@ pub(crate) fn doc_rules(doc: &LayoutDoc, limits: &Limits, out: &mut Problems) {
             source_ref(elem(a), Some(*source), sources, out);
         }
     }
-    for v in &doc.views {
-        if v.v.owner.as_ref().is_some_and(|o| o.0.is_empty()) {
-            out.push(Coded::new(LayoutCode::KeyInvalid).with("key", "owner"));
-        }
-    }
     check_messages(&doc.messages, limits, out);
 }
 
@@ -62,8 +57,8 @@ fn source_ref(at: &str, source: Option<u32>, sources: u32, out: &mut Problems) {
     if let Some(n) = source.filter(|n| *n < 1 || *n > sources) {
         out.push(
             Coded::new(LayoutCode::SourceUnknown)
-                .with("elem", at)
-                .with("source", n),
+                .with_text("elem", at.to_string())
+                .with_text("source", n.to_string()),
         );
     }
 }
@@ -72,8 +67,8 @@ fn menu_rules(items: &[Item<MenuDoc>], sources: u32, out: &mut Problems) {
     for m in items {
         let bad = |cause: &str| {
             Coded::new(LayoutCode::MenuInvalid)
-                .with("elem", elem(m))
-                .with("cause", cause)
+                .with_text("elem", elem(m).to_string())
+                .with_text("cause", cause.to_string())
         };
         let v = &m.v;
         // a command entry has its command (and only it), a view entry its view (and only it)

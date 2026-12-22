@@ -7,6 +7,23 @@ use std::pin::pin;
 use std::task::{Context, Poll, Waker};
 
 use fs_forms_layout::*;
+use fs_kernel_types::coded::{Coded, ErrorCode, Param};
+use fs_kernel_types::{BasicValue, Reference, Utc};
+
+/// The text of a parameter of a code (the parameters of this crate are all text).
+pub trait ParamText {
+    fn param_text(&self, key: &str) -> Option<&str>;
+}
+impl<C: ErrorCode> ParamText for Coded<C> {
+    fn param_text(&self, key: &str) -> Option<&str> {
+        self.params()
+            .find(|(k, _)| *k == key)
+            .and_then(|(_, v)| match v {
+                Param::Text(t) => Some(t.as_str()),
+                _ => None,
+            })
+    }
+}
 
 pub fn block_on<F: Future>(f: F) -> F::Output {
     let mut cx = Context::from_waker(Waker::noop());
@@ -19,7 +36,7 @@ pub fn block_on<F: Future>(f: F) -> F::Output {
 }
 
 pub fn who() -> Who {
-    let r = Reference("https://example.org/people/test".to_owned());
+    let r = Reference::parse("https://example.org/people/test").unwrap();
     Who {
         actor: r.clone(),
         author: r,
@@ -109,7 +126,7 @@ pub fn store() -> MemoryLayoutStore {
     let t = Cell::new(1_000_i64);
     let clock = move || {
         t.set(t.get() + 10);
-        Utc(t.get())
+        Utc::from_millis(t.get())
     };
     MemoryLayoutStore::new(Box::new(OpenCatalog), Limits::declared(), who().actor)
         .with_clock(Box::new(clock))

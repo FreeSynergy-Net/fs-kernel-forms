@@ -4,6 +4,7 @@
 mod support;
 
 use fs_forms_layout::*;
+use fs_kernel_types::coded::Coded;
 use support::*;
 
 fn check_with(list: &[&str], limits: &Limits) -> Result<Layout, Vec<Coded<LayoutCode>>> {
@@ -18,7 +19,11 @@ fn check_with(list: &[&str], limits: &Limits) -> Result<Layout, Vec<Coded<Layout
 }
 
 fn codes(r: Result<Layout, Vec<Coded<LayoutCode>>>) -> Vec<LayoutCode> {
-    r.err().unwrap_or_default().iter().map(|c| c.code).collect()
+    r.err()
+        .unwrap_or_default()
+        .iter()
+        .map(|c| c.code())
+        .collect()
 }
 
 fn instance(list: &[&str]) -> Limits {
@@ -94,7 +99,7 @@ fn a_policy_is_validated_and_lower_cased() {
     assert!(p.allows("mailto") && p.allows("MAILTO") && p.allows("https"));
     assert!(!p.allows("ssh"));
     assert_eq!(
-        SchemePolicy::listed(["ht tp"]).unwrap_err().code,
+        SchemePolicy::listed(["ht tp"]).unwrap_err().code(),
         LayoutCode::SchemeBad
     );
     // the floor holds even when the list names it

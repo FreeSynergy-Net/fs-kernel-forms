@@ -9,15 +9,15 @@ use crate::ids::{ElemRef, LayoutId, OverlayId, Who};
 use crate::memory::{MemoryLayoutStore, Res, ready, unknown};
 use crate::overlay::{ElemLock, OverlayScope};
 use crate::port::{LayoutAdmin, Pending};
-use crate::shim::Coded;
 use crate::types::LogAction;
+use fs_kernel_types::coded::Coded;
 
 impl MemoryLayoutStore {
     fn admin_gate(&self) -> Res<()> {
         if self.instance {
             Ok(())
         } else {
-            Err(Coded::new(LayoutCode::Unsupported).with("what", "admin"))
+            Err(Coded::new(LayoutCode::Unsupported).with_text("what", "admin"))
         }
     }
 
@@ -37,17 +37,17 @@ impl MemoryLayoutStore {
         };
         let reason = reason.trim();
         if reason.is_empty() {
-            return Err(Coded::new(LayoutCode::ReasonMissing).with("what", what));
+            return Err(Coded::new(LayoutCode::ReasonMissing).with_text("what", what.to_string()));
         }
         self.tx_for(who, true, |st, now| {
             let i = st
                 .live(layout)
-                .ok_or_else(|| unknown("layout", &layout.0.0))?;
+                .ok_or_else(|| unknown("layout", &layout.0.to_string()))?;
             if let (Some(t), Some(mut l)) = (elem, st.layouts[i].layout.clone()) {
                 find(l.doc_mut(), t).ok_or_else(|| {
                     Coded::new(LayoutCode::ElemUnknown)
-                        .with("elem", t.elem.as_str())
-                        .with("kind", t.kind.as_str())
+                        .with_text("elem", t.elem.as_str().to_string())
+                        .with_text("kind", t.kind.as_str().to_string())
                 })?;
             }
             let same = |(l, k): &(LayoutId, ElemLock)| l == layout && k.target.as_ref() == elem;

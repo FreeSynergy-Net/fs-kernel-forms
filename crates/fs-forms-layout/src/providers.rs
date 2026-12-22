@@ -8,7 +8,7 @@ use crate::doc::BindFrom;
 use crate::layout::Layout;
 use crate::port::Pending;
 use crate::schemes::{SchemePolicy, schemes_rule};
-use crate::shim::Coded;
+use fs_kernel_types::coded::Coded;
 
 /// Asks a provider about a field of a data type.
 pub trait ProviderCatalogs {
@@ -38,8 +38,8 @@ pub fn check_providers<'a>(
                     let at = block.elem.as_ref().map_or("", |e| e.as_str());
                     out.push(
                         Coded::new(LayoutCode::SourceUnknown)
-                            .with("elem", at)
-                            .with("source", n),
+                            .with_text("elem", at.to_string())
+                            .with_text("source", n.to_string()),
                     );
                     continue;
                 };
@@ -61,7 +61,7 @@ pub fn check_providers<'a>(
                     } else {
                         // away, or the provider does not know the type or field: not checkable, said, never silent
                         let c = Coded::new(LayoutCode::ProviderUnchecked)
-                            .with("capability", capability);
+                            .with_text("capability", capability.to_string());
                         if !out.contains(&c) {
                             out.push(c);
                         }
@@ -80,7 +80,7 @@ pub fn split_provider_codes(
 ) -> (Vec<Coded<LayoutCode>>, Vec<Coded<LayoutCode>>) {
     codes
         .into_iter()
-        .partition(|c| c.code != LayoutCode::ProviderUnchecked)
+        .partition(|c| c.code() != LayoutCode::ProviderUnchecked)
 }
 
 /// What `resolve` says when no provider is connected at all: every capability behind a field binding is `provider-unchecked`.
@@ -97,7 +97,8 @@ pub fn unchecked_capabilities(layout: &Layout) -> Vec<Coded<LayoutCode>> {
             .any(|b| matches!(b.v.from, BindFrom::Field { .. }));
         if let (Some(src), true) = (src, has_field) {
             let capability = crate::check_text::split_range(&src.range).0;
-            let c = Coded::new(LayoutCode::ProviderUnchecked).with("capability", capability);
+            let c = Coded::new(LayoutCode::ProviderUnchecked)
+                .with_text("capability", capability.to_string());
             if !out.contains(&c) {
                 out.push(c);
             }

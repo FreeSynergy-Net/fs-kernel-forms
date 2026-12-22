@@ -2,13 +2,18 @@
 
 mod support;
 use fs_forms_layout::*;
+use fs_kernel_types::coded::Coded;
 use support::*;
 
 fn check(d: LayoutDoc) -> Result<Layout, Vec<Coded<LayoutCode>>> {
     d.check(&OpenCatalog, &Limits::declared())
 }
 fn codes<T>(r: Result<T, Vec<Coded<LayoutCode>>>) -> Vec<LayoutCode> {
-    r.err().unwrap_or_default().iter().map(|c| c.code).collect()
+    r.err()
+        .unwrap_or_default()
+        .iter()
+        .map(|c| c.code())
+        .collect()
 }
 
 fn blk(place: &str, name: &str) -> Item<PlaceNode> {

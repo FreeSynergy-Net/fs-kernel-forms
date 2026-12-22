@@ -3,6 +3,7 @@
 
 mod support;
 use fs_forms_layout::*;
+use support::ParamText as _;
 use support::*;
 
 fn eid(s: &str) -> ElemId {
@@ -56,7 +57,7 @@ fn codes(d: LayoutDoc) -> Vec<(LayoutCode, String)> {
         .err()
         .unwrap_or_default()
         .iter()
-        .map(|c| (c.code, c.param("cause").unwrap_or("").to_owned()))
+        .map(|c| (c.code(), c.param_text("cause").unwrap_or("").to_owned()))
         .collect()
 }
 

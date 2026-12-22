@@ -16,3 +16,5 @@ semver = "1.0.28"
 fs-module = { package = "fs-kernel-module", version = "0.8.0", registry = "freesynergy" }
 # V8: the ONE matcher of the vault words a description may never name (`WordMatcher::refuses`, list `VAULT_REFUSED_WORDS`); layout holds no list of its own.
 fs-kernel-interfaces = { version = "0.8.6", registry = "freesynergy" }
+# The real value types (`Coded`, `ErrorCode`, `Utc`, `Reference`, `ObjectId`).
+fs-kernel-types = { version = "0.2.5", registry = "freesynergy" }

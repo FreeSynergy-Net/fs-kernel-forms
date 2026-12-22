@@ -5,7 +5,7 @@
 use crate::codes::LayoutCode;
 use crate::doc::{BindFrom, BindingDoc, Item};
 use crate::ids::ElemId;
-use crate::shim::Coded;
+use fs_kernel_types::coded::Coded;
 
 /// `binding-invalid` with `cause = bind-source-kind{kind}` when a binding other than `grouping` names a source, and
 /// `bind-source-unknown{index}` when the number is not one of the `sources` sources (numbers count from 1).
@@ -19,13 +19,13 @@ pub(crate) fn check_binding_sources(
         let elem = b.elem.as_ref().map_or("", ElemId::as_str);
         let bad = |cause: &str| {
             Coded::new(LayoutCode::BindingInvalid)
-                .with("elem", elem)
-                .with("cause", cause)
+                .with_text("elem", elem.to_string())
+                .with_text("cause", cause.to_string())
         };
         if !matches!(b.v.from, BindFrom::Grouping(_)) {
-            out.push(bad("bind-source-kind").with("kind", b.v.from.word()));
+            out.push(bad("bind-source-kind").with_text("kind", b.v.from.word().to_string()));
         } else if n == 0 || usize::try_from(n).map_or(true, |n| n > sources) {
-            out.push(bad("bind-source-unknown").with("index", n));
+            out.push(bad("bind-source-unknown").with_text("index", n.to_string()));
         }
     }
 }

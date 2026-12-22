@@ -3,7 +3,7 @@
 //!
 //! Pattern: Value Object: a closed enum with a 1:1 text form.
 
-use crate::shim::ErrorCode;
+use fs_kernel_types::coded::ErrorCode;
 
 macro_rules! codes {
     ($($(#[$m:meta])* $v:ident => $s:literal),* $(,)?) => {
@@ -12,8 +12,6 @@ macro_rules! codes {
         #[derive(Clone, Copy, Debug, PartialEq, Eq)]
         pub enum LayoutCode { $($(#[$m])* $v),* }
         impl LayoutCode {
-            /// Every code once.
-            pub const ALL: &'static [LayoutCode] = &[$(LayoutCode::$v),*];
             /// Reads the kebab-case name (without prefix).
             #[must_use]
             pub fn parse(name: &str) -> Option<Self> {
@@ -22,6 +20,7 @@ macro_rules! codes {
         }
         impl ErrorCode for LayoutCode {
             const PREFIX: &'static str = "layout-error-";
+            const ALL: &'static [Self] = &[$(Self::$v),*];
             fn as_str(self) -> &'static str { match self { $(Self::$v => $s),* } }
         }
     };

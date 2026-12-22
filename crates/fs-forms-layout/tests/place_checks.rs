@@ -2,6 +2,8 @@
 
 mod support;
 use fs_forms_layout::*;
+use fs_kernel_types::coded::Coded;
+use support::ParamText as _;
 use support::*;
 
 /// `app` declares `side` (takes `panel` blocks, 1 to 2) and `main` (takes anything, exactly 1); `split` declares `pane` (2 to 3).
@@ -45,7 +47,11 @@ fn run(d: LayoutDoc) -> Result<Layout, Vec<Coded<LayoutCode>>> {
     d.check(&Cat, &Limits::declared())
 }
 fn codes(r: Result<Layout, Vec<Coded<LayoutCode>>>) -> Vec<LayoutCode> {
-    r.err().unwrap_or_default().iter().map(|c| c.code).collect()
+    r.err()
+        .unwrap_or_default()
+        .iter()
+        .map(|c| c.code())
+        .collect()
 }
 
 fn blk(place: &str, name: &str) -> Item<PlaceNode> {
@@ -205,9 +211,9 @@ fn k20_a_set_key_the_catalog_does_not_list_is_yellow() {
         .check(&OpenCatalog, &Limits::declared())
         .unwrap();
     let w = l.warnings(&Cat);
-    let names: Vec<&str> = w.iter().filter_map(|c| c.param("name")).collect();
+    let names: Vec<&str> = w.iter().filter_map(|c| c.param_text("name")).collect();
     assert_eq!(names, ["colour", "glow"]);
-    assert!(w.iter().all(|c| c.code == LayoutCode::SetUnknown));
+    assert!(w.iter().all(|c| c.code() == LayoutCode::SetUnknown));
     assert_eq!(l.warnings(&OpenCatalog), vec![]);
 }
 
@@ -227,9 +233,9 @@ fn the_depth_limit_by_default_and_one_more_is_refused() {
     let ok = page(vec![nest(3)]).check(&OpenCatalog, &lim);
     assert!(ok.is_ok());
     let err = page(vec![nest(4)]).check(&OpenCatalog, &lim).unwrap_err();
-    assert_eq!(err[0].param("what"), Some("place-depth"));
-    assert_eq!(err[0].param("max"), Some("3"));
-    assert_eq!(err[0].param("by"), Some("default"));
+    assert_eq!(err[0].param_text("what"), Some("place-depth"));
+    assert_eq!(err[0].param_text("max"), Some("3"));
+    assert_eq!(err[0].param_text("by"), Some("default"));
     // the ceiling clamps
     let ceil = CeilingSet {
         place_depth_max: Some(2),

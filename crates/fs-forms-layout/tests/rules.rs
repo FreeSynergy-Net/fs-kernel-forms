@@ -4,6 +4,9 @@
 mod support;
 
 use fs_forms_layout::*;
+use fs_kernel_types::coded::Coded;
+use fs_kernel_types::{ObjectId, Utc};
+use support::ParamText as _;
 use support::*;
 
 fn schemes_doc() -> LayoutDoc {
@@ -19,7 +22,7 @@ fn scheme_ref() -> ElemRef {
     }
 }
 fn codes(r: Result<Layout, Vec<Coded<LayoutCode>>>) -> Vec<LayoutCode> {
-    r.expect_err("must fail").iter().map(|c| c.code).collect()
+    r.expect_err("must fail").iter().map(|c| c.code()).collect()
 }
 fn check(d: LayoutDoc) -> Result<Layout, Vec<Coded<LayoutCode>>> {
     d.check(&OpenCatalog, &Limits::declared())
@@ -159,12 +162,12 @@ fn m47b_overlay_rev_is_compared() {
     let e = block_on(s.replace_ops(&o, Rev(1), vec![set_text(Field::TextKey, "b")], &who()))
         .unwrap_err();
     assert_eq!(
-        (e.code, e.param("expected"), e.param("found")),
+        (e.code(), e.param_text("expected"), e.param_text("found")),
         (LayoutCode::RevChanged, Some("1"), Some("2"))
     );
     assert_eq!(block_on(s.stamp()).unwrap(), stamp);
     let e = block_on(s.set_state(&o, Rev(1), false, &who())).unwrap_err();
-    assert_eq!(e.code, LayoutCode::RevChanged);
+    assert_eq!(e.code(), LayoutCode::RevChanged);
 }
 
 #[test]
@@ -185,7 +188,7 @@ fn n21_ops_limit_has_an_exact_boundary() {
     );
     let r = block_on(s.replace_ops(&o, Rev(2), vec![op(), op(), op()], &who())).unwrap();
     assert_eq!(
-        (r.problems[0].code, r.problems[0].param("max")),
+        (r.problems[0].code(), r.problems[0].param_text("max")),
         (LayoutCode::TooMany, Some("2"))
     );
 }
@@ -195,7 +198,7 @@ fn manual_overlay(state: OverlayState, scope: OverlayScope, text: &str) -> Overl
         seq: 0,
         kind: set_text(Field::TextKey, text),
         who: who(),
-        at: Utc(1),
+        at: Utc::from_millis(1),
     };
     let op = Op {
         kind: OpKind::Set {
@@ -207,8 +210,8 @@ fn manual_overlay(state: OverlayState, scope: OverlayScope, text: &str) -> Overl
         ..op
     };
     Overlay {
-        id: OverlayId(ObjectId("o".into())),
-        layout: LayoutId(ObjectId("l".into())),
+        id: OverlayId(ObjectId([7; 16])),
+        layout: LayoutId(ObjectId([8; 16])),
         scope,
         title_key: None,
         lang: None,
@@ -261,7 +264,7 @@ fn resolve_is_never_silent_about_providers() {
     let r = block_on(s.resolve(&key("board"))).unwrap().unwrap();
     assert_eq!(r.warnings.len(), 1);
     assert_eq!(
-        (r.warnings[0].code, r.warnings[0].param("capability")),
+        (r.warnings[0].code(), r.warnings[0].param_text("capability")),
         (LayoutCode::ProviderUnchecked, Some("tasks"))
     );
     assert!(r.problems.is_empty());

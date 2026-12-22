@@ -10,15 +10,15 @@ use std::collections::HashSet;
 use crate::codes::LayoutCode;
 use crate::doc::{Item, LayoutDoc, MenuDoc};
 use crate::doc_words::ActionTarget;
-use crate::shim::Coded;
+use fs_kernel_types::coded::Coded;
 
 type Problems = Vec<Coded<LayoutCode>>;
 
 fn bad(command: &str, mark: &str, cause: &str) -> Coded<LayoutCode> {
     Coded::new(LayoutCode::FormByKindInvalid)
-        .with("command", command)
-        .with("mark", mark)
-        .with("cause", cause)
+        .with_text("command", command.to_string())
+        .with_text("mark", mark.to_string())
+        .with_text("cause", cause.to_string())
 }
 
 /// The commands of the menu lines, children too.

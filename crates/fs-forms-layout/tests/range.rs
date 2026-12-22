@@ -3,10 +3,11 @@
 mod support;
 
 use fs_forms_layout::*;
+use fs_kernel_types::coded::Coded;
 use support::*;
 
 fn codes(r: Result<Layout, Vec<Coded<LayoutCode>>>) -> Vec<LayoutCode> {
-    r.expect_err("must fail").iter().map(|c| c.code).collect()
+    r.expect_err("must fail").iter().map(|c| c.code()).collect()
 }
 fn check(d: LayoutDoc) -> Result<Layout, Vec<Coded<LayoutCode>>> {
     d.check(&OpenCatalog, &Limits::declared())

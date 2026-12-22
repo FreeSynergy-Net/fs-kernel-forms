@@ -1,6 +1,7 @@
 //! K59 (codes), K62 (element ids), natural ids.
 #![allow(clippy::assert_is_empty)] // tests: plain asserts read best
 use fs_forms_layout::*;
+use fs_kernel_types::coded::{Coded, ErrorCode};
 
 #[test]
 fn k62_elem_id_rule() {
@@ -11,7 +12,7 @@ fn k62_elem_id_rule() {
     let bad = ["", "-a", "A", "a b", &"a".repeat(129), "\u{e4}"];
     for t in bad {
         assert_eq!(
-            ElemId::parse(t).unwrap_err().code,
+            ElemId::parse(t).unwrap_err().code(),
             LayoutCode::ElemInvalid,
             "{t}"
         );
@@ -37,7 +38,10 @@ fn k59_codes_are_unique_kebab_and_round_trip() {
             name.chars().all(|x| x.is_ascii_lowercase() || x == '-'),
             "{name}"
         );
-        assert_eq!(c.message_key(), format!("layout-error-{name}"));
+        assert_eq!(
+            fs_kernel_types::coded::message_key(*c),
+            format!("layout-error-{name}")
+        );
         assert_eq!(LayoutCode::parse(name), Some(*c));
     }
 }
@@ -45,9 +49,12 @@ fn k59_codes_are_unique_kebab_and_round_trip() {
 #[test]
 fn coded_prints_code_and_parameters() {
     let c = Coded::new(LayoutCode::RevChanged)
-        .with("id", "x")
-        .with("expected", 1);
-    assert_eq!(c.to_string(), "layout-error-rev-changed id=x expected=1");
+        .with_text("id", "x")
+        .with_number("expected", 1);
+    assert_eq!(
+        c.erase().to_string(),
+        "layout-error-rev-changed (id=x, expected=1)"
+    );
 }
 
 /// K59: texts in German and English for EVERY code, nothing extra, every `{$name}` is closed, and the new codes are at the end.
@@ -59,7 +66,10 @@ fn k59_every_code_has_a_german_and_an_english_text() {
             .map(|l| l.split(" = ").next().unwrap().to_owned())
             .collect()
     };
-    let want: Vec<String> = LayoutCode::ALL.iter().map(|c| c.message_key()).collect();
+    let want: Vec<String> = LayoutCode::ALL
+        .iter()
+        .map(|c| fs_kernel_types::coded::message_key(*c))
+        .collect();
     assert_eq!(keys(TEXTS_DE), want);
     assert_eq!(keys(TEXTS_EN), want);
     for line in TEXTS_DE

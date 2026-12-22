@@ -16,7 +16,8 @@ use crate::codes::LayoutCode;
 use crate::doc::{ActionTarget, Item, LayoutDoc, MenuDoc};
 use crate::ids::ElemId;
 use crate::place::{AttrDoc, PlaceNode};
-use crate::shim::Coded;
+use fs_kernel_types::BasicValue;
+use fs_kernel_types::coded::Coded;
 
 type Problems = Vec<Coded<LayoutCode>>;
 
@@ -32,8 +33,8 @@ impl Names<'_> {
         if let Some(word) = self.matcher.refuses(written) {
             self.out.push(
                 Coded::new(LayoutCode::VaultWordForbidden)
-                    .with("elem", elem.map_or("", ElemId::as_str))
-                    .with("word", word.as_str()),
+                    .with_text("elem", elem.map_or("", ElemId::as_str).to_string())
+                    .with_text("word", word.as_str().to_string()),
             );
         }
     }
@@ -77,7 +78,7 @@ pub(crate) fn check_vault_words(doc: &LayoutDoc, out: &mut Problems) {
     for a in &doc.actions {
         match &a.v.target {
             ActionTarget::Command { command, .. } => n.name(a.elem.as_ref(), command),
-            ActionTarget::Workflow(w) => n.name(a.elem.as_ref(), &w.0),
+            ActionTarget::Workflow(w) => n.name(a.elem.as_ref(), &w.canonical()),
             ActionTarget::Open { .. } => {}
         }
     }

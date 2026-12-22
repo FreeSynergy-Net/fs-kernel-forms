@@ -3,15 +3,15 @@
 //! Pattern: Specification: the rule is asked directly, with the default policy and with a widened one.
 
 use fs_forms_layout::{
-    DEFAULT_ALLOWED, ErrorCode as _, LayoutCode, SchemePolicy, scheme_names_rule,
-    scheme_names_rule_with,
+    DEFAULT_ALLOWED, LayoutCode, SchemePolicy, scheme_names_rule, scheme_names_rule_with,
 };
+use fs_kernel_types::coded::ErrorCode;
 
 fn codes(names: &[&str]) -> Vec<LayoutCode> {
     let list: Vec<String> = names.iter().map(|s| (*s).to_owned()).collect();
     scheme_names_rule("e", &list)
         .into_iter()
-        .map(|c| c.code)
+        .map(|c| c.code())
         .collect()
 }
 
@@ -74,7 +74,7 @@ fn the_list_is_a_parameter_default_stays_closed() {
     let wide = SchemePolicy::listed(["mailto", "tel"]).unwrap();
     let got: Vec<_> = scheme_names_rule_with("e", &list, &wide)
         .into_iter()
-        .map(|c| c.code)
+        .map(|c| c.code())
         .collect();
     assert_eq!(got, vec![LayoutCode::SchemeNotAllowed]);
     assert_eq!(codes(&["mailto"]), vec![LayoutCode::SchemeNotAllowed]);
@@ -84,5 +84,5 @@ fn the_list_is_a_parameter_default_stays_closed() {
 fn the_refusal_names_the_scheme() {
     let list = vec!["data".to_owned()];
     let c = &scheme_names_rule("e", &list)[0];
-    assert_eq!(c.code.as_str(), "scheme-not-allowed");
+    assert_eq!(c.code().as_str(), "scheme-not-allowed");
 }

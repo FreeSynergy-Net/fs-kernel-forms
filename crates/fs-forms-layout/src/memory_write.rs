@@ -10,13 +10,13 @@ use crate::layout::Layout;
 use crate::memory::{MemoryLayoutStore, Res, State, Stored, ready, rev_changed, unknown};
 use crate::overlay::OverlayState;
 use crate::port::{LayoutWrite, PackageLayouts, Pending};
-use crate::shim::Coded;
 use crate::types::{LogAction, Mode, Origin, Report};
+use fs_kernel_types::coded::Coded;
 
 fn exists(key: &FrontendKey) -> Coded<LayoutCode> {
     Coded::new(LayoutCode::Exists)
-        .with("extends", &key.extends)
-        .with("frontend", &key.frontend)
+        .with_text("extends", key.extends.to_string())
+        .with_text("frontend", key.frontend.to_string())
 }
 fn refused(problems: Vec<Coded<LayoutCode>>) -> (Report, bool) {
     (
@@ -79,13 +79,15 @@ impl MemoryLayoutStore {
 
     /// The row of a layout the person may change: live, not a package original, `expected` equal to its `rev`.
     fn own_row(st: &State, id: &LayoutId, expected: Rev) -> Res<usize> {
-        let i = st.live(id).ok_or_else(|| unknown("layout", &id.0.0))?;
+        let i = st
+            .live(id)
+            .ok_or_else(|| unknown("layout", &id.0.to_string()))?;
         let s = &st.layouts[i];
         if s.origin == Origin::Package {
-            return Err(Coded::new(LayoutCode::PackageOwned).with("id", &id.0.0));
+            return Err(Coded::new(LayoutCode::PackageOwned).with_text("id", id.0.to_string()));
         }
         if s.rev != expected {
-            return Err(rev_changed(&id.0.0, expected, s.rev));
+            return Err(rev_changed(&id.0.to_string(), expected, s.rev));
         }
         Ok(i)
     }

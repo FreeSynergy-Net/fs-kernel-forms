@@ -109,7 +109,7 @@ impl Layout {
     pub fn warnings(
         &self,
         catalog: &dyn crate::check::CatalogRules,
-    ) -> Vec<crate::shim::Coded<crate::codes::LayoutCode>> {
+    ) -> Vec<fs_kernel_types::coded::Coded<crate::codes::LayoutCode>> {
         crate::check_places::set_warnings(&self.doc, catalog)
     }
 }

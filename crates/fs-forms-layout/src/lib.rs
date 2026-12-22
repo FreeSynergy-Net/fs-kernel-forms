@@ -47,7 +47,6 @@ mod resolved;
 mod rules;
 mod schemes;
 mod scope_token;
-pub mod shim;
 mod source_of;
 mod template;
 mod template_names;
@@ -85,7 +84,7 @@ pub use schemes::{
 };
 pub use scope_token::{SCOPE_TOKEN_MAX, ScopeToken};
 pub use semver::{Version, VersionReq};
-pub use shim::{Coded, ErrorCode, ObjectId, Reference, Utc};
+
 pub use template::{Fill, ParamDecl, Template, TemplateRef, TemplateRegistry, Templates};
 pub use template_names::{ParamName, ParamValue, SELECTED_LIST, TemplateId};
 pub use types::{

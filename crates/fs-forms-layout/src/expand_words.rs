@@ -11,9 +11,10 @@ use crate::doc::{
     ActionTarget, BindFrom, BlockDoc, FilterDoc, Item, LayoutDoc, MenuDoc, SourceScope,
 };
 use crate::place::{AttrDoc, PlaceNode};
-use crate::shim::Coded;
 use crate::template::{Fill, Template};
 use crate::template_names::{HOST_TEXT, ParamName};
+use fs_kernel_types::coded::Coded;
+use fs_kernel_types::{BasicValue, Reference};
 
 struct Words<'a> {
     template: &'a Template,
@@ -24,6 +25,15 @@ struct Words<'a> {
 }
 
 impl Words<'_> {
+    /// Fills the words of a reference; a result that is no reference any more leaves it as it was.
+    fn reference(&mut self, reference: &mut Reference, line: u32) {
+        let mut text = reference.canonical();
+        self.text(&mut text, line);
+        if let Ok(filled) = Reference::parse(&text) {
+            *reference = filled;
+        }
+    }
+
     /// Fills one string; a string with a problem stays as it is.
     fn text(&mut self, text: &mut String, line: u32) {
         if !text.contains(['{', '}']) {
@@ -51,9 +61,9 @@ impl Words<'_> {
             for word in unknown {
                 self.out.push(
                     Coded::new(LayoutCode::FillWordUnknown)
-                        .with("template", self.template.id())
-                        .with("word", word)
-                        .with("line", line),
+                        .with_text("template", self.template.id().to_string())
+                        .with_text("word", word.to_string())
+                        .with_text("line", line.to_string()),
                 );
             }
             return;
@@ -87,9 +97,9 @@ impl Words<'_> {
         } else {
             self.out.push(
                 Coded::new(LayoutCode::ImportInvalid)
-                    .with("file", self.template.id())
-                    .with("line", line)
-                    .with("cause", "scope-invalid"),
+                    .with_text("file", self.template.id().to_string())
+                    .with_text("line", line.to_string())
+                    .with_text("cause", "scope-invalid"),
             );
         }
     }
@@ -222,14 +232,14 @@ pub(crate) fn fill_words(
     for a in &mut doc.actions {
         match &mut a.v.target {
             ActionTarget::Command { command, .. } => w.text(command, a.line),
-            ActionTarget::Workflow(r) => w.text(&mut r.0, a.line),
+            ActionTarget::Workflow(r) => w.reference(r, a.line),
             ActionTarget::Open { .. } => {}
         }
     }
     for v in &mut doc.views {
         w.text(&mut v.v.view, v.line);
         if let Some(o) = &mut v.v.owner {
-            w.text(&mut o.0, v.line);
+            w.reference(o, v.line);
         }
         w.opt(&mut v.v.grouping, v.line);
         w.opt(&mut v.v.search_kind, v.line);

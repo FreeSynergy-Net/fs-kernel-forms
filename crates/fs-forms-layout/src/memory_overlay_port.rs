@@ -8,8 +8,8 @@ use crate::ids::{ElemId, LayoutId, OverlayId, Rev, Who};
 use crate::memory::{MemoryLayoutStore, Res, ready, rev_changed, unknown};
 use crate::overlay::{OpKind, OverlayScope, OverlayState, Resolution, Value};
 use crate::port::{OverlayWrite, Pending};
-use crate::shim::Coded;
 use crate::types::{LogAction, Mode, OverlayDoc, Report};
+use fs_kernel_types::coded::Coded;
 
 impl OverlayWrite for MemoryLayoutStore {
     fn create_overlay<'a>(
@@ -55,12 +55,12 @@ impl OverlayWrite for MemoryLayoutStore {
                 .overlays
                 .iter_mut()
                 .find(|o| &o.id == id)
-                .ok_or_else(|| unknown("overlay", &id.0.0))?;
+                .ok_or_else(|| unknown("overlay", &id.0.to_string()))?;
             if o.state == OverlayState::Orphaned {
-                return Err(Coded::new(LayoutCode::Orphaned).with("overlay", &id.0.0));
+                return Err(Coded::new(LayoutCode::Orphaned).with_text("overlay", id.0.to_string()));
             }
             if o.rev != expected {
-                return Err(rev_changed(&id.0.0, expected, o.rev));
+                return Err(rev_changed(&id.0.to_string(), expected, o.rev));
             }
             o.state = match (on, open) {
                 (false, _) => OverlayState::Off,
@@ -85,9 +85,9 @@ impl OverlayWrite for MemoryLayoutStore {
                 .overlays
                 .iter()
                 .position(|o| &o.id == id)
-                .ok_or_else(|| unknown("overlay", &id.0.0))?;
+                .ok_or_else(|| unknown("overlay", &id.0.to_string()))?;
             if st.overlays[i].rev != expected {
-                return Err(rev_changed(&id.0.0, expected, st.overlays[i].rev));
+                return Err(rev_changed(&id.0.to_string(), expected, st.overlays[i].rev));
             }
             let gone = st.overlays.remove(i);
             st.conflicts.retain(|c| &c.overlay != id);
@@ -148,24 +148,24 @@ impl OverlayWrite for MemoryLayoutStore {
             let ci = st.conflicts.iter().position(|c| {
                 &c.overlay == id && c.seq == seq && c.base_version == base_version && c.open
             });
-            let ci = ci.ok_or_else(|| unknown("conflict", &id.0.0))?;
+            let ci = ci.ok_or_else(|| unknown("conflict", &id.0.to_string()))?;
             let oi = st
                 .overlays
                 .iter()
                 .position(|o| &o.id == id)
-                .ok_or_else(|| unknown("overlay", &id.0.0))?;
+                .ok_or_else(|| unknown("overlay", &id.0.to_string()))?;
             let li = st
                 .live(&st.overlays[oi].layout)
-                .ok_or_else(|| unknown("layout", &st.overlays[oi].layout.0.0))?;
+                .ok_or_else(|| unknown("layout", &st.overlays[oi].layout.0.to_string()))?;
             let mut original = st.layouts[li]
                 .layout
                 .clone()
-                .ok_or_else(|| unknown("layout", &id.0.0))?;
+                .ok_or_else(|| unknown("layout", &id.0.to_string()))?;
             let pos = st.overlays[oi]
                 .ops
                 .iter()
                 .position(|o| o.seq == seq)
-                .ok_or_else(|| unknown("conflict", &id.0.0))?;
+                .ok_or_else(|| unknown("conflict", &id.0.to_string()))?;
             let op = &mut st.overlays[oi].ops[pos];
             match how {
                 Resolution::Drop => {
@@ -210,9 +210,9 @@ fn retarget(
         kind
     else {
         return Err(Coded::new(LayoutCode::OpInvalid)
-            .with("overlay", &id.0.0)
-            .with("seq", seq)
-            .with("cause", "no-target"));
+            .with_text("overlay", id.0.to_string())
+            .with_text("seq", seq.to_string())
+            .with_text("cause", "no-target"));
     };
     let wanted = crate::ids::ElemRef {
         kind: target.kind,
@@ -220,9 +220,9 @@ fn retarget(
     };
     if find(doc, &wanted).is_none() {
         return Err(Coded::new(LayoutCode::OpInvalid)
-            .with("overlay", &id.0.0)
-            .with("seq", seq)
-            .with("cause", "retarget"));
+            .with_text("overlay", id.0.to_string())
+            .with_text("seq", seq.to_string())
+            .with_text("cause", "retarget"));
     }
     *target = wanted;
     Ok(())

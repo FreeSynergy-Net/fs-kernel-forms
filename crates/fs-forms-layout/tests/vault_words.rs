@@ -4,6 +4,8 @@
 mod support;
 
 use fs_forms_layout::*;
+use fs_kernel_types::{BasicValue, Reference};
+use support::ParamText as _;
 use support::*;
 
 fn menu_line(command: &str) -> Item<MenuDoc> {
@@ -33,11 +35,11 @@ fn refused(d: LayoutDoc) -> Vec<(String, String)> {
         .err()
         .unwrap_or_default()
         .iter()
-        .filter(|c| c.code == LayoutCode::VaultWordForbidden)
+        .filter(|c| c.code() == LayoutCode::VaultWordForbidden)
         .map(|c| {
             (
-                c.param("elem").unwrap().to_owned(),
-                c.param("word").unwrap().to_owned(),
+                c.param_text("elem").unwrap().to_owned(),
+                c.param_text("word").unwrap().to_owned(),
             )
         })
         .collect()
@@ -81,7 +83,7 @@ fn an_action_command_a_workflow_and_a_block_slot_set_and_message_key_are_walked(
             ActionDoc {
                 trigger: Trigger::Button,
                 at: None,
-                target: ActionTarget::Workflow(Reference("workflow:introduce".into())),
+                target: ActionTarget::Workflow(Reference::parse("workflow:introduce").unwrap()),
                 confirm: None,
             },
         ),

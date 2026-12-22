@@ -5,6 +5,7 @@
 
 mod support;
 use fs_forms_layout::*;
+use support::ParamText as _;
 use support::*;
 
 /// A block `board` with the slots `title` (a field), `drop` (a command with args, once), `menu` (a command, twice) and `quick-add`
@@ -82,14 +83,14 @@ fn causes(actions: Vec<Item<ActionDoc>>) -> Vec<String> {
         .err()
         .unwrap_or_default()
         .iter()
-        .filter(|c| c.code == LayoutCode::ActionInvalid)
+        .filter(|c| c.code() == LayoutCode::ActionInvalid)
         .map(|c| {
             format!(
                 "{}:{}",
-                c.param("cause").unwrap_or(""),
-                c.param("slot")
-                    .or(c.param("trigger"))
-                    .or(c.param("at"))
+                c.param_text("cause").unwrap_or(""),
+                c.param_text("slot")
+                    .or(c.param_text("trigger"))
+                    .or(c.param_text("at"))
                     .unwrap_or("")
             )
         })
@@ -180,7 +181,7 @@ fn a_slot_that_is_no_command_slot_is_refused() {
     d.actions = vec![action(Some(MAIN), Trigger::Drop)];
     let got = d.check(&TitleIsMenu, &Limits::declared()).err().unwrap();
     assert_eq!(got.len(), 1);
-    assert_eq!(got[0].param("cause"), Some("slot-not-command"));
+    assert_eq!(got[0].param_text("cause"), Some("slot-not-command"));
 }
 
 #[test]

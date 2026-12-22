@@ -13,8 +13,8 @@ use semver::{Version, VersionReq};
 use crate::check_text::range_bounds;
 use crate::codes::LayoutCode;
 use crate::doc::LayoutDoc;
-use crate::shim::Coded;
 use crate::template_names::{ParamName, TemplateId};
+use fs_kernel_types::coded::Coded;
 
 /// One declared word of a template.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -131,13 +131,13 @@ impl Templates for TemplateRegistry {
         }
         let found: Vec<String> = of_id().map(|t| t.version.to_string()).collect();
         let coded = if found.is_empty() {
-            Coded::new(LayoutCode::FillTemplateUnknown).with("template", &r.id)
+            Coded::new(LayoutCode::FillTemplateUnknown).with_text("template", r.id.to_string())
         } else {
             Coded::new(LayoutCode::FillTemplateVersion)
-                .with("template", &r.id)
-                .with("wanted", &r.range)
-                .with("found", found.join(" "))
+                .with_text("template", r.id.to_string())
+                .with_text("wanted", r.range.to_string())
+                .with_text("found", found.join(" ").to_string())
         };
-        Err(coded.with("line", 0))
+        Err(coded.with_text("line", 0.to_string()))
     }
 }

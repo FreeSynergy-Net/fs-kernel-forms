@@ -6,6 +6,7 @@
 mod support;
 
 use fs_forms_layout::*;
+use support::ParamText as _;
 use support::*;
 
 fn menu(kind: MenuKind, command: Option<&str>, children: Vec<Item<MenuDoc>>) -> MenuDoc {
@@ -67,8 +68,8 @@ fn causes(rows: Vec<KindForm>) -> Vec<String> {
         .err()
         .unwrap_or_default()
         .iter()
-        .filter(|c| c.code == LayoutCode::FormByKindInvalid)
-        .filter_map(|c| c.param("cause").map(str::to_owned))
+        .filter(|c| c.code() == LayoutCode::FormByKindInvalid)
+        .filter_map(|c| c.param_text("cause").map(str::to_owned))
         .collect()
 }
 

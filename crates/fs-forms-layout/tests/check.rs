@@ -3,10 +3,12 @@
 mod support;
 
 use fs_forms_layout::*;
+use fs_kernel_types::coded::Coded;
+use support::ParamText as _;
 use support::*;
 
 fn codes(r: Result<Layout, Vec<Coded<LayoutCode>>>) -> Vec<LayoutCode> {
-    r.expect_err("must fail").iter().map(|c| c.code).collect()
+    r.expect_err("must fail").iter().map(|c| c.code()).collect()
 }
 fn check(d: LayoutDoc) -> Result<Layout, Vec<Coded<LayoutCode>>> {
     d.check(&OpenCatalog, &Limits::declared())
@@ -56,7 +58,11 @@ fn k63_format_and_elem_problems() {
     d.format = 5;
     let e = d.check(&OpenCatalog, &Limits::declared()).unwrap_err();
     assert_eq!(
-        (e[0].code, e[0].param("found"), e[0].param("known")),
+        (
+            e[0].code(),
+            e[0].param_text("found"),
+            e[0].param_text("known")
+        ),
         (LayoutCode::FormatNewer, Some("5"), Some("4"))
     );
     let mut d = doc("board");
@@ -113,7 +119,7 @@ fn k65_catalog_names_slots_and_repeat() {
     first_binding(&mut d).slot = "wrong".into();
     let e = d.check(&Cat, &Limits::declared()).unwrap_err();
     assert_eq!(
-        (e[0].code, e[0].param("cause")),
+        (e[0].code(), e[0].param_text("cause")),
         (LayoutCode::BindingInvalid, Some("slot-unknown"))
     );
     let mut d = doc("board");
@@ -123,7 +129,7 @@ fn k65_catalog_names_slots_and_repeat() {
         BindingDoc { nth: 1, ..again },
     ));
     let e = d.check(&Cat, &Limits::declared()).unwrap_err();
-    assert_eq!(e[0].param("cause"), Some("bound-twice"));
+    assert_eq!(e[0].param_text("cause"), Some("bound-twice"));
 }
 
 #[test]
@@ -160,16 +166,16 @@ fn schemes_rule_is_one_source() {
     let pol = SchemePolicy::default();
     let list = vec!["https".to_owned()];
     assert_eq!(
-        schemes_rule("e", "p", true, None, &pol)[0].code,
+        schemes_rule("e", "p", true, None, &pol)[0].code(),
         LayoutCode::SchemesMissing
     );
     assert_eq!(
-        schemes_rule("e", "p", false, Some(&list), &pol)[0].code,
+        schemes_rule("e", "p", false, Some(&list), &pol)[0].code(),
         LayoutCode::SchemesUnexpected
     );
     assert!(schemes_rule("e", "p", true, Some(&list), &pol).is_empty());
     assert_eq!(
-        schemes_rule("e", "p", true, Some(&[]), &pol)[0].code,
+        schemes_rule("e", "p", true, Some(&[]), &pol)[0].code(),
         LayoutCode::SchemesEmpty
     );
 }
@@ -184,8 +190,8 @@ fn k68_limits_report_their_source() {
     let e = doc("board").check(&OpenCatalog, &tight).unwrap_err();
     let by = |c: LayoutCode| {
         e.iter()
-            .find(|x| x.code == c)
-            .and_then(|x| x.param("by"))
+            .find(|x| x.code() == c)
+            .and_then(|x| x.param_text("by"))
             .map(str::to_owned)
     };
     assert_eq!(by(LayoutCode::TooMany), Some("default".to_owned()));
@@ -216,7 +222,7 @@ fn k68_menu_depth() {
         ..Limits::declared()
     };
     assert_eq!(
-        d.clone().check(&OpenCatalog, &two).unwrap_err()[0].param("what"),
+        d.clone().check(&OpenCatalog, &two).unwrap_err()[0].param_text("what"),
         Some("menu-depth")
     );
     assert!(d.check(&OpenCatalog, &Limits::declared()).is_ok());
@@ -243,7 +249,7 @@ fn k68a_ceiling_clamps_and_names_itself() {
         ..eff
     };
     assert_eq!(
-        doc("board").check(&OpenCatalog, &low).unwrap_err()[0].param("by"),
+        doc("board").check(&OpenCatalog, &low).unwrap_err()[0].param_text("by"),
         Some("ceiling")
     );
 }
@@ -255,10 +261,10 @@ fn technical_nth_limit() {
     let e = d.check(&OpenCatalog, &Limits::declared()).unwrap_err();
     assert_eq!(
         (
-            e[0].code,
-            e[0].param("what"),
-            e[0].param("by"),
-            e[0].param("max")
+            e[0].code(),
+            e[0].param_text("what"),
+            e[0].param_text("by"),
+            e[0].param_text("max")
         ),
         (
             LayoutCode::TooMany,

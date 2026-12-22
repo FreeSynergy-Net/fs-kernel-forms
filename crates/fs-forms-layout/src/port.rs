@@ -13,8 +13,9 @@ use crate::ids::{ElemRef, FrontendKey, LayoutId, OverlayId, PackageRef, Rev, Sta
 use crate::layout::Layout;
 use crate::overlay::{Conflict, OpKind, Overlay, Resolution};
 use crate::resolved::Resolved;
-use crate::shim::{Coded, ObjectId};
 use crate::types::{Health, LayoutFilter, LogEntry, Mode, OverlayDoc, Page, Report, Summary};
+use fs_kernel_types::ObjectId;
+use fs_kernel_types::coded::Coded;
 
 /// The result of one port call.
 pub type Pending<'a, T> = Pin<Box<dyn Future<Output = Result<T, Coded<LayoutCode>>> + 'a>>;

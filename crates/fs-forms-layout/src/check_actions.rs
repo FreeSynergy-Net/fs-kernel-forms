@@ -11,15 +11,15 @@ use crate::check::CatalogRules;
 use crate::codes::LayoutCode;
 use crate::doc::{LayoutDoc, Trigger};
 use crate::ids::ElemId;
-use crate::shim::Coded;
 use crate::words::Words;
+use fs_kernel_types::coded::Coded;
 
 type Problems = Vec<Coded<LayoutCode>>;
 
 fn bad(elem: &str, cause: &str) -> Coded<LayoutCode> {
     Coded::new(LayoutCode::ActionInvalid)
-        .with("elem", elem)
-        .with("cause", cause)
+        .with_text("elem", elem.to_string())
+        .with_text("cause", cause.to_string())
 }
 
 /// The triggers a page has itself (no command slot behind them).
@@ -41,13 +41,15 @@ pub(crate) fn check_actions(doc: &LayoutDoc, catalog: &dyn CatalogRules, out: &m
         let elem = a.elem.as_ref().map_or("", ElemId::as_str);
         let Some(at) = &a.v.at else {
             if !of_the_page(a.v.trigger) {
-                out.push(bad(elem, "at-missing").with("trigger", a.v.trigger.word()));
+                out.push(
+                    bad(elem, "at-missing").with_text("trigger", a.v.trigger.word().to_string()),
+                );
             }
             continue;
         };
         let slot = a.v.trigger.word();
         let Some(block) = blocks.get(at) else {
-            out.push(bad(elem, "at-unknown").with("at", at.as_str()));
+            out.push(bad(elem, "at-unknown").with_text("at", at.as_str().to_string()));
             continue;
         };
         if !catalog.block_known(block) {
@@ -56,14 +58,14 @@ pub(crate) fn check_actions(doc: &LayoutDoc, catalog: &dyn CatalogRules, out: &m
         if !catalog.slot_known(block, slot) {
             out.push(
                 bad(elem, "slot-unknown")
-                    .with("block", *block)
-                    .with("slot", slot),
+                    .with_text("block", (*block).to_string())
+                    .with_text("slot", slot.to_string()),
             );
         } else if catalog.command_args(block, slot).is_none() {
             out.push(
                 bad(elem, "slot-not-command")
-                    .with("block", *block)
-                    .with("slot", slot),
+                    .with_text("block", (*block).to_string())
+                    .with_text("slot", slot.to_string()),
             );
         } else {
             let n = used.entry((at, a.v.trigger)).or_default();
@@ -71,8 +73,8 @@ pub(crate) fn check_actions(doc: &LayoutDoc, catalog: &dyn CatalogRules, out: &m
             if *n > catalog.slot_repeat(block, slot) {
                 out.push(
                     bad(elem, "repeat-exceeded")
-                        .with("block", *block)
-                        .with("slot", slot),
+                        .with_text("block", (*block).to_string())
+                        .with_text("slot", slot.to_string()),
                 );
             }
         }

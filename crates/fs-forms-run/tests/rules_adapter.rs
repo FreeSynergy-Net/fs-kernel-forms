@@ -4,15 +4,20 @@ use fs_components_catalog::BlockCatalog;
 use fs_forms_layout::CatalogRules;
 use fs_forms_run::{Blocks, ContractRules};
 
-const CONTRACT: &str = "[contract]\nversion = \"0.20.0\"\n[vocabulary]\nstates = [\"default\"]\nreads = [\"bounds\"]\nsets = [\"axis\", \"min-width\"]\n";
+const CONTRACT_HEAD: &str = "[contract]\nversion = \"{version}\"\n[vocabulary]\nstates = [\"default\"]\nreads = [\"bounds\"]\nsets = [\"axis\", \"min-width\"]\n";
 const BLOCKS: &str = "[block.pair]\naccepts = []\nparts = [\"pane\", \"bar\"]\nsets = [\"axis\"]\n\
 places = [{ place = \"pane\", takes = [\"form\", \"frame\"], min = 2, max = \"n\" }, { place = \"bar\", takes = [\"command\"], min = 0, max = 1 }]\n\n\
 [block.list]\naccepts = [{ slot = \"rows\", kind = \"records\", required = true }]\nsets = [\"min-width\"]\n\n\
 [block.press]\naccepts = [{ slot = \"activate\", kind = \"command\" }]\n\n\
 [block.plain]\naccepts = []\n";
 
+/// The sample contract names the version the catalog wants (never a copy of the number in a test).
+fn contract() -> String {
+    CONTRACT_HEAD.replace("{version}", fs_components_catalog::CONTRACT_VERSION)
+}
+
 fn catalog() -> BlockCatalog {
-    BlockCatalog::read(CONTRACT, &[("t.toml", BLOCKS)]).expect("catalog reads")
+    BlockCatalog::read(&contract(), &[("t.toml", BLOCKS)]).expect("catalog reads")
 }
 
 #[test]

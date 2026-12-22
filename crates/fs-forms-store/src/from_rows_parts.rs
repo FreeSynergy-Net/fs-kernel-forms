@@ -2,21 +2,48 @@
 //!
 //! Pattern: Adapter (rows to model).
 
-use fs_forms_layout::{ActionDoc, ActionTarget, Item, OrderDoc, ViewDoc, Words};
-use fs_kernel_types::Reference;
+use fs_forms_layout::{ActionDoc, ActionTarget, Item, LayoutCode, OrderDoc, ViewDoc, Words};
+use fs_kernel_types::coded::Coded;
+use fs_kernel_types::{BasicValue, Reference};
 
 use crate::from_rows::{each, item, same};
 use crate::rows::Rows;
 use crate::tables as t;
 
-pub(crate) fn actions(rows: &Rows, id: &str) -> Vec<Item<ActionDoc>> {
+/// A stored reference that is no absolute IRI any more: the rows were changed behind the store's back.
+fn broken_reference(table: &str, problems: &mut Vec<Coded<LayoutCode>>) {
+    problems.push(
+        Coded::new(LayoutCode::StoreBroken)
+            .with_text("file", "forms.db")
+            .with_text("cause", "rows")
+            .with_text(
+                "detail",
+                format!("{table}: a stored reference is no absolute IRI"),
+            ),
+    );
+}
+
+pub(crate) fn actions(
+    rows: &Rows,
+    id: &str,
+    problems: &mut Vec<Coded<LayoutCode>>,
+) -> Vec<Item<ActionDoc>> {
     let mut list: Vec<_> = each(rows, &t::ACTION).filter(|r| same(r, id)).collect();
     list.sort_by_key(|r| r.int("action"));
     list.iter()
         .map(|r| {
             let target = match (r.uint("source"), r.text("command"), r.text("workflow")) {
                 (Some(source), Some(command), _) => ActionTarget::Command { source, command },
-                (_, _, w) => ActionTarget::Workflow(Reference(w.unwrap_or_default())),
+                (_, _, w) => match Reference::parse(&w.unwrap_or_default()) {
+                    Ok(w) => ActionTarget::Workflow(w),
+                    Err(_) => {
+                        broken_reference("forms_action", problems);
+                        ActionTarget::Command {
+                            source: 0,
+                            command: String::new(),
+                        }
+                    }
+                },
             };
             let a = ActionDoc {
                 trigger: r
@@ -34,7 +61,11 @@ pub(crate) fn actions(rows: &Rows, id: &str) -> Vec<Item<ActionDoc>> {
         .collect()
 }
 
-pub(crate) fn views(rows: &Rows, id: &str) -> Vec<Item<ViewDoc>> {
+pub(crate) fn views(
+    rows: &Rows,
+    id: &str,
+    problems: &mut Vec<Coded<LayoutCode>>,
+) -> Vec<Item<ViewDoc>> {
     let mut list: Vec<_> = each(rows, &t::VIEW).filter(|r| same(r, id)).collect();
     list.sort_by_key(|r| (r.text("view"), r.text("owner")));
     list.iter()
@@ -60,7 +91,15 @@ pub(crate) fn views(rows: &Rows, id: &str) -> Vec<Item<ViewDoc>> {
                 .collect();
             let doc = ViewDoc {
                 view: name.unwrap_or_default(),
-                owner: owner.filter(|o| !o.is_empty()).map(Reference),
+                owner: owner
+                    .filter(|o| !o.is_empty())
+                    .and_then(|o| match Reference::parse(&o) {
+                        Ok(o) => Some(o),
+                        Err(_) => {
+                            broken_reference("forms_view", problems);
+                            None
+                        }
+                    }),
                 block: v.text("block"),
                 grouping: v.text("grouping"),
                 orders,

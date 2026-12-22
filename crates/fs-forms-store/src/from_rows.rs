@@ -61,7 +61,8 @@ pub fn from_rows(rows: &Rows, id: &LayoutId) -> Result<Layout, Vec<Coded<LayoutC
     if !broken.is_empty() {
         return Err(broken);
     }
-    let key = &id.0.0;
+    let key = id.0.to_string();
+    let key = key.as_str();
     let head = each(rows, &t::LAYOUT).find(|r| r.text("id").as_deref() == Some(key));
     let Some(head) = head else {
         return Err(vec![
@@ -100,7 +101,7 @@ pub fn from_rows(rows: &Rows, id: &LayoutId) -> Result<Layout, Vec<Coded<LayoutC
             Coded::new(LayoutCode::StoreBroken)
                 .with_text("file", "forms.db")
                 .with_text("cause", "rows")
-                .with(
+                .with_text(
                     "detail",
                     format!(
                         "forms_node: {} of {nodes} rows are not reachable from a page",
@@ -109,8 +110,8 @@ pub fn from_rows(rows: &Rows, id: &LayoutId) -> Result<Layout, Vec<Coded<LayoutC
                 ),
         );
     }
-    doc.actions = actions(rows, key);
-    doc.views = views(rows, key);
+    doc.actions = actions(rows, key, &mut problems);
+    doc.views = views(rows, key, &mut problems);
     doc.messages = messages(rows, key);
     if !problems.is_empty() {
         return Err(problems);

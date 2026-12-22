@@ -3,6 +3,10 @@
 //! tables (CHECK) and, when it arrives in the rows another way, is a store error in `from_rows` (never "no scope").
 //!
 //! Pattern: Round trip through the real store (Memento-like: what goes in comes out byte-equal).
+#[path = "../../fs-forms-layout/tests/support/param_text.rs"]
+mod param_text;
+use param_text::ParamText as _;
+
 use std::path::Path;
 
 use fs_forms_exchange::{Format, read_layout, write_layout};
@@ -227,8 +231,8 @@ fn a_bad_token_in_the_rows_is_a_store_error_not_no_scope() {
         rows.tables.get_mut("forms_source").unwrap()[1][at] = Cell::Text(bad.to_owned());
         let e = from_rows(&rows, &id()).expect_err(bad);
         assert!(
-            e.iter().any(|c| c.code == LayoutCode::StoreBroken
-                && c.param("detail")
+            e.iter().any(|c| c.code() == LayoutCode::StoreBroken
+                && c.param_text("detail")
                     .is_some_and(|d| d.contains("forms_source.scope"))),
             "{bad:?}: {e:?}"
         );

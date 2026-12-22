@@ -1,7 +1,12 @@
 //! A layout to rows and back (the proof that the table columns hold everything the model says), and the rows against the specs.
 #![allow(clippy::too_many_lines)] // one fixture that touches every table
+#[path = "../../fs-forms-layout/tests/support/param_text.rs"]
+mod param_text;
+use param_text::ParamText as _;
+
 use fs_forms_layout::*;
 use fs_forms_store::*;
+use fs_kernel_types::{BasicValue, ObjectId, Reference, Utc};
 
 fn elem(s: &str) -> ElemId {
     ElemId::parse(s).unwrap()
@@ -144,7 +149,7 @@ fn layout() -> Layout {
             ViewDoc {
                 view: "mine".into(),
                 block: None,
-                owner: Some(Reference("https://example.org/p".into())),
+                owner: Some(Reference::parse("https://example.org/p").unwrap()),
                 grouping: Some("status".into()),
                 orders: vec![it(
                     "order:1",
@@ -184,7 +189,7 @@ fn layout() -> Layout {
 
 fn meta() -> LayoutMeta {
     LayoutMeta {
-        id: LayoutId(ObjectId("layout-1".into())),
+        id: LayoutId(ObjectId([1; 16])),
         origin: Origin::Package,
         package: Some(PackageRef {
             package: "net.example.pkg".into(),
@@ -192,9 +197,9 @@ fn meta() -> LayoutMeta {
         }),
         owner: None,
         rev: Rev(1),
-        created: Utc(10),
-        updated: Utc(10),
-        updated_by: Reference("https://example.org/p".into()),
+        created: Utc::from_millis(10),
+        updated: Utc::from_millis(10),
+        updated_by: Reference::parse("https://example.org/p").unwrap(),
     }
 }
 
@@ -234,8 +239,8 @@ fn layout_to_rows_and_back_is_the_same_layout() {
 #[test]
 fn unknown_id_and_broken_rows_are_reported() {
     let rows = to_rows(&layout(), &meta()).unwrap();
-    let e = from_rows(&rows, &LayoutId(ObjectId("nope".into()))).unwrap_err();
-    assert_eq!(e[0].code, LayoutCode::Unknown);
+    let e = from_rows(&rows, &LayoutId(ObjectId([2; 16]))).unwrap_err();
+    assert_eq!(e[0].code(), LayoutCode::Unknown);
     let mut bad = rows.clone();
     bad.tables.get_mut("forms_page").unwrap()[0][5] = Cell::Text("sideways".into());
     assert!(
@@ -253,14 +258,14 @@ fn unknown_id_and_broken_rows_are_reported() {
     // an unknown word is a code, never a substitute value
     let e = from_rows(&bad, &meta().id).unwrap_err();
     assert_eq!(
-        (e[0].code, e[0].param("cause")),
+        (e[0].code(), e[0].param_text("cause")),
         (LayoutCode::StoreBroken, Some("rows"))
     );
-    assert!(e[0].param("detail").unwrap().contains("sideways"));
+    assert!(e[0].param_text("detail").unwrap().contains("sideways"));
     let mut dead_elem = rows;
     dead_elem.tables.get_mut("forms_page").unwrap()[0][2] = Cell::Text("Not Valid".into());
     assert_eq!(
-        from_rows(&dead_elem, &meta().id).unwrap_err()[0].code,
+        from_rows(&dead_elem, &meta().id).unwrap_err()[0].code(),
         LayoutCode::ElemMissing
     );
 }
@@ -272,8 +277,8 @@ fn a_sample_section_is_refused_by_the_rows_never_dropped_and_without_it_they_are
     doc.sample = Some("[sample]\nseed = 1\n".into());
     let l = doc.check(&OpenCatalog, &Limits::declared()).unwrap();
     let e = to_rows(&l, &meta()).unwrap_err();
-    assert_eq!(e.code, LayoutCode::ExportFailed);
-    assert_eq!(e.param("kind"), Some("sample-not-supported-yet"));
+    assert_eq!(e.code(), LayoutCode::ExportFailed);
+    assert_eq!(e.param_text("kind"), Some("sample-not-supported-yet"));
 }
 
 #[test]

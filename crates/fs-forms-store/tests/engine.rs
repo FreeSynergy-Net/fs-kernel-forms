@@ -224,7 +224,7 @@ fn an_overlay_op_with_two_values_is_refused_by_the_engine() {
         let conn = open().await;
         insert(&conn, &rows_of(full_doc()).unwrap()).await.unwrap();
         let overlay = "INSERT INTO forms_overlay (id, layout, scope, author, actor, base_package, base_extends, base_frontend, \
-            base_version, state, rev, created, updated) VALUES ('o1', 'layout-1', 'instance', 'a', 'a', 'net.example.pkg', \
+            base_version, state, rev, created, updated) VALUES ('o1', '01010101-0101-0101-0101-010101010101', 'instance', 'a', 'a', 'net.example.pkg', \
             'net.example.Tasks', 'board', '1.0', 'applied', 1, 1, 1)";
         conn.execute(overlay, ()).await.unwrap();
         let op = |seq: u32, values: &str| {

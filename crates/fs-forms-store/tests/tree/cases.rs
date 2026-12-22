@@ -1,6 +1,7 @@
 //! Example trees and builders for the `tree` round-trip tests (shared helpers, no tests).
 use fs_forms_layout::*;
 use fs_forms_store::*;
+use fs_kernel_types::{BasicValue, ObjectId, Reference, Utc};
 
 pub fn it<T>(e: &str, v: T) -> Item<T> {
     Item {
@@ -144,7 +145,7 @@ pub fn layout(places: Vec<Item<PlaceNode>>, flat: Vec<Item<BlockDoc>>) -> Layout
 
 pub fn meta() -> LayoutMeta {
     LayoutMeta {
-        id: LayoutId(ObjectId("layout-1".into())),
+        id: LayoutId(ObjectId([1; 16])),
         origin: Origin::Package,
         package: Some(PackageRef {
             package: "net.example.pkg".into(),
@@ -152,9 +153,9 @@ pub fn meta() -> LayoutMeta {
         }),
         owner: None,
         rev: Rev(1),
-        created: Utc(10),
-        updated: Utc(10),
-        updated_by: Reference("https://example.org/p".into()),
+        created: Utc::from_millis(10),
+        updated: Utc::from_millis(10),
+        updated_by: Reference::parse("https://example.org/p").unwrap(),
     }
 }
 

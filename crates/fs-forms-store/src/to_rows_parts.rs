@@ -3,6 +3,7 @@
 //! Pattern: Adapter (model to rows), recursive for the menu tree.
 
 use fs_forms_layout::{ActionTarget, Item, Layout, LayoutCode, MenuDoc, Words};
+use fs_kernel_types::BasicValue;
 use fs_kernel_types::coded::Coded;
 
 use crate::rows::{Cell, RowBuilder, Rows, int, opt_int, opt_text, text};
@@ -118,7 +119,10 @@ pub(crate) fn views(layout: &Layout, id: &Cell, rows: &mut Rows) -> Result<(), C
                 .with_text("file", "")
                 .with_text("kind", "filter-not-supported-yet"));
         }
-        let owner = v.v.owner.as_ref().map_or(String::new(), |o| o.0.clone());
+        let owner =
+            v.v.owner
+                .as_ref()
+                .map_or(String::new(), BasicValue::canonical);
         let (view, owner_cell) = (text(&v.v.view), text(&owner));
         RowBuilder::new(&t::VIEW)
             .set("layout", id.clone())
@@ -155,7 +159,7 @@ fn action_cells(t: &ActionTarget) -> Result<(&'static str, Cell, Cell, Cell), Co
         ActionTarget::Command { source, command } => {
             ("command", text(command), int(*source), Cell::Null)
         }
-        ActionTarget::Workflow(w) => ("workflow", Cell::Null, Cell::Null, text(&w.0)),
+        ActionTarget::Workflow(w) => ("workflow", Cell::Null, Cell::Null, text(&w.canonical())),
         ActionTarget::Open { .. } => {
             return Err(Coded::new(LayoutCode::ExportFailed)
                 .with_text("file", "")

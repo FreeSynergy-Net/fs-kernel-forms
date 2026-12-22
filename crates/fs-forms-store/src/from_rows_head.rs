@@ -51,7 +51,7 @@ fn source_doc(r: &RowReader<'_>, problems: &mut Vec<Coded<LayoutCode>>) -> Sourc
                 Coded::new(LayoutCode::StoreBroken)
                     .with_text("file", "forms.db")
                     .with_text("cause", "rows")
-                    .with(
+                    .with_text(
                         "detail",
                         format!("forms_source.scope: '{w}' is not a scope token (RFC 6749 3.3, 1..=256 bytes)"),
                     ),

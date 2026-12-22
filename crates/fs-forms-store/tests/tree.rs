@@ -1,6 +1,10 @@
 //! A5 F4: the tree of places and the attributes `set` go to rows and back (Doc to rows to Doc), through a table of example trees
 //! (depth 3 and more, several children on one place, attributes on blocks and frames, bindings in the tree), and the counter-tests:
 //! rows with a child, an order or an attribute missing must NOT give the same layout back (each one is the red side of the round trip).
+#[path = "../../fs-forms-layout/tests/support/param_text.rs"]
+mod param_text;
+use param_text::ParamText as _;
+
 use fs_forms_layout::*;
 use fs_forms_store::*;
 
@@ -72,8 +76,8 @@ fn a_node_that_no_page_reaches_is_reported() {
     let at = find(&rows, "forms_node", "elem", "frame:side");
     rows.tables.get_mut("forms_node").unwrap().remove(at);
     let e = from_rows(&rows, &meta().id).unwrap_err();
-    assert_eq!(e[0].code, LayoutCode::StoreBroken);
-    assert!(e[0].param("detail").unwrap().contains("not reachable"));
+    assert_eq!(e[0].code(), LayoutCode::StoreBroken);
+    assert!(e[0].param_text("detail").unwrap().contains("not reachable"));
 }
 
 /// Counter-test 2: the order of the children is the column `seq`, not the order of the rows.

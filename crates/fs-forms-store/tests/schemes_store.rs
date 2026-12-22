@@ -42,7 +42,7 @@ fn the_default_list_still_refuses_it_on_the_way_in() {
     let e = mailto_doc()
         .check(&OpenCatalog, &Limits::declared())
         .unwrap_err();
-    assert!(e.iter().any(|c| c.code == LayoutCode::SchemeNotAllowed));
+    assert!(e.iter().any(|c| c.code() == LayoutCode::SchemeNotAllowed));
 }
 
 /// Rows that name a scheme of the fixed floor are broken whatever the reader asks.
@@ -63,5 +63,5 @@ fn the_floor_holds_when_reading_rows() {
     }
     assert!(hit, "the row with mailto was not found");
     let e = from_rows(&rows, &m.id).unwrap_err();
-    assert!(e.iter().any(|c| c.code == LayoutCode::SchemeNotAllowed));
+    assert!(e.iter().any(|c| c.code() == LayoutCode::SchemeNotAllowed));
 }

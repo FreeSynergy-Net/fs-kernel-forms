@@ -3,6 +3,8 @@
 
 use fs_forms_layout::*;
 use fs_forms_store::*;
+use fs_kernel_types::coded::Coded;
+use fs_kernel_types::{BasicValue, ObjectId, Reference, Utc};
 use turso::{Builder, Connection};
 
 pub fn run<F: std::future::Future>(f: F) -> F::Output {
@@ -189,7 +191,7 @@ pub fn full_doc() -> LayoutDoc {
             ViewDoc {
                 view: "mine".into(),
                 block: None,
-                owner: Some(Reference("https://example.org/p".into())),
+                owner: Some(Reference::parse("https://example.org/p").unwrap()),
                 grouping: Some("status".into()),
                 orders: vec![it(
                     "order:1",
@@ -221,16 +223,17 @@ pub fn meta(origin: Origin) -> LayoutMeta {
         package: "net.example.pkg".into(),
         version: "1.0".into(),
     });
-    let owner = (origin != Origin::Package).then(|| Reference("https://example.org/p".into()));
+    let owner =
+        (origin != Origin::Package).then(|| Reference::parse("https://example.org/p").unwrap());
     LayoutMeta {
-        id: LayoutId(ObjectId("layout-1".into())),
+        id: LayoutId(ObjectId([1; 16])),
         origin,
         package: pkg,
         owner,
         rev: Rev(1),
-        created: Utc(10),
-        updated: Utc(10),
-        updated_by: Reference("https://example.org/p".into()),
+        created: Utc::from_millis(10),
+        updated: Utc::from_millis(10),
+        updated_by: Reference::parse("https://example.org/p").unwrap(),
     }
 }
 

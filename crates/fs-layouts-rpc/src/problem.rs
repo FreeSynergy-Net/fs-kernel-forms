@@ -51,7 +51,7 @@ pub fn from_problem(p: &Problem) -> Option<Coded<LayoutCode>> {
 pub(crate) fn meaning(p: &Problem) -> Coded<LayoutCode> {
     from_problem(p).unwrap_or_else(|| {
         if p.is_unsupported() {
-            Coded::new(LayoutCode::Unsupported).with(
+            Coded::new(LayoutCode::Unsupported).with_text(
                 "what",
                 p.detail
                     .split_once(": ")

@@ -5,7 +5,7 @@
 
 use fs_forms_layout::{Item, Layout, LayoutCode, LayoutId, Origin, PackageRef, Rev};
 use fs_kernel_types::coded::Coded;
-use fs_kernel_types::{Reference, Utc};
+use fs_kernel_types::{BasicValue, Reference, Utc};
 
 use crate::rows::{Cell, RowBuilder, Rows, int, opt_text, text};
 use crate::tables as t;
@@ -104,7 +104,7 @@ pub fn to_rows(layout: &Layout, meta: &LayoutMeta) -> Result<Rows, Coded<LayoutC
     let d = layout.doc();
     refuse_sample(d)?;
     let mut rows = Rows::default();
-    let id = text(&meta.id.0.0);
+    let id = text(&meta.id.0.to_string());
     let pkg = meta.package.as_ref();
     RowBuilder::new(&t::LAYOUT)
         .set("id", id.clone())
@@ -123,15 +123,17 @@ pub fn to_rows(layout: &Layout, meta: &LayoutMeta) -> Result<Rows, Coded<LayoutC
         )
         .set(
             "owner",
-            meta.owner.as_ref().map_or(Cell::Null, |o| text(&o.0)),
+            meta.owner
+                .as_ref()
+                .map_or(Cell::Null, |o| text(&o.canonical())),
         )
         .set(
             "rev",
             Cell::Int(i64::try_from(meta.rev.0).unwrap_or(i64::MAX)),
         )
-        .set("created", Cell::Int(meta.created.0))
-        .set("updated", Cell::Int(meta.updated.0))
-        .set("updated_by", text(&meta.updated_by.0))
+        .set("created", Cell::Int(meta.created.millis()))
+        .set("updated", Cell::Int(meta.updated.millis()))
+        .set("updated_by", text(&meta.updated_by.canonical()))
         .push_into(&mut rows);
     for (n, r) in d.requires.iter().enumerate() {
         let (cap, v) = range_parts(&r.v.range)?;
@@ -214,7 +216,13 @@ mod range_tests {
             "tasks@>=0.3, <0.2",
         ] {
             let e = range_parts(text).unwrap_err();
-            assert_eq!(e.param("cause"), Some("range-invalid"), "{text}");
+            assert_eq!(
+                e.params().find(|(k, _)| *k == "cause").map(|(_, v)| v),
+                Some(&fs_kernel_types::coded::Param::Text(
+                    "range-invalid".to_owned()
+                )),
+                "{text}"
+            );
         }
         assert_eq!(
             range_parts("tasks@>=1.2, <2.0").unwrap().1,

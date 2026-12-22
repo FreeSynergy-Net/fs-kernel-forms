@@ -3,6 +3,7 @@
 Version = tag; all crates of the workspace carry the same version.
 
 ## Unreleased
+- Removed (breaking, not yet released): the crate `fs-forms-core`, the old SURVEYS program core (no consumer in any repo; `fs-module-survey` and `fs-module-decision` carry the line on current `fs-tally`/`fs-ballot`). With it the forms workspace no longer depends on `fs-tally` or `fs-ballot` (design error E1). The security test filter no longer names its tests.
 
 ## 0.19.0
 - Working version, only lightly tested, may change. Written with AI help (Claude Sonnet 5.5).

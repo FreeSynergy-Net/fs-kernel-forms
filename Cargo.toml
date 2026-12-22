@@ -1,7 +1,6 @@
 [workspace]
 resolver = "2"
 members = [
-    "crates/fs-forms-core",
     "crates/fs-forms-bind",
     "crates/fs-forms-layout",
     "crates/fs-forms-exchange",

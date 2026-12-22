@@ -1993,18 +1993,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "fs-ballot"
-version = "0.1.0"
-source = "registry+https://github.com/FreeSynergy-Net/fs-crates"
-checksum = "5a49bf7c45c7e45e2f5139862a2f690c9357dae36a8982b3f1c84a496aa9d64d"
-dependencies = [
- "getrandom 0.3.4",
- "serde",
- "sha2 0.10.9",
- "thiserror 2.0.21",
-]
-
-[[package]]
 name = "fs-components"
 version = "0.13.0"
 source = "git+https://github.com/FreeSynergy-Net/fs-kernel-components?tag=v0.13.0#13f018b63495926ea5c742c7bd4c3d85cda9599e"
@@ -2486,23 +2474,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "fs-forms-core"
-version = "0.19.0"
-dependencies = [
- "async-trait",
- "chrono",
- "fs-ballot",
- "fs-interfaces",
- "fs-objects",
- "fs-tally",
- "serde",
- "serde_json",
- "sha2 0.10.9",
- "thiserror 2.0.21",
- "tokio",
-]
-
-[[package]]
 name = "fs-forms-exchange"
 version = "0.19.0"
 dependencies = [
@@ -2962,15 +2933,6 @@ dependencies = [
  "serde",
  "serde_json",
  "toml",
-]
-
-[[package]]
-name = "fs-tally"
-version = "0.1.0"
-source = "registry+https://github.com/FreeSynergy-Net/fs-crates"
-checksum = "fdbf2068220db2d7f34ae0021747b63c6fe4628bc8ef565895092a5989456eaf"
-dependencies = [
- "thiserror 2.0.21",
 ]
 
 [[package]]

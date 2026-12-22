@@ -357,7 +357,7 @@ These are the open items for this repo, moved here from the program checklist.
 - [ ] 21.12. Narrow second month view with cut buttons · month side view cut buttons, min width or sidebar; check description C-F1
 - [ ] 21.12. Next fs-kernel-forms tag must say v0.2.0 has no release page · Notes say in one sentence that v0.2.0 has no release page; text stays in the CHANGELOG.
 - [ ] 21.12. No documents form folder · The forms repository has no folder for texts or documents
-- [ ] 21.12. Old surveys crates still pin an old tally version · The Forms core pins fs-tally 0.0.1 while 0.1.0 is out; this disappears with the move
+- [x] 22.12. Old surveys crates still pin an old tally version · The Forms core pins fs-tally 0.0.1 while 0.1.0 is out; this disappears with the move
 - [ ] 21.12. One atomic commit at the end of a multi-step form · The last step sends the module's one create or update command with all arguments and the expected revision; a refusal keeps the person on the step the reason points to
 - [ ] 21.12. One-pane layout is blank without a notice · The one-pane layout stays blank with no notice when the source serves no grouped fields.
 - [ ] 21.12. Only the host composition may open module forms · no module, program description, command or click of another program can open an arbitrary module form; a test row checks it

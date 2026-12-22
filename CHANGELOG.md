@@ -5,6 +5,11 @@ Version = tag; all crates of the workspace carry the same version.
 ## Unreleased
 - Removed (breaking, not yet released): the crate `fs-forms-core`, the old SURVEYS program core (no consumer in any repo; `fs-module-survey` and `fs-module-decision` carry the line on current `fs-tally`/`fs-ballot`). With it the forms workspace no longer depends on `fs-tally` or `fs-ballot` (design error E1). The security test filter no longer names its tests.
 
+- Working version, only lightly tested, may change.
+- **Changed (breaking): repin to the 0.8 family, no shims.** `fs-kernel-interfaces` 0.8.1 (kept under the Rust name `fs_interfaces` with `package =`), `fs-kernel-module` 0.8, `fs-kernel-events` 0.8, `fs-kernel-person-directory` 0.8, `fs-kernel-decision` 0.8, `fs-types` 0.2.1, `fs-objects` 0.5, `fs-rpc` 0.14, `fs-jscalendar` 0.2 (test data), and `fs-kernel-components` 0.15.0 (the no-shims line: the `answer` module, `follow_look`, `Fallback` and the old settings views are gone). One version of each fs crate in the lock.
+- **Changed (breaking): `fs-forms-run`** takes `follow_settings` (with an empty `SessionSurroundings` language chain, as the components changelog says) instead of the deleted `follow_look`, and its `SayChain` walks the host words, the module words and the host files itself instead of the deleted `fs_components_words::Fallback` (the chain is by source of one key, not by language). Nothing else in the workspace needed a source change.
+- Written with AI help (Claude Sonnet 5.5, worker).
+
 ## 0.19.0
 - Working version, only lightly tested, may change. Written with AI help (Claude Sonnet 5.5).
 - Added (fs-forms-run): the secret field. A command parameter whose type word is `secret` (basic type `Secret` of the contract) is the masked entry `AskKind::Secret` of fs-kernel-components 0.13.0, as one more `FieldKind` object (`write_gate/field_kind.rs`; it outranks every other kind: a secret is never a colour, never a choice). The typed text goes ONLY to the host's `SecretSink`: new `Sources::secrets()` (default `NoSecretSink`: no vault, the field is refused with the reason `unsupported`, nothing is kept) is handed to the dialogs through `AskEnv::secrets`. The argument of the call is the id of the vault entry (`WriteValue::Secret(SecretId)` written as the canonical id text) and never the text.

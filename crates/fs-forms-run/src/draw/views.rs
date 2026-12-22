@@ -17,7 +17,7 @@ fn view_of(components: &Components, block: &str) -> Option<Box<dyn BlincFormView
 
 /// Whether a function draws the block: the one composition, or a component of the registry with a view.
 pub(crate) fn has(components: &Components, name: &str) -> bool {
-    name == "sidebar"
+    super::compositions::of(name).is_some()
         || crate::blocks::widget_of(name).is_some_and(|widget| components.draws(&widget))
 }
 

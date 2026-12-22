@@ -8,18 +8,18 @@
 
 use std::sync::OnceLock;
 
-use fs_components_catalog::{BLOCK_FILES, BlockCatalog, CONTRACT, FormRef};
+use fs_components_catalog::{BLOCK_FILES, BlockCatalog, BlockRole, BlockSpec, CONTRACT, FormRef};
 
 use crate::catalog::Catalog;
 use crate::components::Components;
 use crate::draw;
 use crate::frame_run::run_of;
 
-/// The frames: the screens of the shell.
-const FRAMES: &[&str] = &["app-window", "workbench", "detail-page", "sidebar"];
-
-/// The blocks of the states the window draws itself (a notice, an empty page, a placeholder).
-const STATE_BLOCKS: &[&str] = &["empty-state", "partial-notice", "skeleton"];
+/// What part of a window the block is, as the contract says (`role`): a frame, a state the window draws itself, a composition of the
+/// host; a block the contract does not know is an element.
+pub(crate) fn role_of(block: &str) -> BlockRole {
+    catalog().block(block).map(BlockSpec::role).unwrap_or_default()
+}
 
 /// The catalog of the contract, read once. A contract that cannot be read leaves it empty: then every block is unknown and says so.
 fn catalog() -> &'static BlockCatalog {
@@ -142,7 +142,7 @@ impl Blocks {
     /// Whether the block is a frame: a screen of the shell, not an element inside it.
     #[must_use]
     pub fn is_frame(block: &str) -> bool {
-        FRAMES.contains(&block)
+        role_of(block) == BlockRole::Frame
     }
 }
 
@@ -161,7 +161,7 @@ impl Catalog for Blocks {
 
     fn draws(&self, block: &str) -> bool {
         self.known(block)
-            && (STATE_BLOCKS.contains(&block)
+            && (role_of(block) == BlockRole::State
                 || run_of(block).builds()
                 || draw::has(&self.components, block))
     }
@@ -169,7 +169,7 @@ impl Catalog for Blocks {
 
 #[cfg(test)]
 mod tests {
-    use super::{FRAMES, STATE_BLOCKS, catalog, read};
+    use super::{BlockRole, catalog, read, role_of};
     use crate::catalog::Catalog;
 
     #[test]
@@ -178,13 +178,21 @@ mod tests {
     }
 
     #[test]
-    fn every_frame_and_state_block_of_the_host_is_a_block_of_the_contract() {
-        for name in FRAMES.iter().chain(STATE_BLOCKS) {
-            assert!(
-                catalog().block(name).is_some(),
-                "{name} is not in the contract"
-            );
+    fn the_frames_states_and_compositions_are_the_ones_the_contract_names() {
+        for (name, role) in [
+            ("app-window", BlockRole::Frame),
+            ("workbench", BlockRole::Frame),
+            ("detail-page", BlockRole::Frame),
+            ("empty-state", BlockRole::State),
+            ("partial-notice", BlockRole::State),
+            ("skeleton", BlockRole::State),
+            ("sidebar", BlockRole::Composition),
+            ("tile-grid", BlockRole::Element),
+            ("no-such-block", BlockRole::Element),
+        ] {
+            assert_eq!(role_of(name), role, "{name}");
         }
+        assert!(catalog().block("sidebar").is_some());
     }
 
     #[test]

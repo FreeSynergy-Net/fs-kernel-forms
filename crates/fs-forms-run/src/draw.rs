@@ -1,7 +1,7 @@
 //! The blocks of `fs-components` this host draws as elements of a page, and the data each one is given. Which block has which widget is
 //! the catalog's (`widget` of the contract) and which component draws a widget is the registry the host hands in (`Ctx::components`); the host only feeds the
 //! view with the form the block names (`forms=` of the contract) and keeps the mounted component over a rebuild, so its state stays.
-//! There is no name of a block here except `sidebar`, the one composition left (it needs `tree@1.1.0`); nothing is painted here and
+//! The only block name left is in `compositions.rs` (`sidebar`, the one composition left, it needs `tree@1.1.0`); the contract says it is a `composition`; nothing is painted here and
 //! nothing is decided here. A control is unlocked only when the description has an action for it and the records can do it (see
 //! `write_gate`); every other one is drawn locked with its hint, never silently.
 //!
@@ -42,7 +42,6 @@ mod compositions;
 pub(crate) mod mounts;
 mod views;
 
-use compositions::sidebar;
 use views::view_for;
 pub(crate) use views::{has, missing};
 
@@ -210,8 +209,8 @@ pub(crate) fn block(
     width: f32,
     height: f32,
 ) -> Option<Div> {
-    if name == "sidebar" {
-        return Some(sidebar(ctx, width, height));
+    if crate::blocks::role_of(name) == fs_components_catalog::BlockRole::Composition {
+        return compositions::of(name).map(|compose| compose(ctx, width, height));
     }
     // the view of the window may draw another block at this place; each block keeps its own component
     let name = ctx.views.drawn(name, info);

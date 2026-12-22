@@ -4,9 +4,10 @@
 //! Pattern: Adapter (rows to model), one function per table.
 
 use fs_forms_layout::{
-    Coded, Item, LayoutCode, MenuDoc, MenuKind, MenuStandard, MessageDoc, RequiresDoc, SourceDoc,
+    Item, LayoutCode, MenuDoc, MenuKind, MenuStandard, MessageDoc, RequiresDoc, SourceDoc,
     SourceScope, Words,
 };
+use fs_kernel_types::coded::Coded;
 
 use crate::from_rows::{each, item, same};
 use crate::rows::RowReader;
@@ -48,8 +49,8 @@ fn source_doc(r: &RowReader<'_>, problems: &mut Vec<Coded<LayoutCode>>) -> Sourc
         if s.is_none() {
             problems.push(
                 Coded::new(LayoutCode::StoreBroken)
-                    .with("file", "forms.db")
-                    .with("cause", "rows")
+                    .with_text("file", "forms.db")
+                    .with_text("cause", "rows")
                     .with(
                         "detail",
                         format!("forms_source.scope: '{w}' is not a scope token (RFC 6749 3.3, 1..=256 bytes)"),

@@ -28,5 +28,5 @@ mod write_place;
 pub use api::{
     Format, LAYOUT_BYTES_MAX, read_layout, read_layout_with, read_template, write_layout,
 };
-pub use fs_forms_layout::{Coded, Layout, LayoutCode, LayoutDoc};
+pub use fs_forms_layout::{Layout, LayoutCode, LayoutDoc};
 pub use scaffold::scaffold_layout;

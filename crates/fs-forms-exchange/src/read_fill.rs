@@ -4,9 +4,10 @@
 //! Pattern: Adapter (tree to model) with a collecting error list.
 
 use fs_forms_layout::{
-    Coded, FORMAT_KNOWN, Fill, FrontendKey, LayoutCode, ParamDecl, ParamName, Template, TemplateId,
+    FORMAT_KNOWN, Fill, FrontendKey, LayoutCode, ParamDecl, ParamName, Template, TemplateId,
     TemplateRef, Version,
 };
+use fs_kernel_types::coded::Coded;
 
 use crate::fields::{Ctx, Fields};
 use crate::read::{body, messages, sample};
@@ -29,8 +30,8 @@ fn head<'a>(root: &'a Tree, cx: &mut Ctx<'_>, kind: &str) -> Option<Fields<'a>> 
         };
         cx.errs.push(
             Coded::new(code)
-                .with("found", format)
-                .with("known", FORMAT_KNOWN),
+                .with_text("found", format.to_string())
+                .with_text("known", FORMAT_KNOWN.to_string()),
         );
         return None;
     }
@@ -97,7 +98,7 @@ pub(crate) fn fill(root: &Tree, cx: &mut Ctx<'_>) -> Option<Fill> {
     let uses = TemplateRef::parse(&text);
     if uses.is_none() {
         cx.errs
-            .push(Coded::new(LayoutCode::RangeInvalid).with("text", &text));
+            .push(Coded::new(LayoutCode::RangeInvalid).with_text("text", text.to_string()));
     }
     let key = FrontendKey {
         frontend: f.req_str(cx, "id"),

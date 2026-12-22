@@ -2,6 +2,10 @@
 //! Mutants: no `take` at all (the endless source is read on); `take(MAX)` instead of `MAX + 1` (a file one byte over is not seen):
 //! the two tests pin both edges.
 
+#[path = "../../fs-forms-layout/tests/support/param_text.rs"]
+mod param_text;
+use param_text::ParamText as _;
+
 use std::io::Read;
 use std::path::Path;
 
@@ -23,12 +27,10 @@ impl Read for Endless {
     }
 }
 
-fn cause(problems: &[fs_forms_layout::Coded<LayoutCode>]) -> Vec<String> {
+fn cause(problems: &[fs_kernel_types::coded::Coded<LayoutCode>]) -> Vec<String> {
     problems
         .iter()
-        .flat_map(|p| p.params.iter())
-        .filter(|(k, _)| k == "cause")
-        .map(|(_, v)| v.clone())
+        .filter_map(|p| p.param_text("cause").map(str::to_owned))
         .collect()
 }
 
@@ -36,7 +38,7 @@ fn cause(problems: &[fs_forms_layout::Coded<LayoutCode>]) -> Vec<String> {
 fn a_source_without_end_is_stopped_with_too_big() {
     let e = read_layout(&mut Endless(0), Path::new("big.toml"), Format::Toml).unwrap_err();
     assert_eq!(e.len(), 1);
-    assert_eq!(e[0].code, LayoutCode::ImportInvalid);
+    assert_eq!(e[0].code(), LayoutCode::ImportInvalid);
     assert_eq!(cause(&e), ["too-big"]);
 }
 

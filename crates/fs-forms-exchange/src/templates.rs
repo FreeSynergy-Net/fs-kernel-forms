@@ -5,9 +5,8 @@
 use std::path::Path;
 use std::sync::OnceLock;
 
-use fs_forms_layout::{
-    Coded, LayoutCode, LayoutDoc, Template, TemplateRef, TemplateRegistry, Templates,
-};
+use fs_forms_layout::{LayoutCode, LayoutDoc, Template, TemplateRef, TemplateRegistry, Templates};
+use fs_kernel_types::coded::{Coded, Param};
 
 use crate::fields::{Ctx, finish};
 use crate::tree::Tree;
@@ -96,22 +95,31 @@ pub(crate) fn expand_fill(
 }
 
 /// The model knows no lines of `uses` and of `[param]`: they are looked up in the file.
-fn with_line(mut c: Coded<LayoutCode>, cx: &Ctx<'_>) -> Coded<LayoutCode> {
-    let needle = match c.code {
+fn with_line(c: Coded<LayoutCode>, cx: &Ctx<'_>) -> Coded<LayoutCode> {
+    let needle = match c.code() {
         LayoutCode::FillTemplateUnknown | LayoutCode::FillTemplateVersion => "uses".to_owned(),
         LayoutCode::FillParamMissing => "[param]".to_owned(),
         LayoutCode::FillParamUnknown | LayoutCode::FillParamUnused => {
-            c.param("param").unwrap_or_default().to_owned()
+            text_param(&c, "param").unwrap_or_default().to_owned()
         }
         _ => return c,
     };
     let line = cx.line_of(&needle).to_string();
-    for (k, v) in &mut c.params {
-        if k == "line" {
-            v.clone_from(&line);
-        }
-    }
-    c
+    c.params()
+        .fold(Coded::new(c.code()), |out, (k, v)| match (k, v) {
+            ("line", _) => out.with_text("line", line.clone()),
+            (_, v) => out.with_param(k, v.clone()),
+        })
+}
+
+/// The text of a parameter (the parameters of this crate are all text).
+fn text_param<'a>(c: &'a Coded<LayoutCode>, key: &str) -> Option<&'a str> {
+    c.params()
+        .find(|(k, _)| *k == key)
+        .and_then(|(_, v)| match v {
+            Param::Text(t) => Some(t.as_str()),
+            _ => None,
+        })
 }
 
 #[cfg(test)]
@@ -120,7 +128,7 @@ mod tests {
 
     use fs_forms_layout::{LayoutCode, TemplateRef, Templates};
 
-    use super::{EMBEDDED, Embedded, Files, one};
+    use super::{EMBEDDED, Embedded, Files, one, text_param};
     use crate::{Format, read_layout_with};
 
     const BROKEN: Files = &[("broken.toml", "schema = 4\nkind = \"template\"\n")];
@@ -142,8 +150,8 @@ mod tests {
         read(PLAIN).expect("an ordinary description");
         assert!(broken.read.get().is_none(), "no template was read");
         let problems = read(FILL).expect_err("a fill needs the templates");
-        assert_eq!(problems[0].code, LayoutCode::ImportInvalid);
-        assert_eq!(problems[0].param("file"), Some("broken.toml"));
+        assert_eq!(problems[0].code(), LayoutCode::ImportInvalid);
+        assert_eq!(text_param(&problems[0], "file"), Some("broken.toml"));
     }
 
     #[test]

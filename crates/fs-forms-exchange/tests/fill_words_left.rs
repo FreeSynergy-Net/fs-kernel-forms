@@ -2,10 +2,15 @@
 //!
 //! Pattern: none (tests).
 
+#[path = "../../fs-forms-layout/tests/support/param_text.rs"]
+mod param_text;
+use param_text::ParamText as _;
+
 use std::path::Path;
 
 use fs_forms_exchange::{Format, read_layout};
-use fs_forms_layout::{Coded, LayoutCode, LayoutDoc};
+use fs_forms_layout::{LayoutCode, LayoutDoc};
+use fs_kernel_types::coded::Coded;
 
 const HEAD: &str = r#"schema = 4
 kind = "fill"
@@ -59,8 +64,8 @@ fn problems(parts: &[&str]) -> Vec<(LayoutCode, String, String)> {
         .expect_err("problems")
         .iter()
         .map(|c| {
-            let of = |k| c.param(k).unwrap_or("-").to_owned();
-            (c.code, of("param"), of("line"))
+            let of = |k| c.param_text(k).unwrap_or("-").to_owned();
+            (c.code(), of("param"), of("line"))
         })
         .collect()
 }

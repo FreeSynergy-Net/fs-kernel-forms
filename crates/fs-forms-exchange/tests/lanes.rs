@@ -1,12 +1,17 @@
 //! L1: format 4 (free scope word of a source, source number of a `grouping` binding). Reading 3 and 4, writing 4, the round trips,
 //! and the counter-tests: each must go red when its rule is broken (grammar, length, unknown source, source on a non-grouping slot).
+#[path = "../../fs-forms-layout/tests/support/param_text.rs"]
+mod param_text;
+use param_text::ParamText as _;
+
 use std::path::Path;
 
 use fs_forms_exchange::{Format, read_layout, write_layout};
 use fs_forms_layout::{
-    BindFrom, Coded, Layout, LayoutCode, LayoutDoc, Limits, OpenCatalog, SCOPE_TOKEN_MAX,
-    ScopeToken, SourceScope,
+    BindFrom, Layout, LayoutCode, LayoutDoc, Limits, OpenCatalog, SCOPE_TOKEN_MAX, ScopeToken,
+    SourceScope,
 };
+use fs_kernel_types::coded::Coded;
 
 /// A canonical format 4 file: two sources (the second with a module scope), a grouping binding that takes its heads from source 2.
 fn lanes_file(schema: u32, scope2: &str, binding: &str) -> String {
@@ -40,7 +45,7 @@ fn causes(text: &str) -> Vec<String> {
     checked(text)
         .expect_err("must fail")
         .iter()
-        .map(|c| c.param("cause").unwrap_or("-").to_owned())
+        .map(|c| c.param_text("cause").unwrap_or("-").to_owned())
         .collect()
 }
 
@@ -109,7 +114,7 @@ fn a_broken_scope_grammar_is_red_at_reading() {
         let e = read(&lanes_file(4, &w, GROUPING)).expect_err(name);
         let c: Vec<_> = e
             .iter()
-            .map(|c| c.param("cause").unwrap_or("-").to_owned())
+            .map(|c| c.param_text("cause").unwrap_or("-").to_owned())
             .collect();
         assert!(c.iter().any(|c| c == "scope-invalid"), "{name}: {c:?}");
     }
@@ -161,15 +166,15 @@ fn a_binding_source_is_only_allowed_at_grouping() {
         "order = \"o\"\nsource = 2",
     ))
     .expect_err("order");
-    assert_eq!(e[0].param("kind"), Some("order"));
+    assert_eq!(e[0].param_text("kind"), Some("order"));
 }
 
 #[test]
 fn a_newer_format_is_refused_by_name() {
     let e = checked(&lanes_file(5, "all", GROUPING)).expect_err("5");
-    assert_eq!(e[0].code, LayoutCode::FormatNewer);
+    assert_eq!(e[0].code(), LayoutCode::FormatNewer);
     assert_eq!(
-        (e[0].param("found"), e[0].param("known")),
+        (e[0].param_text("found"), e[0].param_text("known")),
         (Some("5"), Some("4"))
     );
 }

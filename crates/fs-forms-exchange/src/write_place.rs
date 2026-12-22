@@ -3,9 +3,8 @@
 //!
 //! Pattern: Composite writer (recursion like the menu entries).
 
-use fs_forms_layout::{
-    AttrDoc, BlockDoc, Coded, EmbedDoc, Item, LayoutCode, PageDoc, PlaceNode, Words,
-};
+use fs_forms_layout::{AttrDoc, BlockDoc, EmbedDoc, Item, LayoutCode, PageDoc, PlaceNode, Words};
+use fs_kernel_types::coded::Coded;
 
 use crate::tree::Tree;
 use crate::write::{Pairs, binding, elem, int, list, obj, opt};
@@ -75,8 +74,8 @@ fn node(i: &Item<PlaceNode>) -> Result<Tree, Coded<LayoutCode>> {
             Ok(obj(q))
         }
         _ => Err(Coded::new(LayoutCode::ExportFailed)
-            .with("file", "")
-            .with("kind", "place-kind-unknown")),
+            .with_text("file", "")
+            .with_text("kind", "place-kind-unknown")),
     }
 }
 

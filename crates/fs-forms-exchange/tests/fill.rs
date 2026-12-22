@@ -1,10 +1,13 @@
 //! Templates and fills: read, expand, check, export; every `fill-*` code.
+#[path = "../../fs-forms-layout/tests/support/param_text.rs"]
+mod param_text;
+use param_text::ParamText as _;
+
 use std::path::Path;
 
 use fs_forms_exchange::{Format, read_layout, read_layout_with, read_template, write_layout};
-use fs_forms_layout::{
-    Coded, LayoutCode, LayoutDoc, Limits, OpenCatalog, SourceScope, TemplateRegistry,
-};
+use fs_forms_layout::{LayoutCode, LayoutDoc, Limits, OpenCatalog, SourceScope, TemplateRegistry};
+use fs_kernel_types::coded::Coded;
 
 /// A test template, not a content template of the product.
 const TEMPLATE: &str = r#"schema = 4
@@ -128,7 +131,7 @@ fn codes(fill: &str, template: &str) -> Vec<(LayoutCode, String)> {
     read(fill, template)
         .expect_err("problems")
         .iter()
-        .map(|c| (c.code, c.param("line").unwrap_or("-").to_owned()))
+        .map(|c| (c.code(), c.param_text("line").unwrap_or("-").to_owned()))
         .collect()
 }
 
@@ -195,7 +198,7 @@ fn an_unknown_or_too_old_template_is_named() {
     );
     let embedded = read_layout(&mut FILL.as_bytes(), Path::new("f.toml"), Format::Toml);
     assert_eq!(
-        embedded.expect_err("no such template")[0].code,
+        embedded.expect_err("no such template")[0].code(),
         LayoutCode::FillTemplateUnknown
     );
 }
@@ -220,7 +223,7 @@ fn an_op_that_does_not_act_is_never_silent() {
     let problems = read(&fill, TEMPLATE).expect_err("conflicts");
     let got: Vec<(LayoutCode, &str)> = problems
         .iter()
-        .map(|c| (c.code, c.param("cause").unwrap_or("")))
+        .map(|c| (c.code(), c.param_text("cause").unwrap_or("")))
         .collect();
     assert_eq!(
         got,
@@ -235,7 +238,7 @@ fn an_op_that_does_not_act_is_never_silent() {
 fn a_template_is_no_frontend_and_has_no_program_or_sample() {
     let alone = read_layout(&mut TEMPLATE.as_bytes(), Path::new("p.toml"), Format::Toml);
     assert_eq!(
-        alone.expect_err("refused")[0].param("cause"),
+        alone.expect_err("refused")[0].param_text("cause"),
         Some("template-alone")
     );
     let with_program =
@@ -250,6 +253,6 @@ fn a_template_is_no_frontend_and_has_no_program_or_sample() {
     assert!(
         problems
             .iter()
-            .all(|c| c.param("cause") == Some("key-unknown"))
+            .all(|c| c.param_text("cause") == Some("key-unknown"))
     );
 }

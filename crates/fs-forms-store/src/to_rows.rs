@@ -3,9 +3,9 @@
 //!
 //! Pattern: Adapter (model to rows).
 
-use fs_forms_layout::{
-    Coded, Item, Layout, LayoutCode, LayoutId, Origin, PackageRef, Reference, Rev, Utc,
-};
+use fs_forms_layout::{Item, Layout, LayoutCode, LayoutId, Origin, PackageRef, Rev};
+use fs_kernel_types::coded::Coded;
+use fs_kernel_types::{Reference, Utc};
 
 use crate::rows::{Cell, RowBuilder, Rows, int, opt_text, text};
 use crate::tables as t;
@@ -41,8 +41,8 @@ pub(crate) fn elem<T>(i: &Item<T>) -> Cell {
 pub(crate) fn range_parts(range: &str) -> Result<(String, [i64; 6]), Coded<LayoutCode>> {
     let refuse = || {
         Coded::new(LayoutCode::ExportFailed)
-            .with("cause", "range-invalid")
-            .with("range", range)
+            .with_text("cause", "range-invalid")
+            .with_text("range", range.to_string())
     };
     let b = fs_forms_layout::range_bounds(range).ok_or_else(refuse)?;
     let n = |x: u64| i64::try_from(x).map_err(|_| refuse());
@@ -92,8 +92,8 @@ fn refuse_sample(d: &fs_forms_layout::LayoutDoc) -> Result<(), Coded<LayoutCode>
         return Ok(());
     };
     Err(Coded::new(LayoutCode::ExportFailed)
-        .with("file", "")
-        .with("kind", kind))
+        .with_text("file", "")
+        .with_text("kind", kind.to_string()))
 }
 
 /// Rows of one layout, all tables of the description (not the overlay tables).

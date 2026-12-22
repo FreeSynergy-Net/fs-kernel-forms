@@ -4,8 +4,9 @@
 //! Pattern: Adapter (model <-> wire).
 
 use fs_forms_layout::{
-    Conflict, ElemId, ElemKind, ElemLock, ElemRef, Item, Op, OpKind, OverlayDoc, Reference, Who,
+    Conflict, ElemId, ElemKind, ElemLock, ElemRef, Item, Op, OpKind, OverlayDoc, Who,
 };
+use fs_kernel_types::Reference;
 
 use super::ids::{overlay_id, read_time, write_id, write_time};
 use super::overlay::{need_elem, read_kinds, read_value, write_ops, write_value};
@@ -78,7 +79,7 @@ pub(crate) fn write_overlay_doc(
     mut e: w::overlay_doc::Builder<'_>,
     d: &OverlayDoc,
     who: &Who,
-    at: fs_forms_layout::Utc,
+    at: fs_kernel_types::Utc,
 ) {
     e.set_format(d.format);
     e.set_package(&d.package);

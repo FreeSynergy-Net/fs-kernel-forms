@@ -7,7 +7,9 @@
 
 use std::rc::Rc;
 
-use fs_forms_layout::{Coded, LayoutAdmin, LayoutCode, LayoutStore, Reference, Who};
+use fs_forms_layout::{LayoutAdmin, LayoutCode, LayoutStore, Who};
+use fs_kernel_types::Reference;
+use fs_kernel_types::coded::Coded;
 use fs_rpc::{Caller, CallerError, PerConnection};
 
 use super::listeners::Hub;
@@ -66,9 +68,9 @@ impl<S: LayoutStore + ?Sized> LayoutService<S> {
     pub(crate) fn check_page(&self, size: u32) -> Result<(), Coded<LayoutCode>> {
         if size > self.limits.page_max {
             Err(Coded::new(LayoutCode::PageSize)
-                .with("size", size)
-                .with("max", self.limits.page_max)
-                .with("by", self.limits.by.as_str()))
+                .with_text("size", size.to_string())
+                .with_text("max", self.limits.page_max.to_string())
+                .with_text("by", self.limits.by.as_str().to_string()))
         } else {
             Ok(())
         }
@@ -93,7 +95,7 @@ impl<S: LayoutStore + ?Sized> Shared<S> {
                 author: self.svc.person.clone(),
             })
         } else {
-            Err(Coded::new(LayoutCode::Unknown).with("what", "author"))
+            Err(Coded::new(LayoutCode::Unknown).with_text("what", "author"))
         }
     }
 }
@@ -133,7 +135,7 @@ impl<S: LayoutStore + ?Sized + 'static> PerConnection for Layouts<S> {
                 .client
             }
             None => capnp_rpc::new_broken_cap(crate::problem::err(
-                &Coded::new(LayoutCode::Unknown).with("what", "caller"),
+                &Coded::new(LayoutCode::Unknown).with_text("what", "caller"),
             )),
         }
     }

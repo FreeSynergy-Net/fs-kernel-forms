@@ -8,7 +8,8 @@ use std::path::PathBuf;
 use std::rc::Rc;
 use std::time::{Duration, Instant};
 
-use fs_forms_layout::{Coded, LayoutCode};
+use fs_forms_layout::LayoutCode;
+use fs_kernel_types::coded::Coded;
 use fs_rpc::{Connection, connect};
 
 use crate::ensure::unreachable_at;

@@ -2,10 +2,15 @@
 //!
 //! Pattern: none (tests).
 
+#[path = "../../fs-forms-layout/tests/support/param_text.rs"]
+mod param_text;
+use param_text::ParamText as _;
+
 use std::path::Path;
 
 use fs_forms_exchange::{Format, read_layout};
-use fs_forms_layout::{Coded, LayoutCode, LayoutDoc, Limits, OpenCatalog};
+use fs_forms_layout::{LayoutCode, LayoutDoc, Limits, OpenCatalog};
+use fs_kernel_types::coded::Coded;
 
 const HEAD: &str = r#"schema = 4
 kind = "fill"
@@ -61,7 +66,7 @@ fn causes(parts: &[&str]) -> Vec<(LayoutCode, String)> {
     read(parts)
         .expect_err("refused")
         .iter()
-        .map(|c| (c.code, c.param("cause").unwrap_or("-").to_owned()))
+        .map(|c| (c.code(), c.param_text("cause").unwrap_or("-").to_owned()))
         .collect()
 }
 

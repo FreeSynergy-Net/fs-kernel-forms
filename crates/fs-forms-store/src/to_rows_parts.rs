@@ -2,7 +2,8 @@
 //!
 //! Pattern: Adapter (model to rows), recursive for the menu tree.
 
-use fs_forms_layout::{ActionTarget, Coded, Item, Layout, LayoutCode, MenuDoc, Words};
+use fs_forms_layout::{ActionTarget, Item, Layout, LayoutCode, MenuDoc, Words};
+use fs_kernel_types::coded::Coded;
 
 use crate::rows::{Cell, RowBuilder, Rows, int, opt_int, opt_text, text};
 use crate::spec::Table;
@@ -114,8 +115,8 @@ pub(crate) fn views(layout: &Layout, id: &Cell, rows: &mut Rows) -> Result<(), C
     for v in &layout.doc().views {
         if v.v.filter.is_some() {
             return Err(Coded::new(LayoutCode::ExportFailed)
-                .with("file", "")
-                .with("kind", "filter-not-supported-yet"));
+                .with_text("file", "")
+                .with_text("kind", "filter-not-supported-yet"));
         }
         let owner = v.v.owner.as_ref().map_or(String::new(), |o| o.0.clone());
         let (view, owner_cell) = (text(&v.v.view), text(&owner));
@@ -157,8 +158,8 @@ fn action_cells(t: &ActionTarget) -> Result<(&'static str, Cell, Cell, Cell), Co
         ActionTarget::Workflow(w) => ("workflow", Cell::Null, Cell::Null, text(&w.0)),
         ActionTarget::Open { .. } => {
             return Err(Coded::new(LayoutCode::ExportFailed)
-                .with("file", "")
-                .with("kind", "action-open-not-supported-yet"));
+                .with_text("file", "")
+                .with_text("kind", "action-open-not-supported-yet"));
         }
     })
 }

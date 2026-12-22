@@ -48,7 +48,7 @@ fn id(o: &mut Fields<'_>, cx: &mut Ctx<'_>, key: &str) -> Option<ElemId> {
     let line = o.line();
     let text = o.req_str(cx, key);
     ElemId::parse(&text)
-        .map_err(|c| cx.errs.push(c.with("line", line)))
+        .map_err(|c| cx.errs.push(c.with_text("line", line.to_string())))
         .ok()
 }
 

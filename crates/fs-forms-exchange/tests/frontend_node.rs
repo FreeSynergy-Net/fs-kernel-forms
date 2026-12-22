@@ -1,12 +1,16 @@
 //! S6-3: reading, checking and writing the frontend node (`frontend = { extends, frontend }`, `mode`, `shown`) and the action
 //! `open`. Gate counter-tests: a node without `elem`, or with an unknown `mode`, must be red.
+#[path = "../../fs-forms-layout/tests/support/param_text.rs"]
+mod param_text;
+use param_text::ParamText as _;
+
 use std::path::Path;
 
 use fs_forms_exchange::{Format, read_layout, write_layout};
 use fs_forms_layout::{
-    ActionTarget, Coded, Layout, LayoutCode, LayoutDoc, Limits, OpenCatalog, PlaceNode, Placement,
-    Shown,
+    ActionTarget, Layout, LayoutCode, LayoutDoc, Limits, OpenCatalog, PlaceNode, Placement, Shown,
 };
+use fs_kernel_types::coded::Coded;
 
 const HEAD: &str = "schema = 3\nkind = \"frontend\"\nid = \"board\"\nextends = \"net.example.Tasks\"\nexec = \"fs-forms-run\"\ntitle = \"t\"\n\n[[page]]\nelem = \"page:board\"\npage = \"board\"\nframe = \"app-window\"\nnavigation = \"single\"\n";
 const TAIL: &str =
@@ -29,7 +33,7 @@ fn causes(text: &str) -> Vec<String> {
     read(text)
         .expect_err("must be red")
         .iter()
-        .map(|c| c.param("cause").unwrap_or("-").to_owned())
+        .map(|c| c.param_text("cause").unwrap_or("-").to_owned())
         .collect()
 }
 
@@ -139,7 +143,7 @@ fn the_action_open_is_read_checked_and_written() {
         .expect("read")
         .check(&OpenCatalog, &Limits::declared())
         .expect_err("red");
-    assert_eq!(e[0].code, LayoutCode::ElemUnknown);
+    assert_eq!(e[0].code(), LayoutCode::ElemUnknown);
     // two targets on one action are red at the read
     let text = format!(
         "{HEAD}{NODE}{}{TAIL}",

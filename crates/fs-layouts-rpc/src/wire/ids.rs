@@ -2,14 +2,16 @@
 //!
 //! Pattern: Adapter (value <-> wire struct), small total functions.
 
-use fs_forms_layout::{Coded, LayoutCode, LayoutId, ObjectId, OverlayId, Utc};
+use fs_forms_layout::{LayoutCode, LayoutId, OverlayId};
 use fs_kernel_interfaces::common_capnp::{timestamp, uuid};
+use fs_kernel_types::coded::Coded;
+use fs_kernel_types::{ObjectId, Utc};
 
 /// The all-zero UUID: "no id" in a cursor (`after`).
 pub(crate) const NIL: (u64, u64) = (0, 0);
 
 fn bad(found: &str) -> Coded<LayoutCode> {
-    Coded::new(LayoutCode::FormatInvalid).with("found", found)
+    Coded::new(LayoutCode::FormatInvalid).with_text("found", found.to_string())
 }
 
 /// `8-4-4-4-12` hex text to the two halves.

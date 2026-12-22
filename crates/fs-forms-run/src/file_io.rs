@@ -25,7 +25,9 @@ pub(super) fn unreadable(file: &Path, problems: Vec<String>) -> HostError {
     }
 }
 
-pub(super) fn describe<C: fs_forms_layout::ErrorCode>(c: &fs_forms_layout::Coded<C>) -> String {
+pub(super) fn describe<C: fs_kernel_types::coded::ErrorCode>(
+    c: &fs_kernel_types::coded::Coded<C>,
+) -> String {
     let mut out = c.code.message_key();
     for (k, v) in &c.params {
         let _ = write!(out, " {k}={v}");

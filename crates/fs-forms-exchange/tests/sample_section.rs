@@ -1,5 +1,9 @@
 //! The section `[sample]` (the test data a description asks for): the reader hands it on as text, it does not read its keys (its one
 //! reader is `fs-forms-testdata`, strict); the writer gives it back, so import and export lose nothing.
+#[path = "../../fs-forms-layout/tests/support/param_text.rs"]
+mod param_text;
+use param_text::ParamText as _;
+
 use std::path::Path;
 
 use fs_forms_exchange::{Format, read_layout, write_layout};
@@ -119,13 +123,13 @@ fn a_section_that_is_no_table_is_a_type_problem_and_the_other_top_level_keys_sta
         )
         .expect_err("refused")
         .iter()
-        .map(|c| c.param("cause").map(str::to_owned))
+        .map(|c| c.param_text("cause").map(str::to_owned))
         .collect::<Vec<_>>()
     };
     // a value that is no table: put before the first table header so it is a top-level key
     let text = HEAD.replacen("title =", "sample = 3\ntitle =", 1);
     let e = read_layout(&mut text.as_bytes(), Path::new("t.toml"), Format::Toml).expect_err("type");
-    assert_eq!(e[0].param("cause"), Some("type"));
+    assert_eq!(e[0].param_text("cause"), Some("type"));
     assert_eq!(
         bad("\n[sampel]\nseed = 1\n"),
         [Some("key-unknown".to_owned())]

@@ -67,7 +67,7 @@ pub(crate) async fn list<S: LayoutStore + ?Sized>(
 
 fn word_origin(
     w: &str,
-) -> Result<fs_forms_layout::Origin, fs_forms_layout::Coded<fs_forms_layout::LayoutCode>> {
+) -> Result<fs_forms_layout::Origin, fs_kernel_types::coded::Coded<fs_forms_layout::LayoutCode>> {
     use crate::wire::words::Words;
     fs_forms_layout::Origin::from_word(w).ok_or_else(|| crate::wire::text::bad(w))
 }

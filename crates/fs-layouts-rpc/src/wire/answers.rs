@@ -4,8 +4,9 @@
 //! Pattern: Adapter (model <-> wire).
 
 use fs_forms_layout::{
-    ElemId, FrontendKey, Health, LogEntry, PackageRef, Reference, Report, Rev, Summary, Who,
+    ElemId, FrontendKey, Health, LogEntry, PackageRef, Report, Rev, Summary, Who,
 };
+use fs_kernel_types::Reference;
 
 use super::conflict::{read_conflict, write_conflict};
 use super::ids::{layout_id, read_cursor, read_id, read_time, write_id, write_nil, write_time};

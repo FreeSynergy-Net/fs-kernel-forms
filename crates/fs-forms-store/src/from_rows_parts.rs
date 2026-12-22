@@ -2,7 +2,8 @@
 //!
 //! Pattern: Adapter (rows to model).
 
-use fs_forms_layout::{ActionDoc, ActionTarget, Item, OrderDoc, Reference, ViewDoc, Words};
+use fs_forms_layout::{ActionDoc, ActionTarget, Item, OrderDoc, ViewDoc, Words};
+use fs_kernel_types::Reference;
 
 use crate::from_rows::{each, item, same};
 use crate::rows::Rows;

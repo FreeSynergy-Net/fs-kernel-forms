@@ -3,7 +3,8 @@
 //!
 //! Pattern: Builder of an error list (collecting parameter).
 
-use fs_forms_layout::{Coded, ElemId, LayoutCode};
+use fs_forms_layout::{ElemId, LayoutCode};
+use fs_kernel_types::coded::Coded;
 
 use crate::tree::Tree;
 
@@ -36,18 +37,18 @@ impl Ctx<'_> {
         let line = self.line_from(start, needle);
         self.errs.push(
             Coded::new(LayoutCode::ImportInvalid)
-                .with("file", self.file)
-                .with("line", line)
-                .with("cause", cause),
+                .with_text("file", self.file.to_string())
+                .with_text("line", line.to_string())
+                .with_text("cause", cause.to_string()),
         );
     }
     pub(crate) fn bad(&mut self, cause: &str, needle: &str) {
         let line = self.line_of(needle);
         self.errs.push(
             Coded::new(LayoutCode::ImportInvalid)
-                .with("file", self.file)
-                .with("line", line)
-                .with("cause", cause),
+                .with_text("file", self.file.to_string())
+                .with_text("line", line.to_string())
+                .with_text("cause", cause.to_string()),
         );
     }
 }
@@ -172,7 +173,7 @@ impl<'a> Fields<'a> {
         match ElemId::parse(&text) {
             Ok(e) => (Some(e), line),
             Err(c) => {
-                cx.errs.push(c.with("line", line));
+                cx.errs.push(c.with_text("line", line.to_string()));
                 (None, line)
             }
         }

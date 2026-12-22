@@ -3,7 +3,8 @@
 //!
 //! Pattern: Adapter (model -> wire) over a Composite, recursive like the menu.
 
-use fs_forms_layout::{AttrDoc, BlockDoc, Coded, Item, LayoutCode, PlaceNode};
+use fs_forms_layout::{AttrDoc, BlockDoc, Item, LayoutCode, PlaceNode};
+use fs_kernel_types::coded::Coded;
 
 use super::doc_out::{elem_text, write_binding};
 use super::text::{R, n};
@@ -51,7 +52,7 @@ pub(crate) fn write_places(
                 write_attrs(x.reborrow().init_set(n(&f.set)), &f.set);
                 write_places(x.init_children(n(&f.children)), &f.children)?;
             }
-            _ => return Err(Coded::new(LayoutCode::ExportFailed).with("what", "place-node")),
+            _ => return Err(Coded::new(LayoutCode::ExportFailed).with_text("what", "place-node")),
         }
     }
     Ok(())

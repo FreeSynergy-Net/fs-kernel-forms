@@ -22,7 +22,7 @@ fn poisoned(d: &LayoutDoc) -> capnp::message::Builder<capnp::message::HeapAlloca
     m
 }
 
-fn found(e: &fs_forms_layout::Coded<LayoutCode>, k: &str) -> String {
+fn found(e: &fs_kernel_types::coded::Coded<LayoutCode>, k: &str) -> String {
     e.param(k).unwrap_or_default().to_owned()
 }
 

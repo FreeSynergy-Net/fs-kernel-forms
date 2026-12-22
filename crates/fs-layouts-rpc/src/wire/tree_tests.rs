@@ -108,7 +108,7 @@ pub(super) fn wire(d: &LayoutDoc) -> capnp::message::Builder<capnp::message::Hea
 pub(super) fn read(
     m: &capnp::message::Builder<capnp::message::HeapAllocator>,
     lim: &TreeLimits,
-) -> Result<LayoutDoc, fs_forms_layout::Coded<LayoutCode>> {
+) -> Result<LayoutDoc, fs_kernel_types::coded::Coded<LayoutCode>> {
     read_doc(
         m.get_root_as_reader::<w::layout_doc::Reader<'_>>().unwrap(),
         lim,

@@ -1,10 +1,15 @@
 //! A5 F3: the tree of places in the file (format 3). Reading, writing, round trips, and the counter-tests: each one must go red
 //! when the rule is broken (format 2 file, block and frame on one place, unknown key, loss in the round trip).
+#[path = "../../fs-forms-layout/tests/support/param_text.rs"]
+mod param_text;
+use param_text::ParamText as _;
+
 use std::fmt::Write;
 use std::path::Path;
 
 use fs_forms_exchange::{Format, read_layout, write_layout};
-use fs_forms_layout::{Coded, Layout, LayoutCode, LayoutDoc, Limits, OpenCatalog, PlaceNode};
+use fs_forms_layout::{Layout, LayoutCode, LayoutDoc, Limits, OpenCatalog, PlaceNode};
+use fs_kernel_types::coded::Coded;
 
 const HEAD: &str = "schema = 3\nkind = \"frontend\"\nid = \"board\"\nextends = \"net.example.Tasks\"\nexec = \"fs-forms-run\"\ntitle = \"t\"\n\n[[page]]\nelem = \"page:board\"\npage = \"board\"\nframe = \"app-window\"\nnavigation = \"single\"\n";
 const TAIL: &str =
@@ -31,7 +36,7 @@ fn cause(text: &str) -> Vec<String> {
     read(text)
         .expect_err("must fail")
         .iter()
-        .map(|c| c.param("cause").unwrap_or("-").to_owned())
+        .map(|c| c.param_text("cause").unwrap_or("-").to_owned())
         .collect()
 }
 
@@ -165,7 +170,7 @@ fn a_format_two_file_is_refused_with_format_old() {
     let old = "schema = 2\nkind = \"frontend\"\nid = \"b\"\nextends = \"x.Y\"\nexec = \"e\"\ntitle = \"t\"\n\n[[page]]\nelem = \"page:b\"\npage = \"b\"\nframe = \"workbench\"\n\n[[page.block]]\nelem = \"block:b/main\"\nplace = \"main\"\nblock = \"b\"\n";
     let e = read(old).unwrap_err();
     assert_eq!(e.len(), 1);
-    assert_eq!(e[0].code, LayoutCode::FormatOld);
+    assert_eq!(e[0].code(), LayoutCode::FormatOld);
     // a format 3 file that still uses `[[page.block]]` is a closed-schema error, not a second reading path
     let mixed = file("\n[[page.block]]\nelem = \"block:board/x\"\nplace = \"x\"\nblock = \"b\"\n");
     assert_eq!(cause(&mixed), ["key-unknown"]);

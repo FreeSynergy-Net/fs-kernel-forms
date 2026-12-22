@@ -3,9 +3,10 @@
 //! Pattern: Adapter (model -> wire), one small function per struct.
 
 use fs_forms_layout::{
-    ActionDoc, ActionTarget, Coded, ElemId, Item, LayoutCode, LayoutDoc, MenuDoc, PageDoc,
-    SourceDoc, SourceScope,
+    ActionDoc, ActionTarget, ElemId, Item, LayoutCode, LayoutDoc, MenuDoc, PageDoc, SourceDoc,
+    SourceScope,
 };
+use fs_kernel_types::coded::Coded;
 
 use super::text::{R, n};
 use super::tree_out::{write_block, write_places};
@@ -39,12 +40,13 @@ pub(crate) fn write_range(mut out: w::range::Builder<'_>, text: &str) {
 pub(crate) fn write_doc(mut out: w::layout_doc::Builder<'_>, d: &LayoutDoc) -> R<()> {
     // the wire has no member for `[sample]` yet: refused, never dropped
     if d.sample.is_some() {
-        return Err(Coded::new(LayoutCode::ExportFailed).with("what", "sample-not-supported-yet"));
+        return Err(
+            Coded::new(LayoutCode::ExportFailed).with_text("what", "sample-not-supported-yet")
+        );
     }
     if !d.form_by_kind.is_empty() {
-        return Err(
-            Coded::new(LayoutCode::ExportFailed).with("what", "form-by-kind-not-supported-yet")
-        );
+        return Err(Coded::new(LayoutCode::ExportFailed)
+            .with_text("what", "form-by-kind-not-supported-yet"));
     }
     out.set_format(d.format);
     out.set_extends(&d.key.extends);
@@ -169,7 +171,7 @@ fn write_action(mut e: w::action::Builder<'_>, nth: u32, a: &Item<ActionDoc>) ->
         }
         // the wire has no member for `open` yet (S6-4): refused, never dropped
         ActionTarget::Open { .. } => {
-            return Err(Coded::new(LayoutCode::ExportFailed).with("what", "action-open"));
+            return Err(Coded::new(LayoutCode::ExportFailed).with_text("what", "action-open"));
         }
     }
     e.set_confirm(a.v.confirm.map_or("", Words::word));

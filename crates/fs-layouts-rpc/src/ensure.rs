@@ -8,7 +8,8 @@
 use std::ffi::OsStr;
 use std::path::{Path, PathBuf};
 
-use fs_forms_layout::{Coded, LayoutCode};
+use fs_forms_layout::LayoutCode;
+use fs_kernel_types::coded::Coded;
 use fs_rpc::{CommandStarter, Expected, ServerStarter, SingleError, SingleTimes, ensure_single};
 
 use crate::layouts_capnp::layouts;
@@ -35,7 +36,7 @@ pub fn find_service_program(running: &Path, usr_bin: &Path) -> Option<PathBuf> {
 /// `unreachable{socket}`.
 #[must_use]
 pub fn unreachable_at(socket: &Path) -> Coded<LayoutCode> {
-    Coded::new(LayoutCode::Unreachable).with("socket", socket.display())
+    Coded::new(LayoutCode::Unreachable).with_text("socket", socket.display().to_string())
 }
 
 fn cause(e: &SingleError) -> &'static str {
@@ -60,7 +61,7 @@ pub fn ensure_service(
         Path::new("/usr/bin")
     };
     let Some(program) = find_service_program(running, usr_bin) else {
-        return Err(unreachable_at(socket).with("cause", "no-server"));
+        return Err(unreachable_at(socket).with_text("cause", "no-server"));
     };
     let starter = CommandStarter::new(
         &program,
@@ -87,7 +88,7 @@ pub fn ensure_service_with(
     let runtime = tokio::runtime::Builder::new_current_thread()
         .enable_all()
         .build()
-        .map_err(|_| unreachable_at(socket).with("cause", "runtime"))?;
+        .map_err(|_| unreachable_at(socket).with_text("cause", "runtime"))?;
     let local = tokio::task::LocalSet::new();
     local
         .block_on(
@@ -95,5 +96,5 @@ pub fn ensure_service_with(
             ensure_single::<layouts::Client>(socket, expected, starter, times, exe),
         )
         .map(drop)
-        .map_err(|e| unreachable_at(socket).with("cause", cause(&e)))
+        .map_err(|e| unreachable_at(socket).with_text("cause", cause(&e).to_string()))
 }

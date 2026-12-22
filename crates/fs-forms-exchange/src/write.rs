@@ -5,8 +5,10 @@
 //! Pattern: Adapter (model to tree).
 
 use fs_forms_layout::{
-    ActionTarget, BindFrom, BindingDoc, Coded, Item, Layout, LayoutCode, MenuDoc, PageDoc,
+    ActionTarget, BindFrom, BindingDoc, Item, Layout, LayoutCode, MenuDoc, PageDoc,
 };
+use fs_kernel_types::BasicValue;
+use fs_kernel_types::coded::Coded;
 
 use crate::tree::Tree;
 use crate::write_place::places;
@@ -82,7 +84,7 @@ pub(crate) fn layout_tree(l: &Layout, own_views: bool) -> Result<Tree, Coded<Lay
                     q.push(("source", int(*source)));
                     q.push(("command", Tree::s(command)));
                 }
-                ActionTarget::Workflow(w) => q.push(("workflow", Tree::s(&w.0))),
+                ActionTarget::Workflow(w) => q.push(("workflow", Tree::s(&w.canonical()))),
                 ActionTarget::Open { elem } => q.push(("open", Tree::s(elem.as_str()))),
             }
             if let Some(c) = i.v.confirm {
@@ -95,11 +97,15 @@ pub(crate) fn layout_tree(l: &Layout, own_views: bool) -> Result<Tree, Coded<Lay
     for v in d.views.iter().filter(|v| own_views || v.v.owner.is_none()) {
         if v.v.filter.is_some() {
             return Err(Coded::new(LayoutCode::ExportFailed)
-                .with("file", "")
-                .with("kind", "filter-not-supported-yet"));
+                .with_text("file", "")
+                .with_text("kind", "filter-not-supported-yet"));
         }
         let mut q = vec![elem(v), ("view", Tree::s(&v.v.view))];
-        opt(&mut q, "owner", v.v.owner.as_ref().map(|o| &o.0));
+        opt(
+            &mut q,
+            "owner",
+            v.v.owner.as_ref().map(BasicValue::canonical).as_ref(),
+        );
         opt(&mut q, "block", v.v.block.as_ref());
         opt(&mut q, "grouping", v.v.grouping.as_ref());
         opt(&mut q, "search", v.v.search_kind.as_ref());
@@ -166,8 +172,8 @@ fn sample_table(text: &str) -> Result<Tree, Coded<LayoutCode>> {
     }
     .ok_or_else(|| {
         Coded::new(LayoutCode::ExportFailed)
-            .with("file", "")
-            .with("kind", "sample-not-toml")
+            .with_text("file", "")
+            .with_text("kind", "sample-not-toml")
     })
 }
 

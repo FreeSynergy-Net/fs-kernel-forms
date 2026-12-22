@@ -2510,6 +2510,7 @@ name = "fs-forms-exchange"
 version = "0.20.1"
 dependencies = [
  "fs-forms-layout",
+ "fs-kernel-types",
  "serde_json",
  "toml_edit 0.22.27",
 ]
@@ -2599,6 +2600,7 @@ version = "0.20.1"
 dependencies = [
  "fs-forms-exchange",
  "fs-forms-layout",
+ "fs-kernel-types",
  "fs-objects",
  "tokio",
  "turso",
@@ -2874,6 +2876,7 @@ dependencies = [
  "capnp-rpc",
  "fs-forms-layout",
  "fs-kernel-interfaces",
+ "fs-kernel-types",
  "fs-rpc",
  "futures",
  "rustix 1.1.6",

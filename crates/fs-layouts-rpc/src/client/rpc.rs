@@ -8,8 +8,9 @@ use std::path::Path;
 use std::rc::Rc;
 
 use fs_forms_layout::{
-    CatalogRules, Coded, Layout, LayoutCode, LayoutDoc, Limits, OpenCatalog, SchemePolicy,
+    CatalogRules, Layout, LayoutCode, LayoutDoc, Limits, OpenCatalog, SchemePolicy,
 };
+use fs_kernel_types::coded::Coded;
 
 use super::RpcLayoutAdmin;
 use super::ctx::ClientTimes;

@@ -5,9 +5,9 @@
 
 use std::rc::Rc;
 
-use fs_forms_layout::{
-    Coded, ElemId, ElemKind, ElemRef, LayoutAdmin, LayoutCode, LayoutStore, Reference, Who,
-};
+use fs_forms_layout::{ElemId, ElemKind, ElemRef, LayoutAdmin, LayoutCode, LayoutStore, Who};
+use fs_kernel_types::Reference;
+use fs_kernel_types::coded::Coded;
 
 use super::{Shared, listeners::Listeners};
 use crate::fail::H;
@@ -25,12 +25,12 @@ pub(crate) async fn admin<S: LayoutStore + ?Sized + 'static>(
     let actor = sh.actor.clone();
     if actor != sh.svc.person {
         return Err(Coded::new(LayoutCode::Unsupported)
-            .with("what", "on-behalf")
+            .with_text("what", "on-behalf")
             .into());
     }
     let Some(port) = sh.svc.admin.clone() else {
         return Err(Coded::new(LayoutCode::Unsupported)
-            .with("what", "admin")
+            .with_text("what", "admin")
             .into());
     };
     // `by` is what the client CLAIMS. It is never the actor (the actor is the connection's identity, K78): it only goes to the

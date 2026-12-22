@@ -9,7 +9,8 @@ use std::any::Any;
 use std::cell::Cell;
 use std::rc::Rc;
 
-use fs_forms_layout::{Coded, LayoutCode, Stamp};
+use fs_forms_layout::{LayoutCode, Stamp};
+use fs_kernel_types::coded::Coded;
 
 use super::RpcLayouts;
 use crate::layouts_capnp::layouts::listener;

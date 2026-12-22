@@ -1,15 +1,16 @@
 //! The one mapping between a code with parameters and a Problem (K86 round trip): type = message key, parameters in order, text
 //! only; a problem of another type is no layout code.
-use fs_forms_layout::{Coded, ErrorCode, LayoutCode};
+use fs_forms_layout::LayoutCode;
+use fs_kernel_types::coded::{Coded, ErrorCode};
 use fs_layouts_rpc::{from_problem, to_problem};
 
 #[test]
 fn every_code_survives_the_trip_with_its_parameters_in_order() {
     for code in LayoutCode::ALL {
         let c = Coded::new(*code)
-            .with("b", "2")
-            .with("a", "1")
-            .with("b", "again");
+            .with_text("b", "2")
+            .with_text("a", "1")
+            .with_text("b", "again");
         let p = to_problem(&c);
         assert_eq!(
             p.problem_type,

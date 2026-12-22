@@ -3,7 +3,8 @@
 //!
 //! Pattern: Adapter (model to rows), recursive over the Composite `PlaceNode`; pre-order, so a parent row always comes before its children.
 
-use fs_forms_layout::{AttrDoc, Coded, Item, LayoutCode, PlaceNode};
+use fs_forms_layout::{AttrDoc, Item, LayoutCode, PlaceNode};
+use fs_kernel_types::coded::Coded;
 
 use crate::rows::{Cell, RowBuilder, Rows, int, opt_int, opt_text, text};
 use crate::tables as t;
@@ -51,8 +52,8 @@ pub(crate) fn node_rows(
             // a variant of a later cut that the tables do not hold: refused, never dropped
             _ => {
                 return Err(Coded::new(LayoutCode::ExportFailed)
-                    .with("file", "")
-                    .with("kind", "place-node-not-supported-yet"));
+                    .with_text("file", "")
+                    .with_text("kind", "place-node-not-supported-yet"));
             }
         };
         let (source, title, body) = block.map_or((None, None, None), |b| {

@@ -3,7 +3,8 @@
 //!
 //! Pattern: Adapter (error conversions).
 
-use fs_forms_layout::{Coded, LayoutCode};
+use fs_forms_layout::LayoutCode;
+use fs_kernel_types::coded::Coded;
 
 use crate::problem::{err, meaning};
 

@@ -4,7 +4,8 @@
 //!
 //! Pattern: Adapter (file to one value).
 
-use fs_forms_layout::{Coded, LayoutCode};
+use fs_forms_layout::LayoutCode;
+use fs_kernel_types::coded::Coded;
 use toml_edit::Item;
 
 use crate::tree::line_at;
@@ -18,9 +19,9 @@ use crate::tree::line_at;
 pub fn scaffold_layout(text: &str, frontend: &str) -> Result<Option<String>, Coded<LayoutCode>> {
     let bad = |line: u32, cause: &str| {
         Coded::new(LayoutCode::ImportInvalid)
-            .with("file", "scaffold.toml")
-            .with("line", line)
-            .with("cause", cause)
+            .with_text("file", "scaffold.toml")
+            .with_text("line", line.to_string())
+            .with_text("cause", cause.to_string())
     };
     let doc = toml_edit::ImDocument::parse(text)
         .map_err(|e| bad(e.span().map_or(0, |s| line_at(text, s.start)), "toml"))?;

@@ -5,9 +5,10 @@
 //! Pattern: Adapter (model <-> wire).
 
 use fs_forms_layout::{
-    ElemKind, ElemRef, FrontendKey, Layer, LayerInfo, Layout, OverlayScope, Reference, Resolved,
-    Rev, Stamp, Summary,
+    ElemKind, ElemRef, FrontendKey, Layer, LayerInfo, Layout, OverlayScope, Resolved, Rev, Stamp,
+    Summary,
 };
+use fs_kernel_types::Reference;
 
 use super::answers::write_summary;
 use super::conflict::{read_conflict, read_lock, write_conflict, write_lock};

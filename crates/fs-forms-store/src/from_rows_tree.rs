@@ -3,8 +3,9 @@
 //! Pattern: Adapter (rows to model), recursive over the parent column; the children of one parent are read in the order of `seq`.
 
 use fs_forms_layout::{
-    AttrDoc, BindingDoc, BlockDoc, Coded, FrameDoc, Item, LayoutCode, Limits, PlaceNode,
+    AttrDoc, BindingDoc, BlockDoc, FrameDoc, Item, LayoutCode, Limits, PlaceNode,
 };
+use fs_kernel_types::coded::Coded;
 
 use crate::from_rows::{binding_from, each, item, same};
 use crate::rows::{RowReader, Rows};
@@ -21,9 +22,9 @@ pub(crate) struct Walk {
 
 fn broken(detail: &str) -> Coded<LayoutCode> {
     Coded::new(LayoutCode::StoreBroken)
-        .with("file", "forms.db")
-        .with("cause", "rows")
-        .with("detail", detail)
+        .with_text("file", "forms.db")
+        .with_text("cause", "rows")
+        .with_text("detail", detail.to_string())
 }
 
 /// The attributes of the block or node `owner`, in the order of `seq`.

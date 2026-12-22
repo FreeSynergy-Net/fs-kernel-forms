@@ -11,6 +11,7 @@ publish = false
 
 [dependencies]
 fs-forms-layout = { path = "../fs-forms-layout", version = "0.20.1" }
+fs-kernel-types = { version = "0.2.5", registry = "freesynergy" }
 # Edge to fs-objects v5 (spec::{Col, Logical, Table}, migrate::Step): one source per library.
 fs-objects = { version = "0.5.1", registry = "freesynergy", features = ["v5"] }
 

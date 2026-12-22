@@ -126,7 +126,7 @@ fn embed(f: &mut Fields<'_>, cx: &mut Ctx<'_>, place: String) -> EmbedDoc {
             .and_then(|s| match ElemId::parse(&s) {
                 Ok(e) => Some(e),
                 Err(c) => {
-                    cx.errs.push(c.with("line", line));
+                    cx.errs.push(c.with_text("line", line.to_string()));
                     None
                 }
             }),

@@ -3,7 +3,8 @@
 //!
 //! Pattern: Adapter (tests of the action over the wire, both directions); the old bytes are a message whose `at` was never set.
 
-use fs_forms_layout::{ActionDoc, ActionTarget, ElemId, Item, LayoutDoc, Reference, Trigger};
+use fs_forms_layout::{ActionDoc, ActionTarget, ElemId, Item, LayoutDoc, Trigger};
+use fs_kernel_types::Reference;
 
 use super::doc_in::read_doc;
 use super::doc_out::write_doc;

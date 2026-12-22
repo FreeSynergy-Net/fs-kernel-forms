@@ -2,14 +2,15 @@
 //!
 //! Pattern: none; plain total functions.
 
-use fs_forms_layout::{Coded, ElemId, LayoutCode};
+use fs_forms_layout::{ElemId, LayoutCode};
+use fs_kernel_types::coded::Coded;
 
 /// A read that can fail with a wire problem.
 pub(crate) type R<T> = Result<T, Coded<LayoutCode>>;
 
 /// `format-invalid{found=<what>}`: the wire holds something the model has no value for.
 pub(crate) fn bad(what: &str) -> Coded<LayoutCode> {
-    Coded::new(LayoutCode::FormatInvalid).with("found", what)
+    Coded::new(LayoutCode::FormatInvalid).with_text("found", what.to_string())
 }
 
 /// The text of a wire field as an owned `String` (a text that is no UTF-8 is a wire problem, never replaced).

@@ -4,7 +4,8 @@
 //!
 //! Pattern: Adapter (code <-> wire problem), one mapping for both directions.
 
-use fs_forms_layout::{Coded, ErrorCode, LayoutCode};
+use fs_forms_layout::LayoutCode;
+use fs_kernel_types::coded::{Coded, ErrorCode};
 use fs_rpc::Problem;
 
 /// The HTTP-like status of a code (for logs and generic clients only; the code is what counts).
@@ -57,7 +58,7 @@ pub(crate) fn meaning(p: &Problem) -> Coded<LayoutCode> {
                     .map_or(p.detail.as_str(), |(what, _)| what),
             )
         } else {
-            Coded::new(LayoutCode::FormatInvalid).with("found", "problem-type")
+            Coded::new(LayoutCode::FormatInvalid).with_text("found", "problem-type")
         }
     })
 }

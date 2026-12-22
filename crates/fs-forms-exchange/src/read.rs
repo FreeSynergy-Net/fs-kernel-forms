@@ -4,10 +4,11 @@
 //! Pattern: Adapter (tree to model) with a collecting error list.
 
 use fs_forms_layout::{
-    ActionDoc, ActionTarget, BindFrom, BindingDoc, Coded, FrontendKey, Item, LayoutCode, LayoutDoc,
-    MenuDoc, MenuKind, MessageDoc, OrderDoc, PageDoc, Reference, RequiresDoc, SourceDoc,
-    SourceScope, ViewDoc,
+    ActionDoc, ActionTarget, BindFrom, BindingDoc, FrontendKey, Item, LayoutCode, LayoutDoc,
+    MenuDoc, MenuKind, MessageDoc, OrderDoc, PageDoc, RequiresDoc, SourceDoc, SourceScope, ViewDoc,
 };
+use fs_kernel_types::coded::Coded;
+use fs_kernel_types::{BasicValue, Reference};
 
 use crate::fields::{Ctx, Fields};
 use crate::read_place::places;
@@ -68,8 +69,8 @@ pub(crate) fn layout_doc(root: &Tree, cx: &mut Ctx<'_>) -> Option<LayoutDoc> {
     if (1..fs_forms_layout::FORMAT_MIN).contains(&format) {
         cx.errs.push(
             Coded::new(LayoutCode::FormatOld)
-                .with("found", format)
-                .with("known", fs_forms_layout::FORMAT_MIN),
+                .with_text("found", format.to_string())
+                .with_text("known", fs_forms_layout::FORMAT_MIN.to_string()),
         );
         return None; // no second reading path: old files are written again, not converted
     }
@@ -241,10 +242,10 @@ pub(crate) fn action(f: &mut Fields<'_>, cx: &mut Ctx<'_>) -> ActionDoc {
     let target = match (source, command, workflow, open) {
         (_, _, _, Some(text)) => open_target(&text, cx),
         (Some(source), Some(command), _, _) => ActionTarget::Command { source, command },
-        (_, _, Some(w), _) => ActionTarget::Workflow(Reference(w)),
+        (_, _, Some(w), _) => reference(cx, &w).map_or_else(unread_target, ActionTarget::Workflow),
         _ => {
             cx.bad("key-missing", "action");
-            ActionTarget::Workflow(Reference(String::new()))
+            unread_target()
         }
     };
     let at = f
@@ -252,7 +253,8 @@ pub(crate) fn action(f: &mut Fields<'_>, cx: &mut Ctx<'_>) -> ActionDoc {
         .and_then(|s| match fs_forms_layout::ElemId::parse(&s) {
             Ok(e) => Some(e),
             Err(c) => {
-                cx.errs.push(c.with("line", cx.line_of(&s)));
+                cx.errs
+                    .push(c.with_text("line", cx.line_of(&s).to_string()));
                 None
             }
         });
@@ -264,13 +266,33 @@ pub(crate) fn action(f: &mut Fields<'_>, cx: &mut Ctx<'_>) -> ActionDoc {
     }
 }
 
+/// A reference read from text; what is no absolute IRI is a problem of the file (the doc is dropped, so the value never shows).
+fn reference(cx: &mut Ctx<'_>, text: &str) -> Option<Reference> {
+    Reference::parse(text).map_or_else(
+        |_| {
+            cx.bad("reference-invalid", text);
+            None
+        },
+        Some,
+    )
+}
+
+/// The target of an action that could not be read: its problem is already recorded, so the doc is dropped.
+fn unread_target() -> ActionTarget {
+    ActionTarget::Command {
+        source: 0,
+        command: String::new(),
+    }
+}
+
 /// `open = "<elem>"`: the id of a frontend node (that it exists is a check of the layout, not of the reader).
 fn open_target(text: &str, cx: &mut Ctx<'_>) -> ActionTarget {
     match fs_forms_layout::ElemId::parse(text) {
         Ok(elem) => ActionTarget::Open { elem },
         Err(c) => {
-            cx.errs.push(c.with("line", cx.line_of(text)));
-            ActionTarget::Workflow(Reference(String::new()))
+            cx.errs
+                .push(c.with_text("line", cx.line_of(text).to_string()));
+            unread_target()
         }
     }
 }
@@ -279,7 +301,7 @@ fn view(f: &mut Fields<'_>, cx: &mut Ctx<'_>) -> ViewDoc {
     ViewDoc {
         view: f.req_str(cx, "view"),
         block: f.str(cx, "block"),
-        owner: f.str(cx, "owner").map(Reference),
+        owner: f.str(cx, "owner").and_then(|o| reference(cx, &o)),
         grouping: f.str(cx, "grouping"),
         search_kind: f.str(cx, "search"),
         filter: None, // filters are not part of this cut: a `filter` key is reported as key-unknown

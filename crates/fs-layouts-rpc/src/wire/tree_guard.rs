@@ -7,7 +7,8 @@
 //! Pattern: Guard Clause over a Visitor (a read-only walk of the Composite on the wire); the limits are a Value Object, passed in.
 //! Deviation: the walk is its own pass over the reader (the data is read twice), the price of "refuse before unpacking".
 
-use fs_forms_layout::{Coded, LayoutCode, LimitSource, Limits};
+use fs_forms_layout::{LayoutCode, LimitSource, Limits};
+use fs_kernel_types::coded::Coded;
 
 use super::text::R;
 use crate::layouts_capnp as w;
@@ -37,9 +38,9 @@ impl TreeLimits {
 
     fn refuse(&self, what: &str, max: u32) -> Coded<LayoutCode> {
         Coded::new(LayoutCode::TooMany)
-            .with("what", what)
-            .with("max", max)
-            .with("by", self.by.as_str())
+            .with_text("what", what.to_string())
+            .with_text("max", max.to_string())
+            .with_text("by", self.by.as_str().to_string())
     }
 }
 

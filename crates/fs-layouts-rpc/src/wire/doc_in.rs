@@ -5,8 +5,9 @@
 
 use fs_forms_layout::{
     ActionDoc, ActionTarget, BindFrom, BindTexts, BindingDoc, FrontendKey, Item, LayoutDoc,
-    MenuDoc, MenuKind, MessageDoc, PageDoc, Reference, RequiresDoc, SourceDoc, SourceScope,
+    MenuDoc, MenuKind, MessageDoc, PageDoc, RequiresDoc, SourceDoc, SourceScope,
 };
+use fs_kernel_types::Reference;
 
 use super::filter::read_view;
 use super::text::{R, bad, elem, opt, txt, word};
@@ -50,7 +51,7 @@ fn read_range(r: w::range::Reader<'_>) -> R<String> {
 /// A wire read that failed: `format-invalid{found=<what>}`.
 fn lost(
     what: &'static str,
-) -> impl Fn(capnp::Error) -> fs_forms_layout::Coded<fs_forms_layout::LayoutCode> {
+) -> impl Fn(capnp::Error) -> fs_kernel_types::coded::Coded<fs_forms_layout::LayoutCode> {
     move |_| bad(what)
 }
 
@@ -205,7 +206,7 @@ fn read_page(p: w::page::Reader<'_>) -> R<Item<PageDoc>> {
 struct Texts<'a>(w::binding::Reader<'a>);
 
 impl BindTexts for Texts<'_> {
-    type Error = fs_forms_layout::Coded<fs_forms_layout::LayoutCode>;
+    type Error = fs_kernel_types::coded::Coded<fs_forms_layout::LayoutCode>;
     fn path(&self) -> Result<String, Self::Error> {
         txt(self.0.get_path())
     }

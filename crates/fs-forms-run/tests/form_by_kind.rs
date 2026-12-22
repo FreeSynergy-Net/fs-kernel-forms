@@ -6,8 +6,9 @@
 use std::path::Path;
 
 use fs_forms_exchange::{Format, read_layout, write_layout};
-use fs_forms_layout::{Coded, Layout, LayoutCode, Limits};
+use fs_forms_layout::{Layout, LayoutCode, Limits};
 use fs_forms_run::Blocks;
+use fs_kernel_types::coded::Coded;
 
 const MANAGER: &str = include_str!("fixtures/templates/manager.fill.toml");
 

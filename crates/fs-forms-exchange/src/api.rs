@@ -5,7 +5,8 @@
 use std::io::{Read, Write};
 use std::path::Path;
 
-use fs_forms_layout::{Coded, Layout, LayoutCode, LayoutDoc, Template, Templates};
+use fs_forms_layout::{Layout, LayoutCode, LayoutDoc, Template, Templates};
+use fs_kernel_types::coded::Coded;
 
 use crate::fields::{Ctx, finish};
 use crate::templates::{Embedded, expand_fill};
@@ -23,9 +24,9 @@ pub enum Format {
 
 fn problem(file: &Path, line: u32, cause: &str) -> Coded<LayoutCode> {
     Coded::new(LayoutCode::ImportInvalid)
-        .with("file", file.display())
-        .with("line", line)
-        .with("cause", cause)
+        .with_text("file", file.display().to_string())
+        .with_text("line", line.to_string())
+        .with_text("cause", cause.to_string())
 }
 
 fn parse(text: &str, file: &Path, format: Format) -> Result<Tree, Coded<LayoutCode>> {
@@ -167,7 +168,7 @@ pub fn write_layout(
     };
     out.write_all(text.as_bytes()).map_err(|_| {
         Coded::new(LayoutCode::ExportFailed)
-            .with("file", "")
-            .with("kind", "io")
+            .with_text("file", "")
+            .with_text("kind", "io")
     })
 }

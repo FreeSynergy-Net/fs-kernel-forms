@@ -5,9 +5,10 @@
 //! Pattern: Adapter (rows to model).
 
 use fs_forms_layout::{
-    BindFrom, BindTexts, BindingDoc, BlockDoc, Coded, ElemId, FrontendKey, Item, Layout,
-    LayoutCode, LayoutDoc, LayoutId, Limits, OpenCatalog, PageDoc, SchemePolicy, Words,
+    BindFrom, BindTexts, BindingDoc, BlockDoc, ElemId, FrontendKey, Item, Layout, LayoutCode,
+    LayoutDoc, LayoutId, Limits, OpenCatalog, PageDoc, SchemePolicy, Words,
 };
+use fs_kernel_types::coded::Coded;
 
 use crate::from_rows_head::{menu, messages, requires, sources};
 use crate::from_rows_parts::{actions, views};
@@ -65,8 +66,8 @@ pub fn from_rows(rows: &Rows, id: &LayoutId) -> Result<Layout, Vec<Coded<LayoutC
     let Some(head) = head else {
         return Err(vec![
             Coded::new(LayoutCode::Unknown)
-                .with("what", "layout")
-                .with("id", key),
+                .with_text("what", "layout")
+                .with_text("id", key.to_string()),
         ]);
     };
     let mut src_problems = Vec::new();
@@ -97,8 +98,8 @@ pub fn from_rows(rows: &Rows, id: &LayoutId) -> Result<Layout, Vec<Coded<LayoutC
     if nodes != walk.seen {
         problems.push(
             Coded::new(LayoutCode::StoreBroken)
-                .with("file", "forms.db")
-                .with("cause", "rows")
+                .with_text("file", "forms.db")
+                .with_text("cause", "rows")
                 .with(
                     "detail",
                     format!(
@@ -122,9 +123,9 @@ fn broken_cells(rows: &Rows) -> Vec<Coded<LayoutCode>> {
         .into_iter()
         .map(|d| {
             Coded::new(LayoutCode::StoreBroken)
-                .with("file", "forms.db")
-                .with("cause", "rows")
-                .with("detail", d)
+                .with_text("file", "forms.db")
+                .with_text("cause", "rows")
+                .with_text("detail", d.to_string())
         })
         .collect()
 }

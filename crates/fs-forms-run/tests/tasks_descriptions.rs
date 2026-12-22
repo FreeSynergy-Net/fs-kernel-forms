@@ -10,9 +10,10 @@
 use std::path::Path;
 
 use fs_forms_exchange::{Format, read_layout};
-use fs_forms_layout::{ActionTarget, Confirm, ErrorCode, LayoutDoc, Limits, Trigger};
+use fs_forms_layout::{ActionTarget, Confirm, LayoutDoc, Limits, Trigger};
 use fs_forms_run::{Blocks, CatalogBlockForms};
 use fs_forms_testdata::SampleSpec;
+use fs_kernel_types::coded::ErrorCode;
 
 const FILES: [&str; 6] = [
     "board-plain.toml",

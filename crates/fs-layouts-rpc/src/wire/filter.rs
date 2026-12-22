@@ -3,7 +3,8 @@
 //!
 //! Pattern: Adapter (model <-> wire), recursive for the filter tree.
 
-use fs_forms_layout::{FilterDoc, FilterOp, Item, OrderDoc, Reference, ViewDoc};
+use fs_forms_layout::{FilterDoc, FilterOp, Item, OrderDoc, ViewDoc};
+use fs_kernel_types::Reference;
 
 use super::doc_out::elem_text;
 use super::text::{R, elem, n, opt, txt, word};

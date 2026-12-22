@@ -4,9 +4,10 @@
 //! Pattern: Adapter (model <-> wire).
 
 use fs_forms_layout::{
-    ElemId, ElemKind, ElemRef, Op, OpKind, OpName, Overlay, OverlayScope, PackageRef, Reference,
-    Rev, Value, Who,
+    ElemId, ElemKind, ElemRef, Op, OpKind, OpName, Overlay, OverlayScope, PackageRef, Rev, Value,
+    Who,
 };
+use fs_kernel_types::Reference;
 
 use super::ids::{layout_id, overlay_id, read_time, write_id, write_time};
 use super::text::{R, bad, elem, n, opt, txt, word};

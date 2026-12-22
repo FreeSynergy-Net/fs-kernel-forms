@@ -6,8 +6,9 @@
 
 use std::rc::Rc;
 
-use fs_forms_layout::{Coded, LayoutCode, LayoutStore};
+use fs_forms_layout::{LayoutCode, LayoutStore};
 use fs_kernel_interfaces::Capabilities;
+use fs_kernel_types::coded::Coded;
 
 use super::{Shared, admin, overlay, read, write};
 use crate::layouts_capnp::layouts as l;
@@ -20,7 +21,7 @@ pub(crate) struct Root<S: LayoutStore + ?Sized> {
 pub(crate) const CONTRACT_VERSION: &str = "0.1.0";
 
 fn unsupported(what: &str) -> capnp::Error {
-    crate::problem::err(&Coded::new(LayoutCode::Unsupported).with("what", what))
+    crate::problem::err(&Coded::new(LayoutCode::Unsupported).with_text("what", what.to_string()))
 }
 
 /// What this service offers: one entry per group of methods; the unsupported ones with the reason as a token.
@@ -104,17 +105,17 @@ impl<S: LayoutStore + ?Sized + 'static> l::Server for Root<S> {
         let sh = &self.shared;
         if sh.listeners.len() >= sh.svc.limits.watchers_max as usize {
             let c = Coded::new(LayoutCode::TooMany)
-                .with("what", "watchers")
-                .with("max", sh.svc.limits.watchers_max)
-                .with("by", sh.svc.limits.by.as_str());
+                .with_text("what", "watchers")
+                .with_text("max", sh.svc.limits.watchers_max.to_string())
+                .with_text("by", sh.svc.limits.by.as_str().to_string());
             return Err(crate::problem::err(&c));
         }
         let who = sh.caller.id();
         if sh.listeners.count_of(who) >= sh.svc.limits.watchers_per_actor_max as usize {
             let c = Coded::new(LayoutCode::TooMany)
-                .with("what", "watchers-of-caller")
-                .with("max", sh.svc.limits.watchers_per_actor_max)
-                .with("by", sh.svc.limits.by.as_str());
+                .with_text("what", "watchers-of-caller")
+                .with_text("max", sh.svc.limits.watchers_per_actor_max.to_string())
+                .with_text("by", sh.svc.limits.by.as_str().to_string());
             return Err(crate::problem::err(&c));
         }
         let id = sh.listeners.add(who, p.get()?.get_listener()?);

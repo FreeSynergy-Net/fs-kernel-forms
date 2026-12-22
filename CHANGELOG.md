@@ -2,7 +2,8 @@
 
 Version = tag; all crates of the workspace carry the same version.
 
-## Unreleased
+## 0.20.0
+- **Changed (move 6, pin round): the minimums of the families are the latest patches: `fs-kernel-interfaces` 0.8.6, `fs-rpc` 0.14.4, `fs-kernel-types` 0.2.5, `fs-objects` 0.5.1; the dependency keys carry the real crate names (`fs-kernel-types`, `fs-kernel-interfaces`), no alias of the retired names.** Written with AI help (Claude Sonnet 5.5, worker).
 - Removed (breaking, not yet released): the crate `fs-forms-core`, the old SURVEYS program core (no consumer in any repo; `fs-module-survey` and `fs-module-decision` carry the line on current `fs-tally`/`fs-ballot`). With it the forms workspace no longer depends on `fs-tally` or `fs-ballot` (design error E1). The security test filter no longer names its tests.
 - Added (fs-forms-bind): `Basic::word`, `Basic::from_word`, `Basic::ALL`: each basic type says and parses its own catalog word (the one place). Changed (fs-forms-run): `form_check` no longer holds a word table (`basic()` removed); it asks `Basic::from_word`. Kit rows in `tests/basic_word.rs`; the catalog tests of `form_check` pin the words against `Art::allowed_basics` (renaming a word is red).
 

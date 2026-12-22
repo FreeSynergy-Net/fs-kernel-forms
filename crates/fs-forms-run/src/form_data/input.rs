@@ -7,8 +7,8 @@ use fs_components_catalog::Role;
 use fs_components_core::form_read::{ChannelInfo, FieldInfo, FormInput};
 use fs_components_core::states::Load;
 use fs_forms_bind::Basic;
-use fs_interfaces::module::TargetType;
-use fs_types::{BasicType, FieldDescription};
+use fs_kernel_interfaces::module::TargetType;
+use fs_kernel_types::{BasicType, FieldDescription};
 
 use super::FormData;
 

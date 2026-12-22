@@ -5,8 +5,8 @@
 
 use std::sync::{Arc, PoisonError};
 
-use fs_interfaces::module::RevisionToken;
 use fs_kernel_decision::RequestAnswer;
+use fs_kernel_interfaces::module::RevisionToken;
 use fs_objects::UndoState;
 
 use super::{CompositeRecords, read};

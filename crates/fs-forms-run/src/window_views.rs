@@ -10,7 +10,7 @@ use std::sync::{Arc, Mutex, PoisonError};
 use fs_components_core::form_view::DrawCtx;
 use fs_components_core::page_scope::Subscription;
 use fs_components_core::view_choice::{ViewChoice, ViewName};
-use fs_types::CheckedName;
+use fs_kernel_types::CheckedName;
 
 use crate::after_write::AfterWrite;
 use crate::feed::Feed;

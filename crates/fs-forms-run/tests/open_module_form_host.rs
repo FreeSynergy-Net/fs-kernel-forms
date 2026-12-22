@@ -11,7 +11,7 @@ use fs_forms_run::{
     Blocks, Coded, FakeModule, HoldCounts, HostWindows, MODULE_FORM_DONE, Module, Modules, Outcome,
     Records, Repaint, Surfaces, WindowId, WindowOwner,
 };
-use fs_types::ProviderName;
+use fs_kernel_types::ProviderName;
 use host_common::{Files, Shown, Wakes, en};
 use module_form_common::{Calls, Heard, me, me_create_real, module, request};
 

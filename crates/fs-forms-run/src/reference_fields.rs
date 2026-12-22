@@ -9,7 +9,7 @@ use std::collections::{BTreeMap, BTreeSet, HashMap};
 use fs_components_core::form_read::{FieldValue, FormInput, Heads};
 use fs_components_core::referent::Referent;
 use fs_forms_bind::Basic;
-use fs_interfaces::module::{RecordId, TargetType};
+use fs_kernel_interfaces::module::{RecordId, TargetType};
 
 use crate::feed::Feed;
 use crate::form_at::SourceId;
@@ -151,7 +151,9 @@ fn look_of(answers: &Answers, to: Option<&TargetType>, id: &str) -> Referent {
             .get(&(to.as_str().to_owned(), id.to_owned()))
             .cloned()
             // not an id: shown like a hidden or unknown one
-            .unwrap_or_else(|| Referred::Answer(fs_interfaces::module::Named::NotShown).look()),
+            .unwrap_or_else(|| {
+                Referred::Answer(fs_kernel_interfaces::module::Named::NotShown).look()
+            }),
     }
 }
 

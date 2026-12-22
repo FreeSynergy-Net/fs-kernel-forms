@@ -5,7 +5,7 @@
 //! Pattern: Specification (small pure checks over the read description).
 //! Mutant (by hand, red): the notices left out of `view_of` -> `an_unknown_word_is_said_and_reads_nothing`.
 
-use fs_types::{BasicValue, Reference};
+use fs_kernel_types::{BasicValue, Reference};
 use std::path::Path;
 
 use fs_forms_exchange::{Format, read_layout};

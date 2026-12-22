@@ -7,7 +7,7 @@
 use std::path::PathBuf;
 
 use fs_components_styles::StyleId;
-use fs_types::{BasicValue, Reference};
+use fs_kernel_types::{BasicValue, Reference};
 
 use crate::appearance::Appearance;
 

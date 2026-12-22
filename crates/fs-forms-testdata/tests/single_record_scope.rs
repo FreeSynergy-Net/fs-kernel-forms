@@ -8,8 +8,8 @@
 mod module_support;
 
 use fs_forms_testdata::{Anchor, Period, SampleBuilder, SampleModule, SampleSpec, SetWish};
-use fs_interfaces::module::{ModuleRead, PageQuery};
-use fs_types::Zone;
+use fs_kernel_interfaces::module::{ModuleRead, PageQuery};
+use fs_kernel_types::Zone;
 use module_support::{cx, module, run};
 
 const AMARA: &str = "urn:uuid:00000000-0000-7000-8000-000000000001";

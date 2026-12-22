@@ -8,7 +8,7 @@ use std::fmt;
 use std::sync::Arc;
 
 use fs_forms_bind::FormRef;
-use fs_types::ProviderName;
+use fs_kernel_types::ProviderName;
 
 use crate::open_module_form::{NoOutcome, OpenModuleForm};
 use crate::view::Coded;

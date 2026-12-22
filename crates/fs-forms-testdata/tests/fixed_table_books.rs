@@ -6,7 +6,7 @@ use fs_forms_testdata::{
     Anchor, Period, SampleBuilder, SampleCode, SampleRow, SampleSet, SampleSpec, SetWish,
     standard_fixed,
 };
-use fs_types::Zone;
+use fs_kernel_types::Zone;
 
 const SOURCE: &str = "table.books";
 const FORM: &str = "rows@^1.0.0";

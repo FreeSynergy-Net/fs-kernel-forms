@@ -3,8 +3,8 @@
 //!
 //! Pattern: Tolerant Reader of the contract's refusal kind.
 
-use fs_interfaces::module::kinds;
-use fs_interfaces::object::Keyed;
+use fs_kernel_interfaces::module::kinds;
+use fs_kernel_interfaces::object::Keyed;
 
 use crate::view::Coded;
 

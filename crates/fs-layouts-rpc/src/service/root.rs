@@ -7,7 +7,7 @@
 use std::rc::Rc;
 
 use fs_forms_layout::{Coded, LayoutCode, LayoutStore};
-use fs_interfaces::Capabilities;
+use fs_kernel_interfaces::Capabilities;
 
 use super::{Shared, admin, overlay, read, write};
 use crate::layouts_capnp::layouts as l;
@@ -123,7 +123,7 @@ impl<S: LayoutStore + ?Sized + 'static> l::Server for Root<S> {
             listeners: sh.listeners.clone(),
         };
         r.get().set_subscription(capnp_rpc::new_client::<
-            fs_interfaces::common_capnp::subscription::Client,
+            fs_kernel_interfaces::common_capnp::subscription::Client,
             _,
         >(sub));
         Ok(())

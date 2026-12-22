@@ -9,7 +9,7 @@ use fs_forms_run::{
     Access, Coded, DeclaredCommand, FakeWindows, FormData, FormRecords, FormRow, Invocation,
     NoOutcome, OpenModuleForm, TestCatalog, WindowId, WindowOwner, Writer, declared, param,
 };
-use fs_types::{CheckedName, ProviderName};
+use fs_kernel_types::{CheckedName, ProviderName};
 use serde_json::Value;
 
 pub const FORMS: &str = include_str!("../fixtures/person-ai/forms.json");
@@ -101,7 +101,7 @@ impl Module {
         data.commands = self.commands.iter().map(|c| c.key.to_string()).collect();
         data.revisions = vec![(
             RECORD.to_owned(),
-            fs_interfaces::module::RevisionToken::from_wire_text(
+            fs_kernel_interfaces::module::RevisionToken::from_wire_text(
                 &self.revision.lock().unwrap().to_string(),
             )
             .expect("a token"),

@@ -76,7 +76,7 @@ pub(crate) fn unknown(heads: &[(String, String)], forms: &[FormData]) -> Vec<Str
 
 #[cfg(test)]
 mod tests {
-    use fs_types::{BasicType, FieldDescription, TypeDescription};
+    use fs_kernel_types::{BasicType, FieldDescription, TypeDescription};
 
     use super::{asked, unknown};
     use crate::form_data::input_of;

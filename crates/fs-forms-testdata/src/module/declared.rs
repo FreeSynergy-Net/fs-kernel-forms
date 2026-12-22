@@ -3,10 +3,10 @@
 //!
 //! Pattern: Interpreter of the declaration (no `match` on a command name: the shape of `writes` decides) + Value object.
 
-use fs_interfaces::forms::{Art, Channel, Form};
-use fs_interfaces::module::{CommandFacts, Declaration};
-use fs_interfaces::object::{CommandKey, KindKey, KindName};
-use fs_types::CheckedName as _;
+use fs_kernel_interfaces::forms::{Art, Channel, Form};
+use fs_kernel_interfaces::module::{CommandFacts, Declaration};
+use fs_kernel_interfaces::object::{CommandKey, KindKey, KindName};
+use fs_kernel_types::CheckedName as _;
 
 use crate::project::{Table, data_channels};
 
@@ -66,7 +66,7 @@ pub fn shape(form: &Form, channel: &Channel) -> Shape {
 #[must_use]
 pub fn offered(form: &Form, kind: &str) -> (Vec<String>, Vec<String>) {
     let kind = if kind.is_empty() { &form.name } else { kind };
-    let key = |c: &fs_interfaces::forms::Channel| command_key_of(kind, &c.name).to_string();
+    let key = |c: &fs_kernel_interfaces::forms::Channel| command_key_of(kind, &c.name).to_string();
     let (mut on_record, mut on_set) = (Vec::new(), Vec::new());
     for c in form
         .channels
@@ -147,14 +147,14 @@ pub fn declaration(tables: &[Table]) -> Declaration {
 
 #[cfg(test)]
 mod tests {
-    use fs_interfaces::forms::Art;
+    use fs_kernel_interfaces::forms::Art;
 
     use super::{command_key_of, offered};
 
     #[test]
     fn a_declared_command_without_a_writes_column_is_offered_by_its_key() {
         // a form of the catalog with a command channel whose `writes` column is missing (the form does not say what it writes)
-        let (form, channel) = fs_interfaces::forms::catalog()
+        let (form, channel) = fs_kernel_interfaces::forms::catalog()
             .iter()
             .find_map(|f| {
                 f.channels

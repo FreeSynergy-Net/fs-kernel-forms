@@ -28,7 +28,7 @@
 
 use std::collections::BTreeMap;
 
-use fs_types::Zone;
+use fs_kernel_types::Zone;
 use serde::Deserialize;
 
 use crate::case::{Case, IntervalCase};

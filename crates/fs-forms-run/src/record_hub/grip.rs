@@ -7,8 +7,8 @@
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{Arc, Mutex, PoisonError, Weak};
 
-use fs_interfaces::module::RevisionToken;
 use fs_kernel_decision::{RequestAnswer, Ruling};
+use fs_kernel_interfaces::module::RevisionToken;
 use fs_objects::UndoState;
 
 use super::port::{ChangeSink, Link};

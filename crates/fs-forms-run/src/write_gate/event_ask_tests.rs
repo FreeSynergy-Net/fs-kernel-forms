@@ -7,7 +7,7 @@
 
 use fs_components_core::ask::AskKind;
 use fs_components_core::form_write::{FormWrite, Gesture};
-use fs_interfaces::forms::Art;
+use fs_kernel_interfaces::forms::Art;
 
 use super::contract_tests::{cmd, fields, gate_of};
 use crate::command_params::{Access, Param, ParamKind};

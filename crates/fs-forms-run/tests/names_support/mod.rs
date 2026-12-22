@@ -10,7 +10,7 @@ use std::sync::atomic::{AtomicU64, AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex};
 
 use fs_forms_run::{Candidates, Coded, Names, NamesSample, Records, Referred, SideItem, Sought};
-use fs_interfaces::module::{Candidate, CandidatePage, Named, RecordId, Rest, TargetType};
+use fs_kernel_interfaces::module::{Candidate, CandidatePage, Named, RecordId, Rest, TargetType};
 
 /// The one thing a broken owner (or stage) does wrong.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]

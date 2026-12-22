@@ -10,8 +10,8 @@ use std::sync::Arc;
 use fs_components_core::ask::CommandAsk;
 use fs_components_core::form_write::WriteRefused;
 use fs_forms_layout::Layout;
-use fs_interfaces::module::RevisionToken;
 use fs_kernel_decision::RequestAnswer;
+use fs_kernel_interfaces::module::RevisionToken;
 use fs_objects::UndoState;
 
 use crate::clock::Clock;

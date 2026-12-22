@@ -1,6 +1,6 @@
 //! A coded value: a stable code key plus named parameters (no sentences in code; MF2 texts live in `locales/`).
 //!
-//! Pattern: Value Object (with typed facts). Mirror of `fs_types::Coded` until the real crate is pinned. The code string is the text
+//! Pattern: Value Object (with typed facts). Mirror of `fs_kernel_types::Coded` until the real crate is pinned. The code string is the text
 //! that goes out; every DECISION in code reads a typed field set by the producer (family, reason, slot role), never the string.
 
 /// Producer family of a code, set by the producer when it makes the value.

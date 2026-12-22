@@ -9,7 +9,7 @@ use std::fmt;
 use std::sync::Arc;
 
 use fs_forms_bind::FormRef;
-use fs_types::ProviderName;
+use fs_kernel_types::ProviderName;
 
 use crate::view::Coded;
 use crate::window_owner::WindowId;

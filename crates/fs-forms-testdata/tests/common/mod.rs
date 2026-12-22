@@ -5,7 +5,7 @@
 use fs_forms_testdata::{
     Anchor, Case, IntervalCase, Period, Relation, SampleBuilder, SampleSpec, SetWish,
 };
-use fs_types::Zone;
+use fs_kernel_types::Zone;
 
 pub const FORM: &str = "bars-in-time@^1.0.0";
 pub const KEY: &str = "bars-in-time@1.1.0";

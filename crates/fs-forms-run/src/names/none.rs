@@ -2,7 +2,7 @@
 //!
 //! Pattern: Null Object.
 
-use fs_interfaces::module::{RecordId, TargetType};
+use fs_kernel_interfaces::module::{RecordId, TargetType};
 
 use super::{Candidates, Names, Referred, Sought};
 use crate::view::Coded;

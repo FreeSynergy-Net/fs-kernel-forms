@@ -4,7 +4,7 @@
 
 use chrono::{DateTime, Utc};
 use fs_forms_bind::Basic;
-use fs_interfaces::forms::Form;
+use fs_kernel_interfaces::forms::Form;
 
 use crate::error::Failure;
 use crate::value::Record;

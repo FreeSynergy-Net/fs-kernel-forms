@@ -10,7 +10,7 @@ use fs_forms_run::{
     Access, FakeWindows, FormMode, MODULE_FORM_FIELD_AMBIGUOUS, MODULE_FORM_NEEDS_RECORD,
     MODULE_FORM_ROW_READ_ONLY, TestCatalog, WindowOwner, declared, param,
 };
-use fs_types::CheckedName as _;
+use fs_kernel_types::CheckedName as _;
 use record_form_common::*;
 
 #[test]

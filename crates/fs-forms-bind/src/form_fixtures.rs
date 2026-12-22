@@ -1,6 +1,6 @@
 //! Test doubles of the form match (feature `testing`): a small catalog and a tree module and component by hand.
 //!
-//! The real catalog is `fs_interfaces::forms` (read by the host, `fs-forms-run`, which tests the match against it); bind reads no
+//! The real catalog is `fs_kernel_interfaces::forms` (read by the host, `fs-forms-run`, which tests the match against it); bind reads no
 //! form file. The field types a channel takes are written out here because this is a fixture of the matcher, not a second table:
 //! the host fills them from `Art::allowed_basics` of `fs-interfaces`.
 //!

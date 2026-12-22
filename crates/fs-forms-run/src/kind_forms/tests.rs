@@ -7,8 +7,8 @@ use std::path::Path;
 
 use fs_forms_exchange::{Format, read_layout};
 use fs_forms_layout::{Layout, Limits};
-use fs_interfaces::forms::MarkKey;
-use fs_types::CheckedName as _;
+use fs_kernel_interfaces::forms::MarkKey;
+use fs_kernel_types::CheckedName as _;
 
 use super::KindForms;
 use crate::Blocks;

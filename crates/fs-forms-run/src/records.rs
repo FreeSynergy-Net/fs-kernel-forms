@@ -16,7 +16,7 @@ use fs_kernel_decision::RequestAnswer;
 
 use crate::records_refusal::unsupported;
 pub use crate::records_refusal::{accepted, code_of_answer, field_of, refused, refused_field};
-use fs_interfaces::module::RevisionToken;
+use fs_kernel_interfaces::module::RevisionToken;
 use fs_objects::UndoState;
 
 use crate::clock::{Clock, SystemClock};

@@ -42,7 +42,7 @@ pub(crate) fn n<T>(v: &[T]) -> u32 {
 
 /// A list of problems: `Common.Problem` through fs-rpc's own reader/writer, then the code.
 pub(crate) fn read_problems(
-    l: capnp::struct_list::Reader<'_, fs_interfaces::common_capnp::problem::Owned>,
+    l: capnp::struct_list::Reader<'_, fs_kernel_interfaces::common_capnp::problem::Owned>,
 ) -> R<Vec<Coded<LayoutCode>>> {
     l.iter()
         .map(|p| {
@@ -53,7 +53,7 @@ pub(crate) fn read_problems(
 }
 
 pub(crate) fn write_problems(
-    mut out: capnp::struct_list::Builder<'_, fs_interfaces::common_capnp::problem::Owned>,
+    mut out: capnp::struct_list::Builder<'_, fs_kernel_interfaces::common_capnp::problem::Owned>,
     list: &[Coded<LayoutCode>],
 ) {
     for (i, c) in (0..).zip(list) {

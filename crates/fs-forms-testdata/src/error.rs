@@ -2,7 +2,7 @@
 //!
 //! Pattern: Value object + catalog (`ErrorCode` of fs-types): one stable enum, the program words it under `message_key`.
 
-use fs_types::coded::{Coded, ErrorCode};
+use fs_kernel_types::coded::{Coded, ErrorCode};
 
 /// The stable codes of the sample builder. Variants are never renamed or reused.
 #[non_exhaustive]

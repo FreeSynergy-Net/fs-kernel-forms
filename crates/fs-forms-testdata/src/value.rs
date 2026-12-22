@@ -3,7 +3,7 @@
 //! Pattern: Strategy (`ValueMaker`, one per channel kind) + Value object (`Value`, `Moment`, `MakeCx`).
 
 use chrono::{NaiveDate, NaiveDateTime};
-use fs_interfaces::forms::{Art, Channel};
+use fs_kernel_interfaces::forms::{Art, Channel};
 use rand::rngs::ChaCha8Rng;
 
 use crate::spec::Span;

@@ -1,4 +1,4 @@
-//! Which form each block draws, and the one match of module and component: the catalog of forms (`fs_interfaces::forms`, forms.txt)
+//! Which form each block draws, and the one match of module and component: the catalog of forms (`fs_kernel_interfaces::forms`, forms.txt)
 //! is read here, the rules are `fs_forms_bind::match_form` (no second checker). A red result becomes a lock of the place with its
 //! code (`form-channel-unmapped` ...); the host never draws a block whose module does not fit.
 //!
@@ -7,8 +7,8 @@
 use fs_forms_bind::{
     Basic, Channel, ComponentForms, Count, FormDef, FormRef, Grundtyp, Kind, Matched, match_form,
 };
-use fs_interfaces::forms::{Art, Count as Cnt, MARK_CHANNEL, catalog};
-use fs_types::interface::InterfaceVersion;
+use fs_kernel_interfaces::forms::{Art, Count as Cnt, MARK_CHANNEL, catalog};
+use fs_kernel_types::interface::InterfaceVersion;
 
 use crate::form_at::{FormAt, SourceId};
 use crate::form_data::FormData;
@@ -209,7 +209,7 @@ pub fn report(records: &dyn Records) -> Vec<Finding> {
 #[cfg(test)]
 mod tests {
     use super::{count, forms};
-    use fs_interfaces::forms::catalog;
+    use fs_kernel_interfaces::forms::catalog;
 
     #[test]
     fn the_counts_of_the_real_catalog_allow_the_same_numbers_after_the_conversion() {

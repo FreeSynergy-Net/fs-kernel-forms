@@ -13,7 +13,7 @@ use fs_components_core::components::{
     ComponentPackage, ComponentRegistry, PackageAssets, StyleSheet, WidgetName,
 };
 use fs_components_core::form_view::BlincFormView;
-use fs_types::CheckedName;
+use fs_kernel_types::CheckedName;
 
 /// The registry of components of one host, shared by everything it draws.
 #[derive(Clone)]

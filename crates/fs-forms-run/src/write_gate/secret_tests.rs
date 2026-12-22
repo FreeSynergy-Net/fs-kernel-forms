@@ -13,7 +13,7 @@ use std::sync::Arc;
 use fs_components_core::ask::AskKind;
 use fs_components_core::form_write::{FormWrite, Gesture, WriteArg, WriteValue};
 use fs_components_form::secret::{NoSecretSink, SecretSink, TypedSecret};
-use fs_types::{ObjectId, Secret, SecretId};
+use fs_kernel_types::{ObjectId, Secret, SecretId};
 
 use super::WriteGate;
 use super::contract_tests::{cmd, fields, gate_of, typed};

@@ -4,7 +4,7 @@
 //!
 //! Pattern: none (tests).
 
-use fs_types::CheckedName as _;
+use fs_kernel_types::CheckedName as _;
 use std::sync::{Arc, Mutex};
 
 use fs_components_app::{AskEnv, CommandDialog};

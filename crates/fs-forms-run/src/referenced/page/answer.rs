@@ -5,8 +5,8 @@
 use fs_components_mf2::Mf2Texts;
 use fs_components_words::{Args, Locale, Readable, TextId, Words as _};
 use fs_kernel_decision::{RequestAnswer, Ruling};
-use fs_types::variants::{CommonSets, LanguageChain};
-use fs_types::{CheckedName as _, Language, Surroundings};
+use fs_kernel_types::variants::{CommonSets, LanguageChain};
+use fs_kernel_types::{CheckedName as _, Language, Surroundings};
 
 use super::Window;
 use crate::referenced::Companions;

@@ -6,12 +6,12 @@
 //! Pattern: none (tests).
 
 use crate::{FormAt, SourceId};
-use fs_types::CheckedName as _;
+use fs_kernel_types::CheckedName as _;
 use std::sync::{Arc, Mutex};
 
 use fs_components_core::ask::{AskItem, AskKind};
 use fs_components_core::form_write::{FormWrite, Gesture, WriteValue};
-use fs_interfaces::forms::Art;
+use fs_kernel_interfaces::forms::Art;
 
 use super::WriteGate;
 use super::fire_tests::{PLACE, action};

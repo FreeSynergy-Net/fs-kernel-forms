@@ -149,8 +149,8 @@ fn a_detail_page_asks_the_port_of_the_window_about_the_record_its_field_refers_t
     impl crate::referenced::ReferencedActions for Port {
         fn actions(
             &self,
-            of: &fs_interfaces::module::TargetType,
-            record: &fs_interfaces::module::RecordId,
+            of: &fs_kernel_interfaces::module::TargetType,
+            record: &fs_kernel_interfaces::module::RecordId,
         ) -> Vec<crate::referenced::ReferencedAction> {
             let asked = format!("{} {}", of.as_str(), record.as_str());
             self.0.lock().unwrap().push(asked);

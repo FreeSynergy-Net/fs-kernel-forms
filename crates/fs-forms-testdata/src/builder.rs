@@ -2,7 +2,7 @@
 //!
 //! Pattern: Test Data Builder – pure and deterministic (no clock, no I/O); the values come from the strategies per `Art`.
 
-use fs_interfaces::forms::{self, Art, Form};
+use fs_kernel_interfaces::forms::{self, Art, Form};
 use rand::SeedableRng;
 use rand::rngs::ChaCha8Rng;
 

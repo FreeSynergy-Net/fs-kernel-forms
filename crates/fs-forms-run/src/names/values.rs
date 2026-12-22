@@ -5,7 +5,7 @@
 use std::num::NonZeroU32;
 
 use fs_components_core::referent::{AskerMark, ReasonWord, Referent, ShownText};
-use fs_interfaces::module::{CandidatePage, Named, TargetType};
+use fs_kernel_interfaces::module::{CandidatePage, Named, TargetType};
 
 use crate::view::Coded;
 

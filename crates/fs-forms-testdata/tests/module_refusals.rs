@@ -3,9 +3,9 @@
 mod module_support;
 
 use fs_forms_testdata::Forbid;
-use fs_interfaces::module::{Ask, Invocation, ModuleRead, Refusal, RevisionToken, StepRef};
-use fs_interfaces::object::Keyed as _;
-use fs_types::Utc;
+use fs_kernel_interfaces::module::{Ask, Invocation, ModuleRead, Refusal, RevisionToken, StepRef};
+use fs_kernel_interfaces::object::Keyed as _;
+use fs_kernel_types::Utc;
 use module_support::{
     BARS, MOVE, apply, at, bars_with_writes, board, calendar, calendar_module, call, cx, module,
     page, refused, run, take_back,
@@ -17,8 +17,11 @@ fn what_the_declaration_does_not_say_is_refused_with_a_code_never_guessed() {
     let text = "bars-in-time@1.1.0 | Bars in time | planned | without writes\n\
         > items | records | ! | 1\n> start | time | ! | 1\n> end | time | ! | 1\n> label | text | ! | 1\n> lane | text | - | 0..1\n\
         > move | command | - | 0..1\n";
-    let plain = module(&calendar(false, 0, Vec::new()))
-        .declare(&fs_interfaces::forms::parse(text).expect("parses").remove(0));
+    let plain = module(&calendar(false, 0, Vec::new())).declare(
+        &fs_kernel_interfaces::forms::parse(text)
+            .expect("parses")
+            .remove(0),
+    );
     let key = page(&plain, BARS).records[0].id.clone();
     let r = refused(run(apply(&plain, call("move", Some(&key), &MOVE))));
     assert_eq!(

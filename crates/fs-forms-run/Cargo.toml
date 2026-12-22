@@ -47,20 +47,20 @@ fs-components-workbenches = { git = "https://github.com/FreeSynergy-Net/fs-kerne
 fs-notification = { git = "https://github.com/FreeSynergy-Net/fs-kernel-components", tag = "v0.15.0", version = "0.15.0" }
 
 # The form catalog (`fs_interfaces::forms`, forms.txt) and the one form match (`fs-forms-bind`): the host holds no table of forms.
-fs-interfaces = { package = "fs-kernel-interfaces", version = "0.8.1", registry = "freesynergy" }
+fs-kernel-interfaces = { version = "0.8.6", registry = "freesynergy" }
 # What a module declares of its commands (`catalog/commands.json`: parameters with art, limits, choices, groups; access, revert, one_of): the ONE reader
 # is the one of the contract, the host holds no copy of these types.
 fs-module = { package = "fs-kernel-module", version = "0.8.0", registry = "freesynergy" }
 # `InterfaceVersion` (V-1, fs-types rev cf1b18d7 = v0.0.8, the same rev as fs-components): the one reader of "name@x.y.z"; the block catalog answers `draws(&InterfaceVersion)`.
-fs-types = { version = "0.2.1", registry = "freesynergy" }
+fs-kernel-types = { version = "0.2.5", registry = "freesynergy" }
 fs-forms-bind = { path = "../fs-forms-bind", version = "0.19.0" }
-fs-rpc = { version = "0.14.0", registry = "freesynergy" }
+fs-rpc = { version = "0.14.4", registry = "freesynergy" }
 # `RequestAnswer` (= `Ruling<Accepted, Refusal>`): what `Records` answers a request with (R2a); the host no longer exposes the answer type of a component.
 fs-kernel-decision = { version = "0.8.0", registry = "freesynergy" }
 # The data of the answer to `app.settings` (`SettingsView`, E1): read only here; the host keeps no copy of its types.
 fs-settings = { git = "https://github.com/FreeSynergy-Net/fs-kernel-components", tag = "v0.15.0", version = "0.15.0" }
 # `UndoState` (the depth of the undo of one actor) for `Records::history`: one type, no copy. The rev is the one of S3-3 (v0.0.11); only the type is used.
-fs-objects = { version = "0.5", registry = "freesynergy" }
+fs-objects = { version = "0.5.1", registry = "freesynergy" }
 tokio = { version = "1", features = ["rt", "sync", "net", "time"] }
 # The scope of a record inside a `WindowId` (RFC 3986 percent-encoding; no encoder of our own).
 percent-encoding = "2.3"
@@ -89,4 +89,4 @@ proptest = "1"
 # testdata depends on bind and layout only.
 fs-forms-testdata = { path = "../fs-forms-testdata", version = "0.19.0" }
 # The module traits and the `fake` owner of the board tests (`tests/sample_source`): the one fs-interfaces of the graph.
-fs-interfaces = { package = "fs-kernel-interfaces", version = "0.8.1", registry = "freesynergy", features = ["fake"] }
+fs-kernel-interfaces = { version = "0.8.6", registry = "freesynergy", features = ["fake"] }

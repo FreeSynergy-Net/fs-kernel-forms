@@ -3,7 +3,7 @@
 //! Pattern: Adapter step of the builder (the wish names a source; its slice becomes an ordinary `Slice`: same order, same `render()` line,
 //! so `SampleModule` and the host cannot tell the two apart).
 
-use fs_types::Zone;
+use fs_kernel_types::Zone;
 
 use super::FixedRegistry;
 use crate::builder::resolve;

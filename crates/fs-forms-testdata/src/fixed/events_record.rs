@@ -8,9 +8,9 @@ use fs_events::Sample;
 use fs_events::draft::{Instance, ParticipationStatus, When};
 use fs_events::ids::calendar_iri;
 use fs_events::zone::{from_utc_ms, naive, naive_date};
-use fs_interfaces::forms::{Art, Form};
 use fs_jscalendar::time::Zone as Rule;
-use fs_types::BasicValue;
+use fs_kernel_interfaces::forms::{Art, Form};
+use fs_kernel_types::BasicValue;
 
 use super::Names;
 use crate::content::ContentCtx;

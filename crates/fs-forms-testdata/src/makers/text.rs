@@ -4,7 +4,7 @@
 
 use fake::Fake;
 use fake::faker::lorem::{en, zh_cn};
-use fs_interfaces::forms::{Art, Channel};
+use fs_kernel_interfaces::forms::{Art, Channel};
 use rand::rngs::ChaCha8Rng;
 
 use crate::value::{Flavor, MakeCx, Value, ValueMaker};

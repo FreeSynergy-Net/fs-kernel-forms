@@ -12,7 +12,7 @@ use fs_forms_run::{
     FirstAct, FirstWindow, FormOutcome, OpenModuleForm, Outcome, ProgramMaker, Records, Repaint,
     Step, WindowId,
 };
-use fs_types::{CheckedName, ProviderName};
+use fs_kernel_types::{CheckedName, ProviderName};
 use module_form_common::{Calls, Heard, PROVIDER, me, me_create_real, module};
 
 const SHEET: &str = ".program-sheet-marker{color:red}";

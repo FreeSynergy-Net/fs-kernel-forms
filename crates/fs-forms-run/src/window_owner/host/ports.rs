@@ -6,7 +6,7 @@ use std::sync::Arc;
 
 use fs_components_app::{AppWidget, WindowOptions, open_more};
 use fs_forms_layout::FrontendKey;
-use fs_types::ProviderName;
+use fs_kernel_types::ProviderName;
 
 use crate::record_hub::Module;
 use crate::view::{Coded, View};

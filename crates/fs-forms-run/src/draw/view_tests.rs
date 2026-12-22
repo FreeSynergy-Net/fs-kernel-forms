@@ -2,7 +2,7 @@
 //!
 //! Pattern: Specification (over every package of the registry).
 
-use fs_types::CheckedName;
+use fs_kernel_types::CheckedName;
 
 use crate::components::Components;
 

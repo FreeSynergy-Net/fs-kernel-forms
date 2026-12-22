@@ -62,6 +62,7 @@ fn no_normal_dependency_leads_to_a_program_the_core_or_the_server() {
                 || rest == "kernel-module" // the same, the module contract (fs-module is its pointer crate)
                 || rest == "kernel-formats" // brought by fs-interfaces 0.5.5 (the format directory library, no program)
                 || rest == "kernel-registry" // brought by fs-interfaces 0.5.4 (the registry library, no program)
+                || rest == "kernel-storage" // brought by fs-kernel-interfaces 0.8.6 (the storage library, no program)
                 || rest == "kernel-rights" // brought by fs-rpc 0.6.5 (the rights library, no program)
                 || rest == "kernel-decision"// brought by fs-settings (the decision standard library, no program)
                 || rest == "kernel-types" // brought by fs-types 0.1.15 (the pointer crate re-exports it; no program)

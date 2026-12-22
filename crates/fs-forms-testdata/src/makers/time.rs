@@ -2,7 +2,7 @@
 //!
 //! Pattern: Strategy (`ValueMaker`).
 
-use fs_interfaces::forms::{Art, Channel};
+use fs_kernel_interfaces::forms::{Art, Channel};
 use rand::RngExt;
 
 use crate::value::{MakeCx, Moment, Value, ValueMaker};

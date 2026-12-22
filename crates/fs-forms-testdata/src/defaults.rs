@@ -5,7 +5,7 @@
 //! record (the builder does it); a text-only channel takes 3 different values (`distinct`) and, if optional, is left empty in every
 //! second record (`empty`); a form with a `Parent` relation gets chains of depth 2.
 
-use fs_interfaces::forms::{Art, Channel, Form, Relation as Declared};
+use fs_kernel_interfaces::forms::{Art, Channel, Form, Relation as Declared};
 
 use crate::case::Case;
 use crate::error::{Failure, SampleCode, fail};

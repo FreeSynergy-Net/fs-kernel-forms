@@ -62,7 +62,7 @@ fn a_form_no_component_draws_is_yellow_not_red() {
 #[test]
 fn a_form_the_catalog_has_but_no_component_draws_is_yellow_the_person_form_me_among_them() {
     assert!(
-        fs_interfaces::forms::catalog()
+        fs_kernel_interfaces::forms::catalog()
             .iter()
             .any(|f| f.name == "me"),
         "the catalog has the form `me`"

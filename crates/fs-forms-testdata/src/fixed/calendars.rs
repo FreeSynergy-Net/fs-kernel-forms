@@ -6,8 +6,8 @@
 
 use fs_events::ids::calendar_iri;
 use fs_events::sample::sample;
-use fs_interfaces::forms::Form;
-use fs_types::{BasicValue, Zone};
+use fs_kernel_interfaces::forms::Form;
+use fs_kernel_types::{BasicValue, Zone};
 
 use super::{FixedSlice, FixedSource, Names};
 use crate::assemble::{label_of, module_form, stored};

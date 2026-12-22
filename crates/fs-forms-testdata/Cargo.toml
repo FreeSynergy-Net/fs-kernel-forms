@@ -15,13 +15,13 @@ publish = false
 fs-forms-bind = { path = "../fs-forms-bind", version = "0.19.0" }
 # The description (Layout) and its blocks: the port `BlockForms` is ours, the block catalog (fs-components) stays on the host side (Entscheid C1/C2 Q1).
 fs-forms-layout = { path = "../fs-forms-layout", version = "0.19.0" }
-fs-interfaces = { package = "fs-kernel-interfaces", version = "0.8.1", registry = "freesynergy" }
+fs-kernel-interfaces = { version = "0.8.6", registry = "freesynergy" }
 # The fixed sample of the contract `events` (same rev as fs-interfaces above: one fs-interfaces in the graph); the adapter `EventsSample` copies nothing from it.
 fs-events = { package = "fs-kernel-events", version = "0.8.0", registry = "freesynergy" }
 # The fixed sample of the contract `person_directory_v1` (same rev: one fs-interfaces in the graph); the adapter `PersonDirectorySample` copies nothing from it.
 fs-person-directory = { package = "fs-kernel-person-directory", version = "0.8.0", registry = "freesynergy" }
-fs-types = { version = "0.2.1", registry = "freesynergy" }
-fs-objects = { version = "0.5", registry = "freesynergy" }
+fs-kernel-types = { version = "0.2.5", registry = "freesynergy" }
+fs-objects = { version = "0.5.1", registry = "freesynergy" }
 fs-jscalendar = { version = "0.2", registry = "freesynergy" }
 # Text fillers (titles, words): no word lists of our own. Pinned EXACTLY: the lists change between versions, the golden test
 # then has to be renewed on purpose. 5.1.0 (MIT OR Apache-2.0) uses rand 0.10, the rand already in the graph.
@@ -41,7 +41,7 @@ uuid = "1"
 # Tests read the real descriptions with the exchange reader.
 fs-forms-exchange = { path = "../fs-forms-exchange", version = "0.19.0" }
 fs-module = { package = "fs-kernel-module", version = "0.8.0", registry = "freesynergy", features = ["fake"] }
-fs-rpc = { version = "0.14.0", registry = "freesynergy" }
+fs-rpc = { version = "0.14.4", registry = "freesynergy" }
 capnp = "0.27"
-fs-interfaces = { package = "fs-kernel-interfaces", version = "0.8.1", registry = "freesynergy", features = ["fake"] }
+fs-kernel-interfaces = { version = "0.8.6", registry = "freesynergy", features = ["fake"] }
 tokio = { version = "1", features = ["rt", "macros"] }

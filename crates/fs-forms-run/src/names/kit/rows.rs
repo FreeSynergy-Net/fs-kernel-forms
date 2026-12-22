@@ -2,7 +2,7 @@
 //!
 //! Pattern: Template Method (the fixed sequence).
 
-use fs_interfaces::module::{Named, RecordId};
+use fs_kernel_interfaces::module::{Named, RecordId};
 
 use super::{NamesFault, NamesSample, NamesStage};
 use crate::names::{Candidates, Referred};

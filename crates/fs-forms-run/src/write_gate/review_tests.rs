@@ -7,8 +7,8 @@
 //! check only when `answered`.
 
 use crate::{FormAt, SourceId};
-use fs_interfaces::object::CommandKey;
-use fs_types::CheckedName as _;
+use fs_kernel_interfaces::object::CommandKey;
+use fs_kernel_types::CheckedName as _;
 use std::sync::{Arc, Mutex};
 
 use fs_components_core::form_write::{FormWrite, Gesture, WriteArg};

@@ -6,9 +6,9 @@
 //! (a `Refusal` has no parameters: card "fs-kernel-decision: a field slot for a refusal", then this file reads it from there).
 
 use fs_kernel_decision::{Accepted, NO_SAY, ReasonCode, Refusal, RequestAnswer, Ruling};
-use fs_types::contract_name::CheckedName;
-use fs_types::variants::{CommonSets, LanguageChain};
-use fs_types::{BasicValue, ObjectName, Surroundings, Text, TextObject, Translated};
+use fs_kernel_types::contract_name::CheckedName;
+use fs_kernel_types::variants::{CommonSets, LanguageChain};
+use fs_kernel_types::{BasicValue, ObjectName, Surroundings, Text, TextObject, Translated};
 
 /// The answer "done".
 pub fn accepted() -> RequestAnswer {

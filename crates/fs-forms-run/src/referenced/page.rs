@@ -15,7 +15,7 @@ use fs_components_core::keys::Key;
 use fs_components_widgets::detail_page::form_view::{FIELDS, WIDGET, heads};
 use fs_components_widgets::row_commands::FireRow;
 use fs_components_words::Locale;
-use fs_interfaces::module::{RecordId, TargetType};
+use fs_kernel_interfaces::module::{RecordId, TargetType};
 
 use super::{ActionState, Companions, ReferencedAction, ReferencedActions};
 use confirm::Pending;

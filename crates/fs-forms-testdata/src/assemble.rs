@@ -3,7 +3,7 @@
 //! Pattern: Builder steps (pure functions used by `SampleBuilder`).
 
 use fs_forms_bind::{FormRef, ModuleForm};
-use fs_interfaces::forms::{Art, Form};
+use fs_kernel_interfaces::forms::{Art, Form};
 use fs_objects::{Envelope, ObjectId, StoredObject};
 use rand::RngExt;
 use rand::rngs::ChaCha8Rng;
@@ -170,7 +170,7 @@ pub fn wrapped(
 }
 
 /// The channel that names a record (the AS2 `name`): the first required channel of art `text`.
-pub fn label_of(form: &Form) -> Option<&fs_interfaces::forms::Channel> {
+pub fn label_of(form: &Form) -> Option<&fs_kernel_interfaces::forms::Channel> {
     form.channels
         .iter()
         .find(|c| c.required && c.arts.first() == Some(&Art::Text))

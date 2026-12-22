@@ -63,10 +63,9 @@ impl layouts::Server for Foreign {
         _: layouts::StampParams,
         _: layouts::StampResults,
     ) -> Result<(), capnp::Error> {
-        Err(fs_rpc::unsupported(&fs_interfaces::Unsupported::new(
-            "layouts.other",
-            "no",
-        )))
+        Err(fs_rpc::unsupported(
+            &fs_kernel_interfaces::Unsupported::new("layouts.other", "no"),
+        ))
     }
     async fn health(
         self: Rc<Self>,

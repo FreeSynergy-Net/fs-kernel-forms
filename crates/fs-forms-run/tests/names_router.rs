@@ -12,7 +12,7 @@ use fs_forms_run::{
     Candidates, Coded, CompositeRecords, FakeModule, HoldCounts, Module, Names, RecordHub,
     RecordKey, Records, RecordsPart, Referred, SideItem, Sought,
 };
-use fs_interfaces::module::{Named, RecordId, TargetType};
+use fs_kernel_interfaces::module::{Named, RecordId, TargetType};
 use names_support::{Flaw, Owner, Window, id, kind, sample, source};
 
 fn shown(name: &str) -> Referred {

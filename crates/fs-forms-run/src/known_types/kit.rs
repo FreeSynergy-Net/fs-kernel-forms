@@ -2,7 +2,7 @@
 //!
 //! Pattern: Specification suite - each rule is one sentence an implementor must keep.
 
-use fs_interfaces::module::TargetType;
+use fs_kernel_interfaces::module::TargetType;
 
 use super::KnownTypes;
 

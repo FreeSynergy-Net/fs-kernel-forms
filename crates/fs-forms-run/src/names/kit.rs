@@ -14,7 +14,7 @@ pub use stage::{NamesStage, Questions};
 
 use std::num::NonZeroU32;
 
-use fs_interfaces::module::{RecordId, TargetType};
+use fs_kernel_interfaces::module::{RecordId, TargetType};
 
 use super::Sought;
 

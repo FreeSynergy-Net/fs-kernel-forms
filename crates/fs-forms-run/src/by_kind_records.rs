@@ -7,9 +7,9 @@
 
 use std::sync::Arc;
 
-use fs_interfaces::forms::{MARK_CHANNEL, MarkKey};
+use fs_kernel_interfaces::forms::{MARK_CHANNEL, MarkKey};
+use fs_kernel_types::{CheckedName as _, ProviderName};
 use fs_objects::UndoState;
-use fs_types::{CheckedName as _, ProviderName};
 
 use crate::clock::Clock;
 use crate::form_at::FormAt;

@@ -5,11 +5,11 @@
 //!
 //! Pattern: Golden master / compat fixture (frozen generated code of the old schema, as in fs-interfaces `tests/compat_0_0_20.rs`).
 
-use fs_interfaces::layouts_capnp as new;
+use fs_kernel_interfaces::layouts_capnp as new;
 
 #[allow(unused_imports)]
 // the frozen generated code below refers to `crate::common_capnp` and `crate::bind_capnp`
-use fs_interfaces::{bind_capnp, common_capnp};
+use fs_kernel_interfaces::{bind_capnp, common_capnp};
 
 #[path = "compat/layouts_e8699fb_capnp.rs"]
 #[allow(clippy::all, clippy::pedantic, unused_parens, dead_code, missing_docs)]

@@ -10,7 +10,7 @@
 //! Deviation: the host never inspects the memento (a Tolerant Reader of the declaration); the module alone interprets it.
 
 use fs_components_core::form_write::WriteRefused;
-use fs_interfaces::module::RevisionToken;
+use fs_kernel_interfaces::module::RevisionToken;
 
 use crate::command_params::DeclaredCommand;
 use crate::form_at::FormAt;

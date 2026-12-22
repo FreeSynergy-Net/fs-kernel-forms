@@ -6,7 +6,7 @@ mod module_support;
 use std::cell::RefCell;
 use std::rc::Rc;
 
-use fs_interfaces::module::{
+use fs_kernel_interfaces::module::{
     ChangeKind, ChangesQuery, Invocation, ModuleRead, PageQuery, Refusal, StepRef, Value,
 };
 use module_support::{

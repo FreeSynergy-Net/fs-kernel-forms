@@ -1,7 +1,7 @@
 //! A part for the tests of the composite: a module with a history of its own that writes down what it was asked.
 #![allow(dead_code)]
 
-use fs_types::CheckedName as _;
+use fs_kernel_types::CheckedName as _;
 use std::sync::atomic::{AtomicBool, AtomicU64, AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex};
 
@@ -123,7 +123,7 @@ impl Records for Spy {
                 Vec::new(),
             );
             c.revert = Some(
-                fs_interfaces::object::CommandKey::parse(&format!("task.{}", self.name))
+                fs_kernel_interfaces::object::CommandKey::parse(&format!("task.{}", self.name))
                     .expect("a command key"),
             );
             c

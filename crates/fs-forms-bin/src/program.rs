@@ -7,7 +7,7 @@ use std::ffi::OsString;
 use fs_forms_client::PROGRAM;
 use fs_forms_server::ServeError;
 use fs_starter::{ContractReq, Exit, Failure, FrontendId, Program, ProgramName};
-use fs_types::coded::{Coded, ErrorCode};
+use fs_kernel_types::coded::{Coded, ErrorCode};
 
 /// The `AppStream` id of the program: what a frontend manifest names in `<extends>` (`packaging/frontends/simple.metainfo.xml`).
 pub const APP_ID: &str = "net.freesynergy.Forms";

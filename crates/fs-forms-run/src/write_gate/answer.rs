@@ -4,7 +4,7 @@
 
 use fs_components_core::form_write::{WriteDone, WriteRefused};
 use fs_kernel_decision::{RequestAnswer, Ruling};
-use fs_types::contract_name::CheckedName;
+use fs_kernel_types::contract_name::CheckedName;
 
 use super::WriteGate;
 

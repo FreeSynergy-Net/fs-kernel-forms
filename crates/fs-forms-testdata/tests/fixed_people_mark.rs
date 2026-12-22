@@ -3,7 +3,7 @@
 //! Pattern: none (tests).
 
 use fs_forms_testdata::{Anchor, Period, SampleBuilder, SampleRow, SampleSpec, SetWish};
-use fs_types::Zone;
+use fs_kernel_types::Zone;
 
 const LIST: &str = "rows@1.2.0";
 const SINGLE: &str = "single-record@1.3.0";

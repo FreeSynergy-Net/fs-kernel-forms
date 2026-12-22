@@ -4,10 +4,10 @@
 mod module_support;
 
 use fs_forms_testdata::SAMPLE_PROVIDER;
-use fs_interfaces::module::{ChangeKind, ModuleRead, ProviderKind, StepRef};
-use fs_interfaces::object::Keyed as _;
-use fs_types::CheckedName as _;
-use fs_types::Utc;
+use fs_kernel_interfaces::module::{ChangeKind, ModuleRead, ProviderKind, StepRef};
+use fs_kernel_interfaces::object::Keyed as _;
+use fs_kernel_types::CheckedName as _;
+use fs_kernel_types::Utc;
 use module_support::{
     BARS, LANE, MOVE, TITLE, apply, at, bars_with_writes, board, calendar, calendar_module, call,
     cx, module, page, refused, run, take_back, text,
@@ -175,7 +175,7 @@ fn every_command_channel_is_declared_and_a_change_carries_the_instant_of_its_sta
     let channels: std::collections::BTreeSet<String> = form
         .channels
         .iter()
-        .filter(|c| c.arts.first() == Some(&fs_interfaces::forms::Art::Command))
+        .filter(|c| c.arts.first() == Some(&fs_kernel_interfaces::forms::Art::Command))
         .map(|c| format!("event.{}", c.name))
         .collect();
     assert_eq!(

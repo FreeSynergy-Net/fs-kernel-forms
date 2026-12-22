@@ -5,7 +5,7 @@
 //!
 //! Pattern: Memento held by the dialog (see `expectation.rs`); Tell, don't ask: the expectation decides what the call carries.
 
-use fs_interfaces::module::RevisionToken;
+use fs_kernel_interfaces::module::RevisionToken;
 
 use fs_components_core::form_write::WriteRefused;
 

@@ -5,9 +5,9 @@
 use std::sync::Arc;
 
 use fs_forms_bind::FormRef;
-use fs_interfaces::forms::MarkKey;
+use fs_kernel_interfaces::forms::MarkKey;
+use fs_kernel_types::ProviderName;
 use fs_objects::UndoState;
-use fs_types::ProviderName;
 
 use crate::by_kind_records::with_kinds;
 use crate::clock::Clock;

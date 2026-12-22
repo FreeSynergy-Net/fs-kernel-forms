@@ -2,8 +2,8 @@
 //!
 //! Pattern: Strategy (`RightsRules`) built from a Specification (`Forbid`, a wish of the spec); nothing is hidden.
 
-use fs_interfaces::decision::{Decide, Ruling};
-use fs_interfaces::module::{Allowed, Ask, Context, Denied, HiddenReason, RightsRules};
+use fs_kernel_interfaces::decision::{Decide, Ruling};
+use fs_kernel_interfaces::module::{Allowed, Ask, Context, Denied, HiddenReason, RightsRules};
 
 use crate::spec::Forbid;
 

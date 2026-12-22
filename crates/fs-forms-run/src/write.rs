@@ -20,7 +20,7 @@
 use crate::form_at::SourceId;
 use crate::form_data::{FormData, FormRow};
 use crate::view::Coded;
-use fs_interfaces::module::RevisionToken;
+use fs_kernel_interfaces::module::RevisionToken;
 
 /// One call of a command of a module: what the port [`Writer`] sends.
 #[derive(Clone, Debug, PartialEq, Eq)]

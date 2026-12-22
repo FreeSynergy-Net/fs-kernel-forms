@@ -4,8 +4,8 @@
 
 use fs_components_core::form_read::FormRow;
 use fs_forms_bind::{Basic, FormRef, ModuleForm};
-use fs_types::describe::{FieldDescription, TypeDescription};
-use fs_types::types_capnp::BasicType;
+use fs_kernel_types::describe::{FieldDescription, TypeDescription};
+use fs_kernel_types::types_capnp::BasicType;
 
 use crate::form_data::{FormData, FormRecords};
 

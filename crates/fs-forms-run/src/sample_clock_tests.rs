@@ -9,7 +9,7 @@ use std::sync::Arc;
 
 use fs_components_words::Locale;
 use fs_forms_testdata::{Anchor, Period, Relation, SampleBuilder, SampleSpec, SetWish};
-use fs_types::Zone;
+use fs_kernel_types::Zone;
 
 use crate::after_write::AfterWrite;
 use crate::args::{Command, parse};

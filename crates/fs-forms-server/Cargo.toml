@@ -11,8 +11,8 @@ publish = false
 
 [dependencies]
 # One source per library: the same tags as fs-rpc (it pins fs-types, fs-interfaces and fs-objects by tag itself).
-fs-rpc = { version = "0.14.0", registry = "freesynergy" }
-fs-interfaces = { package = "fs-kernel-interfaces", version = "0.8.1", registry = "freesynergy" }
+fs-rpc = { version = "0.14.4", registry = "freesynergy" }
+fs-kernel-interfaces = { version = "0.8.6", registry = "freesynergy" }
 capnp = "0.27"
 capnp-rpc = "0.27"
 tokio = { version = "1", features = ["rt"] }

@@ -8,9 +8,9 @@
 
 use std::sync::Arc;
 
-use fs_interfaces::module::RevisionToken;
+use fs_kernel_interfaces::module::RevisionToken;
+use fs_kernel_types::ProviderName;
 use fs_objects::UndoState;
-use fs_types::ProviderName;
 
 use crate::clock::Clock;
 use crate::command_params::Param;

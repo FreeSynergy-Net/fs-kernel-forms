@@ -9,8 +9,8 @@ use std::path::Path;
 
 use chrono::{NaiveDate, NaiveDateTime};
 use fs_forms_bind::ModuleForm;
-use fs_interfaces::forms::{Art, Channel, Form};
-use fs_types::Zone;
+use fs_kernel_interfaces::forms::{Art, Channel, Form};
+use fs_kernel_types::Zone;
 
 use super::package_doc::{Fields, Map, PackageDoc};
 use super::{FixedRegistry, FixedSlice, FixedSource, Names};

@@ -8,11 +8,11 @@ use fs_forms_testdata::{
     Anchor, Period, SampleBuilder, SampleCode, SampleRow, SampleSet, SampleSpec, SetWish,
     standard_fixed,
 };
+use fs_kernel_types::{BasicValue, Zone};
 use fs_person_directory::{
     EntryState, ExcerptField, ExcerptValue, PersonArt, PersonDirectory, Resolved, sample,
     sample_card, sample_name, sample_ref,
 };
-use fs_types::{BasicValue, Zone};
 
 const SOURCE: &str = "person-directory.sample";
 const LIST: &str = "rows@1.2.0";

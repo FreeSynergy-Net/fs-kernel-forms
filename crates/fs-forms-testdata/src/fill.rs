@@ -3,7 +3,7 @@
 //! Pattern: Builder step (pure; the strategies are the `ValueMaker`s of the builder) + Specification (`many`: what the
 //! declaration of the form says, no form or program is named).
 
-use fs_interfaces::forms::{
+use fs_kernel_interfaces::forms::{
     Art, Channel, Form, MARK_CHANNEL, PINNED_CHANNEL, PINNED_LABEL_CHANNEL, PINNED_ORDER_CHANNEL,
 };
 use rand::rngs::ChaCha8Rng;

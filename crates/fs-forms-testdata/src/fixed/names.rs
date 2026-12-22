@@ -3,7 +3,7 @@
 //! Pattern: Projection step – a text channel whose field holds an IRI shows the display name of the thing it points at; the stored
 //! object keeps the reference. The name is formed here, where the real module forms it in `page`, never in a frontend.
 
-use fs_interfaces::forms::{Art, Form};
+use fs_kernel_interfaces::forms::{Art, Form};
 
 use super::Names;
 use crate::error::{Failure, SampleCode};

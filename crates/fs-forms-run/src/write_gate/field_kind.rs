@@ -8,7 +8,7 @@ use std::sync::OnceLock;
 
 use fs_components_core::ask::AskKind;
 use fs_components_widgets::named_children::{Keyed, Registry};
-use fs_interfaces::forms::Art;
+use fs_kernel_interfaces::forms::Art;
 
 use crate::command_params::{Param, ParamKind};
 

@@ -3,7 +3,7 @@
 //!
 //! Pattern: Value Object - [`FormData`] answers every question from its own declaration, rows and `may`; part of `FormData`.
 
-use fs_interfaces::forms::{Art, Form, catalog};
+use fs_kernel_interfaces::forms::{Art, Form, catalog};
 
 use crate::form_data::{FormData, FormRow};
 use crate::view::Coded;

@@ -5,8 +5,8 @@
 //! Pattern: Strategy (`Content`, the standard of `Person`) + Adapter (card properties <-> field paths of the module).
 
 use fs_forms_bind::Basic;
-use fs_interfaces::forms::{Art, Form, MARK_CHANNEL};
 use fs_jscalendar::model::VENDOR;
+use fs_kernel_interfaces::forms::{Art, Form, MARK_CHANNEL};
 use serde_json::{Map, Value as Json, json};
 
 use super::text::{scalar_text, value_json};

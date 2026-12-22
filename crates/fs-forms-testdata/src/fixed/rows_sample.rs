@@ -7,9 +7,9 @@
 //! is left UNMAPPED, nothing is made up; the data have no time of their own, so there is no fixed "now".
 
 use fs_forms_bind::{Basic, ModuleForm};
-use fs_interfaces::forms::{Art, Form};
+use fs_kernel_interfaces::forms::{Art, Form};
+use fs_kernel_types::Zone;
 use fs_objects::StoredObject;
-use fs_types::Zone;
 use serde::Deserialize;
 use serde_json::{Map, Value as Json};
 

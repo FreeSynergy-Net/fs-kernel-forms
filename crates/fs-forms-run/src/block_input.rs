@@ -6,7 +6,7 @@
 //! Pattern: Decorator (over the data of a block, before the component reads it).
 
 use fs_components_core::form_read::FormInput;
-use fs_types::CheckedName;
+use fs_kernel_types::CheckedName;
 
 use crate::feed::Feed;
 use crate::form_at::SourceId;

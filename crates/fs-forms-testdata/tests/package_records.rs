@@ -7,7 +7,7 @@ use std::path::{Path, PathBuf};
 use fs_forms_testdata::{
     Anchor, PackageRecords, Period, SampleBuilder, SampleCode, SampleSpec, SetWish, SourceSpec,
 };
-use fs_types::Zone;
+use fs_kernel_types::Zone;
 
 const FILE: &str = r#"
 type = "Item"

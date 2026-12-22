@@ -3,7 +3,7 @@
 //! Pattern: Value object, with a fluent way to write it (the `SetWish` methods) for tests and later for `[sample]` of a description.
 
 use chrono::NaiveDate;
-use fs_types::Zone;
+use fs_kernel_types::Zone;
 
 use crate::case::Case;
 use crate::error::{Failure, SampleCode, fail};
@@ -111,7 +111,7 @@ impl Period {
 /// What one form shall get.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct SetWish {
-    /// The form with a version requirement (`bars-in-time@^1.0.0`), looked up with `fs_interfaces::forms`.
+    /// The form with a version requirement (`bars-in-time@^1.0.0`), looked up with `fs_kernel_interfaces::forms`.
     pub form: String,
     /// The ActivityStreams 2 type of the records (the `type` of a `[[source]]`); it chooses the content standard.
     pub data_type: String,

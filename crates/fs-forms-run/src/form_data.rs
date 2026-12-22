@@ -9,9 +9,9 @@
 //!
 //! Pattern: Value objects + Adapter (rows by channel in, the port `Records` out; a gesture out through the port `Writer`).
 
-use fs_interfaces::module::RevisionToken;
-use fs_types::CheckedName as _;
-use fs_types::describe::TypeDescription;
+use fs_kernel_interfaces::module::RevisionToken;
+use fs_kernel_types::CheckedName as _;
+use fs_kernel_types::describe::TypeDescription;
 use std::sync::{Arc, PoisonError, RwLock};
 
 use fs_forms_bind::ModuleForm;
@@ -169,12 +169,12 @@ impl Records for FormRecords {
     fn clock(&self) -> Arc<dyn Clock> {
         self.clock.clone().unwrap_or_else(|| Arc::new(SystemClock))
     }
-    fn provider(&self) -> Option<fs_types::ProviderName> {
-        fs_types::ProviderName::parse(&self.provider).ok()
+    fn provider(&self) -> Option<fs_kernel_types::ProviderName> {
+        fs_kernel_types::ProviderName::parse(&self.provider).ok()
     }
     fn is_sample(&self) -> bool {
-        fs_interfaces::module::ProviderKind::of(&self.provider)
-            == fs_interfaces::module::ProviderKind::Sample
+        fs_kernel_interfaces::module::ProviderKind::of(&self.provider)
+            == fs_kernel_interfaces::module::ProviderKind::Sample
     }
     fn forms(&self) -> Arc<Vec<FormData>> {
         let fresh = self.fresh.read().unwrap_or_else(PoisonError::into_inner);

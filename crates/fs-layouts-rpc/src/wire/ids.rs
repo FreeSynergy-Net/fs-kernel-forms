@@ -3,7 +3,7 @@
 //! Pattern: Adapter (value <-> wire struct), small total functions.
 
 use fs_forms_layout::{Coded, LayoutCode, LayoutId, ObjectId, OverlayId, Utc};
-use fs_interfaces::common_capnp::{timestamp, uuid};
+use fs_kernel_interfaces::common_capnp::{timestamp, uuid};
 
 /// The all-zero UUID: "no id" in a cursor (`after`).
 pub(crate) const NIL: (u64, u64) = (0, 0);

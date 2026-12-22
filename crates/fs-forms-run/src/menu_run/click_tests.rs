@@ -121,7 +121,7 @@ fn ticked(view: &crate::view::View, c: &Click) -> Vec<String> {
 
 #[test]
 fn a_click_switches_the_view_of_the_same_window_and_the_choice_moves_the_tick() {
-    use fs_types::CheckedName;
+    use fs_kernel_types::CheckedName;
     let view = description("calendar/calendar.toml", "en");
     let mut c = click(Arc::new(NoRecords));
     let mut ctx = (*c.ctx).clone();

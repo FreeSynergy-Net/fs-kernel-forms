@@ -136,4 +136,4 @@ impl Drop for Subscription {
     }
 }
 
-impl fs_interfaces::common_capnp::subscription::Server for Subscription {}
+impl fs_kernel_interfaces::common_capnp::subscription::Server for Subscription {}

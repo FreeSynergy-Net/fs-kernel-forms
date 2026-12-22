@@ -2,7 +2,7 @@
 //!
 //! Pattern: Strategy (`Content`): the values are properties of the object named like their channel.
 
-use fs_interfaces::forms::Form;
+use fs_kernel_interfaces::forms::Form;
 
 use super::text::{scalar_text, value_json};
 use super::{Content, ContentCtx, FieldMap, Parts, basic_of};
@@ -52,12 +52,13 @@ impl Content for Plain {
             .filter(|(_, a)| {
                 !matches!(
                     a,
-                    fs_interfaces::forms::Art::Records | fs_interfaces::forms::Art::Command
+                    fs_kernel_interfaces::forms::Art::Records
+                        | fs_kernel_interfaces::forms::Art::Command
                 )
             })
             .collect();
         // A many-valued channel of a detail page with declared fields takes those fields (one path each), else its own name.
-        let named = |c: &fs_interfaces::forms::Channel| {
+        let named = |c: &fs_kernel_interfaces::forms::Channel| {
             if crate::fill::many(c) && !ctx.fields.is_empty() {
                 ctx.fields.clone()
             } else {

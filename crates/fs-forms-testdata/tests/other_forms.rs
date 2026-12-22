@@ -1,7 +1,7 @@
 //! The same builder for other kinds of form: no program, no channel name in the code; plain AS2 content, the empty cases and trees.
 
 use fs_forms_testdata::{Anchor, Case, Period, Relation, SampleBuilder, SampleSpec, SetWish};
-use fs_types::Zone;
+use fs_kernel_types::Zone;
 
 mod common;
 

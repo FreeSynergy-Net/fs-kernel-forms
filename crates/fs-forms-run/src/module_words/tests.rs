@@ -39,7 +39,7 @@ fn nobody_having_a_sentence_the_key_stays() {
 #[test]
 fn a_reference_with_no_name_is_a_sentence_in_both_languages_never_its_code() {
     use crate::names::Referred;
-    use fs_interfaces::module::Named;
+    use fs_kernel_interfaces::module::Named;
 
     for lang in ["en", "de"] {
         let locale = Locale::from_posix(lang).expect("a locale");

@@ -7,7 +7,7 @@
 use fs_forms_testdata::{
     Anchor, Period, SampleBuilder, SampleCode, SampleSpec, SetWish, SourceSpec, read_sample,
 };
-use fs_types::Zone;
+use fs_kernel_types::Zone;
 
 const KEY: &str = "single-record@1.3.0";
 

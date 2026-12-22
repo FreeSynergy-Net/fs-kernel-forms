@@ -8,9 +8,9 @@
 use std::collections::BTreeMap;
 
 use fs_forms_bind::ModuleForm;
-use fs_interfaces::forms::{Art, Form};
+use fs_kernel_interfaces::forms::{Art, Form};
+use fs_kernel_types::Zone;
 use fs_objects::StoredObject;
-use fs_types::Zone;
 use serde::Deserialize;
 
 use super::{FixedSlice, FixedSource, Names};

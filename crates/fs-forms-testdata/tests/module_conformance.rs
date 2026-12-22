@@ -4,14 +4,14 @@
 mod module_support;
 
 use fs_forms_testdata::{Forbid, SampleSet};
-use fs_interfaces::forms::Art;
-use fs_interfaces::formsource_capnp::form_source;
-use fs_interfaces::object::CommandKey;
+use fs_kernel_interfaces::forms::Art;
+use fs_kernel_interfaces::formsource_capnp::form_source;
+use fs_kernel_interfaces::object::CommandKey;
+use fs_kernel_types::CheckedName as _;
 use fs_module::conformance::run_conformance;
 use fs_module::{
     CommandKind, DeclaredCommand, DeclaredForm, FormSourceFixture, Param, Sample, Verify,
 };
-use fs_types::CheckedName as _;
 use module_support::{
     BARS, LANE, TITLE, bars_declared, bars_with_writes, calendar, connect, connect_core,
     fixed_events, module, run,

@@ -7,8 +7,8 @@
 
 use fs_forms_bind::{Basic, Channel, Count, FormDef, Grundtyp, Kind, Matched, match_form};
 use fs_forms_testdata::{Anchor, Period, SampleBuilder, SampleSpec, SetWish};
-use fs_interfaces::forms::{Art, catalog};
-use fs_types::Zone;
+use fs_kernel_interfaces::forms::{Art, catalog};
+use fs_kernel_types::Zone;
 
 fn grundtyp(art: Art) -> Grundtyp {
     match art {

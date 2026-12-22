@@ -221,7 +221,7 @@ pub fn refusal(r: Result<Report, Coded<LayoutCode>>) -> Coded<LayoutCode> {
 }
 
 /// Writes a UUID text (`8-4-4-4-12`) into a wire id.
-pub fn put_uuid(mut out: fs_interfaces::common_capnp::uuid::Builder<'_>, text: &str) {
+pub fn put_uuid(mut out: fs_kernel_interfaces::common_capnp::uuid::Builder<'_>, text: &str) {
     let hex: String = text.chars().filter(|c| *c != '-').collect();
     out.set_hi(u64::from_str_radix(&hex[..16], 16).unwrap());
     out.set_lo(u64::from_str_radix(&hex[16..], 16).unwrap());

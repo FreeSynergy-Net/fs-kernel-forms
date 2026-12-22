@@ -7,7 +7,7 @@
 
 use fs_components_core::form_read::FormRow;
 use fs_forms_bind::ModuleForm;
-use fs_interfaces::module::RevisionToken;
+use fs_kernel_interfaces::module::RevisionToken;
 
 use super::field_commands::FieldCommands;
 use super::page::PageRow;

@@ -16,7 +16,7 @@ pub use open::{Decision, Opened, WhenOpen, decide, notice_of};
 
 use fs_forms_bind::FormRef;
 use fs_forms_layout::{ElemId, FrontendKey};
-use fs_types::ProviderName;
+use fs_kernel_types::ProviderName;
 use percent_encoding::{AsciiSet, NON_ALPHANUMERIC, percent_decode_str, utf8_percent_encode};
 
 use crate::open_module_form::{MODULE_FORM_UNSUPPORTED, ModuleFormOpened, OpenModuleForm};

@@ -13,7 +13,7 @@ mod program;
 use std::process::ExitCode;
 
 use fs_forms_client::{PROGRAM, default_socket};
-use fs_interfaces::surveys_capnp::surveys;
+use fs_kernel_interfaces::surveys_capnp::surveys;
 use fs_rpc::{Expected, SingleTimes};
 use fs_starter::{NoPreference, Parts, ProcessLauncher, SingleGate, StderrTell, XdgManifests};
 

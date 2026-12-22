@@ -10,8 +10,8 @@ use fs_events::draft::Appointment;
 use fs_events::ids::person;
 use fs_events::instances::in_window;
 use fs_events::sample::{CUSTOM_OFFSET, CUSTOM_ZONE, Sample, sample};
-use fs_interfaces::forms::Form;
-use fs_types::Zone;
+use fs_kernel_interfaces::forms::Form;
+use fs_kernel_types::Zone;
 
 use super::events_record::{Entry, Frame, names, record, window_utc};
 use super::{FixedSlice, FixedSource};

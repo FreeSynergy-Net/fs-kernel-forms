@@ -7,9 +7,9 @@ use std::sync::{Arc, Mutex};
 use fs_components_core::form_read::{FormInput, FormRow, HeadRow, Heads};
 use fs_components_core::referent::{AskerMark, ReasonWord, Referent, ShownText};
 use fs_forms_bind::{Basic, FormRef, ModuleForm};
-use fs_interfaces::module::{Named, RecordId, TargetType};
-use fs_types::describe::{FieldDescription, TypeDescription};
-use fs_types::types_capnp::BasicType;
+use fs_kernel_interfaces::module::{Named, RecordId, TargetType};
+use fs_kernel_types::describe::{FieldDescription, TypeDescription};
+use fs_kernel_types::types_capnp::BasicType;
 
 use super::ReferenceFields;
 use crate::block_input::input_for;

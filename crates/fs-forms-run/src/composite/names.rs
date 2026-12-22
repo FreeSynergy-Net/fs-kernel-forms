@@ -6,7 +6,7 @@
 use std::collections::HashMap;
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError, RwLock};
 
-use fs_interfaces::module::{Named, RecordId, TargetType};
+use fs_kernel_interfaces::module::{Named, RecordId, TargetType};
 
 use super::{Held, Parts, snapshot};
 use crate::names::{Candidates, Names, Referred, Sought};

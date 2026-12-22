@@ -6,8 +6,8 @@ use std::fmt::Write as _;
 
 use chrono::{DateTime, Utc};
 use fs_forms_bind::ModuleForm;
+use fs_kernel_types::Zone;
 use fs_objects::StoredObject;
-use fs_types::Zone;
 
 use crate::content::{self, ContentCtx};
 use crate::error::{Failure, SampleCode, fail};
@@ -105,7 +105,7 @@ impl SampleSet {
                 values: reader.read(&slice.ctx, &o.content),
             })
             .collect();
-        let form = fs_interfaces::forms::find_key(&slice.form);
+        let form = fs_kernel_interfaces::forms::find_key(&slice.form);
         resolve_names(form, &self.names, &mut rows)?;
         Ok(rows)
     }

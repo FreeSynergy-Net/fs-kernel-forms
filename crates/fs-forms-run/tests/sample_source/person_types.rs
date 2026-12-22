@@ -11,8 +11,8 @@ use std::sync::Arc;
 use fs_components_mf2::{Mf2Texts, Source};
 use fs_components_words::{Locale, Words};
 use fs_forms_run::ModuleWords;
-use fs_types::BasicType;
-use fs_types::describe::{FieldDescription, TypeDescription};
+use fs_kernel_types::BasicType;
+use fs_kernel_types::describe::{FieldDescription, TypeDescription};
 
 /// The words of the module: the ids are the word ids of its fields (verbatim from the module).
 pub const WORDS: &[Source] = &[

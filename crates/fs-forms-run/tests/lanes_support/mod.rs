@@ -129,7 +129,7 @@ pub fn on(
     c: &fs_components_core::form_read::LaneChoice,
 ) -> (&str, &[fs_components_core::form_read::HeadRow]) {
     use fs_components_core::form_read::Heads;
-    use fs_types::CheckedName;
+    use fs_kernel_types::CheckedName;
     match (c.grouping(), c.heads()) {
         (Some(g), Heads::Rows(rows)) => (g.as_str(), rows),
         other => panic!("lanes are not on: {other:?}"),

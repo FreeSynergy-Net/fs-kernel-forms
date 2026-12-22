@@ -3,12 +3,12 @@
 //! Pattern: Command + Interpreter (the effect is the same for every command: write the arguments into the channels of `writes`;
 //! no name is matched) + Memento (`revert` restores the values before). Failures are refusals that carry a `SampleCode`.
 
-use fs_interfaces::forms::{Art, Channel};
-use fs_interfaces::module::{
+use fs_kernel_interfaces::forms::{Art, Channel};
+use fs_kernel_interfaces::module::{
     ChangeKind, Conflict, FieldClash, Invocation, Origin, Refusal, RevisionToken, StepRef,
 };
-use fs_types::Utc;
-use fs_types::coded::message_key;
+use fs_kernel_types::Utc;
+use fs_kernel_types::coded::message_key;
 
 use super::declared::{self, Shape};
 use super::store::{Entry, Store, uuid_number};
@@ -38,7 +38,7 @@ fn bad(what: &str) -> Refusal {
 fn fits(channel: &Channel, text: &str) -> bool {
     match channel.arts.first() {
         Some(Art::Time) => {
-            <fs_types::DateTime as fs_types::BasicValue>::check(text).is_ok()
+            <fs_kernel_types::DateTime as fs_kernel_types::BasicValue>::check(text).is_ok()
                 || (text.len() == 10 && chrono::NaiveDate::parse_from_str(text, "%Y-%m-%d").is_ok())
         }
         Some(Art::Number) => text.parse::<f64>().is_ok_and(f64::is_finite),

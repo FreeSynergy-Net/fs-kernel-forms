@@ -5,7 +5,7 @@
 //! Pattern: Strategy ([`HostWord`], one object per word) with a Registry ([`WORDS`]).
 
 use fs_components_core::page_scope::PageScope;
-use fs_types::{BasicValue, Reference};
+use fs_kernel_types::{BasicValue, Reference};
 
 use crate::feed::{OPENED, SELECTED_LIST, Want};
 

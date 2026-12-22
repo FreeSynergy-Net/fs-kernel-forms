@@ -3,8 +3,8 @@
 //! Pattern: Projection (the stored AS2 object, read the way a real module must: RFC 3339 with the offset of the zone of the
 //! anchor, whole days as `full-date`; the reading is `SampleSet::rows`) + Adapter (row -> `RecordView` of the contract).
 
-use fs_interfaces::forms::{Art, Form};
-use fs_interfaces::module::{RecordView, Value};
+use fs_kernel_interfaces::forms::{Art, Form};
+use fs_kernel_interfaces::module::{RecordView, Value};
 
 use crate::error::Failure;
 use crate::set::SampleSet;
@@ -75,7 +75,7 @@ pub fn tables(set: &SampleSet) -> Result<Vec<Table>, Failure> {
     set.slices
         .iter()
         .map(|slice| {
-            let form = fs_interfaces::forms::find_key(&slice.form).ok_or_else(|| {
+            let form = fs_kernel_interfaces::forms::find_key(&slice.form).ok_or_else(|| {
                 crate::error::fail(crate::SampleCode::FormUnknown, "form", &slice.form)
             })?;
             let mut map = set
@@ -138,7 +138,7 @@ pub fn data_channels(form: &Form) -> Vec<&str> {
 /// key and the declaration of a form).
 #[must_use]
 pub fn is_form(key: &str, name: &str, major: u64, minor: u64) -> bool {
-    fs_interfaces::forms::parse_key(key)
+    fs_kernel_interfaces::forms::parse_key(key)
         .is_some_and(|(n, v)| n == name && v.major == major && v.minor == minor)
 }
 

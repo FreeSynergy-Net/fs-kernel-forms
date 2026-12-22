@@ -195,12 +195,12 @@ pub use from_layout::view_of;
 pub use fs_components_core::{ask::CommandAsk, form_write::WriteRefused};
 /// The words a [`ReferencedAction`] is given.
 pub use fs_components_words::Readable;
-pub use fs_interfaces::module::RevisionToken;
 /// The answer of a call to the module (the macro [`delegate_gestures`] names it).
 pub use fs_kernel_decision::{Accepted, Refusal, RequestAnswer, Ruling};
+pub use fs_kernel_interfaces::module::RevisionToken;
+pub use fs_kernel_types::ProviderName;
 pub use fs_module::CommandKind;
 pub use fs_objects::UndoState;
-pub use fs_types::ProviderName;
 pub use host_word::HostFill;
 pub use kind_forms::KindForms;
 pub use lanes::{Placed, pick, placed};

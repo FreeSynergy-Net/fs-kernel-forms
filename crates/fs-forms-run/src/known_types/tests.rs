@@ -3,9 +3,9 @@
 //! Pattern: Specification tests.
 
 use fs_forms_bind::{FormRef, ModuleForm};
-use fs_interfaces::module::TargetType;
-use fs_types::describe::{FieldDescription, TypeDescription};
-use fs_types::types_capnp::BasicType;
+use fs_kernel_interfaces::module::TargetType;
+use fs_kernel_types::describe::{FieldDescription, TypeDescription};
+use fs_kernel_types::types_capnp::BasicType;
 
 use super::{KnownTypes, kit};
 use crate::form_data::FormData;

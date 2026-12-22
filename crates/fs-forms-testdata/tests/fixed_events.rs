@@ -8,8 +8,8 @@ use fs_events::draft::{Appointments, When};
 use fs_events::ids::calendar_iri;
 use fs_events::sample::sample;
 use fs_forms_testdata::{Period, SampleCode, SampleRow, SetWish};
-use fs_interfaces::forms::{self, Art};
-use fs_types::BasicValue;
+use fs_kernel_interfaces::forms::{self, Art};
+use fs_kernel_types::BasicValue;
 
 #[test]
 fn the_same_description_twice_gives_the_same_set() {

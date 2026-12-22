@@ -6,7 +6,7 @@ use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex};
 
 use fs_forms_run::{CompositeRecords, NamesStage, Questions, Records, RecordsPart, SourceId};
-use fs_interfaces::module::{Named, RecordId};
+use fs_kernel_interfaces::module::{Named, RecordId};
 
 use super::{Connected, Flaw, Owner, again, rename};
 

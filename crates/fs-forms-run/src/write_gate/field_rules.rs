@@ -10,7 +10,7 @@
 //! Pattern: Strategy (one [`FieldRule`] per relation that says something about a field; a new one is a new object).
 
 use fs_components_core::ask::{AskField, AskKind};
-use fs_interfaces::forms::Relation;
+use fs_kernel_interfaces::forms::Relation;
 
 use super::WriteGate;
 use crate::command_params::{Param, StoredFact};

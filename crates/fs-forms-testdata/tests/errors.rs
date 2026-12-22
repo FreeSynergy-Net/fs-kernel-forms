@@ -6,7 +6,7 @@ use common::{builder, month_wish};
 use fs_forms_testdata::{
     Anchor, Case, IntervalCase, Period, Relation, SampleBuilder, SampleCode, SampleSpec, SetWish,
 };
-use fs_types::Zone;
+use fs_kernel_types::Zone;
 
 fn code(result: Result<fs_forms_testdata::SampleSet, fs_forms_testdata::Failure>) -> SampleCode {
     result.expect_err("must fail").code()

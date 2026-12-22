@@ -1,12 +1,12 @@
 //! A reference field says in the module's type description which type it refers to (`FieldDescription::target`); here that word is
 //! read and checked against the types the reader knows (the `[[type]]`s of the program description). The value of such a field is
-//! read with `fs_interfaces::module::RecordId`. [`kit`] is the check every [`KnownTypes`] runs.
+//! read with `fs_kernel_interfaces::module::RecordId`. [`kit`] is the check every [`KnownTypes`] runs.
 //!
 //! Pattern: Specification ([`KnownTypes`]) - the data answers which of its targets fail it.
 
-use fs_interfaces::module::TargetType;
-use fs_types::describe::{FieldDescription, TypeDescription};
-use fs_types::types_capnp::BasicType;
+use fs_kernel_interfaces::module::TargetType;
+use fs_kernel_types::describe::{FieldDescription, TypeDescription};
+use fs_kernel_types::types_capnp::BasicType;
 
 use crate::form_data::FormData;
 use crate::view::Coded;

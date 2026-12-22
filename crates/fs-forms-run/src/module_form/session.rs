@@ -11,7 +11,7 @@ use std::sync::{Arc, Mutex, PoisonError};
 
 use fs_components_core::ask::CommandAsk;
 use fs_components_core::form_write::{FormWrite, Gesture, WriteArg, WriteRefused};
-use fs_types::ProviderName;
+use fs_kernel_types::ProviderName;
 
 use super::gate_of::gate_of;
 use super::mode::{FormMode, served};

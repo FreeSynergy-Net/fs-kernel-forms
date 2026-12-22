@@ -10,7 +10,7 @@ use fs_forms_run::{
     Coded, DeclaredCommand, FormData, FormOutcome, FormRecords, FormRow, Invocation,
     OpenModuleForm, Outcome, WindowId, Writer,
 };
-use fs_types::{CheckedName, ProviderName};
+use fs_kernel_types::{CheckedName, ProviderName};
 use serde_json::Value;
 
 pub const PROVIDER: &str = "net.freesynergy.person";

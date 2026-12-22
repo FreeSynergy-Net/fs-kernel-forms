@@ -7,8 +7,8 @@
 //!
 //! Pattern: Value Objects of the contract, read through the port `Records::command_decl`.
 
-use fs_interfaces::object::CommandKey;
-use fs_types::CheckedName as _;
+use fs_kernel_interfaces::object::CommandKey;
+use fs_kernel_types::CheckedName as _;
 
 pub use fs_module::{Access, Choice, DeclaredCommand, Param, ParamKind};
 

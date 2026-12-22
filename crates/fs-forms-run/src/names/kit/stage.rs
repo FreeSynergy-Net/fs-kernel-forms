@@ -4,7 +4,7 @@
 
 use std::sync::Arc;
 
-use fs_interfaces::module::{Named, RecordId};
+use fs_kernel_interfaces::module::{Named, RecordId};
 
 use crate::records::Records;
 

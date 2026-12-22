@@ -6,7 +6,7 @@
 
 use super::mode::{FormMode, Served};
 use super::record::RecordRead;
-use fs_interfaces::module::RevisionToken;
+use fs_kernel_interfaces::module::RevisionToken;
 
 use crate::view::Coded;
 

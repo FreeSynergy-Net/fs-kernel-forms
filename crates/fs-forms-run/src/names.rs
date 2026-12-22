@@ -13,7 +13,7 @@ pub use kit::{NamesFault, NamesSample, NamesStage, Questions, check_names};
 pub use none::NoNames;
 pub use values::{Candidates, Referred, Sought, listed_notice, target_of};
 
-use fs_interfaces::module::{RecordId, TargetType};
+use fs_kernel_interfaces::module::{RecordId, TargetType};
 
 use crate::view::Coded;
 
@@ -37,7 +37,7 @@ use crate::view::Coded;
 ///    - only [`Referred::Answer`]; [`Referred::Pending`], [`Referred::NoOwner`], [`Referred::OwnerTwice`] and
 ///      [`Referred::Unreachable`] are never kept, and candidates are never kept.
 ///
-/// The ids and candidates are the values of `fs_interfaces::module`, the same the owner answers in. A picker source of a
+/// The ids and candidates are the values of `fs_kernel_interfaces::module`, the same the owner answers in. A picker source of a
 /// component (today `person_picker::CandidateSource`) is an adapter over this port using these values, not a second set:
 /// its person reference is a [`RecordId`], its `display_of` is [`names`](Names::names), its `me` is the `asker` mark.
 pub trait Names: Send + Sync {

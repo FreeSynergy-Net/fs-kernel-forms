@@ -2,7 +2,7 @@
 //!
 //! Pattern: Value Object (queries on the read).
 
-use fs_interfaces::module::RevisionToken;
+use fs_kernel_interfaces::module::RevisionToken;
 
 use super::FormData;
 

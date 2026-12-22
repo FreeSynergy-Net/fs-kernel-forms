@@ -1,7 +1,7 @@
 //! `fs-forms-testdata`: generic, deterministic test data made from the declaration of a form.
 //!
 //! A [`SampleSpec`] (wishes: how many records, which edge cases, which anchor in time) and the declaration of a form
-//! (`fs_interfaces::forms`) give a [`SampleSet`] of ActivityStreams 2 objects (`fs_objects::StoredObject`) whose content follows the
+//! (`fs_kernel_interfaces::forms`) give a [`SampleSet`] of ActivityStreams 2 objects (`fs_objects::StoredObject`) whose content follows the
 //! standard of their type (JSCalendar for `Event`, JSContact for `Person`, plain AS2 otherwise). Nothing here names a program or a channel: strategies
 //! work per kind of channel (`Art`), cases per kind of relation. The same spec and seed give the same set on every platform
 //! (ChaCha8; the words come from the crate `fake`, pinned exactly, no word lists of our own). Failures are [`SampleCode`]s, never
@@ -54,7 +54,7 @@ pub use fixed::{
     CalendarsSample, CaptureSample, EventsSample, FixedRegistry, FixedSlice, FixedSource, Names,
     PackageRecords, PersonDirectorySample, RowsSample, TableBooksSample, standard_fixed,
 };
-pub use fs_interfaces::module::{ProviderKind, SAMPLE_PROVIDER};
+pub use fs_kernel_interfaces::module::{ProviderKind, SAMPLE_PROVIDER};
 pub use makers::standard as standard_makers;
 pub use module::{SampleModule, SampleRules};
 pub use project::{Rec, Table, Values};

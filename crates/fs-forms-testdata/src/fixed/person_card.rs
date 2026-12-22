@@ -4,10 +4,10 @@
 //! -> the members of the standard). Nothing is invented: a member without a value is left out (the sample has no birthday and no
 //! organisation, so the card has none), and no context (work, private) is written because the directory does not say it.
 
-use fs_interfaces::forms::{MARK_CHANNEL, MarkKey};
 use fs_jscalendar::model::VENDOR;
+use fs_kernel_interfaces::forms::{MARK_CHANNEL, MarkKey};
+use fs_kernel_types::{BasicValue, FileRef};
 use fs_person_directory::ExcerptValue;
-use fs_types::{BasicValue, FileRef};
 use serde_json::{Map, Value as Json, json};
 
 /// `{"<prefix><nn>": item}` for the items in the order given (ids sort as they were given).

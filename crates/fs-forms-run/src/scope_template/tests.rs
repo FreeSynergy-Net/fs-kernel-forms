@@ -9,7 +9,7 @@ use crate::feed::{OPENED, SELECTED_LIST};
 use crate::host_word::HostFill;
 use crate::page_scope::HostScope;
 use fs_components_core::page_scope::PageScope;
-use fs_types::{BasicValue, Reference};
+use fs_kernel_types::{BasicValue, Reference};
 
 const A: &str = "urn:uuid:11111111-1111-1111-1111-111111111111";
 const B: &str = "urn:uuid:22222222-2222-2222-2222-222222222222";

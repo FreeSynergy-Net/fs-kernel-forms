@@ -5,8 +5,8 @@
 #![allow(dead_code)]
 #![allow(clippy::result_large_err)] // `module::Refusal` is the one error type of `ModuleCore`
 
-use fs_interfaces::object::{CommandKey, KindName};
-use fs_types::CheckedName as _;
+use fs_kernel_interfaces::object::{CommandKey, KindName};
+use fs_kernel_types::CheckedName as _;
 use std::future::Future;
 
 use capnp::capability::FromClientHook;
@@ -14,16 +14,16 @@ use fs_forms_testdata::{
     Anchor, Case, Forbid, IntervalCase, Period, Relation, SampleBuilder, SampleModule, SampleSet,
     SampleSpec, SetWish,
 };
-use fs_interfaces::forms::{self, Form};
-use fs_interfaces::formsource_capnp::form_source;
-use fs_interfaces::module::{
+use fs_kernel_interfaces::forms::{self, Form};
+use fs_kernel_interfaces::formsource_capnp::form_source;
+use fs_kernel_interfaces::module::{
     Actor, Applied, Caller, Claimed, Context, Invocation, ModuleCore, ModuleRead, Page, PageQuery,
     Refusal, StepRef, Value, admit_revert,
 };
-use fs_interfaces::object::{Command, Stamped};
-use fs_interfaces::owner::fake::person;
+use fs_kernel_interfaces::object::{Command, Stamped};
+use fs_kernel_interfaces::owner::fake::person;
+use fs_kernel_types::{Utc, Zone};
 use fs_rpc::{Guarded, PerConnection, Ports};
-use fs_types::{Utc, Zone};
 
 pub const BARS: &str = "bars-in-time@1.1.0";
 pub const PERSON: &str = "urn:uuid:018f3a52-7c1e-7b3a-9d4e-5a6b7c8d9e01";
@@ -168,7 +168,7 @@ pub fn connect(module: SampleModule) -> (form_source::Client, form_source::Clien
 }
 
 /// The same for any `ModuleCore` (the fake of fs-module as control).
-pub fn connect_core<M: fs_interfaces::module::ModuleCore>(
+pub fn connect_core<M: fs_kernel_interfaces::module::ModuleCore>(
     module: M,
 ) -> (form_source::Client, form_source::Client) {
     let ports = Ports::new(

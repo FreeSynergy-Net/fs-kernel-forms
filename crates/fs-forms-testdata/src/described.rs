@@ -7,7 +7,7 @@
 
 use fs_forms_bind::FormRef;
 use fs_forms_layout::Layout;
-use fs_types::Zone;
+use fs_kernel_types::Zone;
 
 use crate::blocks::{BlockForms, Need, needs};
 use crate::builder::{SampleBuilder, resolve};

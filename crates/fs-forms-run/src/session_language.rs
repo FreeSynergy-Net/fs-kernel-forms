@@ -9,8 +9,8 @@ use std::sync::OnceLock;
 
 use fs_components_render::SessionSurroundings;
 use fs_components_words::Locale;
-use fs_types::variants::{LanguageChain, Surroundings};
-use fs_types::{BasicValue, Language};
+use fs_kernel_types::variants::{LanguageChain, Surroundings};
+use fs_kernel_types::{BasicValue, Language};
 
 /// The surroundings of this session; made on first use from the environment.
 #[must_use]

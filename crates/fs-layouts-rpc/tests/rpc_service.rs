@@ -116,8 +116,8 @@ fn what_the_port_cannot_do_answers_unsupported_and_is_in_the_report() {
             .promise
             .await
             .unwrap();
-        let caps =
-            fs_interfaces::Capabilities::read(r.get().unwrap().get_report().unwrap()).unwrap();
+        let caps = fs_kernel_interfaces::Capabilities::read(r.get().unwrap().get_report().unwrap())
+            .unwrap();
         assert!(
             caps.is_supported("layouts.read")
                 && !caps.is_supported("layouts.admin")

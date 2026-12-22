@@ -6,8 +6,8 @@
 use std::sync::Arc;
 
 use fs_forms_bind::FormRef;
-use fs_interfaces::forms::MarkKey;
-use fs_types::ProviderName;
+use fs_kernel_interfaces::forms::MarkKey;
+use fs_kernel_types::ProviderName;
 
 use super::with_kinds;
 use crate::form_at::{FormAt, SourceId};

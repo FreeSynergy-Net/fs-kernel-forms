@@ -6,13 +6,13 @@
 
 use std::cell::RefCell;
 
-use fs_interfaces::forms::{Form, parse_key};
-use fs_interfaces::module::{
+use fs_kernel_interfaces::forms::{Form, parse_key};
+use fs_kernel_interfaces::module::{
     Applied, Blob, ChangeFeed, ChangePage, ChangesQuery, ClearedRevert, Context, Declaration,
     ModuleCore, ModuleRead, Origin, Page, PageQuery, Refusal, RightsRules, StepRef,
 };
-use fs_interfaces::object::Stamped;
-use fs_types::{BasicValue, Utc};
+use fs_kernel_interfaces::object::Stamped;
+use fs_kernel_types::{BasicValue, Utc};
 
 use super::apply::{refuse, refuse_saying};
 use super::declared;
@@ -21,7 +21,7 @@ use super::store::{Entry, Store};
 use crate::error::{Failure, SampleCode};
 use crate::project::{self, Rec, Table};
 use crate::set::SampleSet;
-use fs_interfaces::module::SAMPLE_PROVIDER;
+use fs_kernel_interfaces::module::SAMPLE_PROVIDER;
 
 /// The level the module speaks (`FormSource` level 2: change, take back, watch).
 const LEVEL: u32 = 2;

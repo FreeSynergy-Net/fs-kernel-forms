@@ -2,8 +2,8 @@
 //!
 //! Pattern: Command expansion (one change dialog, several calls of the module, each on the revision the one before left).
 
-use fs_interfaces::module::RevisionToken;
 use fs_kernel_decision::{RequestAnswer, Ruling};
+use fs_kernel_interfaces::module::RevisionToken;
 
 use super::KindColumns;
 use super::shape::{KIND, Shape, VALUE_PREFIX};

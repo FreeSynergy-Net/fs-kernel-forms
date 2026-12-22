@@ -2,7 +2,7 @@
 //!
 //! Tests: example-based. Mutant: a missing `--extends` is accepted -> `frontend_and_extends_are_needed` red.
 
-use fs_types::BasicValue;
+use fs_kernel_types::BasicValue;
 use std::path::PathBuf;
 
 use fs_forms_run::{Command, parse};

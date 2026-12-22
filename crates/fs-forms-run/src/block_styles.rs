@@ -6,7 +6,7 @@
 //! Pattern: Registry lookup (the packages of the widgets of the page, through `PackageAssets`); a sheet comes once.
 
 use fs_components_core::components::{StyleSheet, WidgetName};
-use fs_types::CheckedName;
+use fs_kernel_types::CheckedName;
 
 use crate::components::Components;
 use crate::frame_run::run_of;

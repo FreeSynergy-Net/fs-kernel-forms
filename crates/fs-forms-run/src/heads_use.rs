@@ -5,7 +5,7 @@
 //! Pattern: Strategy – what one heads slot does with usable heads, or with heads that cannot be used.
 
 use fs_components_core::form_read::{FormInput, HeadRow, Heads, LaneChoice};
-use fs_types::{CheckedName, PartName};
+use fs_kernel_types::{CheckedName, PartName};
 
 use crate::columns_use::ColumnsUse;
 use crate::feed::HeadsRef;

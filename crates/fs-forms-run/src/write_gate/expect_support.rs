@@ -6,7 +6,7 @@
 use std::sync::{Arc, Mutex};
 
 use fs_components_core::form_write::{FormWrite, Gesture, WriteValue};
-use fs_interfaces::module::RevisionToken;
+use fs_kernel_interfaces::module::RevisionToken;
 use fs_module::Expect;
 
 use super::WriteGate;

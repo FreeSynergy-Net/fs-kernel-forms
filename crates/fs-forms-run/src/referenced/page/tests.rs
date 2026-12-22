@@ -6,7 +6,7 @@
 use std::sync::atomic::{AtomicUsize, Ordering};
 
 use fs_kernel_decision::{NO_SAY, Refusal, Ruling};
-use fs_types::{BasicValue as _, ObjectName, Text, TextObject, Translated};
+use fs_kernel_types::{BasicValue as _, ObjectName, Text, TextObject, Translated};
 
 use fs_components_words::{Locale, Readable};
 

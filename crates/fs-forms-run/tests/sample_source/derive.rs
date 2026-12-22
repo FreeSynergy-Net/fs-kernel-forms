@@ -6,8 +6,8 @@
 //! Pattern: Strategy (the port `Sources`, here with the sample module behind it) over the Adapter of `records_of`.
 
 use fs_forms_run::{FormAt, SourceId};
-use fs_interfaces::object::CommandKey;
-use fs_types::CheckedName as _;
+use fs_kernel_interfaces::object::CommandKey;
+use fs_kernel_types::CheckedName as _;
 use std::{path::Path, sync::Arc};
 
 use fs_forms_run::{

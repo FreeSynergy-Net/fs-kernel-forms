@@ -3,7 +3,7 @@
 //! Pattern: Adapter: the generated `surveys::Server` trait in, a value (`Root`) that only reports.
 
 use capnp::capability::Rc;
-use fs_interfaces::surveys_capnp::surveys;
+use fs_kernel_interfaces::surveys_capnp::surveys;
 
 /// The program name that `Control.version` and the support report carry; clients expect exactly this.
 pub const PROGRAM: &str = "fs-forms";

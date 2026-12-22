@@ -14,8 +14,8 @@ use std::fmt;
 use std::sync::Arc;
 
 use fs_components_words::Readable;
-use fs_interfaces::module::{RecordId, TargetType};
 use fs_kernel_decision::RequestAnswer;
+use fs_kernel_interfaces::module::{RecordId, TargetType};
 
 #[cfg(test)]
 mod fixture;

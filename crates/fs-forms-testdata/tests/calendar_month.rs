@@ -7,7 +7,7 @@ mod common;
 use chrono::{DateTime, Datelike, NaiveDate};
 use common::{FORM, KEY, builder, month_wish};
 use fs_forms_testdata::{SampleRow, SampleSet};
-use fs_interfaces::forms::{self, Art};
+use fs_kernel_interfaces::forms::{self, Art};
 
 fn set(seed: u64) -> SampleSet {
     builder(seed, month_wish()).build().expect("builds")

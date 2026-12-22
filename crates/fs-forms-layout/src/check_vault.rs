@@ -10,7 +10,7 @@
 //!
 //! Pattern: Specification (one pure rule set, one question to the matcher [`WordMatcher`], a Strategy); only appends problems.
 
-use fs_interfaces::vault::{VaultWords, WordMatcher};
+use fs_kernel_interfaces::vault::{VaultWords, WordMatcher};
 
 use crate::codes::LayoutCode;
 use crate::doc::{ActionTarget, Item, LayoutDoc, MenuDoc};

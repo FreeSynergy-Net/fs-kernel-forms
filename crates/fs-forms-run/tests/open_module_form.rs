@@ -17,7 +17,7 @@ use fs_forms_run::{
     FakeWindows, FormMode, FormOutcome, MODULE_FORM_NOT_SERVED, MODULE_FORM_UNSUPPORTED, NoOutcome,
     OpenModuleForm, Outcome, PageButton, TestCatalog, WindowId, WindowOwner,
 };
-use fs_types::{CheckedName, ProviderName};
+use fs_kernel_types::{CheckedName, ProviderName};
 
 fn request(outcome: Arc<dyn FormOutcome>) -> OpenModuleForm {
     let provider = ProviderName::parse("net.freesynergy.person").unwrap();

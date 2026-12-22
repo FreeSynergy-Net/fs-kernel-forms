@@ -4,7 +4,7 @@
 //!
 //! Pattern: none (tests).
 
-use fs_types::CheckedName as _;
+use fs_kernel_types::CheckedName as _;
 use std::sync::Arc;
 
 use fs_components_core::form_write::{Gesture, WriteArg, WriteValue};

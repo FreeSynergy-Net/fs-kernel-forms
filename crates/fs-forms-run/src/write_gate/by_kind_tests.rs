@@ -8,8 +8,8 @@ use std::sync::{Arc, Mutex};
 
 use fs_components_core::form_write::{FormWrite, Gesture};
 use fs_forms_bind::FormRef;
-use fs_interfaces::forms::MarkKey;
-use fs_types::ProviderName;
+use fs_kernel_interfaces::forms::MarkKey;
+use fs_kernel_types::ProviderName;
 
 use super::WriteGate;
 use super::fire_tests::{PLACE, action};

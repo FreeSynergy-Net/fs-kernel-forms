@@ -5,8 +5,8 @@
 
 use fs_components_core::form_write::{FormWrite, Gesture, WriteArg};
 use fs_components_core::menu::Asks;
-use fs_interfaces::object::CommandKey;
-use fs_types::CheckedName as _;
+use fs_kernel_interfaces::object::CommandKey;
+use fs_kernel_types::CheckedName as _;
 
 use super::contract_tests::{cmd, gate_of};
 use super::fire_tests::text;

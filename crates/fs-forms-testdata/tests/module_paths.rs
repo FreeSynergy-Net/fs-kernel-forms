@@ -6,7 +6,7 @@
 mod module_support;
 
 use fs_forms_testdata::SampleSet;
-use fs_interfaces::object::Keyed as _;
+use fs_kernel_interfaces::object::Keyed as _;
 use module_support::{
     BARS, LANE, TITLE, apply, bars_declared, bars_with_writes, calendar, call, fixed_events,
     module, page, refused, run, text,

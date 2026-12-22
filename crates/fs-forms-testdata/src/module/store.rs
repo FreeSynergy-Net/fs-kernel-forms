@@ -5,8 +5,8 @@
 
 use std::collections::HashMap;
 
-use fs_interfaces::module::{ChangeKind, ChangeRef, Origin};
-use fs_types::Utc;
+use fs_kernel_interfaces::module::{ChangeKind, ChangeRef, Origin};
+use fs_kernel_types::Utc;
 
 use crate::project::{Rec, Table, Values};
 

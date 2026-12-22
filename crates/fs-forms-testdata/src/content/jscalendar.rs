@@ -8,9 +8,9 @@
 #![allow(missing_docs)]
 
 use chrono::{Duration, NaiveDateTime};
-use fs_interfaces::forms::{Art, Form};
 use fs_jscalendar::model::VENDOR;
 use fs_jscalendar::time::Dur;
+use fs_kernel_interfaces::forms::{Art, Form};
 
 use super::text::{rfc3339, scalar_text, value_json, zone_of};
 use super::{Content, ContentCtx, FieldMap, Parts, basic_of};

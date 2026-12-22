@@ -17,7 +17,7 @@ use fs_forms_run::{
     HostWindows, Module, Modules, Outcome, ProgramMaker, Records, Repaint, Step, Surfaces,
     WindowId, WindowOwner,
 };
-use fs_types::ProviderName;
+use fs_kernel_types::ProviderName;
 use host_common::{Files, Shown, Wakes, en};
 use module_form_common::{Calls, Heard, me, module, request};
 

@@ -6,7 +6,7 @@ use super::forms;
 use fs_forms_bind::{
     Basic, ComponentForms, FormDef, FormRef, Grundtyp, Matched, ModuleForm, match_form,
 };
-use fs_interfaces::forms::{Art, catalog};
+use fs_kernel_interfaces::forms::{Art, catalog};
 
 fn fref(def: &FormDef) -> FormRef {
     FormRef {

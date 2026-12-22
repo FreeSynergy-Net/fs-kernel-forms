@@ -5,7 +5,7 @@
 
 use std::sync::Arc;
 
-use fs_interfaces::module::{RecordId, TargetType};
+use fs_kernel_interfaces::module::{RecordId, TargetType};
 
 use crate::names::{Candidates, Names, Referred, Sought};
 use crate::records::{Records, SideItem};

@@ -11,7 +11,7 @@
 //! Pattern: Fake (a module with a CAS store behind the port `Writer`), Spy (the calls it was sent).
 
 use fs_components_core::form_write::{FormWrite, Gesture};
-use fs_interfaces::module::RevisionToken;
+use fs_kernel_interfaces::module::RevisionToken;
 
 use super::DialogKey;
 use super::expect_support::{Cas, TOUCH, UPDATE, expects, gate, now_at, save};

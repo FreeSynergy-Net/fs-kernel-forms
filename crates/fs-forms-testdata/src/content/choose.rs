@@ -3,7 +3,7 @@
 //! Pattern: Factory Method (`for_type` picks the `Content` strategy of the standard from the AS2 type).
 
 use fs_forms_bind::Basic;
-use fs_interfaces::forms::Art;
+use fs_kernel_interfaces::forms::Art;
 
 use super::types::Content;
 use super::{as2, jscalendar, jscontact};

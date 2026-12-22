@@ -7,7 +7,7 @@
 //! all actions of the place (ambiguous gesture, no button at all).
 
 use crate::{FormAt, SourceId};
-use fs_types::CheckedName as _;
+use fs_kernel_types::CheckedName as _;
 use std::sync::Arc;
 
 use fs_components_core::page_scope::PageScope;

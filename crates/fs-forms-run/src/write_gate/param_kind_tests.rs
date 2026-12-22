@@ -8,8 +8,8 @@ use std::sync::Arc;
 use fs_components_core::ask::{AskItem, AskKind};
 use fs_components_core::form_write::{FormWrite, Gesture};
 use fs_forms_bind::{Basic, FormRef, ModuleForm};
-use fs_types::describe::{FieldDescription, TypeDescription};
-use fs_types::types_capnp::BasicType;
+use fs_kernel_types::describe::{FieldDescription, TypeDescription};
+use fs_kernel_types::types_capnp::BasicType;
 
 use super::WriteGate;
 use super::fire_tests::{PLACE, action};

@@ -79,7 +79,7 @@ pub(crate) fn reports_choice(block: &str) -> bool {
 }
 
 /// The views the contract says the component of `block` can draw (key `views`); none for a block without views.
-pub(crate) fn views_of(block: &str) -> &'static [fs_types::KindKey] {
+pub(crate) fn views_of(block: &str) -> &'static [fs_kernel_types::KindKey] {
     catalog().block(block).map_or(&[], |b| b.views.as_slice())
 }
 

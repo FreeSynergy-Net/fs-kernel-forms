@@ -3,7 +3,7 @@
 use fs_forms_testdata::{
     Anchor, Period, SampleBuilder, SampleCode, SampleSet, SampleSpec, SetWish, standard_fixed,
 };
-use fs_types::Zone;
+use fs_kernel_types::Zone;
 
 const SOURCE: &str = "capture.sample";
 const FORM: &str = "tiles@^1.1.0";

@@ -11,13 +11,13 @@ use std::pin::pin;
 use std::task::{Context, Poll, Waker};
 
 use fs_forms_bind::ModuleForm;
-use fs_interfaces::forms::{Form, MarkKey};
+use fs_kernel_interfaces::forms::{Form, MarkKey};
+use fs_kernel_types::{BasicValue, Zone};
 use fs_objects::StoredObject;
 use fs_person_directory::{
     EntryState, PersonArt, PersonDirectory, PersonView, Resolved, sample, sample_address,
     sample_card, sample_name, sample_ref,
 };
-use fs_types::{BasicValue, Zone};
 
 use super::person_card::card;
 use super::{FixedSlice, FixedSource, Names};

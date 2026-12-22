@@ -4,8 +4,8 @@
 
 mod module_support;
 
-use fs_interfaces::module::{ChangeKind, ModuleCore, StepRef};
-use fs_interfaces::object::Keyed as _;
+use fs_kernel_interfaces::module::{ChangeKind, ModuleCore, StepRef};
+use fs_kernel_interfaces::object::Keyed as _;
 use module_support::{
     BARS, MOVE, TITLE, apply, at, calendar_module, call, cx, page, refused, run, take_back,
 };

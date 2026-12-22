@@ -4,7 +4,7 @@
 
 use std::path::Path;
 
-use fs_interfaces::surveys_capnp::surveys;
+use fs_kernel_interfaces::surveys_capnp::surveys;
 use fs_rpc::{Expected, ServerStarter, connect_matching};
 
 use crate::contract::{EXPECTED_CONTRACT, check_contract};
@@ -51,7 +51,7 @@ impl Hello {
                 .map_err(|e| Error::Protocol(e.to_string()))?;
             let reader = reply
                 .get()
-                .and_then(fs_interfaces::surveys_capnp::surveys::capabilities_results::Reader::get_capabilities)
+                .and_then(fs_kernel_interfaces::surveys_capnp::surveys::capabilities_results::Reader::get_capabilities)
                 .map_err(|e| Error::Protocol(e.to_string()))?;
             let text = |r: capnp::Result<capnp::text::Reader<'_>>| -> Result<String, Error> {
                 r.map_err(|e| Error::Protocol(e.to_string()))?

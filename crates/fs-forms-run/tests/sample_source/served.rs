@@ -2,19 +2,19 @@
 //!
 //! Pattern: Adapter (`SampleModule` -> `Writer` + `FormData`).
 
-use fs_types::CheckedName as _;
+use fs_kernel_types::CheckedName as _;
 use std::sync::mpsc::{Receiver, Sender, channel};
 use std::sync::{Mutex, PoisonError};
 
 use fs_forms_run::{Coded, FormData, FormRow, Invocation, Writer};
 use fs_forms_testdata::{SampleModule, SourceSpec};
-use fs_interfaces::module::{
+use fs_kernel_interfaces::module::{
     Actor, Caller, Claimed, Context, Invocation as Call, ModuleCore, ModuleRead, Page, PageQuery,
     Value,
 };
-use fs_interfaces::object::{Command, CommandKey, KindName, Stamped};
-use fs_interfaces::owner::fake::person;
-use fs_types::Utc;
+use fs_kernel_interfaces::object::{Command, CommandKey, KindName, Stamped};
+use fs_kernel_interfaces::owner::fake::person;
+use fs_kernel_types::Utc;
 
 const PERSON: &str = "urn:uuid:018f3a52-7c1e-7b3a-9d4e-5a6b7c8d9e01";
 

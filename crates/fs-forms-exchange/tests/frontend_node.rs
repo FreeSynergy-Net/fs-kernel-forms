@@ -150,4 +150,13 @@ fn the_action_open_is_read_checked_and_written() {
         act.replace("trigger", "workflow = \"w\"\ntrigger")
     );
     assert_eq!(causes(&text), ["key-twice"]);
+    // a workflow is named, never an IRI
+    let text = format!(
+        "{HEAD}{NODE}{}{TAIL}",
+        act.replace(
+            "open = \"settings-embed\"",
+            "workflow = \"https://example.org/wf/1\""
+        )
+    );
+    assert_eq!(causes(&text), ["workflow-invalid"]);
 }

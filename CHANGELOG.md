@@ -4,7 +4,9 @@ Version = tag; all crates of the workspace carry the same version.
 
 ## Unreleased
 
-- **Removed (breaking): the module `shim` of `fs-forms-layout` and its five stand-in types (`Coded`, `ErrorCode`, `Utc`, `Reference`, `ObjectId`); every user takes them from `fs-kernel-types` 0.2.5.** Behaviour that changes with the real types: a workflow target and a view owner must be an absolute IRI (`import-invalid` cause `reference-invalid`); the memory store makes UUID-shaped `ObjectId`s; the Display of a code is `Code::to_string` (`key (k=v)`). Written with AI help (Claude Sonnet 5.5, worker).
+- **Removed (breaking): the module `shim` of `fs-forms-layout` and its five stand-in types (`Coded`, `ErrorCode`, `Utc`, `Reference`, `ObjectId`); every user takes them from `fs-kernel-types` 0.2.5.** Behaviour that changes with the real types: a view owner must be an absolute IRI (`import-invalid` cause `reference-invalid`); a workflow target is a `WorkflowName` (`ActionTarget::Workflow` and the bind `Target::Workflow` are one shape; an IRI or any text that is no name is `import-invalid` cause `workflow-invalid`); the memory store makes UUID-shaped `ObjectId`s; the Display of a code is `Code::to_string` (`key (k=v)`). Written with AI help (Claude Sonnet 5.5, worker).
+
+- **Changed (behaviour, breaking): an empty author is refused (was: the service's own person)**; the layouts service accepts only its own person as wire author (`unknown{what=author}`), proven by a raw-wire row in `tests/rpc_service.rs`. Written with AI help (Claude Sonnet 5.5, worker).
 
 ## 0.20.1
 

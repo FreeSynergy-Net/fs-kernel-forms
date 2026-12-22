@@ -33,7 +33,7 @@ pub struct LayoutService<S: LayoutStore + ?Sized> {
     pub store: Rc<S>,
     /// `Some` only for the instance service; `None`: `admin` answers `unsupported{what=admin}`.
     pub admin: Option<Rc<dyn LayoutAdmin>>,
-    /// The person this service serves; `""` as author on the wire means this one.
+    /// The person this service serves; an empty author on the wire is refused.
     pub person: Reference,
     /// The actor of a connection, from its [`Caller`] and from nothing else (never from a field of the client). `new` lets in every
     /// caller as the person (fs-rpc lets in the same OS user only); the host that knows more (a bot user, another account) sets
@@ -86,10 +86,10 @@ pub(crate) struct Shared<S: LayoutStore + ?Sized> {
 }
 
 impl<S: LayoutStore + ?Sized> Shared<S> {
-    /// Builds `Who` from the wire `author`: `""` or the person is this service's person; another person is
+    /// Builds `Who` from the wire `author`: only the person of this service is accepted (an empty author too is refused); another person is
     /// `unknown{what=author}` until fs-access, never silently replaced. The actor is the connection's.
     pub(crate) fn who(&self, author: &str) -> Result<Who, Coded<LayoutCode>> {
-        if author.is_empty() || author == self.svc.person.canonical() {
+        if author == self.svc.person.canonical() {
             Ok(Who {
                 actor: self.actor.clone(),
                 author: self.svc.person.clone(),

@@ -167,3 +167,27 @@ fn the_instance_service_locks_and_a_reason_is_mandatory() {
         assert!(e.is_ok());
     });
 }
+
+/// A wire author that is empty or no IRI is refused with `unknown{what=author}`: a missing author is never the service's own person.
+#[test]
+fn an_empty_or_malformed_author_on_the_wire_is_refused() {
+    let d = dir();
+    let s = person(&d.path().join("l.sock"));
+    run(async {
+        let conn = raw(&s.socket).await;
+        for author in ["", "not an iri"] {
+            let mut req = conn.client.delete_request();
+            put_uuid(req.get().init_id(), &support::unmade_id(1).to_string());
+            req.get().set_expected_rev(1);
+            req.get().set_author(author);
+            let e = req.send().promise.await.map(drop).unwrap_err();
+            let p = fs_rpc::Problem::from_error(&e).expect("a problem, not a bare error");
+            let c = fs_layouts_rpc::from_problem(&p).expect("a layout code");
+            assert_eq!(
+                (code(&c), param(&c, "what")),
+                ("unknown", Some("author")),
+                "author {author:?}"
+            );
+        }
+    });
+}

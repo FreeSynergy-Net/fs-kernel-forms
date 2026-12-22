@@ -65,6 +65,7 @@ fn no_normal_dependency_leads_to_a_program_the_core_or_the_server() {
                 || rest == "kernel-rights" // brought by fs-rpc 0.6.5 (the rights library, no program)
                 || rest == "kernel-decision"// brought by fs-settings (the decision standard library, no program)
                 || rest == "kernel-types" // brought by fs-types 0.1.15 (the pointer crate re-exports it; no program)
+                || rest == "kernel-types-records" // brought by fs-kernel-types 0.2 (the record shapes, a library, no program)
                 // brought by the fs-components 0.11.0 line (libraries, no program): the component registry, the theme contract and its signing types
                 || rest == "kernel-components"
                 || rest == "kernel-catalogs"

@@ -2,6 +2,10 @@
 
 Version = tag; all crates of the workspace carry the same version.
 
+## 0.20.1
+
+- **Changed (behaviour): the components pins move from the git tag v0.15.0 to v0.15.1** (every `fs-components*` row of every member), so a program that also takes the settings crates on `fs-settings` ^0.15.1 holds one copy of each components crate. No code changed. Written with AI help (Claude Sonnet 5.5, worker).
+
 ## 0.20.0
 - **Changed (move 6, pin round): the minimums of the families are the latest patches: `fs-kernel-interfaces` 0.8.6, `fs-rpc` 0.14.4, `fs-kernel-types` 0.2.5, `fs-objects` 0.5.1; the dependency keys carry the real crate names (`fs-kernel-types`, `fs-kernel-interfaces`), no alias of the retired names.** Written with AI help (Claude Sonnet 5.5, worker).
 - Removed (breaking): the crate `fs-forms-core`, the old SURVEYS program core (no consumer in any repo; `fs-module-survey` and `fs-module-decision` carry the line on current `fs-tally`/`fs-ballot`). With it the forms workspace no longer depends on `fs-tally` or `fs-ballot` (design error E1). The security test filter no longer names its tests.

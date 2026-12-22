@@ -7,6 +7,7 @@ use fs_forms_layout::{
     LayoutId, Op, OpKind, OverlayDoc, OverlayId, OverlayWrite, Pending, Report, Resolution, Rev,
     Who,
 };
+use fs_kernel_types::BasicValue;
 use fs_kernel_types::Utc;
 
 use super::RpcLayouts;
@@ -26,10 +27,10 @@ impl OverlayWrite for RpcLayouts {
     ) -> Pending<'a, OverlayId> {
         Box::pin(self.ctx.call(async move |c| {
             let mut req = c.create_overlay_request();
-            write_id(req.get().init_layout(), &layout.0)?;
+            write_id(req.get().init_layout(), &layout.0);
             req.get().set_lang(lang.unwrap_or(""));
             req.get().set_title_key(title_key.unwrap_or(""));
-            req.get().set_author(&who.author.0);
+            req.get().set_author(&who.author.canonical());
             let r = req.send().promise.await?;
             Ok(OverlayId(read_id(r.get()?.get_id()?)))
         }))
@@ -44,16 +45,16 @@ impl OverlayWrite for RpcLayouts {
     ) -> Pending<'a, Report> {
         Box::pin(self.ctx.call(async move |c| {
             let mut req = c.replace_ops_request();
-            write_id(req.get().init_id(), &id.0)?;
+            write_id(req.get().init_id(), &id.0);
             req.get().set_expected_rev(expected.0);
-            req.get().set_author(&who.author.0);
+            req.get().set_author(&who.author.canonical());
             let ops: Vec<Op> = (0..)
                 .zip(ops)
                 .map(|(seq, kind)| Op {
                     seq,
                     kind,
                     who: who.clone(),
-                    at: Utc(0),
+                    at: Utc::from_millis(0),
                 })
                 .collect();
             write_ops(req.get().init_ops(n(&ops)), &ops);
@@ -71,10 +72,10 @@ impl OverlayWrite for RpcLayouts {
     ) -> Pending<'a, Rev> {
         Box::pin(self.ctx.call(async move |c| {
             let mut req = c.set_overlay_state_request();
-            write_id(req.get().init_id(), &id.0)?;
+            write_id(req.get().init_id(), &id.0);
             req.get().set_expected_rev(expected.0);
             req.get().set_on(on);
-            req.get().set_author(&who.author.0);
+            req.get().set_author(&who.author.canonical());
             let r = req.send().promise.await?;
             Ok(Rev(r.get()?.get_rev()))
         }))
@@ -88,9 +89,9 @@ impl OverlayWrite for RpcLayouts {
     ) -> Pending<'a, ()> {
         Box::pin(self.ctx.call(async move |c| {
             let mut req = c.delete_overlay_request();
-            write_id(req.get().init_id(), &id.0)?;
+            write_id(req.get().init_id(), &id.0);
             req.get().set_expected_rev(expected.0);
-            req.get().set_author(&who.author.0);
+            req.get().set_author(&who.author.canonical());
             req.send().promise.await?;
             Ok(())
         }))
@@ -104,10 +105,10 @@ impl OverlayWrite for RpcLayouts {
     ) -> Pending<'a, Report> {
         Box::pin(self.ctx.call(async move |c| {
             let mut req = c.import_overlay_request();
-            write_overlay_doc(req.get().init_doc(), &doc, who, Utc(0));
+            write_overlay_doc(req.get().init_doc(), &doc, who, Utc::from_millis(0));
             req.get()
                 .set_dry_run(matches!(mode, fs_forms_layout::Mode::DryRun));
-            req.get().set_author(&who.author.0);
+            req.get().set_author(&who.author.canonical());
             let r = req.send().promise.await?;
             Ok(read_report(r.get()?.get_report()?)?)
         }))
@@ -123,7 +124,7 @@ impl OverlayWrite for RpcLayouts {
     ) -> Pending<'a, Rev> {
         Box::pin(self.ctx.call(async move |c| {
             let mut req = c.resolve_conflict_request();
-            write_id(req.get().init_overlay(), &id.0)?;
+            write_id(req.get().init_overlay(), &id.0);
             req.get().set_seq(seq);
             req.get().set_base_version(base_version);
             match &how {
@@ -134,7 +135,7 @@ impl OverlayWrite for RpcLayouts {
                     req.get().set_retarget(e.as_str());
                 }
             }
-            req.get().set_author(&who.author.0);
+            req.get().set_author(&who.author.canonical());
             let r = req.send().promise.await?;
             Ok(Rev(r.get()?.get_rev()))
         }))

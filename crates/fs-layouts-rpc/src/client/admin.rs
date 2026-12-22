@@ -4,6 +4,7 @@
 //!
 //! Pattern: Adapter (port -> contract), Proxy.
 
+use fs_kernel_types::BasicValue;
 use std::rc::Rc;
 
 use fs_forms_layout::{ElemRef, LayoutAdmin, LayoutId, OverlayId, Pending, Who};
@@ -27,13 +28,13 @@ impl RpcLayoutAdmin {
 /// The administrator's capability of one call, asked for in the name of `who` (a claim, see the module head).
 async fn admin_of(c: layouts::Client, who: &Who) -> H<layout_admin::Client> {
     let mut a = c.admin_request();
-    a.get().set_by(&who.actor.0);
+    a.get().set_by(&who.actor.canonical());
     Ok(a.send().promise.await?.get()?.get_admin()?)
 }
 
 macro_rules! locking {
     ($c:ident, $req:ident, $layout:ident, $elem:ident, $reason:ident) => {{
-        write_id($req.get().init_layout(), &$layout.0)?;
+        write_id($req.get().init_layout(), &$layout.0);
         if let Some(e) = $elem {
             $req.get().set_kind(e.kind.as_str());
             $req.get().set_elem(e.elem.as_str());
@@ -83,7 +84,7 @@ impl LayoutAdmin for RpcLayoutAdmin {
         Box::pin(self.ctx.call(async move |c| {
             let admin = admin_of(c, who).await?;
             let mut req = admin.create_instance_overlay_request();
-            write_id(req.get().init_layout(), &layout.0)?;
+            write_id(req.get().init_layout(), &layout.0);
             req.get().set_lang(lang.unwrap_or(""));
             req.get().set_title_key(title_key.unwrap_or(""));
             Ok(OverlayId(read_id(

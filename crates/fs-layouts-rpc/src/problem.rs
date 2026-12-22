@@ -5,7 +5,7 @@
 //! Pattern: Adapter (code <-> wire problem), one mapping for both directions.
 
 use fs_forms_layout::LayoutCode;
-use fs_kernel_types::coded::{Coded, ErrorCode};
+use fs_kernel_types::coded::{Coded, ErrorCode, Param, message_key};
 use fs_rpc::Problem;
 
 /// The HTTP-like status of a code (for logs and generic clients only; the code is what counts).
@@ -27,10 +27,14 @@ fn status(code: LayoutCode) -> u16 {
 /// The problem of a code: type = message key, title and detail = the code name, one extension per parameter.
 #[must_use]
 pub fn to_problem(c: &Coded<LayoutCode>) -> Problem {
-    let name = c.code.as_str();
-    c.params.iter().fold(
-        Problem::new(c.code.message_key(), name, name, status(c.code)),
-        |p, (k, v)| p.with_ext(k, v),
+    let name = c.code().as_str();
+    c.params().fold(
+        Problem::new(message_key(c.code()), name, name, status(c.code())),
+        |p, (k, v)| match v {
+            Param::Text(t) => p.with_ext(k, t),
+            Param::Number(n) => p.with_ext(k, &n.to_string()),
+            _ => p,
+        },
     )
 }
 
@@ -38,10 +42,11 @@ pub fn to_problem(c: &Coded<LayoutCode>) -> Problem {
 #[must_use]
 pub fn from_problem(p: &Problem) -> Option<Coded<LayoutCode>> {
     let code = LayoutCode::parse(p.problem_type.strip_prefix(LayoutCode::PREFIX)?)?;
-    Some(Coded {
-        code,
-        params: p.extensions.clone(),
-    })
+    Some(
+        p.extensions
+            .iter()
+            .fold(Coded::new(code), |c, (k, v)| c.with_text(k, v.as_str())),
+    )
 }
 
 /// What a problem of ANY type means to a layouts client: its layout code; the explicit "not possible" is `unsupported{what}`

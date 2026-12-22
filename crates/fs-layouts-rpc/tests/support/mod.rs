@@ -1,6 +1,8 @@
 //! A real layouts service on a real socket, on a thread of its own; the client side runs on the test's own `LocalSet`.
 #![allow(dead_code, clippy::too_many_lines)]
 
+use fs_kernel_types::coded::Coded;
+use fs_kernel_types::{BasicValue, Reference, Utc};
 use std::cell::Cell;
 use std::future::Future;
 use std::path::{Path, PathBuf};
@@ -20,21 +22,20 @@ use tokio::sync::oneshot;
 
 mod build;
 mod lax;
-mod uuid_ids;
-mod uuid_store;
+mod stamp_gate;
 #[allow(unused_imports)]
 pub use build::*;
-pub use uuid_store::UuidStore;
+pub use stamp_gate::StampGate;
 
-/// A UUID text of the layout kind with number `n` (the id of a layout that was never made).
-pub fn uuid_text(n: u64) -> String {
-    uuid_ids::fwd(&format!("layout-{n:06}"))
+/// The id of a layout that was never made, number `n`.
+pub fn unmade_id(n: u8) -> fs_kernel_types::ObjectId {
+    fs_kernel_types::ObjectId([n; 16])
 }
 
 pub const PERSON: &str = "https://example.org/people/test";
 
 pub fn who() -> Who {
-    let r = Reference(PERSON.to_owned());
+    let r = Reference::parse(PERSON).unwrap();
     Who {
         actor: r.clone(),
         author: r,
@@ -69,7 +70,7 @@ pub fn mem_with(
     let t = Cell::new(1_000_i64);
     let clock = move || {
         t.set(t.get() + 10);
-        Utc(t.get())
+        Utc::from_millis(t.get())
     };
     let mut mem = MemoryLayoutStore::new(Box::new(OpenCatalog), limits, who().actor)
         .with_clock(Box::new(clock));
@@ -101,11 +102,11 @@ pub fn service_full(
     stamp_fail: Arc<AtomicBool>,
     actor: Option<&str>,
 ) -> LayoutService<dyn LayoutStore> {
-    let store = Rc::new(UuidStore(mem(instance, providers), stamp_fail));
+    let store = Rc::new(StampGate(mem(instance, providers), stamp_fail));
     let mut svc =
-        LayoutService::<dyn LayoutStore>::new(store.clone(), Reference(PERSON.to_owned()));
+        LayoutService::<dyn LayoutStore>::new(store.clone(), Reference::parse(PERSON).unwrap());
     if let Some(actor) = actor {
-        let actor = Reference(actor.to_owned());
+        let actor = Reference::parse(actor).unwrap();
         svc.actors = Rc::new(move |_| Some(actor.clone()));
     }
     if instance {
@@ -174,8 +175,8 @@ pub fn serve_on(
 /// A person-level service whose store has these limits.
 pub fn person_with(socket: &Path, limits: Limits) -> Server {
     serve_on(socket, move || {
-        let store = Rc::new(UuidStore(mem_with(false, None, limits), Arc::default()));
-        LayoutService::<dyn LayoutStore>::new(store, Reference(PERSON.to_owned()))
+        let store = Rc::new(StampGate(mem_with(false, None, limits), Arc::default()));
+        LayoutService::<dyn LayoutStore>::new(store, Reference::parse(PERSON).unwrap())
     })
 }
 
@@ -201,11 +202,16 @@ pub fn client(socket: &Path) -> RpcLayouts {
 }
 
 pub fn code(e: &Coded<LayoutCode>) -> &'static str {
-    e.code.as_str()
+    fs_kernel_types::coded::ErrorCode::as_str(e.code())
 }
 
 pub fn param<'a>(e: &'a Coded<LayoutCode>, k: &str) -> Option<&'a str> {
-    e.param(k)
+    e.params()
+        .find(|(key, _)| *key == k)
+        .and_then(|(_, v)| match v {
+            fs_kernel_types::coded::Param::Text(t) => Some(t.as_str()),
+            _ => None,
+        })
 }
 
 /// The refusal of a write: the store may say it as an error or as `problems` of the report; either way it is one code.
@@ -248,21 +254,21 @@ pub fn serve_actors_with(
             .build()
             .unwrap();
         tokio::task::LocalSet::new().block_on(&rt, async move {
-            let store = Rc::new(UuidStore(mem(true, None), Arc::default()));
+            let store = Rc::new(StampGate(mem(true, None), Arc::default()));
             let shut = stopped.shared();
             let mut serving = Vec::new();
             let hub = Hub::new();
             for (path, actor) in sockets {
                 let mut svc = LayoutService::<dyn LayoutStore>::new(
                     store.clone(),
-                    Reference(PERSON.to_owned()),
+                    Reference::parse(PERSON).unwrap(),
                 );
                 svc.admin = Some(Rc::new(Lax));
                 if let Some(max) = watchers_max {
                     svc.limits.watchers_max = max;
                 }
                 if let Some(actor) = actor {
-                    let actor = Reference(actor);
+                    let actor = Reference::parse(&actor).unwrap();
                     svc.actors = Rc::new(move |_| Some(actor.clone()));
                 }
                 let bound = bind_socket(&path).await.unwrap();

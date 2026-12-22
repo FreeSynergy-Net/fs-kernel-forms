@@ -3,6 +3,7 @@
 #![allow(clippy::many_single_char_names, clippy::too_many_lines)]
 mod support;
 
+use fs_kernel_types::{BasicValue, Reference};
 use std::cell::{Cell, RefCell};
 use std::rc::Rc;
 use std::time::Duration;
@@ -90,14 +91,14 @@ fn the_actor_of_an_admin_call_is_the_connection_and_a_forged_by_is_only_recorded
         assert_eq!(locks.len(), 2);
         for e in locks {
             assert_eq!(
-                (e.who.actor.0.as_str(), e.who.author.0.as_str()),
-                (PERSON, PERSON),
+                (e.who.actor.canonical(), e.who.author.canonical()),
+                (PERSON.to_owned(), PERSON.to_owned()),
                 "forged by became the actor"
             );
         }
         // the client of the port sends `who.actor` as the claim, nothing else changes
         let claimed = Who {
-            actor: Reference("https://example.org/people/claimed".into()),
+            actor: Reference::parse("https://example.org/people/claimed").unwrap(),
             author: who().author,
         };
         c.admin()
@@ -116,7 +117,7 @@ fn the_actor_of_an_admin_call_is_the_connection_and_a_forged_by_is_only_recorded
                 .unwrap()
                 .who
                 .actor
-                .0,
+                .canonical(),
             PERSON
         );
     });
@@ -124,7 +125,7 @@ fn the_actor_of_an_admin_call_is_the_connection_and_a_forged_by_is_only_recorded
 
 /// The UUID text of a layout id as the wire carries it.
 fn fs_layouts_rpc_id(id: &LayoutId) -> String {
-    id.0.0.clone()
+    id.0.to_string()
 }
 
 #[test]

@@ -42,7 +42,7 @@ fn absent_is_none_never_an_error() {
     run(async {
         let c = client(&s.socket);
         assert!(c.resolve(&key("nope")).await.unwrap().is_none());
-        let gone = LayoutId(ObjectId(support::uuid_text(1)));
+        let gone = LayoutId(support::unmade_id(1));
         assert!(c.original(&gone).await.unwrap().is_none());
     });
 }
@@ -207,7 +207,7 @@ fn the_standard_menu_is_kind_standard_with_its_word_on_the_wire() {
             .unwrap();
         let conn = raw(&s.socket).await;
         let mut req = conn.client.original_request();
-        put_uuid(req.get().init_id(), &id.0.0);
+        put_uuid(req.get().init_id(), &id.0.to_string());
         let res = req.send().promise.await.unwrap();
         let menu = res.get().unwrap().get_layout().unwrap().get_menu().unwrap();
         let mut seen = Vec::new();

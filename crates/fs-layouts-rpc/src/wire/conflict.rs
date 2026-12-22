@@ -6,16 +6,16 @@
 use fs_forms_layout::{
     Conflict, ElemId, ElemKind, ElemLock, ElemRef, Item, Op, OpKind, OverlayDoc, Who,
 };
-use fs_kernel_types::Reference;
+use fs_kernel_types::BasicValue;
 
 use super::ids::{overlay_id, read_time, write_id, write_time};
 use super::overlay::{need_elem, read_kinds, read_value, write_ops, write_value};
-use super::text::{R, bad, n, opt, txt, word};
+use super::text::{R, bad, n, opt, reference, txt, word};
 use super::words::Words;
 use crate::layouts_capnp as w;
 
 pub(crate) fn write_conflict(mut e: w::conflict::Builder<'_>, c: &Conflict) -> R<()> {
-    write_id(e.reborrow().init_overlay(), &c.overlay.0)?;
+    write_id(e.reborrow().init_overlay(), &c.overlay.0);
     e.set_seq(c.seq);
     e.set_base_version(&c.base_version);
     e.set_cause(c.cause.word());
@@ -43,7 +43,7 @@ pub(crate) fn write_lock(mut e: w::elem_lock::Builder<'_>, l: &ElemLock) {
         e.set_elem(t.elem.as_str());
     }
     e.set_reason(&l.reason);
-    e.set_locked_by(&l.locked_by.0);
+    e.set_locked_by(&l.locked_by.canonical());
     write_time(e.init_locked_at(), l.locked_at);
 }
 
@@ -60,7 +60,7 @@ pub(crate) fn read_lock(e: w::elem_lock::Reader<'_>) -> R<ElemLock> {
     Ok(ElemLock {
         target,
         reason: txt(e.get_reason())?,
-        locked_by: Reference(txt(e.get_locked_by())?),
+        locked_by: reference(e.get_locked_by())?,
         locked_at: read_time(e.get_locked_at().map_err(|_| bad("at"))?),
     })
 }

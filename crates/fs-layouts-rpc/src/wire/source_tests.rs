@@ -109,6 +109,6 @@ fn a_scope_that_breaks_the_grammar_on_the_wire_is_format_invalid() {
             .get(1)
             .set_scope(bad);
         let e = read(&m, &TreeLimits::declared()).expect_err(bad);
-        assert_eq!(e.code, LayoutCode::FormatInvalid, "{bad:?}");
+        assert_eq!(e.code(), LayoutCode::FormatInvalid, "{bad:?}");
     }
 }

@@ -53,7 +53,7 @@ fn an_overlay_acts_in_resolve_and_the_original_stays() {
         ));
         assert_eq!(c.overlays(&id).await.unwrap().len(), 1);
         assert!(
-            c.overlay(&OverlayId(ObjectId(uuid_text(99))))
+            c.overlay(&OverlayId(support::unmade_id(99)))
                 .await
                 .unwrap()
                 .is_none()

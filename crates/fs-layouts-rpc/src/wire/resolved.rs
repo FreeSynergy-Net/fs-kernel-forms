@@ -8,14 +8,14 @@ use fs_forms_layout::{
     ElemKind, ElemRef, FrontendKey, Layer, LayerInfo, Layout, OverlayScope, Resolved, Rev, Stamp,
     Summary,
 };
-use fs_kernel_types::Reference;
+use fs_kernel_types::BasicValue;
 
 use super::answers::write_summary;
 use super::conflict::{read_conflict, read_lock, write_conflict, write_lock};
 use super::doc_in::read_doc;
 use super::doc_out::write_doc;
 use super::ids::{layout_id, read_cursor, write_id, write_nil};
-use super::text::{R, bad, n, read_problems, txt, word, write_problems};
+use super::text::{R, bad, n, read_problems, reference, txt, word, write_problems};
 use super::tree_guard::TreeLimits;
 use super::words::Words;
 use crate::layouts_capnp as w;
@@ -56,7 +56,7 @@ pub(crate) fn write_resolved(
 
 /// The summary carries what the model knows (id, key, rev); origin and package come from `list` and `original`.
 fn write_summary_part(mut sum: w::summary::Builder<'_>, resolved: &Resolved) -> R<()> {
-    write_id(sum.reborrow().init_id(), &resolved.id.0)?;
+    write_id(sum.reborrow().init_id(), &resolved.id.0);
     sum.set_extends(&resolved.key.extends);
     sum.set_frontend(&resolved.key.frontend);
     // `origin` stays empty (= not given): the model's `Resolved` does not know it, and a made-up value would be a lie.
@@ -70,11 +70,11 @@ fn write_layers(
 ) -> R<()> {
     for (i, layer) in (0..).zip(&resolved.layers) {
         let mut entry = list.reborrow().get(i);
-        write_id(entry.reborrow().init_id(), &layer.overlay.0)?;
-        write_id(entry.reborrow().init_layout(), &resolved.id.0)?;
+        write_id(entry.reborrow().init_id(), &layer.overlay.0);
+        write_id(entry.reborrow().init_layout(), &resolved.id.0);
         entry.set_scope(layer.scope.word());
         if let Some(owner) = layer.scope.owner() {
-            entry.set_owner(&owner.0);
+            entry.set_owner(&owner.canonical());
         }
         entry.set_state(layer.state.word());
         entry.set_rev(layer.rev.0);
@@ -97,11 +97,11 @@ fn write_provenance(
             }
             Layer::Instance(o) => {
                 entry.set_layer("instance");
-                write_id(entry.init_overlay(), &o.0)?;
+                write_id(entry.init_overlay(), &o.0);
             }
             Layer::Person(o) => {
                 entry.set_layer("person");
-                write_id(entry.init_overlay(), &o.0)?;
+                write_id(entry.init_overlay(), &o.0);
             }
         }
     }
@@ -125,7 +125,7 @@ pub(crate) fn read_resolved(r: w::resolved::Reader<'_>, check: Check<'_>) -> R<R
         .iter()
         .map(|e| {
             let scope = txt(e.get_scope())?;
-            let scope = OverlayScope::from_word(&scope, || Ok(Reference(txt(e.get_owner())?)))?
+            let scope = OverlayScope::from_word(&scope, || Ok(reference(e.get_owner())?))?
                 .ok_or_else(|| bad(&scope))?;
             Ok(LayerInfo {
                 overlay: super::ids::overlay_id(e.get_id().map_err(|_| bad("id"))?),

@@ -246,7 +246,16 @@ fn a_sample_section_is_refused_on_the_wire_never_dropped_and_none_goes_through()
     d.sample = Some("[sample]\nseed = 1\n".into());
     let e = write_doc(m.init_root::<w::layout_doc::Builder<'_>>(), &d).unwrap_err();
     assert_eq!(
-        (e.code, e.param("what")),
+        (e.code(), text_param(&e, "what")),
         (LayoutCode::ExportFailed, Some("sample-not-supported-yet"))
     );
+}
+
+fn text_param<'a>(e: &'a fs_kernel_types::coded::Coded<LayoutCode>, k: &str) -> Option<&'a str> {
+    e.params()
+        .find(|(key, _)| *key == k)
+        .and_then(|(_, v)| match v {
+            fs_kernel_types::coded::Param::Text(t) => Some(t.as_str()),
+            _ => None,
+        })
 }

@@ -68,7 +68,7 @@ pub(crate) async fn create_overlay<S: LayoutStore + ?Sized>(
             &who,
         )
         .await?;
-    write_id(r.get().init_id(), &id.0)?;
+    write_id(r.get().init_id(), &id.0);
     sh.changed().await;
     Ok(())
 }

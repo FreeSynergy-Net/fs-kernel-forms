@@ -4,6 +4,7 @@
 //! Pattern: Adapter (tests of the action over the wire, both directions); the old bytes are a message whose `at` was never set.
 
 use fs_forms_layout::{ActionDoc, ActionTarget, ElemId, Item, LayoutDoc, Trigger};
+use fs_kernel_types::BasicValue;
 use fs_kernel_types::Reference;
 
 use super::doc_in::read_doc;
@@ -18,7 +19,7 @@ fn action(at: Option<&str>) -> Item<ActionDoc> {
         ActionDoc {
             trigger: Trigger::Button,
             at: at.map(|e| ElemId::parse(e).unwrap()),
-            target: ActionTarget::Workflow(Reference("https://example.org/wf/1".into())),
+            target: ActionTarget::Workflow(Reference::parse("https://example.org/wf/1").unwrap()),
             confirm: None,
         },
     )

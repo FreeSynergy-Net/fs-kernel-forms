@@ -9,6 +9,8 @@ use std::rc::Rc;
 
 use capnp::capability::Client;
 use fs_forms_layout::*;
+use fs_kernel_types::coded::Coded;
+use fs_kernel_types::{BasicValue, Reference};
 use fs_layouts_rpc::layouts_capnp::layouts;
 use fs_layouts_rpc::{Hub, ServiceLimits};
 use fs_rpc::{Caller, PerConnection};
@@ -116,7 +118,8 @@ fn the_hub_limit_counts_all_callers_together_and_names_itself() {
 fn a_caller_nobody_knows_gets_no_places_at_all() {
     run(async {
         let mut svc = service(false);
-        svc.actors = Rc::new(|c: &Caller| (c.id() == "1000").then(|| Reference(PERSON.to_owned())));
+        svc.actors =
+            Rc::new(|c: &Caller| (c.id() == "1000").then(|| Reference::parse(PERSON).unwrap()));
         let mut per = svc.per_connection(&Hub::new());
         let stranger = connect_as(&mut per, "9999");
         let e = watch(&stranger).await.map(drop).unwrap_err();

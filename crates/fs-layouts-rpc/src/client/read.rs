@@ -47,7 +47,7 @@ impl LayoutRead for RpcLayouts {
                 p.set_with_deleted(filter.with_deleted);
                 p.set_size(size);
                 match after {
-                    Some(a) => write_id(p.init_after(), &a.0)?,
+                    Some(a) => write_id(p.init_after(), &a.0),
                     None => write_nil(p.init_after()),
                 }
             }
@@ -70,7 +70,7 @@ impl LayoutRead for RpcLayouts {
         let check = self.check.clone();
         Box::pin(self.ctx.call(async move |c| {
             let mut req = c.original_request();
-            write_id(req.get().init_id(), &id.0)?;
+            write_id(req.get().init_id(), &id.0);
             let r = req.send().promise.await?;
             let r = r.get()?;
             if !r.get_found() {
@@ -101,7 +101,7 @@ impl LayoutRead for RpcLayouts {
     fn overlays<'a>(&'a self, layout: &'a LayoutId) -> Pending<'a, Vec<Overlay>> {
         Box::pin(self.ctx.call(async move |c| {
             let mut req = c.overlays_request();
-            write_id(req.get().init_layout(), &layout.0)?;
+            write_id(req.get().init_layout(), &layout.0);
             let r = req.send().promise.await?;
             Ok(r.get()?
                 .get_overlays()?
@@ -114,7 +114,7 @@ impl LayoutRead for RpcLayouts {
     fn overlay<'a>(&'a self, id: &'a OverlayId) -> Pending<'a, Option<Overlay>> {
         Box::pin(self.ctx.call(async move |c| {
             let mut req = c.overlay_request();
-            write_id(req.get().init_id(), &id.0)?;
+            write_id(req.get().init_id(), &id.0);
             let r = req.send().promise.await?;
             let r = r.get()?;
             Ok(if r.get_found() {
@@ -137,7 +137,7 @@ impl LayoutRead for RpcLayouts {
                 p.set_all(layout.is_none());
                 p.set_open_only(open_only);
                 match layout {
-                    Some(l) => write_id(p.init_layout(), &l.0)?,
+                    Some(l) => write_id(p.init_layout(), &l.0),
                     None => write_nil(p.init_layout()),
                 }
             }
@@ -157,7 +157,7 @@ impl LayoutRead for RpcLayouts {
                 let mut p = req.get();
                 p.set_size(size);
                 match after {
-                    Some(a) => write_id(p.init_after(), a)?,
+                    Some(a) => write_id(p.init_after(), a),
                     None => write_nil(p.init_after()),
                 }
             }

@@ -2,6 +2,7 @@
 #![allow(dead_code)]
 
 use fs_forms_layout::*;
+use fs_kernel_types::{BasicValue, Reference};
 
 pub fn elem(s: &str) -> ElemId {
     ElemId::parse(s).expect("valid elem")
@@ -178,7 +179,7 @@ pub fn rich(frontend: &str) -> LayoutDoc {
         ActionDoc {
             trigger: Trigger::Button,
             at: None,
-            target: ActionTarget::Workflow(Reference("https://example.org/wf/1".into())),
+            target: ActionTarget::Workflow(Reference::parse("https://example.org/wf/1").unwrap()),
             confirm: Some(Confirm::Choice),
         },
     )];
@@ -225,7 +226,7 @@ pub fn rich(frontend: &str) -> LayoutDoc {
         ViewDoc {
             view: "open".into(),
             block: None,
-            owner: Some(Reference("https://example.org/people/test".into())),
+            owner: Some(Reference::parse("https://example.org/people/test").unwrap()),
             grouping: Some("by-state".into()),
             orders: vec![item(
                 "order:1",

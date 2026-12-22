@@ -59,7 +59,7 @@ pub(crate) async fn list<S: LayoutStore + ?Sized>(
     }
     out.set_has_next(page.next.is_some());
     match &page.next {
-        Some(x) => write_id(out.init_next(), &x.0)?,
+        Some(x) => write_id(out.init_next(), &x.0),
         None => write_nil(out.init_next()),
     }
     Ok(())

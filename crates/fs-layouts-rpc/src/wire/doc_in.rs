@@ -7,10 +7,9 @@ use fs_forms_layout::{
     ActionDoc, ActionTarget, BindFrom, BindTexts, BindingDoc, FrontendKey, Item, LayoutDoc,
     MenuDoc, MenuKind, MessageDoc, PageDoc, RequiresDoc, SourceDoc, SourceScope,
 };
-use fs_kernel_types::Reference;
 
 use super::filter::read_view;
-use super::text::{R, bad, elem, opt, txt, word};
+use super::text::{R, bad, elem, opt, reference, txt, word};
 use super::tree_guard::{TreeLimits, guard};
 use super::tree_in::{read_block, read_places};
 use crate::layouts_capnp as w;
@@ -251,7 +250,7 @@ fn read_action(a: w::action::Reader<'_>) -> R<Item<ActionDoc>> {
             source: a.get_source(),
             command: txt(a.get_command())?,
         },
-        "workflow" => ActionTarget::Workflow(Reference(txt(a.get_workflow())?)),
+        "workflow" => ActionTarget::Workflow(reference(a.get_workflow())?),
         other => return Err(bad(other)),
     };
     Ok(item(

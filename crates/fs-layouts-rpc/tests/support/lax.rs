@@ -1,5 +1,6 @@
 //! The administrator port of the tests that checks nothing (a store without the on-behalf rule).
 use fs_forms_layout::*;
+use fs_kernel_types::coded::Coded;
 
 /// An administrator port that checks nothing (a store without the on-behalf rule): what refuses a bot is then the service alone.
 pub struct Lax;
@@ -31,7 +32,7 @@ impl LayoutAdmin for Lax {
         _: &'a Who,
     ) -> Pending<'a, OverlayId> {
         Box::pin(std::future::ready(Err(
-            Coded::new(LayoutCode::Unsupported).with("what", "test")
+            Coded::new(LayoutCode::Unsupported).with_text("what", "test")
         )))
     }
 }

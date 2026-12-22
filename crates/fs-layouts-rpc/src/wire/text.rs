@@ -4,6 +4,7 @@
 
 use fs_forms_layout::{ElemId, LayoutCode};
 use fs_kernel_types::coded::Coded;
+use fs_kernel_types::{BasicValue, Reference};
 
 /// A read that can fail with a wire problem.
 pub(crate) type R<T> = Result<T, Coded<LayoutCode>>;
@@ -23,6 +24,19 @@ pub(crate) fn txt(t: capnp::Result<capnp::text::Reader<'_>>) -> R<String> {
 /// `""` is "not given".
 pub(crate) fn opt(t: capnp::Result<capnp::text::Reader<'_>>) -> R<Option<String>> {
     txt(t).map(|s| (!s.is_empty()).then_some(s))
+}
+
+/// A reference of a wire field; a text that is no absolute IRI is `format-invalid{found=<text>}`.
+pub(crate) fn reference(t: capnp::Result<capnp::text::Reader<'_>>) -> R<Reference> {
+    let text = txt(t)?;
+    Reference::parse(&text).map_err(|_| bad(&text))
+}
+
+/// `""` is "not given"; the rest is read as `reference`.
+pub(crate) fn opt_reference(t: capnp::Result<capnp::text::Reader<'_>>) -> R<Option<Reference>> {
+    opt(t)?
+        .map(|text| Reference::parse(&text).map_err(|_| bad(&text)))
+        .transpose()
 }
 
 /// The element id of a wire field; `""` = none; a wrong id is `elem-invalid{elem}` as everywhere.

@@ -4,17 +4,21 @@
 //! Pattern: Adapter (model <-> wire), recursive for the filter tree.
 
 use fs_forms_layout::{FilterDoc, FilterOp, Item, OrderDoc, ViewDoc};
-use fs_kernel_types::Reference;
+use fs_kernel_types::BasicValue;
 
 use super::doc_out::elem_text;
-use super::text::{R, elem, n, opt, txt, word};
+use super::text::{R, elem, n, opt, opt_reference, txt, word};
 use super::words::Words;
 use crate::layouts_capnp as w;
 
 pub(crate) fn write_view(mut e: w::view::Builder<'_>, v: &Item<ViewDoc>) {
     e.set_elem(elem_text(v));
     e.set_view(&v.v.view);
-    e.set_owner(v.v.owner.as_ref().map_or("", |r| r.0.as_str()));
+    e.set_owner(
+        v.v.owner
+            .as_ref()
+            .map_or(String::new(), BasicValue::canonical),
+    );
     e.set_grouping(v.v.grouping.as_deref().unwrap_or(""));
     e.set_search_kind(v.v.search_kind.as_deref().unwrap_or(""));
     let mut l = e.reborrow().init_orders(n(&v.v.orders));
@@ -101,7 +105,7 @@ pub(crate) fn read_view(e: w::view::Reader<'_>) -> R<ViewDoc> {
         // the wire schema (`layouts.capnp` of fs-interfaces) has no field for it yet: such a view arrives without its block and its
         // menu line stays "coming"
         block: None,
-        owner: opt(e.get_owner())?.map(Reference),
+        owner: opt_reference(e.get_owner())?,
         grouping: opt(e.get_grouping())?,
         orders,
         filter,

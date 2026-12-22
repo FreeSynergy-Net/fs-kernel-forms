@@ -4,11 +4,12 @@
 mod support;
 
 use fs_forms_layout::*;
+use fs_kernel_types::{BasicValue, Reference};
 use fs_layouts_rpc::{LayoutService, ServiceLimits};
 use support::*;
 
 fn other() -> Who {
-    let r = Reference("https://example.org/people/other".to_owned());
+    let r = Reference::parse("https://example.org/people/other").unwrap();
     Who {
         actor: r.clone(),
         author: r,
@@ -28,20 +29,6 @@ fn another_persons_work_is_refused_never_replaced() {
                 .await
                 .unwrap()
                 .items
-                .is_empty(),
-            "expected nothing"
-        );
-        // "" on the wire is the service's own person: made through the raw contract
-        let c2 = client(&s.socket);
-        let anon = Who {
-            actor: who().actor,
-            author: Reference(String::new()),
-        };
-        assert!(
-            c2.create(doc("board"), &anon)
-                .await
-                .unwrap()
-                .problems
                 .is_empty(),
             "expected nothing"
         );
@@ -84,7 +71,7 @@ fn what_the_port_cannot_do_answers_unsupported_and_is_in_the_report() {
         let c = client(&s.socket);
         let e = c
             .admin()
-            .lock(&LayoutId(ObjectId(uuid_text(1))), None, "why", &who())
+            .lock(&LayoutId(support::unmade_id(1)), None, "why", &who())
             .await
             .unwrap_err();
         assert_eq!(

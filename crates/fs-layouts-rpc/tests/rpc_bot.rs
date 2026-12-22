@@ -4,6 +4,7 @@
 mod support;
 
 use fs_forms_layout::*;
+use fs_kernel_types::{BasicValue, Reference};
 use support::*;
 
 const BOT: &str = "https://example.org/bots/ai";
@@ -27,7 +28,7 @@ fn an_ai_connection_is_refused_admin_whatever_by_says() {
             .unwrap();
         // the human connection may lock, even when it claims to be the bot
         let forged = Who {
-            actor: Reference(BOT.to_owned()),
+            actor: Reference::parse(BOT).unwrap(),
             author: who().author,
         };
         assert!(
@@ -69,16 +70,16 @@ fn a_bot_connection_cannot_write_whatever_actor_it_claims() {
         );
         // the human connection claims to be the bot: nothing changes for it
         let claim = Who {
-            actor: Reference(BOT.to_owned()),
+            actor: Reference::parse(BOT).unwrap(),
             author: who().author,
         };
         human.create(doc("claims"), &claim).await.unwrap();
         let log = human.log(None, 10).await.unwrap();
         let actors: Vec<_> = log
             .iter()
-            .map(|e| (e.who.actor.0.as_str(), e.who.author.0.as_str()))
+            .map(|e| (e.who.actor.canonical(), e.who.author.canonical()))
             .collect();
-        assert_eq!(actors, [(PERSON, PERSON), (PERSON, PERSON)]);
+        assert_eq!(actors, vec![(PERSON.to_owned(), PERSON.to_owned()); 2]);
         assert_eq!(
             human
                 .list(&LayoutFilter::default(), None, 10)

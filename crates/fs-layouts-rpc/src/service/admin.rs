@@ -170,7 +170,7 @@ impl a::Server for AdminImpl {
                     &self.who(),
                 )
                 .await?;
-            write_id(r.get().init_id(), &id.0)?;
+            write_id(r.get().init_id(), &id.0);
             self.changed().await;
             H::Ok(())
         };

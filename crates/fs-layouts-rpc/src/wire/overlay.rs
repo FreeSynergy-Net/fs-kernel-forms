@@ -7,10 +7,10 @@ use fs_forms_layout::{
     ElemId, ElemKind, ElemRef, Op, OpKind, OpName, Overlay, OverlayScope, PackageRef, Rev, Value,
     Who,
 };
-use fs_kernel_types::Reference;
+use fs_kernel_types::BasicValue;
 
 use super::ids::{layout_id, overlay_id, read_time, write_id, write_time};
-use super::text::{R, bad, elem, n, opt, txt, word};
+use super::text::{R, bad, elem, n, opt, reference, txt, word};
 use super::words::Words;
 use crate::layouts_capnp as w;
 
@@ -34,8 +34,8 @@ pub(crate) fn read_value(r: w::value::Reader<'_>) -> R<Value> {
 
 pub(crate) fn write_op(mut e: w::op::Builder<'_>, o: &Op) {
     e.set_seq(o.seq);
-    e.set_author(&o.who.author.0);
-    e.set_actor(&o.who.actor.0);
+    e.set_author(&o.who.author.canonical());
+    e.set_actor(&o.who.actor.canonical());
     write_time(e.reborrow().init_at(), o.at);
     e.set_op(o.kind.name().word());
     match &o.kind {
@@ -126,8 +126,8 @@ pub(crate) fn read_op(e: w::op::Reader<'_>) -> R<Op> {
         seq: e.get_seq(),
         kind: read_kind(&e)?,
         who: Who {
-            actor: Reference(txt(e.get_actor())?),
-            author: Reference(txt(e.get_author())?),
+            actor: reference(e.get_actor())?,
+            author: reference(e.get_author())?,
         },
         at: read_time(e.get_at().map_err(|_| bad("at"))?),
     })
@@ -150,16 +150,16 @@ pub(crate) fn read_kinds(l: capnp::struct_list::Reader<'_, w::op::Owned>) -> R<V
 }
 
 pub(crate) fn write_overlay(mut e: w::overlay::Builder<'_>, o: &Overlay, with_ops: bool) -> R<()> {
-    write_id(e.reborrow().init_id(), &o.id.0)?;
-    write_id(e.reborrow().init_layout(), &o.layout.0)?;
+    write_id(e.reborrow().init_id(), &o.id.0);
+    write_id(e.reborrow().init_layout(), &o.layout.0);
     e.set_scope(o.scope.word());
     if let Some(owner) = o.scope.owner() {
-        e.set_owner(&owner.0);
+        e.set_owner(&owner.canonical());
     }
     e.set_title_key(o.title_key.as_deref().unwrap_or(""));
     e.set_lang(o.lang.as_deref().unwrap_or(""));
-    e.set_author(&o.who.author.0);
-    e.set_actor(&o.who.actor.0);
+    e.set_author(&o.who.author.canonical());
+    e.set_actor(&o.who.actor.canonical());
     e.set_base_package(&o.base.package);
     e.set_base_version(&o.base.version);
     e.set_state(o.state.word());
@@ -172,7 +172,7 @@ pub(crate) fn write_overlay(mut e: w::overlay::Builder<'_>, o: &Overlay, with_op
 
 pub(crate) fn read_overlay(e: w::overlay::Reader<'_>) -> R<Overlay> {
     let scope = txt(e.get_scope())?;
-    let scope = OverlayScope::from_word(&scope, || Ok(Reference(txt(e.get_owner())?)))?
+    let scope = OverlayScope::from_word(&scope, || Ok(reference(e.get_owner())?))?
         .ok_or_else(|| bad(&scope))?;
     Ok(Overlay {
         id: overlay_id(e.get_id().map_err(|_| bad("id"))?),
@@ -181,8 +181,8 @@ pub(crate) fn read_overlay(e: w::overlay::Reader<'_>) -> R<Overlay> {
         title_key: opt(e.get_title_key())?,
         lang: opt(e.get_lang())?,
         who: Who {
-            actor: Reference(txt(e.get_actor())?),
-            author: Reference(txt(e.get_author())?),
+            actor: reference(e.get_actor())?,
+            author: reference(e.get_author())?,
         },
         base: PackageRef {
             package: txt(e.get_base_package())?,

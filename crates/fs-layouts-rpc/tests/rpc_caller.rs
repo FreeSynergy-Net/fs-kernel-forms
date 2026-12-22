@@ -4,6 +4,7 @@
 #![allow(clippy::many_single_char_names, clippy::too_many_lines)]
 mod support;
 
+use fs_kernel_types::{BasicValue, Reference};
 use std::rc::Rc;
 use std::sync::{Arc, Mutex};
 
@@ -20,7 +21,7 @@ fn recording(socket: &std::path::Path, ids: &Ids) -> Server {
         let mut svc = service(true);
         svc.actors = Rc::new(move |c: &Caller| {
             ids.lock().unwrap().push(c.id().to_owned());
-            Some(Reference(PERSON.to_owned()))
+            Some(Reference::parse(PERSON).unwrap())
         });
         svc
     })
@@ -80,7 +81,7 @@ fn the_claimed_by_is_logged_with_the_caller_of_the_connection_and_never_effectiv
         let mut svc = service(true);
         svc.actors = Rc::new(move |c: &Caller| {
             i2.lock().unwrap().push(c.id().to_owned());
-            Some(Reference(PERSON.to_owned()))
+            Some(Reference::parse(PERSON).unwrap())
         });
         svc.claimed_by = Some(Rc::new(move |c: &Caller, by: &str| {
             c2.lock().unwrap().push(format!("{}|{by}", c.id()));
@@ -96,7 +97,7 @@ fn the_claimed_by_is_logged_with_the_caller_of_the_connection_and_never_effectiv
             .layout
             .unwrap();
         let forged = Who {
-            actor: Reference("https://example.org/people/forged".into()),
+            actor: Reference::parse("https://example.org/people/forged").unwrap(),
             author: who().author,
         };
         c.admin()
@@ -111,7 +112,11 @@ fn the_claimed_by_is_logged_with_the_caller_of_the_connection_and_never_effectiv
         );
         let log = c.log(None, 20).await.unwrap();
         let lock = log.iter().find(|e| e.action == LogAction::Lock).unwrap();
-        assert_eq!(lock.who.actor.0, PERSON, "the claimed by became the actor");
+        assert_eq!(
+            lock.who.actor.canonical(),
+            PERSON,
+            "the claimed by became the actor"
+        );
     });
 }
 
@@ -136,7 +141,7 @@ fn each_connection_is_built_from_its_own_caller_in_order() {
     let mut svc = service(false);
     svc.actors = Rc::new(move |c: &Caller| {
         i2.borrow_mut().push(c.id().to_owned());
-        Some(Reference(PERSON.to_owned()))
+        Some(Reference::parse(PERSON).unwrap())
     });
     let hub = fs_layouts_rpc::Hub::new();
     let mut per = svc.per_connection(&hub);

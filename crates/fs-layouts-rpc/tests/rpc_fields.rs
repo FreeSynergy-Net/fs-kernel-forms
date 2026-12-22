@@ -3,6 +3,7 @@
 #![allow(clippy::many_single_char_names, clippy::too_many_lines)]
 mod support;
 
+use fs_kernel_types::coded::Coded;
 use std::rc::Rc;
 
 use fs_forms_layout::*;
@@ -166,7 +167,7 @@ fn a_provider_warning_reaches_the_host_and_a_blocking_problem_stays_a_problem() 
         ) -> Pending<'a, Option<bool>> {
             let r = self
                 .0
-                .map_err(|()| Coded::new(LayoutCode::Unreachable).with("socket", "tasks"));
+                .map_err(|()| Coded::new(LayoutCode::Unreachable).with_text("socket", "tasks"));
             Box::pin(std::future::ready(r))
         }
     }
@@ -195,7 +196,10 @@ fn a_provider_warning_reaches_the_host_and_a_blocking_problem_stays_a_problem() 
             assert_eq!((r.problems.len(), r.warnings.len()), (problems, warnings));
             if warnings == 1 {
                 assert_eq!(
-                    (r.warnings[0].code, r.warnings[0].param("capability")),
+                    (
+                        r.warnings[0].code(),
+                        support::param(&r.warnings[0], "capability")
+                    ),
                     (LayoutCode::ProviderUnchecked, Some("tasks"))
                 );
             }

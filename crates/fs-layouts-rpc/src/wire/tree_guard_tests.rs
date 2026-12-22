@@ -23,14 +23,14 @@ fn poisoned(d: &LayoutDoc) -> capnp::message::Builder<capnp::message::HeapAlloca
 }
 
 fn found(e: &fs_kernel_types::coded::Coded<LayoutCode>, k: &str) -> String {
-    e.param(k).unwrap_or_default().to_owned()
+    text_param(e, k).unwrap_or_default().to_owned()
 }
 
 #[test]
 fn the_poison_is_met_when_the_limits_allow_it() {
     let e = read(&poisoned(&doc(chain(2))), &TreeLimits::declared()).unwrap_err();
     assert_eq!(
-        (e.code, found(&e, "found").as_str()),
+        (e.code(), found(&e, "found").as_str()),
         (LayoutCode::FormatInvalid, "bogus")
     );
 }
@@ -44,7 +44,7 @@ fn the_depth_at_the_limit_is_read_one_more_is_refused_before_unpacking() {
     };
     assert_eq!(read(&wire(&doc(chain(5))), &lim).unwrap(), doc(chain(5)));
     let e = read(&wire(&doc(chain(6))), &lim).unwrap_err();
-    assert_eq!(e.code, LayoutCode::TooMany);
+    assert_eq!(e.code(), LayoutCode::TooMany);
     assert_eq!(
         (found(&e, "what").as_str(), found(&e, "max").as_str()),
         ("place-depth", "5")
@@ -52,7 +52,7 @@ fn the_depth_at_the_limit_is_read_one_more_is_refused_before_unpacking() {
     // before unpacking: the poisoned page is refused for its depth, its bogus word is never read
     let e = read(&poisoned(&doc(chain(6))), &lim).unwrap_err();
     assert_eq!(
-        (e.code, found(&e, "what").as_str()),
+        (e.code(), found(&e, "what").as_str()),
         (LayoutCode::TooMany, "place-depth")
     );
 }
@@ -79,7 +79,7 @@ fn the_nodes_at_the_limit_are_read_one_more_is_refused_before_unpacking() {
     let e = read(&wire(&flat(10)), &lim).unwrap_err();
     assert_eq!(
         (
-            e.code,
+            e.code(),
             found(&e, "what").as_str(),
             found(&e, "max").as_str()
         ),
@@ -87,7 +87,7 @@ fn the_nodes_at_the_limit_are_read_one_more_is_refused_before_unpacking() {
     );
     let e = read(&poisoned(&flat(10)), &lim).unwrap_err();
     assert_eq!(
-        (e.code, found(&e, "what").as_str()),
+        (e.code(), found(&e, "what").as_str()),
         (LayoutCode::TooMany, "place-nodes")
     );
 }
@@ -112,7 +112,11 @@ fn a_wide_list_is_refused_by_its_length() {
     let d = doc((0..100_000).map(|_| block(None, "a", vec![])).collect());
     let e = read(&poisoned(&d), &TreeLimits::declared()).unwrap_err();
     assert_eq!(
-        (e.code, found(&e, "what").as_str(), found(&e, "by").as_str()),
+        (
+            e.code(),
+            found(&e, "what").as_str(),
+            found(&e, "by").as_str()
+        ),
         (LayoutCode::TooMany, "place-nodes", "default")
     );
 }
@@ -136,7 +140,16 @@ fn an_empty_frame_at_the_limit_is_read_a_child_in_it_is_refused() {
     let full = doc(chain(3));
     let e = read(&wire(&full), &lim).unwrap_err();
     assert_eq!(
-        (e.code, found(&e, "what").as_str()),
+        (e.code(), found(&e, "what").as_str()),
         (LayoutCode::TooMany, "place-depth")
     );
+}
+
+fn text_param<'a>(e: &'a fs_kernel_types::coded::Coded<LayoutCode>, k: &str) -> Option<&'a str> {
+    e.params()
+        .find(|(key, _)| *key == k)
+        .and_then(|(_, v)| match v {
+            fs_kernel_types::coded::Param::Text(t) => Some(t.as_str()),
+            _ => None,
+        })
 }

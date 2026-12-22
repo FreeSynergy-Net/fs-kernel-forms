@@ -49,8 +49,8 @@ fn the_service_still_refuses_what_its_policy_does_not_list() {
             Ok(rep) => rep
                 .problems
                 .iter()
-                .any(|p| p.code == LayoutCode::SchemeNotAllowed),
-            Err(err) => err.code == LayoutCode::SchemeNotAllowed,
+                .any(|p| p.code() == LayoutCode::SchemeNotAllowed),
+            Err(err) => err.code() == LayoutCode::SchemeNotAllowed,
         };
         assert!(blocked);
     });

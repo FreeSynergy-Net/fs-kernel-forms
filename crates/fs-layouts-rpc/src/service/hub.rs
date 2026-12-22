@@ -8,8 +8,8 @@
 use std::rc::Rc;
 
 use fs_forms_layout::{LayoutAdmin, LayoutCode, LayoutStore, Who};
-use fs_kernel_types::Reference;
 use fs_kernel_types::coded::Coded;
+use fs_kernel_types::{BasicValue, Reference};
 use fs_rpc::{Caller, CallerError, PerConnection};
 
 use super::listeners::Hub;
@@ -89,7 +89,7 @@ impl<S: LayoutStore + ?Sized> Shared<S> {
     /// Builds `Who` from the wire `author`: `""` or the person is this service's person; another person is
     /// `unknown{what=author}` until fs-access, never silently replaced. The actor is the connection's.
     pub(crate) fn who(&self, author: &str) -> Result<Who, Coded<LayoutCode>> {
-        if author.is_empty() || author == self.svc.person.0 {
+        if author.is_empty() || author == self.svc.person.canonical() {
             Ok(Who {
                 actor: self.actor.clone(),
                 author: self.svc.person.clone(),

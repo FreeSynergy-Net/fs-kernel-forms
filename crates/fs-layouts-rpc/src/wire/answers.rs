@@ -6,16 +6,18 @@
 use fs_forms_layout::{
     ElemId, FrontendKey, Health, LogEntry, PackageRef, Report, Rev, Summary, Who,
 };
-use fs_kernel_types::Reference;
+use fs_kernel_types::BasicValue;
 
 use super::conflict::{read_conflict, write_conflict};
 use super::ids::{layout_id, read_cursor, read_id, read_time, write_id, write_nil, write_time};
-use super::text::{R, bad, n, opt, read_problems, txt, word, write_problems};
+use super::text::{
+    R, bad, n, opt, opt_reference, read_problems, reference, txt, word, write_problems,
+};
 use super::words::Words;
 use crate::layouts_capnp as w;
 
 pub(crate) fn write_summary(mut e: w::summary::Builder<'_>, s: &Summary) -> R<()> {
-    write_id(e.reborrow().init_id(), &s.id.0)?;
+    write_id(e.reborrow().init_id(), &s.id.0);
     e.set_extends(&s.key.extends);
     e.set_frontend(&s.key.frontend);
     e.set_origin(s.origin.word());
@@ -23,7 +25,11 @@ pub(crate) fn write_summary(mut e: w::summary::Builder<'_>, s: &Summary) -> R<()
         e.set_package(&p.package);
         e.set_package_version(&p.version);
     }
-    e.set_owner(s.owner.as_ref().map_or("", |r| r.0.as_str()));
+    e.set_owner(
+        s.owner
+            .as_ref()
+            .map_or(String::new(), BasicValue::canonical),
+    );
     e.set_rev(s.rev.0);
     write_time(e.reborrow().init_updated(), s.updated);
     if let Some(d) = s.deleted {
@@ -55,7 +61,7 @@ pub(crate) fn read_summary(e: w::summary::Reader<'_>) -> R<Summary> {
         },
         origin: word(e.get_origin())?,
         package: package.transpose()?,
-        owner: opt(e.get_owner())?.map(Reference),
+        owner: opt_reference(e.get_owner())?,
         rev: Rev(e.get_rev()),
         updated: read_time(e.get_updated().map_err(|_| bad("updated"))?),
         deleted,
@@ -84,7 +90,7 @@ pub(crate) fn read_health(r: w::health::Reader<'_>) -> R<Health> {
 pub(crate) fn write_report(mut out: w::report::Builder<'_>, r: &Report) -> R<()> {
     out.set_has_layout(r.layout.is_some());
     if let Some(l) = &r.layout {
-        write_id(out.reborrow().init_layout(), &l.0)?;
+        write_id(out.reborrow().init_layout(), &l.0);
     }
     out.set_has_rev(r.rev.is_some());
     out.set_rev(r.rev.map_or(0, |v| v.0));
@@ -117,18 +123,18 @@ pub(crate) fn read_report(r: w::report::Reader<'_>) -> R<Report> {
 }
 
 pub(crate) fn write_log(mut e: w::log_entry::Builder<'_>, l: &LogEntry) -> R<()> {
-    write_id(e.reborrow().init_id(), &l.id)?;
+    write_id(e.reborrow().init_id(), &l.id);
     write_time(e.reborrow().init_at(), l.at);
-    e.set_by(&l.who.actor.0);
-    e.set_author(&l.who.author.0);
+    e.set_by(&l.who.actor.canonical());
+    e.set_author(&l.who.author.canonical());
     e.set_os_user(l.os_user.as_deref().unwrap_or(""));
     e.set_action(l.action.word());
     match &l.layout {
-        Some(x) => write_id(e.reborrow().init_layout(), &x.0)?,
+        Some(x) => write_id(e.reborrow().init_layout(), &x.0),
         None => write_nil(e.reborrow().init_layout()),
     }
     match &l.overlay {
-        Some(x) => write_id(e.reborrow().init_overlay(), &x.0)?,
+        Some(x) => write_id(e.reborrow().init_overlay(), &x.0),
         None => write_nil(e.reborrow().init_overlay()),
     }
     e.set_elem(l.elem.as_ref().map_or("", ElemId::as_str));
@@ -159,8 +165,8 @@ pub(crate) fn read_log(e: w::log_entry::Reader<'_>) -> R<LogEntry> {
         id: read_id(e.get_id().map_err(|_| bad("id"))?),
         at: read_time(e.get_at().map_err(|_| bad("at"))?),
         who: Who {
-            actor: Reference(txt(e.get_by())?),
-            author: Reference(txt(e.get_author())?),
+            actor: reference(e.get_by())?,
+            author: reference(e.get_author())?,
         },
         os_user: opt(e.get_os_user())?,
         action: word(e.get_action())?,

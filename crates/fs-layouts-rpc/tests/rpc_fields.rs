@@ -117,6 +117,7 @@ fn the_range_text_is_read_and_the_fields_are_the_fallback() {
             let mut req = conn.client.import_request();
             let mut p = req.get();
             p.set_dry_run(true);
+            p.set_author(support::PERSON);
             let mut doc = p.init_doc();
             doc.set_format(2);
             doc.set_extends("net.example.Tasks");

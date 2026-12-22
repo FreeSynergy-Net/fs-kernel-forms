@@ -11,6 +11,7 @@ use fs_kernel_types::{BasicValue, Reference, Utc};
 
 #[path = "param_text.rs"]
 mod param_text;
+#[allow(unused_imports)]
 pub use param_text::ParamText;
 
 pub fn block_on<F: Future>(f: F) -> F::Output {

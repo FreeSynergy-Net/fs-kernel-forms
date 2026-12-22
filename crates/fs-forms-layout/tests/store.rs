@@ -4,7 +4,6 @@ mod support;
 
 use fs_forms_layout::*;
 use fs_kernel_types::coded::Coded;
-use support::ParamText as _;
 use support::*;
 
 fn err<T>(r: Result<T, Coded<LayoutCode>>) -> Coded<LayoutCode> {

@@ -7,6 +7,10 @@
 //!
 //! Pattern: Specification (the rules as small pure checks over the read description); the catalog is the real adapter `Blocks`.
 
+#[path = "../../fs-forms-layout/tests/support/param_text.rs"]
+mod param_text;
+use param_text::ParamText as _;
+
 use std::path::Path;
 
 use fs_forms_exchange::{Format, read_layout};
@@ -43,7 +47,13 @@ fn problems(doc: &LayoutDoc) -> Vec<String> {
     };
     let mut out: Vec<String> = list
         .iter()
-        .map(|c| format!("{} {}", c.code.as_str(), c.param("elem").unwrap_or("")))
+        .map(|c| {
+            format!(
+                "{} {}",
+                c.code().as_str(),
+                c.param_text("elem").unwrap_or("")
+            )
+        })
         .collect();
     out.sort();
     out

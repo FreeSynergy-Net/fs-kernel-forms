@@ -3,7 +3,6 @@
 mod support;
 use fs_forms_layout::*;
 use fs_kernel_types::coded::Coded;
-use support::ParamText as _;
 use support::*;
 
 /// `app` declares `side` (takes `panel` blocks, 1 to 2) and `main` (takes anything, exactly 1); `split` declares `pane` (2 to 3).

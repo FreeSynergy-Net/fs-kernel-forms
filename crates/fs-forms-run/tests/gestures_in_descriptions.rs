@@ -8,6 +8,10 @@
 //!
 //! Pattern: none (tests).
 
+#[path = "../../fs-forms-layout/tests/support/param_text.rs"]
+mod param_text;
+use param_text::ParamText as _;
+
 use std::fs;
 use std::path::{Path, PathBuf};
 
@@ -97,15 +101,15 @@ fn every_action_of_every_description_fits_the_block_it_is_at() {
                 .unwrap_or_default();
             for c in problems.iter().filter(|c| {
                 matches!(
-                    c.code,
+                    c.code(),
                     LayoutCode::ActionInvalid | LayoutCode::BindingInvalid
                 )
             }) {
-                let cause = c.param("cause").unwrap_or("");
+                let cause = c.param_text("cause").unwrap_or("");
                 bad.push(format!(
                     "{}: {} {cause}",
                     f.display(),
-                    c.param("elem").unwrap_or("")
+                    c.param_text("elem").unwrap_or("")
                 ));
             }
         }

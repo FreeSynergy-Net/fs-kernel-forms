@@ -6,7 +6,6 @@ use std::rc::Rc;
 
 use fs_forms_layout::*;
 use fs_kernel_types::coded::Coded;
-use support::ParamText as _;
 use support::*;
 
 struct Fake(Result<Option<bool>, ()>);

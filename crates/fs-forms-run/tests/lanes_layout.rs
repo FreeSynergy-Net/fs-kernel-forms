@@ -1,6 +1,10 @@
 //! R: the layout side of lanes: the scope word for word to the host, the feed of each block, the slot `lanes` of the real catalog.
 mod lanes_support;
 
+#[path = "../../fs-forms-layout/tests/support/param_text.rs"]
+mod param_text;
+use param_text::ParamText as _;
+
 use std::path::Path;
 
 use fs_forms_exchange::{Format, read_layout};
@@ -23,7 +27,7 @@ fn layout(scope: &str) -> Result<fs_forms_layout::Layout, String> {
             format!(
                 "{:?}",
                 e.iter()
-                    .map(|c| c.param("cause").map(str::to_owned))
+                    .map(|c| c.param_text("cause").map(str::to_owned))
                     .collect::<Vec<_>>()
             )
         })?

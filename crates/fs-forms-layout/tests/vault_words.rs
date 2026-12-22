@@ -5,7 +5,6 @@ mod support;
 
 use fs_forms_layout::*;
 use fs_kernel_types::{BasicValue, Reference};
-use support::ParamText as _;
 use support::*;
 
 fn menu_line(command: &str) -> Item<MenuDoc> {

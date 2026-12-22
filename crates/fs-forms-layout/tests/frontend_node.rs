@@ -3,7 +3,6 @@
 
 mod support;
 use fs_forms_layout::*;
-use support::ParamText as _;
 use support::*;
 
 fn eid(s: &str) -> ElemId {

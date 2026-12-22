@@ -5,7 +5,6 @@
 
 mod support;
 use fs_forms_layout::*;
-use support::ParamText as _;
 use support::*;
 
 /// A block `board` with the slots `title` (a field), `drop` (a command with args, once), `menu` (a command, twice) and `quick-add`

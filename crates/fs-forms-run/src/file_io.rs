@@ -28,9 +28,17 @@ pub(super) fn unreadable(file: &Path, problems: Vec<String>) -> HostError {
 pub(super) fn describe<C: fs_kernel_types::coded::ErrorCode>(
     c: &fs_kernel_types::coded::Coded<C>,
 ) -> String {
-    let mut out = c.code.message_key();
-    for (k, v) in &c.params {
-        let _ = write!(out, " {k}={v}");
+    let mut out = fs_kernel_types::coded::message_key(c.code());
+    for (k, v) in c.params() {
+        match v {
+            fs_kernel_types::coded::Param::Text(t) => {
+                let _ = write!(out, " {k}={t}");
+            }
+            fs_kernel_types::coded::Param::Number(n) => {
+                let _ = write!(out, " {k}={n}");
+            }
+            _ => {}
+        }
     }
     out
 }

@@ -6,7 +6,6 @@
 mod support;
 
 use fs_forms_layout::*;
-use support::ParamText as _;
 use support::*;
 
 fn menu(kind: MenuKind, command: Option<&str>, children: Vec<Item<MenuDoc>>) -> MenuDoc {

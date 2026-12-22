@@ -3,6 +3,10 @@
 //!
 //! Pattern: none (tests).
 
+#[path = "../../fs-forms-layout/tests/support/param_text.rs"]
+mod param_text;
+use param_text::ParamText as _;
+
 use std::path::Path;
 
 use fs_forms_exchange::{Format, read_layout, write_layout};
@@ -56,8 +60,8 @@ fn causes(result: Result<Layout, Vec<Coded<LayoutCode>>>) -> Vec<String> {
         .err()
         .unwrap_or_default()
         .iter()
-        .filter(|c| c.code == LayoutCode::FormByKindInvalid)
-        .filter_map(|c| c.param("cause").map(str::to_owned))
+        .filter(|c| c.code() == LayoutCode::FormByKindInvalid)
+        .filter_map(|c| c.param_text("cause").map(str::to_owned))
         .collect()
 }
 

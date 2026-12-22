@@ -12,8 +12,8 @@ use std::time::Duration;
 use crate::clock::{Clock, SystemClock};
 use fs_components_app::{AppWidget, follow_settings};
 use fs_components_render::SessionSurroundings;
-use fs_types::variants::LanguageChain;
 use fs_settings::{Pace, Settings};
+use fs_types::variants::LanguageChain;
 
 /// The timer that asks the settings for changes while the window is open; it ends when this is dropped.
 pub struct LookFollow {

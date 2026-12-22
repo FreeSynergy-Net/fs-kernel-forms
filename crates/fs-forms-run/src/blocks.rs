@@ -18,7 +18,10 @@ use crate::frame_run::run_of;
 /// What part of a window the block is, as the contract says (`role`): a frame, a state the window draws itself, a composition of the
 /// host; a block the contract does not know is an element.
 pub(crate) fn role_of(block: &str) -> BlockRole {
-    catalog().block(block).map(BlockSpec::role).unwrap_or_default()
+    catalog()
+        .block(block)
+        .map(BlockSpec::role)
+        .unwrap_or_default()
 }
 
 /// The catalog of the contract, read once. A contract that cannot be read leaves it empty: then every block is unknown and says so.

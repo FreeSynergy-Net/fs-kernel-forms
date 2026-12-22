@@ -16,7 +16,7 @@ use crate::codes::LayoutCode;
 use crate::doc::{ActionTarget, Item, LayoutDoc, MenuDoc};
 use crate::ids::ElemId;
 use crate::place::{AttrDoc, PlaceNode};
-use fs_kernel_types::BasicValue;
+use fs_kernel_types::CheckedName;
 use fs_kernel_types::coded::Coded;
 
 type Problems = Vec<Coded<LayoutCode>>;
@@ -78,7 +78,7 @@ pub(crate) fn check_vault_words(doc: &LayoutDoc, out: &mut Problems) {
     for a in &doc.actions {
         match &a.v.target {
             ActionTarget::Command { command, .. } => n.name(a.elem.as_ref(), command),
-            ActionTarget::Workflow(w) => n.name(a.elem.as_ref(), &w.canonical()),
+            ActionTarget::Workflow(w) => n.name(a.elem.as_ref(), w.as_str()),
             ActionTarget::Open { .. } => {}
         }
     }

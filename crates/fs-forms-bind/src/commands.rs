@@ -48,7 +48,7 @@ pub fn command_plan(c: &CommandIn, host: HostCaps, source_lock: Option<&PartLock
         })
     } else if matches!(c.target, Target::Workflow(_)) && !host.workflow {
         let wf = if let Target::Workflow(w) = &c.target {
-            w.clone()
+            fs_kernel_types::CheckedName::as_str(w).to_owned()
         } else {
             String::new()
         };

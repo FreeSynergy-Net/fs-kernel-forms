@@ -9,7 +9,7 @@ use fs_forms_layout::{
 };
 
 use super::filter::read_view;
-use super::text::{R, bad, elem, opt, reference, txt, word};
+use super::text::{R, bad, elem, opt, txt, word, workflow};
 use super::tree_guard::{TreeLimits, guard};
 use super::tree_in::{read_block, read_places};
 use crate::layouts_capnp as w;
@@ -250,7 +250,7 @@ fn read_action(a: w::action::Reader<'_>) -> R<Item<ActionDoc>> {
             source: a.get_source(),
             command: txt(a.get_command())?,
         },
-        "workflow" => ActionTarget::Workflow(reference(a.get_workflow())?),
+        "workflow" => ActionTarget::Workflow(workflow(a.get_workflow())?),
         other => return Err(bad(other)),
     };
     Ok(item(

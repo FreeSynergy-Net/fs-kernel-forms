@@ -2488,6 +2488,7 @@ version = "0.20.1"
 dependencies = [
  "fs-components-commands",
  "fs-forms-bind",
+ "fs-kernel-types",
  "sha2 0.10.9",
 ]
 

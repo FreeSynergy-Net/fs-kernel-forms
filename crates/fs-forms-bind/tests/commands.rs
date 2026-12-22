@@ -5,6 +5,7 @@ mod common;
 use common::*;
 use fs_forms_bind::testing::*;
 use fs_forms_bind::*;
+use fs_kernel_types::{CheckedName, WorkflowName};
 
 fn menu_with(names: &[(&str, bool, bool, bool, Option<&str>)]) -> Resolved {
     let mut r = tasks_resolved();
@@ -142,7 +143,7 @@ fn menu_of_only_hidden_entries_goes_but_source_locked_stays() {
 #[test]
 fn workflow_target_is_locked_until_the_runtime_exists() {
     let mut c = cmd("remind", true, false, false);
-    c.target = Target::Workflow("remind-all".into());
+    c.target = Target::Workflow(WorkflowName::parse("remind-all").unwrap());
     let p = command_plan(
         &c,
         HostCaps {

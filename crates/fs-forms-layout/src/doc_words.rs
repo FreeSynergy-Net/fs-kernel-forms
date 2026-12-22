@@ -3,7 +3,7 @@
 //! Pattern: Value Object: closed enums with a 1:1 text form in the exchange format.
 
 use crate::scope_token::ScopeToken;
-use fs_kernel_types::Reference;
+use fs_kernel_types::WorkflowName;
 
 /// Which records a source delivers. `All` and `SelectedList` are words of the host; any other valid token goes unchanged to the module.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -153,7 +153,7 @@ pub enum ActionTarget {
         command: String,
     },
     /// A workflow.
-    Workflow(Reference),
+    Workflow(WorkflowName),
     /// Opens the frontend node with this id (`PlaceNode::Frontend`) in its own `mode`.
     Open {
         /// Element id of the frontend node (checked: it must name one).

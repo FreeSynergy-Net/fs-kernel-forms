@@ -4,7 +4,7 @@
 mod support;
 
 use fs_forms_layout::*;
-use fs_kernel_types::{BasicValue, Reference};
+use fs_kernel_types::{CheckedName, WorkflowName};
 use support::*;
 
 fn menu_line(command: &str) -> Item<MenuDoc> {
@@ -82,7 +82,7 @@ fn an_action_command_a_workflow_and_a_block_slot_set_and_message_key_are_walked(
             ActionDoc {
                 trigger: Trigger::Button,
                 at: None,
-                target: ActionTarget::Workflow(Reference::parse("workflow:introduce").unwrap()),
+                target: ActionTarget::Workflow(WorkflowName::parse("introduce").unwrap()),
                 confirm: None,
             },
         ),

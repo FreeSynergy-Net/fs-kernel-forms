@@ -2,7 +2,7 @@
 #![allow(dead_code)]
 
 use fs_forms_layout::*;
-use fs_kernel_types::{BasicValue, Reference};
+use fs_kernel_types::{BasicValue, CheckedName, Reference, WorkflowName};
 
 pub fn elem(s: &str) -> ElemId {
     ElemId::parse(s).expect("valid elem")
@@ -179,7 +179,7 @@ pub fn rich(frontend: &str) -> LayoutDoc {
         ActionDoc {
             trigger: Trigger::Button,
             at: None,
-            target: ActionTarget::Workflow(Reference::parse("https://example.org/wf/1").unwrap()),
+            target: ActionTarget::Workflow(WorkflowName::parse("object.create.direct").unwrap()),
             confirm: Some(Confirm::Choice),
         },
     )];

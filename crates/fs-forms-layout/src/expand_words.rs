@@ -14,7 +14,7 @@ use crate::place::{AttrDoc, PlaceNode};
 use crate::template::{Fill, Template};
 use crate::template_names::{HOST_TEXT, ParamName};
 use fs_kernel_types::coded::Coded;
-use fs_kernel_types::{BasicValue, Reference};
+use fs_kernel_types::{BasicValue, CheckedName, Reference, WorkflowName};
 
 struct Words<'a> {
     template: &'a Template,
@@ -31,6 +31,15 @@ impl Words<'_> {
         self.text(&mut text, line);
         if let Ok(filled) = Reference::parse(&text) {
             *reference = filled;
+        }
+    }
+
+    /// Fills the words of a workflow name; a result that is no workflow name leaves it as it was.
+    fn workflow(&mut self, name: &mut WorkflowName, line: u32) {
+        let mut text = name.as_str().to_owned();
+        self.text(&mut text, line);
+        if let Ok(filled) = WorkflowName::parse(&text) {
+            *name = filled;
         }
     }
 
@@ -232,7 +241,7 @@ pub(crate) fn fill_words(
     for a in &mut doc.actions {
         match &mut a.v.target {
             ActionTarget::Command { command, .. } => w.text(command, a.line),
-            ActionTarget::Workflow(r) => w.reference(r, a.line),
+            ActionTarget::Workflow(n) => w.workflow(n, a.line),
             ActionTarget::Open { .. } => {}
         }
     }

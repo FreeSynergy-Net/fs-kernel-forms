@@ -74,7 +74,7 @@ pub enum Target {
     /// A program command.
     Program,
     /// A workflow run in the name of the person.
-    Workflow(String),
+    Workflow(fs_kernel_types::WorkflowName),
 }
 
 /// A command reference (slot, menu, action).

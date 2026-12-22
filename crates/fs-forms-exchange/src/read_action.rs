@@ -3,7 +3,7 @@
 //! Pattern: Adapter (tree to model) with a collecting error list.
 
 use fs_forms_layout::{ActionDoc, ActionTarget};
-use fs_kernel_types::{BasicValue, Reference};
+use fs_kernel_types::{BasicValue, CheckedName, Reference, WorkflowName};
 
 use crate::fields::{Ctx, Fields};
 use crate::read::word;
@@ -23,7 +23,9 @@ pub(crate) fn action(f: &mut Fields<'_>, cx: &mut Ctx<'_>) -> ActionDoc {
     let target = match (source, command, workflow, open) {
         (_, _, _, Some(text)) => open_target(&text, cx),
         (Some(source), Some(command), _, _) => ActionTarget::Command { source, command },
-        (_, _, Some(w), _) => reference(cx, &w).map_or_else(unread_target, ActionTarget::Workflow),
+        (_, _, Some(w), _) => {
+            workflow_name(cx, &w).map_or_else(unread_target, ActionTarget::Workflow)
+        }
         _ => {
             cx.bad("key-missing", "action");
             unread_target()
@@ -52,6 +54,17 @@ pub(crate) fn reference(cx: &mut Ctx<'_>, text: &str) -> Option<Reference> {
     Reference::parse(text).map_or_else(
         |_| {
             cx.bad("reference-invalid", text);
+            None
+        },
+        Some,
+    )
+}
+
+/// A workflow name read from text; an IRI or any other text that is no name is a problem of the file.
+fn workflow_name(cx: &mut Ctx<'_>, text: &str) -> Option<WorkflowName> {
+    WorkflowName::parse(text).map_or_else(
+        |_| {
+            cx.bad("workflow-invalid", text);
             None
         },
         Some,

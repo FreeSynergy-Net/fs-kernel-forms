@@ -3,8 +3,8 @@
 //! Pattern: Adapter (model to rows), recursive for the menu tree.
 
 use fs_forms_layout::{ActionTarget, Item, Layout, LayoutCode, MenuDoc, Words};
-use fs_kernel_types::BasicValue;
 use fs_kernel_types::coded::Coded;
+use fs_kernel_types::{BasicValue, CheckedName};
 
 use crate::rows::{Cell, RowBuilder, Rows, int, opt_int, opt_text, text};
 use crate::spec::Table;
@@ -159,7 +159,7 @@ fn action_cells(t: &ActionTarget) -> Result<(&'static str, Cell, Cell, Cell), Co
         ActionTarget::Command { source, command } => {
             ("command", text(command), int(*source), Cell::Null)
         }
-        ActionTarget::Workflow(w) => ("workflow", Cell::Null, Cell::Null, text(&w.canonical())),
+        ActionTarget::Workflow(w) => ("workflow", Cell::Null, Cell::Null, text(w.as_str())),
         ActionTarget::Open { .. } => {
             return Err(Coded::new(LayoutCode::ExportFailed)
                 .with_text("file", "")

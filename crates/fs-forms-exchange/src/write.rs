@@ -7,8 +7,8 @@
 use fs_forms_layout::{
     ActionTarget, BindFrom, BindingDoc, Item, Layout, LayoutCode, MenuDoc, PageDoc,
 };
-use fs_kernel_types::BasicValue;
 use fs_kernel_types::coded::Coded;
+use fs_kernel_types::{BasicValue, CheckedName};
 
 use crate::tree::Tree;
 use crate::write_place::places;
@@ -84,7 +84,7 @@ pub(crate) fn layout_tree(l: &Layout, own_views: bool) -> Result<Tree, Coded<Lay
                     q.push(("source", int(*source)));
                     q.push(("command", Tree::s(command)));
                 }
-                ActionTarget::Workflow(w) => q.push(("workflow", Tree::s(&w.canonical()))),
+                ActionTarget::Workflow(w) => q.push(("workflow", Tree::s(w.as_str()))),
                 ActionTarget::Open { elem } => q.push(("open", Tree::s(elem.as_str()))),
             }
             if let Some(c) = i.v.confirm {

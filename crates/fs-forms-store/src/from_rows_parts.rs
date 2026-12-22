@@ -4,7 +4,7 @@
 
 use fs_forms_layout::{ActionDoc, ActionTarget, Item, LayoutCode, OrderDoc, ViewDoc, Words};
 use fs_kernel_types::coded::Coded;
-use fs_kernel_types::{BasicValue, Reference};
+use fs_kernel_types::{BasicValue, CheckedName, Reference, WorkflowName};
 
 use crate::from_rows::{each, item, same};
 use crate::rows::Rows;
@@ -18,7 +18,7 @@ fn broken_reference(table: &str, problems: &mut Vec<Coded<LayoutCode>>) {
             .with_text("cause", "rows")
             .with_text(
                 "detail",
-                format!("{table}: a stored reference is no absolute IRI"),
+                format!("{table}: a stored reference or workflow name is invalid"),
             ),
     );
 }
@@ -35,7 +35,7 @@ pub(crate) fn actions(
             let target = match (r.uint("source"), r.text("command"), r.text("workflow")) {
                 (Some(source), Some(command), _) => ActionTarget::Command { source, command },
                 (_, _, w) => {
-                    if let Ok(w) = Reference::parse(&w.unwrap_or_default()) {
+                    if let Ok(w) = WorkflowName::parse(&w.unwrap_or_default()) {
                         ActionTarget::Workflow(w)
                     } else {
                         broken_reference("forms_action", problems);

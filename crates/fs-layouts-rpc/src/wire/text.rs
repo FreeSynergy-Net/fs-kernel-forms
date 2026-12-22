@@ -4,7 +4,7 @@
 
 use fs_forms_layout::{ElemId, LayoutCode};
 use fs_kernel_types::coded::Coded;
-use fs_kernel_types::{BasicValue, Reference};
+use fs_kernel_types::{BasicValue, CheckedName, Reference, WorkflowName};
 
 /// A read that can fail with a wire problem.
 pub(crate) type R<T> = Result<T, Coded<LayoutCode>>;
@@ -30,6 +30,12 @@ pub(crate) fn opt(t: capnp::Result<capnp::text::Reader<'_>>) -> R<Option<String>
 pub(crate) fn reference(t: capnp::Result<capnp::text::Reader<'_>>) -> R<Reference> {
     let text = txt(t)?;
     Reference::parse(&text).map_err(|_| bad(&text))
+}
+
+/// A workflow name of a wire field; a text that is no name (an IRI too) is `format-invalid{found=<text>}`.
+pub(crate) fn workflow(t: capnp::Result<capnp::text::Reader<'_>>) -> R<WorkflowName> {
+    let text = txt(t)?;
+    WorkflowName::parse(&text).map_err(|_| bad(&text))
 }
 
 /// `""` is "not given"; the rest is read as `reference`.

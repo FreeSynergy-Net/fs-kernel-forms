@@ -10,12 +10,12 @@ style = "default"
 
 [[requires]]
 elem = "requires:1"
-contract = "vault@>=0.1, <0.2"
+contract = "vault@>=0.1.0, <0.2.0"
 
 [[source]]
 elem = "source:1"
 n = 1
-contract = "vault@>=0.1, <0.2"
+contract = "vault@>=0.1.0, <0.2.0"
 type = "Secret"
 scope = "urn:fs-sample:single-record@1.3.0:1"
 

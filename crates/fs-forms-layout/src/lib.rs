@@ -4,8 +4,8 @@
 //! ([`Layout`]) and the resolved layout with overlays applied ([`Resolved`], what the host gets).
 //! No file format lives here (that is `fs-forms-exchange`), no runtime, no database.
 //!
-//! Interface status: draft (ADR 0045). Dependencies that have not landed yet (fs-types 0.0.4, fs-components-catalog)
-//! are replaced by the small stand-ins in [`shim`]; they are swapped at the lift.
+//! Interface status: draft (ADR 0045). The value types (`Coded`, `ErrorCode`, `Utc`, `Reference`, `ObjectId`) are those of
+//! `fs-kernel-types`; `fs-components-catalog` has not landed yet.
 //!
 //! Pattern: Facade: this file only declares modules and re-exports the public API.
 

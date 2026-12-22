@@ -148,7 +148,7 @@ impl Enc {
             match &c.target {
                 Target::Program => e.variant(8, "program", |_| {}),
                 Target::Workflow(w) => e.variant(8, "workflow", |e| {
-                    e.text(1, fs_kernel_types::CheckedName::as_str(w))
+                    e.text(1, fs_kernel_types::CheckedName::as_str(w));
                 }),
             }
         });

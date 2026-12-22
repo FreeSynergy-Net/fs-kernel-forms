@@ -67,12 +67,11 @@ impl Switch {
             wake: Arc::new(move || wake_paint.wake()),
         };
         let body = seq.session().map(|session| {
-            body_of(BodyParts {
-                session: Arc::clone(session),
-                locale: session_locale(),
-                texts: Arc::new(texts),
-                hooks: hooks.clone(),
-            })
+            body_of(BodyParts::new(
+                Arc::clone(session),
+                (session_locale(), Arc::new(texts)),
+                hooks.clone(),
+            ))
         });
         Self { seq, body, hooks }
     }

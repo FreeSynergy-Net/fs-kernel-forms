@@ -33,8 +33,8 @@ fn confirm(parts: &BodyParts) {
 impl FormBody for Buttons {
     fn build(&self, _height: f32) -> Box<dyn Element> {
         let parts = &self.parts;
-        let lines = parts.session.lines(&parts.texts, &parts.locale);
-        let title = parts.session.title_text(&parts.texts, &parts.locale);
+        let lines = parts.session.lines(&parts.texts(), &parts.locale());
+        let title = parts.session.title_text(&parts.texts(), &parts.locale());
         let mut state = EmptyState::new(&title).id("module-form");
         if !lines.is_empty() {
             state = state.text(&lines.join("\n"));
@@ -43,7 +43,7 @@ impl FormBody for Buttons {
             .session
             .page()
             .buttons()
-            .map(|b| parts.texts.plain(b.word()));
+            .map(|b| parts.texts().plain(b.word()));
         let (on_yes, on_no) = (Arc::clone(parts), Arc::clone(parts));
         // like the dialog of `create_ask`, the confirm runs `gate.fire` in the click itself (no longer block of the UI than that one)
         Box::new(

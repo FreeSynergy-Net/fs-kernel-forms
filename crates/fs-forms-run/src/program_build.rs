@@ -96,7 +96,7 @@ pub(crate) fn build(
     // the settings open as a panel of this window (a second window of one process gets no style sheet, no keys, no scrolling)
     let mut panels = Arc::default();
     let settings = sources.settings_port().map(|port| {
-        let place = PanelPlace::of_window(&locale, program_style.clone());
+        let place = PanelPlace::of_window(program_style.clone());
         panels = Arc::clone(&place.slot);
         let place = Arc::new(place);
         Arc::new(SettingsOpener::new(program, locale.clone(), port, place))

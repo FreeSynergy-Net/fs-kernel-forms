@@ -1,5 +1,5 @@
 //! The look of a RUNNING window follows the settings: the host hands over the opened `Settings` ([`crate::Sources::look_settings`]),
-//! the style and scheme settings re-style the window as they change (`StyleFollows`), and a timer asks `Settings::refresh` at the
+//! the style and scheme settings re-style the window as they change (`StyleFollows`), `fs.shell.language` replaces the languages of [`crate::session_surroundings`] (`LanguageFollows`), and a timer asks `Settings::refresh` at the
 //! pace of `fs.shell.refresh-ms` (`Pace`). Nothing is built here: the observer, the pace and the swap are the ones of fs-components.
 //!
 //! Pattern: Observer (`Settings::observe` with `StyleFollows`); the timer is a guard that ends with the window.
@@ -11,9 +11,7 @@ use std::time::Duration;
 
 use crate::clock::{Clock, SystemClock};
 use fs_components_app::{AppWidget, follow_settings};
-use fs_components_render::SessionSurroundings;
 use fs_settings::{Pace, Settings};
-use fs_types::variants::LanguageChain;
 
 /// The timer that asks the settings for changes while the window is open; it ends when this is dropped.
 pub struct LookFollow {
@@ -33,9 +31,7 @@ impl LookFollow {
     /// The window of `app` follows `settings` from now on (call it before the window opens).
     #[must_use]
     pub fn start(app: &AppWidget, settings: Arc<Settings>) -> Self {
-        // A program with no session language of its own passes an empty chain (components 0.15.0); `follow_settings` also follows `fs.shell.language`.
-        let around = SessionSurroundings::new(LanguageChain::new(Vec::new()));
-        let _follows = follow_settings(app, &settings, &around);
+        let _follows = follow_settings(app, &settings, crate::session_surroundings());
         let stop = Arc::new(AtomicBool::new(false));
         let flag = Arc::clone(&stop);
         let beat = std::thread::spawn(move || {

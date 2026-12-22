@@ -5,14 +5,13 @@
 use std::sync::Arc;
 
 use fs_components_form::secret::{NoSecretSink, SecretSink};
-use fs_components_mf2::{DateData, Mf2Texts, date_names};
+use fs_components_mf2::{DateData, Mf2Texts};
 use fs_components_words::Locale;
 
-use super::component_words;
+use super::localized;
 use crate::after_write::AfterWrite;
 use crate::clock::Clock;
 use crate::draw::Ctx;
-use crate::module_words::SayChain;
 use crate::records::Records;
 use crate::referenced::NoReferencedActions;
 use crate::style::{StyleSource, resolve};
@@ -54,32 +53,26 @@ pub(crate) fn ctx_with_secrets(
             "fs-forms-run: the description has a head word `{key}` that names no channel or field of the forms offered"
         );
     }
-    // the words of the components are asked by key while drawing; they are read once, here, from the host's own MF2 files
-    let said = SayChain::new(
-        component_words(texts, &view.components, &view.heads),
-        records.module_words().map(|m| m.in_locale(locale)),
-    )
-    .backed_by(locale);
-    let named = view.style.clone();
-    // the date data are injected at the port (`Sources::dates`, default `NoDates`: the neutral names, ISO forms, the first day of
-    // the week from the locale); a host with a date package hands out `DateDir`, nothing is fixed here
-    let dates = date_names(&*dates, locale);
-    let overlays = crate::overlays_port::overlays(
-        locale,
-        &view.actions,
-        {
-            let (named, program_style) = (named.clone(), program_style.clone());
-            Arc::new(move || resolve(named.as_deref(), program_style.current()))
-        },
-        (Arc::clone(&records), after_write.clone()),
-        Arc::clone(&dates),
+    let inputs = Arc::new(localized::Inputs::of(
+        view,
+        (Arc::clone(&records), program_style.clone()),
+        (after_write.clone(), dates),
         secrets,
-    );
+    ));
+    // the parts that depend on the language are made once per language and shared by every page of the window (`Ctx::in_language`)
+    let first = localized::localized(texts, locale, &inputs);
+    let named = view.style.clone();
+    let relocalize = localized::Relocalize::of({
+        let inputs = Arc::clone(&inputs);
+        move |now: &Locale| localized::localized(&crate::words::words(now), now, &inputs)
+    })
+    .started(locale, &first);
     Ctx {
-        overlays,
+        overlays: first.overlays,
+        relocalize,
         style: Arc::new(move || resolve(named.as_deref(), program_style.current())),
         records,
-        say: Arc::new(said),
+        say: first.say,
         actions: Arc::new(view.actions.clone()),
         selections: Arc::new(crate::selection::Selections::of(view)),
         components: view.components.clone(),
@@ -88,7 +81,7 @@ pub(crate) fn ctx_with_secrets(
         after_write,
         feeds: Arc::new(view.feeds_now()),
         clock,
-        dates,
+        dates: first.dates,
         scope: crate::page_scope::HostScope::for_page(),
         panels: Arc::default(),
         views: crate::window_views::WindowViews::of(view),

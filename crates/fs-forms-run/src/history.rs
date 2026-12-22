@@ -176,8 +176,10 @@ pub fn status_of(said: &Said, locale: &Locale) -> Option<Status> {
 pub struct Edit {
     /// The records of the window.
     pub records: Arc<dyn Records>,
-    /// The language of the window.
+    /// The language of the window as it was given.
     pub locale: Locale,
+    /// Whether the session changed language since: then the window is worded in the new one ([`Edit::language`]).
+    pub live: crate::LiveLanguage,
     /// Wakes the window so it draws again after a step.
     pub repaint: Arc<dyn Repaint>,
     /// All menus of the window as they are now (the program's, the one for the frontends, and `edit_menu_for`).
@@ -227,6 +229,12 @@ impl Drop for Attached {
 }
 
 impl Edit {
+    /// The language the window is worded in NOW: the session's once it changed, else the one the window was given.
+    #[must_use]
+    pub fn language(&self) -> Locale {
+        self.live.wanted(&self.locale)
+    }
+
     fn handler(&self) -> impl Fn(&str) + Send + Sync + 'static + use<> {
         let edit = self.clone();
         move |chosen: &str| {
@@ -239,7 +247,7 @@ impl Edit {
                 return; // the window is closed
             };
             let said = answer(&*edit.records, chosen);
-            let Some(status) = status_of(&said, &edit.locale) else {
+            let Some(status) = status_of(&said, &edit.language()) else {
                 (edit.inner)(chosen);
                 return;
             };

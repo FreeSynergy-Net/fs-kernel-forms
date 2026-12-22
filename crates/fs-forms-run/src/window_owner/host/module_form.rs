@@ -129,14 +129,13 @@ impl HostWindows {
 
     fn show_form(&self, session: &Arc<ModuleFormSession>, grip: RecordGrip) -> Result<(), Coded> {
         let id: WindowId = session.id().clone();
-        let texts = words(&self.core.locale);
+        let texts = words(&self.core.locale());
         let window: Cell = Arc::default();
-        let body = body_of(BodyParts {
-            session: Arc::clone(session),
-            locale: self.core.locale.clone(),
-            texts: Arc::new(words(&self.core.locale)),
-            hooks: self.hooks(session, &window),
-        });
+        let body = body_of(BodyParts::new(
+            Arc::clone(session),
+            (self.core.locale(), Arc::new(words(&self.core.locale()))),
+            self.hooks(session, &window),
+        ));
         let surface = FormSurface {
             body: Arc::clone(&body),
             _grip: grip,
@@ -144,7 +143,7 @@ impl HostWindows {
         let failed = |_: fs_components_app::AppError| {
             Coded::new("host-notice-window-failed").with("id", id.as_str())
         };
-        let head = session.title_text(&texts, &self.core.locale);
+        let head = session.title_text(&texts, &self.core.locale());
         let screen = Screen::new(SCREEN, SCREEN, Arc::new(surface));
         let app = AppWidget::new(head, vec![screen]).map_err(failed)?;
         *window.lock().unwrap_or_else(PoisonError::into_inner) = Some(app.clone());

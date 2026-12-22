@@ -27,7 +27,9 @@ use crate::view::View;
 mod component_words;
 mod ctx;
 mod failure;
+pub(crate) mod follow_language;
 mod hosted;
+pub(crate) mod localized;
 use crate::words::words;
 #[cfg(test)]
 use component_words::channel_keys;
@@ -164,6 +166,8 @@ pub(crate) fn window_hosted(
         crate::screens::screens_of(texts, comp, &ctx, &labels, (&title, &view.menu));
     let widget = AppWidget::new(title, screens)?;
     // the program's menu and the menu "Edit" (undo, redo); a click or a shortcut reaches the one handler of `history::Edit`
+    let live = crate::LiveLanguage::now();
+    let menu_live = live.clone();
     let (mut menu_view, menu_locale, menu_records) =
         (view.clone(), locale.clone(), Arc::clone(&records));
     let host = Host {
@@ -176,16 +180,20 @@ pub(crate) fn window_hosted(
     let edit = Edit {
         records,
         locale: locale.clone(),
+        live: live.clone(),
         repaint: Arc::new(BlincRepaint),
         menus: Arc::new(move || {
+            let locale = menu_live.wanted(&menu_locale);
             with_edit(
-                program_menus(&words(&menu_locale), &menu_view, Some(&menu_click)),
-                edit_menu_for(&*menu_records, &menu_locale),
+                program_menus(&words(&locale), &menu_view, Some(&menu_click)),
+                edit_menu_for(&*menu_records, &locale),
             )
         }),
         inner: {
-            let (app, texts) = (widget.clone(), words(locale));
+            let (app, given, run_live) = (widget.clone(), locale.clone(), live.clone());
             Arc::new(move |id: &str| {
+                // worded in the language of the window NOW (it may have changed since the window opened)
+                let texts = words(&run_live.wanted(&given));
                 if id == crate::panel_slot::CLOSE {
                     panels.close_last();
                 } else if switch.as_deref().is_some_and(|s| s.run(id, (&app, &texts))) {
@@ -198,6 +206,17 @@ pub(crate) fn window_hosted(
         after,
     };
     edit.install(&widget)?;
+    follow_language::follow(
+        &widget,
+        edit.clone(),
+        Some(follow_language::Wording {
+            title: view.title.clone(),
+            state: comp.state,
+            lacking: comp.lacking.clone(),
+            sample: sample.then(|| Arc::clone(&ctx.clock)),
+            down: down.clone(),
+        }),
+    );
     widget.set_status(Some(crate::status::status(
         texts,
         comp.state,
@@ -214,6 +233,8 @@ mod after_tests;
 mod dates_tests;
 #[cfg(test)]
 mod heads_tests;
+#[cfg(test)]
+mod language_tests;
 #[cfg(test)]
 mod menu_scope_tests;
 #[cfg(test)]

@@ -82,14 +82,14 @@ impl Core {
         crate::unsaid::show_notices(&mut view, &*records);
         view.components = self.catalog.components();
         let comp = compose(&view, &*self.catalog);
-        let texts = words(&self.locale);
+        let texts = words(&self.locale());
         let mut above = chain.to_vec();
         above.push(req.key.clone());
         let inside = self.inside_of(id, &comp, &above);
         let attached = Attached::default();
         let page = root_page(
             &texts,
-            &self.locale,
+            &self.locale(),
             &view,
             &comp,
             Arc::clone(&records),

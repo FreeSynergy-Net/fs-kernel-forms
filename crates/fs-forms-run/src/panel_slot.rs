@@ -34,7 +34,7 @@ pub(crate) struct PanelSlot {
     entries: Mutex<Vec<Entry>>,
     repaint: Arc<dyn Repaint>,
     /// The words of the close button; `None` in a slot that takes no panels.
-    close_word: Option<String>,
+    close_word: Mutex<Option<String>>,
 }
 
 impl Default for PanelSlot {
@@ -42,7 +42,7 @@ impl Default for PanelSlot {
         Self {
             entries: Mutex::default(),
             repaint: Arc::new(BlincRepaint),
-            close_word: None,
+            close_word: Mutex::new(None),
         }
     }
 }
@@ -53,17 +53,35 @@ impl PanelSlot {
         Arc::new(Self {
             entries: Mutex::default(),
             repaint,
-            close_word: Some(close_word),
+            close_word: Mutex::new(Some(close_word)),
         })
     }
 
     /// Whether a panel can come while the window runs: its style sheet has to hold the rules from the start (it is read once).
     pub(crate) fn takes_panels(&self) -> bool {
-        self.close_word.is_some()
+        self.close_word
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner)
+            .is_some()
     }
 
-    pub(crate) fn close_word(&self) -> &str {
-        self.close_word.as_deref().unwrap_or_default()
+    pub(crate) fn close_word(&self) -> String {
+        self.close_word
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner)
+            .clone()
+            .unwrap_or_default()
+    }
+
+    /// The close button is worded again (the language changed); a slot that takes no panels stays so.
+    pub(crate) fn set_close_word(&self, word: String) {
+        let mut held = self
+            .close_word
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner);
+        if held.is_some() {
+            *held = Some(word);
+        }
     }
 
     fn entries(&self) -> MutexGuard<'_, Vec<Entry>> {
@@ -139,8 +157,6 @@ mod tests {
     use std::sync::Arc;
     use std::sync::atomic::{AtomicUsize, Ordering};
 
-    use fs_components_words::Locale;
-
     use super::PanelSlot;
     use crate::panel::beside;
     use crate::panel_place::PanelPlace;
@@ -157,7 +173,7 @@ mod tests {
     }
 
     fn child() -> crate::panel::Embedded {
-        let place = PanelPlace::of_window(&Locale::english(), Arc::<crate::StyleCell>::default());
+        let place = PanelPlace::of_window(Arc::<crate::StyleCell>::default());
         let opened = crate::panel_tests::opened();
         crate::FormPlace::show(
             &place,

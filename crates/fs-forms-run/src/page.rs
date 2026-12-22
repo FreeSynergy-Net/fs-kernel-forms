@@ -18,6 +18,7 @@ use crate::create_ask;
 use crate::draw::{self, Ctx};
 use crate::empty_page;
 use crate::frame_run::{DrawChild, FramePart};
+use crate::page_language::skeleton;
 use crate::panel;
 use crate::parts::{Part, notice};
 use crate::room;
@@ -74,11 +75,6 @@ fn named(name: String, drawn: Div) -> Div {
         return drawn;
     }
     drawn.id(name)
-}
-
-/// A block or frame this host has no drawing for: a placeholder that names it.
-fn skeleton(place: &str, name: &str) -> Div {
-    div().child(states::Skeleton::new(&format!("{place} ({name})")).build())
 }
 
 /// A page of the window.
@@ -232,7 +228,7 @@ impl Page {
 
 impl Page {
     /// The page as it is drawn, with the region of the opened panels beside it when there are any.
-    fn shell(&self, width: f32, height: f32) -> Div {
+    pub(crate) fn shell(&self, width: f32, height: f32) -> Div {
         if !self.ctx.panels.takes_panels() {
             return self.body(width, height);
         }
@@ -269,9 +265,11 @@ impl Page {
 
 impl Surface for Page {
     fn build(&self, width: f32, height: f32) -> Box<dyn Element> {
-        // time passes for the toasts of the window with every drawing
+        if let Some(built) = self.in_session_language(width, height) {
+            return built;
+        }
+        // time passes for the toasts; a change counted by a watch (any thread) is read, so the drawing shows it
         self.ctx.overlays.tick();
-        // a change counted by a watch (any thread) is read here, so the drawing below shows it
         self.watch.tick();
         Box::new(self.shell(width, height))
     }

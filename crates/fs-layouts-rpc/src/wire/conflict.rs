@@ -14,7 +14,7 @@ use super::text::{R, bad, n, opt, reference, txt, word};
 use super::words::Words;
 use crate::layouts_capnp as w;
 
-pub(crate) fn write_conflict(mut e: w::conflict::Builder<'_>, c: &Conflict) -> R<()> {
+pub(crate) fn write_conflict(mut e: w::conflict::Builder<'_>, c: &Conflict) {
     write_id(e.reborrow().init_overlay(), &c.overlay.0);
     e.set_seq(c.seq);
     e.set_base_version(&c.base_version);
@@ -22,7 +22,6 @@ pub(crate) fn write_conflict(mut e: w::conflict::Builder<'_>, c: &Conflict) -> R
     write_value(e.reborrow().init_found(), &c.found);
     write_time(e.reborrow().init_at(), c.at);
     e.set_resolution(if c.open { "" } else { "resolved" });
-    Ok(())
 }
 
 pub(crate) fn read_conflict(e: w::conflict::Reader<'_>) -> R<Conflict> {
@@ -43,7 +42,7 @@ pub(crate) fn write_lock(mut e: w::elem_lock::Builder<'_>, l: &ElemLock) {
         e.set_elem(t.elem.as_str());
     }
     e.set_reason(&l.reason);
-    e.set_locked_by(&l.locked_by.canonical());
+    e.set_locked_by(l.locked_by.canonical());
     write_time(e.init_locked_at(), l.locked_at);
 }
 

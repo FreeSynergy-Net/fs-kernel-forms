@@ -61,7 +61,7 @@ impl Template {
         let mut problem = |code, name: String| {
             out.push(
                 Coded::new(code)
-                    .with_text("param", name.to_string())
+                    .with_text("param", name.clone())
                     .with_text("line", 0.to_string()),
             );
         };

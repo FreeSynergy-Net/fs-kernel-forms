@@ -136,7 +136,7 @@ impl Templates for TemplateRegistry {
             Coded::new(LayoutCode::FillTemplateVersion)
                 .with_text("template", r.id.to_string())
                 .with_text("wanted", r.range.to_string())
-                .with_text("found", found.join(" ").to_string())
+                .with_text("found", found.join(" ").clone())
         };
         Err(coded.with_text("line", 0.to_string()))
     }

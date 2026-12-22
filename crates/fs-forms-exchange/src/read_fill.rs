@@ -98,7 +98,7 @@ pub(crate) fn fill(root: &Tree, cx: &mut Ctx<'_>) -> Option<Fill> {
     let uses = TemplateRef::parse(&text);
     if uses.is_none() {
         cx.errs
-            .push(Coded::new(LayoutCode::RangeInvalid).with_text("text", text.to_string()));
+            .push(Coded::new(LayoutCode::RangeInvalid).with_text("text", text.clone()));
     }
     let key = FrontendKey {
         frontend: f.req_str(cx, "id"),

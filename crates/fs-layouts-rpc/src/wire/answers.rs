@@ -16,7 +16,7 @@ use super::text::{
 use super::words::Words;
 use crate::layouts_capnp as w;
 
-pub(crate) fn write_summary(mut e: w::summary::Builder<'_>, s: &Summary) -> R<()> {
+pub(crate) fn write_summary(mut e: w::summary::Builder<'_>, s: &Summary) {
     write_id(e.reborrow().init_id(), &s.id.0);
     e.set_extends(&s.key.extends);
     e.set_frontend(&s.key.frontend);
@@ -38,7 +38,6 @@ pub(crate) fn write_summary(mut e: w::summary::Builder<'_>, s: &Summary) -> R<()
     e.set_is_deleted(s.deleted.is_some());
     e.set_overlays(s.overlays);
     e.set_open_conflicts(s.open_conflicts);
-    Ok(())
 }
 
 pub(crate) fn read_summary(e: w::summary::Reader<'_>) -> R<Summary> {
@@ -98,7 +97,7 @@ pub(crate) fn write_report(mut out: w::report::Builder<'_>, r: &Report) -> R<()>
     write_problems(out.reborrow().init_warnings(n(&r.warnings)), &r.warnings);
     let mut l = out.init_conflicts(n(&r.conflicts));
     for (i, c) in (0..).zip(&r.conflicts) {
-        write_conflict(l.reborrow().get(i), c)?;
+        write_conflict(l.reborrow().get(i), c);
     }
     Ok(())
 }
@@ -122,11 +121,11 @@ pub(crate) fn read_report(r: w::report::Reader<'_>) -> R<Report> {
     })
 }
 
-pub(crate) fn write_log(mut e: w::log_entry::Builder<'_>, l: &LogEntry) -> R<()> {
+pub(crate) fn write_log(mut e: w::log_entry::Builder<'_>, l: &LogEntry) {
     write_id(e.reborrow().init_id(), &l.id);
     write_time(e.reborrow().init_at(), l.at);
-    e.set_by(&l.who.actor.canonical());
-    e.set_author(&l.who.author.canonical());
+    e.set_by(l.who.actor.canonical());
+    e.set_author(l.who.author.canonical());
     e.set_os_user(l.os_user.as_deref().unwrap_or(""));
     e.set_action(l.action.word());
     match &l.layout {
@@ -149,7 +148,6 @@ pub(crate) fn write_log(mut e: w::log_entry::Builder<'_>, l: &LogEntry) -> R<()>
     e.set_has_count(l.count.is_some());
     e.set_count(l.count.unwrap_or(0));
     e.set_reason(l.reason.as_deref().unwrap_or(""));
-    Ok(())
 }
 
 pub(crate) fn read_log(e: w::log_entry::Reader<'_>) -> R<LogEntry> {

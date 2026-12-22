@@ -27,7 +27,7 @@ pub(crate) async fn overlays<S: LayoutStore + ?Sized>(
         .await?;
     let mut out = r.get().init_overlays(n(&list));
     for (i, o) in (0..).zip(&list) {
-        write_overlay(out.reborrow().get(i), o, true)?;
+        write_overlay(out.reborrow().get(i), o, true);
     }
     Ok(())
 }
@@ -45,7 +45,7 @@ pub(crate) async fn overlay<S: LayoutStore + ?Sized>(
     let mut out = r.get();
     out.set_found(found.is_some());
     if let Some(o) = found {
-        write_overlay(out.init_overlay(), &o, true)?;
+        write_overlay(out.init_overlay(), &o, true);
     }
     Ok(())
 }

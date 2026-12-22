@@ -56,7 +56,7 @@ text = "Aufgaben"
 
 fn read(text: &str) -> Result<fs_forms_layout::LayoutDoc, Vec<LayoutCode>> {
     read_layout(&mut text.as_bytes(), Path::new("t"), Format::Toml)
-        .map_err(|e| e.iter().map(|c| c.code()).collect())
+        .map_err(|e| e.iter().map(fs_kernel_types::coded::Coded::code).collect())
 }
 
 #[test]

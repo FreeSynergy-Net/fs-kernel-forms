@@ -26,15 +26,15 @@ pub(crate) fn write_resolved(
     summary: Option<&Summary>,
 ) -> R<()> {
     match summary {
-        Some(s) => write_summary(out.reborrow().init_summary(), s)?,
-        None => write_summary_part(out.reborrow().init_summary(), resolved)?,
+        Some(s) => write_summary(out.reborrow().init_summary(), s),
+        None => write_summary_part(out.reborrow().init_summary(), resolved),
     }
     write_doc(out.reborrow().init_layout(), &resolved.layout.to_doc())?;
     out.set_stamp(resolved.stamp.0);
-    write_layers(out.reborrow().init_layers(n(&resolved.layers)), resolved)?;
+    write_layers(out.reborrow().init_layers(n(&resolved.layers)), resolved);
     let mut conflicts = out.reborrow().init_conflicts(n(&resolved.conflicts));
     for (i, conflict) in (0..).zip(&resolved.conflicts) {
-        write_conflict(conflicts.reborrow().get(i), conflict)?;
+        write_conflict(conflicts.reborrow().get(i), conflict);
     }
     let mut locks = out.reborrow().init_locks(n(&resolved.locks));
     for (i, lock) in (0..).zip(&resolved.locks) {
@@ -43,7 +43,7 @@ pub(crate) fn write_resolved(
     write_provenance(
         out.reborrow().init_provenance(n(&resolved.provenance)),
         &resolved.provenance,
-    )?;
+    );
     out.reborrow()
         .set_effective_digest(&resolved.effective_digest[..]);
     write_problems(
@@ -55,37 +55,32 @@ pub(crate) fn write_resolved(
 }
 
 /// The summary carries what the model knows (id, key, rev); origin and package come from `list` and `original`.
-fn write_summary_part(mut sum: w::summary::Builder<'_>, resolved: &Resolved) -> R<()> {
+fn write_summary_part(mut sum: w::summary::Builder<'_>, resolved: &Resolved) {
     write_id(sum.reborrow().init_id(), &resolved.id.0);
     sum.set_extends(&resolved.key.extends);
     sum.set_frontend(&resolved.key.frontend);
     // `origin` stays empty (= not given): the model's `Resolved` does not know it, and a made-up value would be a lie.
     sum.set_rev(resolved.rev.0);
-    Ok(())
 }
 
-fn write_layers(
-    mut list: capnp::struct_list::Builder<'_, w::overlay::Owned>,
-    resolved: &Resolved,
-) -> R<()> {
+fn write_layers(mut list: capnp::struct_list::Builder<'_, w::overlay::Owned>, resolved: &Resolved) {
     for (i, layer) in (0..).zip(&resolved.layers) {
         let mut entry = list.reborrow().get(i);
         write_id(entry.reborrow().init_id(), &layer.overlay.0);
         write_id(entry.reborrow().init_layout(), &resolved.id.0);
         entry.set_scope(layer.scope.word());
         if let Some(owner) = layer.scope.owner() {
-            entry.set_owner(&owner.canonical());
+            entry.set_owner(owner.canonical());
         }
         entry.set_state(layer.state.word());
         entry.set_rev(layer.rev.0);
     }
-    Ok(())
 }
 
 fn write_provenance(
     mut list: capnp::struct_list::Builder<'_, w::provenance::Owned>,
     provenance: &[(ElemRef, Layer)],
-) -> R<()> {
+) {
     for (i, (target, layer)) in (0..).zip(provenance) {
         let mut entry = list.reborrow().get(i);
         entry.set_kind(target.kind.as_str());
@@ -105,7 +100,6 @@ fn write_provenance(
             }
         }
     }
-    Ok(())
 }
 
 /// Builds a checked `Layout` from the description the service sent. The client is no judge of limits (the service decided them,
@@ -125,7 +119,7 @@ pub(crate) fn read_resolved(r: w::resolved::Reader<'_>, check: Check<'_>) -> R<R
         .iter()
         .map(|e| {
             let scope = txt(e.get_scope())?;
-            let scope = OverlayScope::from_word(&scope, || Ok(reference(e.get_owner())?))?
+            let scope = OverlayScope::from_word(&scope, || reference(e.get_owner()))?
                 .ok_or_else(|| bad(&scope))?;
             Ok(LayerInfo {
                 overlay: super::ids::overlay_id(e.get_id().map_err(|_| bad("id"))?),

@@ -28,7 +28,7 @@ impl RpcLayoutAdmin {
 /// The administrator's capability of one call, asked for in the name of `who` (a claim, see the module head).
 async fn admin_of(c: layouts::Client, who: &Who) -> H<layout_admin::Client> {
     let mut a = c.admin_request();
-    a.get().set_by(&who.actor.canonical());
+    a.get().set_by(who.actor.canonical());
     Ok(a.send().promise.await?.get()?.get_admin()?)
 }
 

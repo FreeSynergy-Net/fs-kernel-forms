@@ -216,7 +216,7 @@ pub(crate) fn check_op(
     {
         return Err(Coded::new(LayoutCode::Locked)
             .with_text("elem", target.elem.as_str().to_string())
-            .with_text("reason", l.reason.to_string())
+            .with_text("reason", l.reason.clone())
             .with_text("by", l.locked_by.canonical()));
     }
     match kind {

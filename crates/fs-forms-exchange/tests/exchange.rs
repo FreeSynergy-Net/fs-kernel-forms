@@ -94,7 +94,7 @@ fn codes(text: &str) -> Vec<LayoutCode> {
     read(text, Format::Toml)
         .expect_err("must fail")
         .iter()
-        .map(|c| c.code())
+        .map(fs_kernel_types::coded::Coded::code)
         .collect()
 }
 

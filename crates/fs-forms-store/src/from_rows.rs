@@ -126,7 +126,7 @@ fn broken_cells(rows: &Rows) -> Vec<Coded<LayoutCode>> {
             Coded::new(LayoutCode::StoreBroken)
                 .with_text("file", "forms.db")
                 .with_text("cause", "rows")
-                .with_text("detail", d.to_string())
+                .with_text("detail", d.clone())
         })
         .collect()
 }

@@ -34,16 +34,17 @@ pub(crate) fn actions(
         .map(|r| {
             let target = match (r.uint("source"), r.text("command"), r.text("workflow")) {
                 (Some(source), Some(command), _) => ActionTarget::Command { source, command },
-                (_, _, w) => match Reference::parse(&w.unwrap_or_default()) {
-                    Ok(w) => ActionTarget::Workflow(w),
-                    Err(_) => {
+                (_, _, w) => {
+                    if let Ok(w) = Reference::parse(&w.unwrap_or_default()) {
+                        ActionTarget::Workflow(w)
+                    } else {
                         broken_reference("forms_action", problems);
                         ActionTarget::Command {
                             source: 0,
                             command: String::new(),
                         }
                     }
-                },
+                }
             };
             let a = ActionDoc {
                 trigger: r
@@ -91,15 +92,14 @@ pub(crate) fn views(
                 .collect();
             let doc = ViewDoc {
                 view: name.unwrap_or_default(),
-                owner: owner
-                    .filter(|o| !o.is_empty())
-                    .and_then(|o| match Reference::parse(&o) {
-                        Ok(o) => Some(o),
-                        Err(_) => {
-                            broken_reference("forms_view", problems);
-                            None
-                        }
-                    }),
+                owner: owner.filter(|o| !o.is_empty()).and_then(|o| {
+                    if let Ok(o) = Reference::parse(&o) {
+                        Some(o)
+                    } else {
+                        broken_reference("forms_view", problems);
+                        None
+                    }
+                }),
                 block: v.text("block"),
                 grouping: v.text("grouping"),
                 orders,

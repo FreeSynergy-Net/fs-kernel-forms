@@ -93,6 +93,32 @@ pub(crate) fn layout_tree(l: &Layout, own_views: bool) -> Result<Tree, Coded<Lay
             obj(q)
         }),
     ));
+    let views = views_tree(d, own_views)?;
+    p.push(("view", Tree::Arr(views)));
+    // messages are in (key, lang) order by the invariant of `Layout`
+    let msgs = d.messages.iter().map(|i| {
+        obj(vec![
+            elem(i),
+            ("key", Tree::s(&i.v.key)),
+            ("lang", Tree::s(&i.v.lang)),
+            ("text", Tree::s(&i.v.message)),
+        ])
+    });
+    p.push(("message", Tree::Arr(msgs.collect())));
+    if let Some(text) = &d.sample {
+        p.push(("sample", sample_table(text)?));
+    }
+    if !d.form_by_kind.is_empty() {
+        p.push(("form-by-kind", form_by_kind_table(&d.form_by_kind)));
+    }
+    Ok(obj(p))
+}
+
+/// The `[[view]]` tables; a view with a filter cannot be written yet (`export-failed`).
+fn views_tree(
+    d: &fs_forms_layout::LayoutDoc,
+    own_views: bool,
+) -> Result<Vec<Tree>, Coded<LayoutCode>> {
     let mut views = Vec::new();
     for v in d.views.iter().filter(|v| own_views || v.v.owner.is_none()) {
         if v.v.filter.is_some() {
@@ -122,24 +148,7 @@ pub(crate) fn layout_tree(l: &Layout, own_views: bool) -> Result<Tree, Coded<Lay
         ));
         views.push(obj(q));
     }
-    p.push(("view", Tree::Arr(views)));
-    // messages are in (key, lang) order by the invariant of `Layout`
-    let msgs = d.messages.iter().map(|i| {
-        obj(vec![
-            elem(i),
-            ("key", Tree::s(&i.v.key)),
-            ("lang", Tree::s(&i.v.lang)),
-            ("text", Tree::s(&i.v.message)),
-        ])
-    });
-    p.push(("message", Tree::Arr(msgs.collect())));
-    if let Some(text) = &d.sample {
-        p.push(("sample", sample_table(text)?));
-    }
-    if !d.form_by_kind.is_empty() {
-        p.push(("form-by-kind", form_by_kind_table(&d.form_by_kind)));
-    }
-    Ok(obj(p))
+    Ok(views)
 }
 
 /// The section `[form-by-kind."<command>"]`: one table per command (in order of first appearance), its rows kind word = form text.

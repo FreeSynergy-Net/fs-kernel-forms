@@ -65,7 +65,7 @@ pub(crate) fn check_frontends(doc: &LayoutDoc, out: &mut Problems) {
                 .iter()
                 .filter(|f| !EmbedDoc::USER_FLAGS.contains(&f.as_str()))
             {
-                out.push(bad(id.as_str(), "user-unknown").with_text("flag", flag.to_string()));
+                out.push(bad(id.as_str(), "user-unknown").with_text("flag", flag.clone()));
             }
             if let Some(from) = &e.scope_from
                 && (from == id || !all.iter().any(|(n, _)| n.elem.as_ref() == Some(from)))

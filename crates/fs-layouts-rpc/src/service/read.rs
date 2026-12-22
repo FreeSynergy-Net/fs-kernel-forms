@@ -55,7 +55,7 @@ pub(crate) async fn list<S: LayoutStore + ?Sized>(
     let mut out = r.get();
     let mut items = out.reborrow().init_items(n(&page.items));
     for (i, s) in (0..).zip(&page.items) {
-        write_summary(items.reborrow().get(i), s)?;
+        write_summary(items.reborrow().get(i), s);
     }
     out.set_has_next(page.next.is_some());
     match &page.next {
@@ -83,7 +83,7 @@ pub(crate) async fn original<S: LayoutStore + ?Sized>(
     out.set_found(found.is_some());
     if let Some((layout, summary)) = found {
         write_doc(out.reborrow().init_layout(), &layout.to_doc())?;
-        write_summary(out.init_summary(), &summary)?;
+        write_summary(out.init_summary(), &summary);
     }
     Ok(())
 }
@@ -127,7 +127,7 @@ pub(crate) async fn conflicts<S: LayoutStore + ?Sized>(
         .await?;
     let mut out = r.get().init_conflicts(n(&list));
     for (i, c) in (0..).zip(&list) {
-        write_conflict(out.reborrow().get(i), c)?;
+        write_conflict(out.reborrow().get(i), c);
     }
     Ok(())
 }
@@ -143,7 +143,7 @@ pub(crate) async fn log<S: LayoutStore + ?Sized>(
     let list = sh.svc.store.log(after.as_ref(), p.get_size()).await?;
     let mut out = r.get().init_entries(n(&list));
     for (i, e) in (0..).zip(&list) {
-        write_log(out.reborrow().get(i), e)?;
+        write_log(out.reborrow().get(i), e);
     }
     Ok(())
 }

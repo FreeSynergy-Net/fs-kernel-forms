@@ -111,7 +111,7 @@ pub fn scheme_names_rule_with(
         let p = |c| {
             Coded::new(c)
                 .with_text("elem", elem.to_string())
-                .with_text("scheme", name.to_string())
+                .with_text("scheme", name.clone())
         };
         if !seen.insert(name.to_ascii_lowercase()) {
             out.push(p(LayoutCode::SchemeTwice));

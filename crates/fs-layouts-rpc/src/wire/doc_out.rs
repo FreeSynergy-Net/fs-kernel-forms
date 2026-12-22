@@ -168,7 +168,7 @@ fn write_action(mut e: w::action::Builder<'_>, nth: u32, a: &Item<ActionDoc>) ->
         }
         ActionTarget::Workflow(r) => {
             e.set_target("workflow");
-            e.set_workflow(&r.canonical());
+            e.set_workflow(r.canonical());
         }
         // the wire has no member for `open` yet (S6-4): refused, never dropped
         ActionTarget::Open { .. } => {

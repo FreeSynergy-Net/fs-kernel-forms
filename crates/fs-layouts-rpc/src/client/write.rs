@@ -22,7 +22,7 @@ impl LayoutWrite for RpcLayouts {
         Box::pin(self.ctx.call(async move |c| {
             let mut req = c.create_request();
             write_doc(req.get().init_doc(), &doc)?;
-            req.get().set_author(&who.author.canonical());
+            req.get().set_author(who.author.canonical());
             let r = req.send().promise.await?;
             Ok(read_report(r.get()?.get_report()?)?)
         }))
@@ -33,7 +33,7 @@ impl LayoutWrite for RpcLayouts {
             let mut req = c.import_request();
             write_doc(req.get().init_doc(), &doc)?;
             req.get().set_dry_run(dry(mode));
-            req.get().set_author(&who.author.canonical());
+            req.get().set_author(who.author.canonical());
             let r = req.send().promise.await?;
             Ok(read_report(r.get()?.get_report()?)?)
         }))
@@ -51,7 +51,7 @@ impl LayoutWrite for RpcLayouts {
             write_id(req.get().init_id(), &id.0);
             req.get().set_expected_rev(expected.0);
             write_doc(req.get().init_doc(), &doc)?;
-            req.get().set_author(&who.author.canonical());
+            req.get().set_author(who.author.canonical());
             let r = req.send().promise.await?;
             Ok(read_report(r.get()?.get_report()?)?)
         }))
@@ -62,7 +62,7 @@ impl LayoutWrite for RpcLayouts {
             let mut req = c.delete_request();
             write_id(req.get().init_id(), &id.0);
             req.get().set_expected_rev(expected.0);
-            req.get().set_author(&who.author.canonical());
+            req.get().set_author(who.author.canonical());
             req.send().promise.await?;
             Ok(())
         }))
@@ -83,7 +83,7 @@ impl PackageLayouts for RpcLayouts {
             req.get().set_package(&package.package);
             req.get().set_version(&package.version);
             req.get().set_dry_run(dry(mode));
-            req.get().set_author(&who.author.canonical());
+            req.get().set_author(who.author.canonical());
             let r = req.send().promise.await?;
             Ok(read_report(r.get()?.get_report()?)?)
         }))
@@ -93,7 +93,7 @@ impl PackageLayouts for RpcLayouts {
         Box::pin(self.ctx.call(async move |c| {
             let mut req = c.uninstall_request();
             req.get().set_package(package);
-            req.get().set_author(&who.author.canonical());
+            req.get().set_author(who.author.canonical());
             let r = req.send().promise.await?;
             Ok(r.get()?
                 .get_reports()?

@@ -30,7 +30,7 @@ impl OverlayWrite for RpcLayouts {
             write_id(req.get().init_layout(), &layout.0);
             req.get().set_lang(lang.unwrap_or(""));
             req.get().set_title_key(title_key.unwrap_or(""));
-            req.get().set_author(&who.author.canonical());
+            req.get().set_author(who.author.canonical());
             let r = req.send().promise.await?;
             Ok(OverlayId(read_id(r.get()?.get_id()?)))
         }))
@@ -47,7 +47,7 @@ impl OverlayWrite for RpcLayouts {
             let mut req = c.replace_ops_request();
             write_id(req.get().init_id(), &id.0);
             req.get().set_expected_rev(expected.0);
-            req.get().set_author(&who.author.canonical());
+            req.get().set_author(who.author.canonical());
             let ops: Vec<Op> = (0..)
                 .zip(ops)
                 .map(|(seq, kind)| Op {
@@ -75,7 +75,7 @@ impl OverlayWrite for RpcLayouts {
             write_id(req.get().init_id(), &id.0);
             req.get().set_expected_rev(expected.0);
             req.get().set_on(on);
-            req.get().set_author(&who.author.canonical());
+            req.get().set_author(who.author.canonical());
             let r = req.send().promise.await?;
             Ok(Rev(r.get()?.get_rev()))
         }))
@@ -91,7 +91,7 @@ impl OverlayWrite for RpcLayouts {
             let mut req = c.delete_overlay_request();
             write_id(req.get().init_id(), &id.0);
             req.get().set_expected_rev(expected.0);
-            req.get().set_author(&who.author.canonical());
+            req.get().set_author(who.author.canonical());
             req.send().promise.await?;
             Ok(())
         }))
@@ -108,7 +108,7 @@ impl OverlayWrite for RpcLayouts {
             write_overlay_doc(req.get().init_doc(), &doc, who, Utc::from_millis(0));
             req.get()
                 .set_dry_run(matches!(mode, fs_forms_layout::Mode::DryRun));
-            req.get().set_author(&who.author.canonical());
+            req.get().set_author(who.author.canonical());
             let r = req.send().promise.await?;
             Ok(read_report(r.get()?.get_report()?)?)
         }))
@@ -135,7 +135,7 @@ impl OverlayWrite for RpcLayouts {
                     req.get().set_retarget(e.as_str());
                 }
             }
-            req.get().set_author(&who.author.canonical());
+            req.get().set_author(who.author.canonical());
             let r = req.send().promise.await?;
             Ok(Rev(r.get()?.get_rev()))
         }))

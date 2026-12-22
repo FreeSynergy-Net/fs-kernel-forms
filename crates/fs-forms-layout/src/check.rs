@@ -202,7 +202,7 @@ impl LayoutDoc {
                 out.push(
                     Coded::new(LayoutCode::KeyTwice)
                         .with_text("kind", "page")
-                        .with_text("key", p.v.page.to_string()),
+                        .with_text("key", p.v.page.clone()),
                 );
             }
             let mut places = HashSet::new();
@@ -225,7 +225,7 @@ impl LayoutDoc {
                     out.push(
                         Coded::new(LayoutCode::BlockUnknown)
                             .with_text("elem", elem.to_string())
-                            .with_text("block", b.v.block.to_string()),
+                            .with_text("block", b.v.block.clone()),
                     );
                 }
             }

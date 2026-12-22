@@ -21,7 +21,10 @@ fn scheme_ref() -> ElemRef {
     }
 }
 fn codes(r: Result<Layout, Vec<Coded<LayoutCode>>>) -> Vec<LayoutCode> {
-    r.expect_err("must fail").iter().map(|c| c.code()).collect()
+    r.expect_err("must fail")
+        .iter()
+        .map(fs_kernel_types::coded::Coded::code)
+        .collect()
 }
 fn check(d: LayoutDoc) -> Result<Layout, Vec<Coded<LayoutCode>>> {
     d.check(&OpenCatalog, &Limits::declared())

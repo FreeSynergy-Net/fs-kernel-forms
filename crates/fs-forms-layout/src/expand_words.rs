@@ -62,7 +62,7 @@ impl Words<'_> {
                 self.out.push(
                     Coded::new(LayoutCode::FillWordUnknown)
                         .with_text("template", self.template.id().to_string())
-                        .with_text("word", word.to_string())
+                        .with_text("word", word.clone())
                         .with_text("line", line.to_string()),
                 );
             }

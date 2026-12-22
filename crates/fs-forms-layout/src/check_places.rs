@@ -102,7 +102,7 @@ fn level(
                 out.push(
                     Coded::new(LayoutCode::PlaceCount)
                         .with_text("elem", owner.to_string())
-                        .with_text("place", r.place.to_string())
+                        .with_text("place", r.place.clone())
                         .with_text("count", count.to_string())
                         .with_text("min", r.min.to_string())
                         .with_text("max", r.max.to_string()),
@@ -176,7 +176,7 @@ pub(crate) fn set_warnings(doc: &LayoutDoc, catalog: &dyn CatalogRules) -> Probl
             out.push(
                 Coded::new(LayoutCode::SetUnknown)
                     .with_text("elem", elem(a).to_string())
-                    .with_text("name", a.v.name.to_string())
+                    .with_text("name", a.v.name.clone())
                     .with_text("owner", name.to_string()),
             );
         }

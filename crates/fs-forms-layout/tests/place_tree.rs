@@ -12,7 +12,7 @@ fn codes<T>(r: Result<T, Vec<Coded<LayoutCode>>>) -> Vec<LayoutCode> {
     r.err()
         .unwrap_or_default()
         .iter()
-        .map(|c| c.code())
+        .map(fs_kernel_types::coded::Coded::code)
         .collect()
 }
 

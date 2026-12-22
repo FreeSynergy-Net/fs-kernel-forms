@@ -15,8 +15,8 @@ use fs_kernel_types::coded::Coded;
 
 fn exists(key: &FrontendKey) -> Coded<LayoutCode> {
     Coded::new(LayoutCode::Exists)
-        .with_text("extends", key.extends.to_string())
-        .with_text("frontend", key.frontend.to_string())
+        .with_text("extends", key.extends.clone())
+        .with_text("frontend", key.frontend.clone())
 }
 fn refused(problems: Vec<Coded<LayoutCode>>) -> (Report, bool) {
     (

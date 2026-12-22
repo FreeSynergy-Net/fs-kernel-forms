@@ -33,25 +33,11 @@ fn grundtyp(art: Art) -> Grundtyp {
 fn kind(art: Art) -> Kind {
     Kind {
         grundtyp: grundtyp(art),
-        basics: art.allowed_basics().iter().map(|w| basic(w)).collect(),
-    }
-}
-
-fn basic(word: &str) -> Basic {
-    match word {
-        "Text" => Basic::Text,
-        "Email" => Basic::Email,
-        "Phone" => Basic::Phone,
-        "Number" => Basic::Number,
-        "Bool" => Basic::Bool,
-        "Date" => Basic::Date,
-        "DateTime" => Basic::DateTime,
-        "Choice" => Basic::Choice,
-        "Reference" => Basic::Reference,
-        "Keywords" => Basic::Keywords,
-        "Link" => Basic::Link,
-        "Image" => Basic::Image,
-        _ => Basic::Unknown,
+        basics: art
+            .allowed_basics()
+            .iter()
+            .map(|w| Basic::from_word(w))
+            .collect(),
     }
 }
 

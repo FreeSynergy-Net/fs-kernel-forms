@@ -1,6 +1,6 @@
 //! Narrow mirrors of the values bind reads from the catalog (accepts), the type catalog and the records service.
 //!
-//! Pattern: Anti-corruption mirror. Replaced by the real types when `forms_f1_v1` is set (edge noted in the report).
+//! Pattern: Anti-corruption mirror; each kind object parses and says its own word (`Basic::from_word`, `Basic::word`). Replaced by the real types when `forms_f1_v1` is set (edge noted in the report).
 
 /// How a field is used in a block.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
@@ -60,6 +60,53 @@ impl Role {
 }
 
 impl Basic {
+    /// Every basic this version knows, in the order of the enum (`Unknown` is no word and is not in the list).
+    pub const ALL: [Basic; 12] = [
+        Basic::Text,
+        Basic::Email,
+        Basic::Phone,
+        Basic::Number,
+        Basic::Bool,
+        Basic::Date,
+        Basic::DateTime,
+        Basic::Choice,
+        Basic::Reference,
+        Basic::Keywords,
+        Basic::Link,
+        Basic::Image,
+    ];
+
+    /// The word the form catalog (`Art::allowed_basics` of `fs-interfaces`) uses for this basic: the ONE place that says it.
+    /// `Unknown` has none.
+    #[must_use]
+    pub const fn word(self) -> Option<&'static str> {
+        match self {
+            Basic::Text => Some("Text"),
+            Basic::Email => Some("Email"),
+            Basic::Phone => Some("Phone"),
+            Basic::Number => Some("Number"),
+            Basic::Bool => Some("Bool"),
+            Basic::Date => Some("Date"),
+            Basic::DateTime => Some("DateTime"),
+            Basic::Choice => Some("Choice"),
+            Basic::Reference => Some("Reference"),
+            Basic::Keywords => Some("Keywords"),
+            Basic::Link => Some("Link"),
+            Basic::Image => Some("Image"),
+            Basic::Unknown => None,
+        }
+    }
+
+    /// The basic a catalog word names (parse once, here); a word this version does not know is [`Basic::Unknown`], one rule for every
+    /// unknown word (a field of that type would fit; the equality test against the real table keeps it out).
+    #[must_use]
+    pub fn from_word(word: &str) -> Basic {
+        Basic::ALL
+            .into_iter()
+            .find(|b| b.word() == Some(word))
+            .unwrap_or(Basic::Unknown)
+    }
+
     /// The schema name (code parameter), never a `Debug` text.
     #[must_use]
     pub fn name(self) -> &'static str {

@@ -4,6 +4,7 @@ Version = tag; all crates of the workspace carry the same version.
 
 ## Unreleased
 - Removed (breaking, not yet released): the crate `fs-forms-core`, the old SURVEYS program core (no consumer in any repo; `fs-module-survey` and `fs-module-decision` carry the line on current `fs-tally`/`fs-ballot`). With it the forms workspace no longer depends on `fs-tally` or `fs-ballot` (design error E1). The security test filter no longer names its tests.
+- Added (fs-forms-bind): `Basic::word`, `Basic::from_word`, `Basic::ALL`: each basic type says and parses its own catalog word (the one place). Changed (fs-forms-run): `form_check` no longer holds a word table (`basic()` removed); it asks `Basic::from_word`. Kit rows in `tests/basic_word.rs`; the catalog tests of `form_check` pin the words against `Art::allowed_basics` (renaming a word is red).
 
 - Working version, only lightly tested, may change.
 - **Changed (breaking): repin to the 0.8 family, no shims.** `fs-kernel-interfaces` 0.8.1 (kept under the Rust name `fs_interfaces` with `package =`), `fs-kernel-module` 0.8, `fs-kernel-events` 0.8, `fs-kernel-person-directory` 0.8, `fs-kernel-decision` 0.8, `fs-types` 0.2.1, `fs-objects` 0.5, `fs-rpc` 0.14, `fs-jscalendar` 0.2 (test data), and `fs-kernel-components` 0.15.0 (the no-shims line: the `answer` module, `follow_look`, `Fallback` and the old settings views are gone). One version of each fs crate in the lock.

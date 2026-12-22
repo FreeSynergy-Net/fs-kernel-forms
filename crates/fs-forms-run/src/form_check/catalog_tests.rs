@@ -2,7 +2,7 @@
 //!
 //! Pattern: Specification tests over the real catalog (no fixture table).
 
-use super::{basic, forms};
+use super::forms;
 use fs_forms_bind::{
     Basic, ComponentForms, FormDef, FormRef, Grundtyp, Matched, ModuleForm, match_form,
 };
@@ -29,7 +29,7 @@ fn bind_and_the_catalog_answer_the_same_question_with_one_table() {
                 assert_eq!(kind.basics.len(), words.len(), "{}.{}", real.name, r.name);
                 for (w, b) in words.iter().zip(&kind.basics) {
                     assert_ne!(*b, Basic::Unknown, "`{w}` is unknown to bind");
-                    assert_eq!(basic(w), *b);
+                    assert_eq!(Basic::from_word(w), *b);
                 }
                 seen += 1;
             }
@@ -49,7 +49,7 @@ fn bind_and_the_catalog_answer_the_same_question_with_one_table() {
         assert!(
             art.allowed_basics()
                 .iter()
-                .all(|w| basic(w) != Basic::Unknown),
+                .all(|w| Basic::from_word(w) != Basic::Unknown),
             "{}",
             art.name()
         );

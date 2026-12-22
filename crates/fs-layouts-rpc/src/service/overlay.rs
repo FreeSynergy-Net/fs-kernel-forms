@@ -91,7 +91,7 @@ pub(crate) async fn replace_ops<S: LayoutStore + ?Sized>(
             &who,
         )
         .await?;
-    write_report(r.get().init_report(), &report)?;
+    write_report(r.get().init_report(), &report);
     if report.problems.is_empty() {
         sh.changed().await;
     }
@@ -149,7 +149,7 @@ pub(crate) async fn import_overlay<S: LayoutStore + ?Sized>(
         Mode::Apply
     };
     let report = sh.svc.store.import_overlay(doc, mode, &who).await?;
-    write_report(r.get().init_report(), &report)?;
+    write_report(r.get().init_report(), &report);
     if !p.get_dry_run() && report.problems.is_empty() {
         sh.changed().await;
     }

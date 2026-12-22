@@ -29,7 +29,7 @@ pub(crate) async fn create<S: LayoutStore + ?Sized>(
         sh.who(&txt(p.get_author())?)?,
     );
     let report = sh.svc.store.create(doc, &who).await?;
-    write_report(r.get().init_report(), &report)?;
+    write_report(r.get().init_report(), &report);
     if report.problems.is_empty() {
         sh.changed().await;
     }
@@ -51,7 +51,7 @@ pub(crate) async fn import<S: LayoutStore + ?Sized>(
         .store
         .import(doc, mode(p.get_dry_run()), &who)
         .await?;
-    write_report(r.get().init_report(), &report)?;
+    write_report(r.get().init_report(), &report);
     if !p.get_dry_run() && report.problems.is_empty() {
         sh.changed().await;
     }
@@ -78,7 +78,7 @@ pub(crate) async fn save<S: LayoutStore + ?Sized>(
             &who,
         )
         .await?;
-    write_report(r.get().init_report(), &report)?;
+    write_report(r.get().init_report(), &report);
     if report.problems.is_empty() {
         sh.changed().await;
     }
@@ -119,7 +119,7 @@ pub(crate) async fn install<S: LayoutStore + ?Sized>(
         .store
         .install(doc, &package, mode(p.get_dry_run()), &who)
         .await?;
-    write_report(r.get().init_report(), &report)?;
+    write_report(r.get().init_report(), &report);
     if !p.get_dry_run() && report.problems.is_empty() {
         sh.changed().await;
     }
@@ -136,7 +136,7 @@ pub(crate) async fn uninstall<S: LayoutStore + ?Sized>(
     let reports = sh.svc.store.uninstall(&txt(p.get_package())?, &who).await?;
     let mut out = r.get().init_reports(n(&reports));
     for (i, x) in (0..).zip(&reports) {
-        write_report(out.reborrow().get(i), x)?;
+        write_report(out.reborrow().get(i), x);
     }
     sh.changed().await;
     Ok(())

@@ -86,7 +86,7 @@ pub(crate) fn read_health(r: w::health::Reader<'_>) -> R<Health> {
     })
 }
 
-pub(crate) fn write_report(mut out: w::report::Builder<'_>, r: &Report) -> R<()> {
+pub(crate) fn write_report(mut out: w::report::Builder<'_>, r: &Report) {
     out.set_has_layout(r.layout.is_some());
     if let Some(l) = &r.layout {
         write_id(out.reborrow().init_layout(), &l.0);
@@ -99,7 +99,6 @@ pub(crate) fn write_report(mut out: w::report::Builder<'_>, r: &Report) -> R<()>
     for (i, c) in (0..).zip(&r.conflicts) {
         write_conflict(l.reborrow().get(i), c);
     }
-    Ok(())
 }
 
 pub(crate) fn read_report(r: w::report::Reader<'_>) -> R<Report> {

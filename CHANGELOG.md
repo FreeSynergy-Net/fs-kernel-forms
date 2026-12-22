@@ -2,6 +2,10 @@
 
 Version = tag; all crates of the workspace carry the same version.
 
+## Unreleased
+
+- **Removed (breaking): the module `shim` of `fs-forms-layout` and its five stand-in types (`Coded`, `ErrorCode`, `Utc`, `Reference`, `ObjectId`); every user takes them from `fs-kernel-types` 0.2.5.** Behaviour that changes with the real types: a workflow target and a view owner must be an absolute IRI (`import-invalid` cause `reference-invalid`); the memory store makes UUID-shaped `ObjectId`s; the Display of a code is `Code::to_string` (`key (k=v)`). Written with AI help (Claude Sonnet 5.5, worker).
+
 ## 0.20.1
 
 - **Changed (behaviour): the components pins move from the git tag v0.15.0 to v0.15.1** (every `fs-components*` row of every member), so a program that also takes the settings crates on `fs-settings` ^0.15.1 holds one copy of each components crate. No code changed. Written with AI help (Claude Sonnet 5.5, worker).

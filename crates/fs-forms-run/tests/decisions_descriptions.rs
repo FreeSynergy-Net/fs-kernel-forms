@@ -88,7 +88,7 @@ fn the_frontends_show_different_data_of_the_same_module() {
     for name in FILES {
         let text = std::fs::read_to_string(path_of(name)).unwrap();
         assert!(
-            text.contains("contract = \"decisions@>=0.1, <0.2\""),
+            text.contains("contract = \"decisions@>=0.1.0, <0.2.0\""),
             "{name}"
         );
         let key = (

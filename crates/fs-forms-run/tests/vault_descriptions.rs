@@ -83,7 +83,10 @@ fn the_frontends_show_different_data_of_the_same_module() {
     let mut seen = std::collections::BTreeSet::new();
     for name in FILES {
         let text = std::fs::read_to_string(path_of(name)).unwrap();
-        assert!(text.contains("contract = \"vault@>=0.1, <0.2\""), "{name}");
+        assert!(
+            text.contains("contract = \"vault@>=0.1.0, <0.2.0\""),
+            "{name}"
+        );
         let key = (
             text.lines()
                 .find(|l| l.starts_with("type = "))

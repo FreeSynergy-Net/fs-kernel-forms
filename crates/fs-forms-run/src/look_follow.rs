@@ -10,9 +10,9 @@ use std::thread::JoinHandle;
 use std::time::Duration;
 
 use crate::clock::{Clock, SystemClock};
-#[allow(deprecated)]
-// interim: components 0.12.1 deprecates `follow_look`; the LA-1 forms work (C5) moves this to `follow_settings` with the session surroundings
-use fs_components_app::{AppWidget, follow_look};
+use fs_components_app::{AppWidget, follow_settings};
+use fs_components_render::SessionSurroundings;
+use fs_types::variants::LanguageChain;
 use fs_settings::{Pace, Settings};
 
 /// The timer that asks the settings for changes while the window is open; it ends when this is dropped.
@@ -33,8 +33,9 @@ impl LookFollow {
     /// The window of `app` follows `settings` from now on (call it before the window opens).
     #[must_use]
     pub fn start(app: &AppWidget, settings: Arc<Settings>) -> Self {
-        #[allow(deprecated)] // interim, see the import above
-        let _follows = follow_look(app, &settings);
+        // A program with no session language of its own passes an empty chain (components 0.15.0); `follow_settings` also follows `fs.shell.language`.
+        let around = SessionSurroundings::new(LanguageChain::new(Vec::new()));
+        let _follows = follow_settings(app, &settings, &around);
         let stop = Arc::new(AtomicBool::new(false));
         let flag = Arc::clone(&stop);
         let beat = std::thread::spawn(move || {

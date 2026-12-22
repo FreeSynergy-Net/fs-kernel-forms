@@ -1,21 +1,16 @@
 //! The words a module brings (its `catalog/texts/`), and the one rule that puts them behind the words of the host: what `ctx.say` answers.
 //!
 //! Pattern: Chain of Responsibility (the host's words for the keys of this window ask first, the module's words second, the host's
-//! own files third ([`HostFiles`]), the key itself last; the chain is the
-//! existing `fs_components_words::Fallback`) behind the Port [`ModuleWords`]. The host never reads a module's files (the starter
+//! own files third ([`HostFiles`]), the key itself last; the chain is
+//! the ordered asks of [`SayChain`] itself: `fs_components_words::Fallback` is gone and it hid a LANGUAGE fallback, which this chain
+//! does not do: it only walks the sources of one key) behind the Port [`ModuleWords`]. The host never reads a module's files (the starter
 //! does, `Mf2Texts::from_packed`), it is handed the words.
-
-// `Fallback` is deprecated since fs-components 0.5.4; its replacement (text objects, `Readable::read`) is a port of its own, not this pin.
-#![expect(
-    deprecated,
-    reason = "Fallback until the module words are text objects"
-)]
 
 use std::collections::HashMap;
 use std::fmt::Debug;
 use std::sync::Arc;
 
-use fs_components_words::{Args, Fallback, Locale, Said, TextId, Words};
+use fs_components_words::{Args, Locale, Said, TextId, Words};
 
 use crate::host_files::HostFiles;
 
@@ -50,14 +45,16 @@ impl Words for Brought {
 
 /// The sentence of a key: the sentences of the host (by key), else the module's words, else the host's files, else the key.
 pub(crate) struct SayChain {
-    front: Fallback<HostWords, Brought>,
+    host: HostWords,
+    module: Brought,
     behind: Option<HostFiles>,
 }
 
 impl SayChain {
     pub(crate) fn new(host: HashMap<String, String>, module: Option<Arc<dyn Words>>) -> Self {
         Self {
-            front: Fallback::new(HostWords(host), Brought(module)),
+            host: HostWords(host),
+            module: Brought(module),
             behind: None,
         }
     }
@@ -71,10 +68,13 @@ impl SayChain {
     /// The sentence of `key` filled with `args` (a message of the module with a variable only exists WITH its value).
     pub(crate) fn sentence_with(&self, key: &str, args: &Args) -> String {
         let id = TextId::new(key);
-        let front = self.front.say(&id, args);
+        let mut said = self.host.say(&id, args);
+        if !said.is_found() {
+            said = self.module.say(&id, args);
+        }
         match &self.behind {
-            Some(files) if !front.is_found() => files.say(&id, args),
-            _ => front,
+            Some(files) if !said.is_found() => files.say(&id, args),
+            _ => said,
         }
         .text()
         .to_owned()

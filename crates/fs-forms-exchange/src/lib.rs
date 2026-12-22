@@ -15,6 +15,7 @@ mod api;
 mod emit;
 mod fields;
 mod read;
+mod read_action;
 mod read_fill;
 mod read_kinds;
 mod read_op;

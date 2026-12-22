@@ -6,8 +6,8 @@
 use fs_forms_layout::{ElemId, ElemKind, ElemRef, Item, NewBody, OpKind, OpName, Value, Words};
 
 use crate::fields::{Ctx, Fields};
-use crate::read;
 use crate::tree::Tree;
+use crate::{read, read_action};
 
 pub(crate) fn ops(f: &mut Fields<'_>, cx: &mut Ctx<'_>) -> Vec<Item<OpKind>> {
     let mut out = Vec::new();
@@ -86,7 +86,7 @@ fn body(o: &mut Fields<'_>, cx: &mut Ctx<'_>, kind: Option<ElemKind>) -> Option<
     let mut f = Fields::new(t, "with", cx)?;
     let got = match kind? {
         ElemKind::Menu => Some(NewBody::Menu(read::menu_entry(&mut f, cx))),
-        ElemKind::Action => Some(NewBody::Action(read::action(&mut f, cx))),
+        ElemKind::Action => Some(NewBody::Action(read_action::action(&mut f, cx))),
         _ => {
             cx.bad_at(f.line(), "type", "with"); // only a menu entry or an action can be inserted
             None

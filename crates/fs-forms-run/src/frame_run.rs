@@ -134,7 +134,7 @@ fn set_of<'a>(frame: &'a FrameDoc, name: &str) -> Option<&'a str> {
         .set
         .iter()
         .find(|a| a.v.name == name)
-        .map(|a| a.v.value.as_str())
+        .and_then(|a| a.v.value.as_text())
 }
 
 #[cfg(test)]

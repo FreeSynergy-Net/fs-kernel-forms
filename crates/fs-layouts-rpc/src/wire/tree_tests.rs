@@ -234,7 +234,7 @@ fn the_order_of_the_children_is_kept() {
         .children
         .iter()
         .map(|c| match &c.v {
-            PlaceNode::Block(b) => b.set[0].v.value.clone(),
+            PlaceNode::Block(b) => b.set[0].v.value.as_text().unwrap_or_default().to_owned(),
             _ => String::new(),
         })
         .collect();
@@ -261,4 +261,24 @@ fn text_param<'a>(e: &'a fs_kernel_types::coded::Coded<LayoutCode>, k: &str) -> 
             fs_kernel_types::coded::Param::Text(t) => Some(t.as_str()),
             _ => None,
         })
+}
+
+/// A setting reference has no place on the wire (its value is text only): the write is `export-failed`, never text.
+#[test]
+fn a_setting_reference_is_refused_on_the_wire() {
+    let mut f = frame(None, "main", vec![], vec![]);
+    let PlaceNode::Frame(node) = &mut f.v else {
+        panic!("frame")
+    };
+    node.set.push(it(
+        None,
+        AttrDoc {
+            name: "active".into(),
+            value: fs_forms_layout::AttrValue::Setting("program.tasks.start-view".into()),
+        },
+    ));
+    let d = doc(vec![f]);
+    let mut m = capnp::message::Builder::new_default();
+    let err = write_doc(m.init_root::<w::layout_doc::Builder<'_>>(), &d).expect_err("refused");
+    assert_eq!(err.code(), LayoutCode::ExportFailed);
 }

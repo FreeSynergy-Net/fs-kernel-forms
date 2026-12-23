@@ -5,15 +5,15 @@
 //! Pattern: Composite reader (recursion like the menu entries) with a collecting error list.
 
 use fs_forms_layout::{
-    AttrDoc, BlockDoc, ElemId, EmbedDoc, FrameDoc, FrontendKey, Item, PlaceNode, Placement, Shown,
-    Words,
+    AttrDoc, AttrValue, BlockDoc, ElemId, EmbedDoc, FrameDoc, FrontendKey, Item, PlaceNode,
+    Placement, Shown, Words,
 };
 
 use crate::fields::{Ctx, Fields};
 use crate::read::{binding, items};
 use crate::tree::Tree;
 
-/// The attributes of a node: the table `set`, every value a string; names are unique by the table itself, in byte order of the name.
+/// The attributes of a node: the table `set`, every value a string or the table `{ setting = "key" }`; names are unique by the table itself, in byte order of the name.
 fn attrs(f: &mut Fields<'_>, cx: &mut Ctx<'_>) -> Vec<Item<AttrDoc>> {
     let line = f.line();
     let Some((pairs, _)) = f.table(cx, "set") else {
@@ -21,21 +21,41 @@ fn attrs(f: &mut Fields<'_>, cx: &mut Ctx<'_>) -> Vec<Item<AttrDoc>> {
     };
     let mut out = Vec::new();
     for (name, v) in pairs {
-        if let Tree::Str(value) = v {
+        if let Some(value) = attr_value(v) {
             out.push(Item {
                 elem: None,
                 line,
                 v: AttrDoc {
                     name: name.clone(),
-                    value: value.clone(),
+                    value,
                 },
             });
         } else {
-            cx.bad_at(line, "type", name);
+            // a table that is not `{ setting = "..." }`, or any other type
+            let cause = if matches!(v, Tree::Obj(..)) {
+                "attr-setting-shape"
+            } else {
+                "type"
+            };
+            cx.bad_at(line, cause, name);
         }
     }
     out.sort_by(|a, b| a.v.name.cmp(&b.v.name)); // the order of attributes has no meaning: byte order of the name (JSON keys are sorted too)
     out
+}
+
+/// The value of an attribute: a string is a text, the table with the one key `setting` (a string) is a setting reference.
+fn attr_value(v: &Tree) -> Option<AttrValue> {
+    match v {
+        Tree::Str(text) => Some(AttrValue::Text(text.clone())),
+        Tree::Obj(pairs, _) => match pairs.as_slice() {
+            [(key, Tree::Str(setting))] if key == "setting" => {
+                Some(AttrValue::Setting(setting.clone()))
+            }
+            _ => None,
+        },
+        _ => None,
+    }
 }
 
 fn node(f: &mut Fields<'_>, cx: &mut Ctx<'_>) -> PlaceNode {

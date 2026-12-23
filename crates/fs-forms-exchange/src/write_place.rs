@@ -3,17 +3,26 @@
 //!
 //! Pattern: Composite writer (recursion like the menu entries).
 
-use fs_forms_layout::{AttrDoc, BlockDoc, EmbedDoc, Item, LayoutCode, PageDoc, PlaceNode, Words};
+use fs_forms_layout::{
+    AttrDoc, AttrValue, BlockDoc, EmbedDoc, Item, LayoutCode, PageDoc, PlaceNode, Words,
+};
 use fs_kernel_types::coded::Coded;
 
 use crate::tree::Tree;
 use crate::write::{Pairs, binding, elem, int, list, obj, opt};
 
+fn attr_value(value: &AttrValue) -> Tree {
+    match value {
+        AttrValue::Text(text) => Tree::s(text),
+        AttrValue::Setting(key) => Tree::obj(vec![("setting", Tree::s(key))]),
+    }
+}
+
 fn set(attrs: &[Item<AttrDoc>], q: &mut Pairs) {
     if !attrs.is_empty() {
         let mut t: Vec<(String, Tree)> = attrs
             .iter()
-            .map(|a| (a.v.name.clone(), Tree::s(&a.v.value)))
+            .map(|a| (a.v.name.clone(), attr_value(&a.v.value)))
             .collect();
         t.sort_by(|a, b| a.0.cmp(&b.0)); // byte order of the name: same as the reader and as JSON
         q.push(("set", Tree::Obj(t, 0)));

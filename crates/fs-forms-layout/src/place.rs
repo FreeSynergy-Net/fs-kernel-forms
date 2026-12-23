@@ -62,13 +62,66 @@ pub struct FrameDoc {
     pub children: Vec<Item<PlaceNode>>,
 }
 
-/// One attribute: a name and its value as text.
+/// One attribute: a name and its value, which is a text or the key of a setting of the program.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct AttrDoc {
     /// Attribute name.
     pub name: String,
     /// Value.
-    pub value: String,
+    pub value: AttrValue,
+}
+
+/// The value of an attribute. A plain string is `Text`; the table `{ setting = "program.tasks.start-view" }` is `Setting`, the key of a
+/// setting the host reads once when the page opens (no hidden syntax inside a text).
+///
+/// Pattern: Value Object (a closed pair of spellings, each with its accessor).
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum AttrValue {
+    /// A text.
+    Text(String),
+    /// The key of a setting (`program.<program>.<name>`); only the syntax is known here, the program's catalog is the host's.
+    Setting(String),
+}
+
+impl AttrValue {
+    /// The text of a `Text`, `None` for a setting reference: code that needs a text asks here and never reads a key as one.
+    #[must_use]
+    pub fn as_text(&self) -> Option<&str> {
+        match self {
+            Self::Text(t) => Some(t),
+            Self::Setting(_) => None,
+        }
+    }
+
+    /// The key of a `Setting`, `None` for a text.
+    #[must_use]
+    pub fn as_setting(&self) -> Option<&str> {
+        match self {
+            Self::Text(_) => None,
+            Self::Setting(k) => Some(k),
+        }
+    }
+
+    /// Whether `key` has the form of a setting key: at least three words (`owner-kind.owner.name`, more below), each of
+    /// lowercase letters, digits and `-`, none empty, none starting or ending with `-`.
+    #[must_use]
+    pub fn key_fits(key: &str) -> bool {
+        let words: Vec<&str> = key.split('.').collect();
+        words.len() >= 3
+            && words.iter().all(|w| {
+                !w.is_empty()
+                    && !w.starts_with('-')
+                    && !w.ends_with('-')
+                    && w.chars()
+                        .all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || c == '-')
+            })
+    }
+}
+
+impl From<&str> for AttrValue {
+    fn from(text: &str) -> Self {
+        Self::Text(text.to_owned())
+    }
 }
 
 impl PlaceNode {

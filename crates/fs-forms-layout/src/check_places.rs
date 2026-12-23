@@ -63,6 +63,7 @@ pub(crate) fn check_tree(
     }
     level(&p.frame, elem(page), &p.places, catalog, out);
     page_ids(p, out);
+    crate::check_attr_settings::check(p, out);
 }
 
 /// K4 and K6 for the children of one frame (or of the page root, whose frame is `PageDoc.frame`), then for the frames below.

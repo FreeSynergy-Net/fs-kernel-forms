@@ -127,7 +127,7 @@ fn write_page(mut e: w::page::Builder<'_>, p: &Item<PageDoc>) -> R<()> {
     e.set_navigation(p.v.navigation.word());
     let mut l = e.reborrow().init_blocks(n(&p.v.blocks));
     for (i, b) in (0..).zip(&p.v.blocks) {
-        write_block(l.reborrow().get(i), elem_text(b), &b.v);
+        write_block(l.reborrow().get(i), elem_text(b), &b.v)?;
     }
     write_places(e.init_places(n(&p.v.places)), &p.v.places)
 }

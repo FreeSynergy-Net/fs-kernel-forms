@@ -22,8 +22,14 @@ pub(crate) fn attr_rows(
     owner: &Cell,
     id: &Cell,
     rows: &mut Rows,
-) {
+) -> Result<(), Coded<LayoutCode>> {
     for (n, a) in set.iter().enumerate() {
+        // the table holds a text; a setting reference has no column and is refused, never stored as text
+        let Some(value) = a.v.value.as_text() else {
+            return Err(Coded::new(LayoutCode::ExportFailed)
+                .with_text("file", "")
+                .with_text("kind", "attr-setting"));
+        };
         RowBuilder::new(&t::ATTR)
             .set("layout", id.clone())
             .set("elem", elem(a))
@@ -31,9 +37,10 @@ pub(crate) fn attr_rows(
             .set("owner", owner.clone())
             .set("seq", seq(n))
             .set("name", text(&a.v.name))
-            .set("value", text(&a.v.value))
+            .set("value", text(value))
             .push_into(rows);
     }
+    Ok(())
 }
 
 /// The children of one parent (`None` = the frame of the page), then their children, depth first.
@@ -72,7 +79,7 @@ pub(crate) fn node_rows(
             .set("title_key", opt_text(title))
             .set("text_key", opt_text(body))
             .push_into(rows);
-        attr_rows(set, "node", &me, id, rows);
+        attr_rows(set, "node", &me, id, rows)?;
         match &it.v {
             PlaceNode::Frame(f) => node_rows(&f.children, Some(&me), id, page, rows)?,
             _ => {

@@ -10,7 +10,7 @@ use crate::codes::LayoutCode;
 use crate::doc::{
     ActionTarget, BindFrom, BlockDoc, FilterDoc, Item, LayoutDoc, MenuDoc, SourceScope,
 };
-use crate::place::{AttrDoc, PlaceNode};
+use crate::place::{AttrDoc, AttrValue, PlaceNode};
 use crate::template::{Fill, Template};
 use crate::template_names::{HOST_TEXT, ParamName};
 use fs_kernel_types::coded::Coded;
@@ -128,7 +128,9 @@ impl Words<'_> {
     fn attrs(&mut self, set: &mut [Item<AttrDoc>]) {
         for a in set {
             self.text(&mut a.v.name, a.line);
-            self.text(&mut a.v.value, a.line);
+            if let AttrValue::Text(t) = &mut a.v.value {
+                self.text(t, a.line);
+            }
         }
     }
 

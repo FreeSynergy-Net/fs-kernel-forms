@@ -153,6 +153,8 @@ codes! {
     PlaceNameTwice => "place-name-twice",
     /// `{elem, frame, place}` a child place of a frame has a `name` that is empty.
     PlaceNameInvalid => "place-name-invalid",
+    /// `{elem, name, cause}` an attribute that is a setting reference (`{ setting = ... }`): cause = key-invalid (the key has no setting-key form), not-here (only `active` of a frame takes a setting).
+    AttrSettingInvalid => "attr-setting-invalid",
 }
 
 /// The error texts of the layouts interface, German (ADR 0057, `MessageFormat` 2); one line per code: `layout-error-<code> = text`.

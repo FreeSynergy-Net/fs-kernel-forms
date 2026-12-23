@@ -143,7 +143,7 @@ fn every_description_manages_several_calendars() {
             sel.set
                 .iter()
                 .find(|a| a.v.name == n)
-                .map(|a| a.v.value.as_str())
+                .and_then(|a| a.v.value.as_text())
         };
         assert_eq!(attr("scope"), Some("calendars"), "{name}");
         // the bind of the slot `create` runs `calendar.create` (not `event.create`: that would write an event under the name of a calendar)
@@ -258,7 +258,7 @@ fn every_used_message_key_has_german_and_english_words() {
                 l.v.set
                     .iter()
                     .filter(|a| a.v.name == "what")
-                    .map(|a| a.v.value.clone()),
+                    .filter_map(|a| a.v.value.as_text().map(str::to_owned)),
             );
         }
         assert!(

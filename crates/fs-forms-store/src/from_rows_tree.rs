@@ -3,7 +3,7 @@
 //! Pattern: Adapter (rows to model), recursive over the parent column; the children of one parent are read in the order of `seq`.
 
 use fs_forms_layout::{
-    AttrDoc, BindingDoc, BlockDoc, FrameDoc, Item, LayoutCode, Limits, PlaceNode,
+    AttrDoc, AttrValue, BindingDoc, BlockDoc, FrameDoc, Item, LayoutCode, Limits, PlaceNode,
 };
 use fs_kernel_types::coded::Coded;
 
@@ -41,7 +41,7 @@ pub(crate) fn attrs(rows: &Rows, id: &str, kind: &str, owner: &str) -> Vec<Item<
         .map(|r| {
             let a = AttrDoc {
                 name: r.text("name").unwrap_or_default(),
-                value: r.text("value").unwrap_or_default(),
+                value: AttrValue::Text(r.text("value").unwrap_or_default()),
             };
             item(r, a)
         })

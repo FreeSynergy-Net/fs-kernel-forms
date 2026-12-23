@@ -15,6 +15,7 @@
 mod apply;
 mod check;
 mod check_actions;
+mod check_attr_settings;
 mod check_frontend;
 mod check_kinds;
 mod check_places;
@@ -70,7 +71,7 @@ pub use overlay::{
     Cause, Conflict, ElemLock, Field, Op, OpKind, OpName, Overlay, OverlayScope, OverlayState,
     Position, Resolution, Value,
 };
-pub use place::{AttrDoc, EmbedDoc, FrameDoc, Leaf, LeafMut, PlaceNode};
+pub use place::{AttrDoc, AttrValue, EmbedDoc, FrameDoc, Leaf, LeafMut, PlaceNode};
 pub use port::{
     LayoutAdmin, LayoutRead, LayoutStore, LayoutWrite, OverlayWrite, PackageLayouts, Pending,
 };

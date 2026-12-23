@@ -33,7 +33,10 @@ pub fn from_set<'a>(set: impl IntoIterator<Item = (&'a str, &'a str)>) -> PlaceI
 /// The same, from the attributes of the layout document.
 #[must_use]
 pub fn from_doc(set: &[Item<AttrDoc>]) -> PlaceInfo {
-    from_set(set.iter().map(|a| (a.v.name.as_str(), a.v.value.as_str())))
+    from_set(
+        set.iter()
+            .filter_map(|a| Some((a.v.name.as_str(), a.v.value.as_text()?))),
+    )
 }
 
 #[cfg(test)]

@@ -62,3 +62,4 @@ layout-error-form-by-kind-invalid = {$command}: das Formular für die Art {$mark
 layout-error-vault-word-forbidden = {$elem}: das Wort {$word} gehört allein dem Tresor; eine Beschreibung, ein Workflow oder ein Lauf darf es nicht nennen.
 layout-error-place-name-twice = {$elem}: Zwei Kinder des Rahmens {$frame} heißen {$name}.
 layout-error-place-name-invalid = {$elem}: Das Kind am Platz {$place} des Rahmens {$frame} hat einen leeren Namen.
+layout-error-attr-setting-invalid = {$elem}: Der Wert von {$name} ist als Einstellung nicht zulässig ({$cause}).

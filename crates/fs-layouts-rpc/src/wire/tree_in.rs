@@ -4,7 +4,7 @@
 //!
 //! Pattern: Adapter (wire -> model) over a Composite, recursive like the menu.
 
-use fs_forms_layout::{AttrDoc, BlockDoc, FrameDoc, Item, PlaceNode};
+use fs_forms_layout::{AttrDoc, AttrValue, BlockDoc, FrameDoc, Item, PlaceNode};
 
 use super::doc_in::{item, read_binding};
 use super::text::{R, bad, elem, opt, txt};
@@ -24,7 +24,7 @@ pub(crate) fn read_attrs(
                 elem(a.get_elem())?,
                 AttrDoc {
                     name: txt(a.get_name())?,
-                    value,
+                    value: AttrValue::Text(value),
                 },
             ))
         })

@@ -10,19 +10,24 @@ use super::doc_out::{elem_text, write_binding};
 use super::text::{R, n};
 use crate::layouts_capnp as w;
 
+/// The attributes; a setting reference has no place in the wire (its value is text only) and is `export-failed`, never written as text.
 pub(crate) fn write_attrs(
     mut l: capnp::struct_list::Builder<'_, w::attr::Owned>,
     set: &[Item<AttrDoc>],
-) {
+) -> R<()> {
     for (i, a) in (0..).zip(set) {
+        let Some(text) = a.v.value.as_text() else {
+            return Err(Coded::new(LayoutCode::ExportFailed).with_text("what", "attr-setting"));
+        };
         let mut e = l.reborrow().get(i);
         e.set_elem(elem_text(a));
         e.set_name(&a.v.name);
-        e.init_value().set_text(&a.v.value);
+        e.init_value().set_text(text);
     }
+    Ok(())
 }
 
-pub(crate) fn write_block(mut x: w::block::Builder<'_>, elem: &str, b: &BlockDoc) {
+pub(crate) fn write_block(mut x: w::block::Builder<'_>, elem: &str, b: &BlockDoc) -> R<()> {
     x.set_elem(elem);
     x.set_place(&b.place);
     x.set_block(&b.block);
@@ -33,7 +38,7 @@ pub(crate) fn write_block(mut x: w::block::Builder<'_>, elem: &str, b: &BlockDoc
     for (j, bi) in (0..).zip(&b.bindings) {
         write_binding(bl.reborrow().get(j), bi);
     }
-    write_attrs(x.init_set(n(&b.set)), &b.set);
+    write_attrs(x.init_set(n(&b.set)), &b.set)
 }
 
 pub(crate) fn write_places(
@@ -43,13 +48,13 @@ pub(crate) fn write_places(
     for (i, node) in (0..).zip(nodes) {
         let e = l.reborrow().get(i);
         match &node.v {
-            PlaceNode::Block(b) => write_block(e.init_block(), elem_text(node), b),
+            PlaceNode::Block(b) => write_block(e.init_block(), elem_text(node), b)?,
             PlaceNode::Frame(f) => {
                 let mut x = e.init_frame();
                 x.set_elem(elem_text(node));
                 x.set_place(&f.place);
                 x.set_frame(&f.frame);
-                write_attrs(x.reborrow().init_set(n(&f.set)), &f.set);
+                write_attrs(x.reborrow().init_set(n(&f.set)), &f.set)?;
                 write_places(x.init_children(n(&f.children)), &f.children)?;
             }
             _ => return Err(Coded::new(LayoutCode::ExportFailed).with_text("what", "place-node")),

@@ -62,3 +62,4 @@ layout-error-form-by-kind-invalid = {$command}: the form for the kind {$mark} do
 layout-error-vault-word-forbidden = {$elem}: the word {$word} belongs to the vault only; a description, workflow or run may not name it.
 layout-error-place-name-twice = {$elem}: two children of the frame {$frame} are named {$name}.
 layout-error-place-name-invalid = {$elem}: the child at the place {$place} of the frame {$frame} has an empty name.
+layout-error-attr-setting-invalid = {$elem}: the value of {$name} is not allowed as a setting ({$cause}).

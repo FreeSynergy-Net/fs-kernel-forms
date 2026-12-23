@@ -164,7 +164,7 @@ fn the_side_month_is_compact_and_the_main_one_is_not() {
         b.v.set
             .iter()
             .find(|a| a.v.name == "variant")
-            .map(|a| a.v.value.clone())
+            .and_then(|a| a.v.value.as_text().map(str::to_owned))
     };
     assert_eq!(variant("side").as_deref(), Some("compact"));
     assert_eq!(variant("main"), None);

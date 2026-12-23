@@ -4,6 +4,8 @@ Version = tag; all crates of the workspace carry the same version.
 
 ## Unreleased
 
+- **Tests: mutant pass over the start choice of a view switch** (`frame_run/start_choice.rs`, 14 hand mutations, 12 killed at once; an added test kills the survivor `key-invalid` reported as `foreign-key`; the other survivor, naming a stored value without the choice guard, is equivalent because the settings only hand back declared choices, and its test pins the behaviour).
+
 - **Changed (breaking, tables): `forms_node` gets the column `child_name` and a frame may hold `title_key`; `forms_attr` gets the required column `value_kind` (`text` or `setting`).** A layout with a view switch (children with a `name` and a title key, `active` as a setting reference) is stored and read back unchanged; a setting reference is a row of kind `setting`, never text. No migration step (the data of the earlier cut is not rescued). The wire (`fs-layouts-rpc`) still refuses a setting reference and does not carry the child's name and title: its schema (`fs-kernel-interfaces`) needs the fields first (CHECKLIST). Written with AI help (Claude Sonnet 5.5).
 
 - **Added: the confirm step of an action that brings other things says how many names the yes covers when more than four names scroll** (`host-referenced-count`, plural-aware, English and German; a line under the head of the step).

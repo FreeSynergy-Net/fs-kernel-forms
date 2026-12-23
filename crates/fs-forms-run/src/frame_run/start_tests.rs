@@ -250,6 +250,33 @@ fn a_setting_that_changes_while_the_window_is_open_is_not_followed() {
 }
 
 #[test]
+fn a_key_of_this_program_with_a_bad_shape_is_key_invalid_not_foreign() {
+    let program = program(choice(&["board", "list"]), Some("list"));
+    for key in ["program.tasks.Bad Key", "program.tasks."] {
+        let v = views(Some(&program), Some(setting(key)));
+        assert_eq!(v.draw(), ["board"], "{key}");
+        assert_eq!(causes(&v.mounted().start_notices()), ["key-invalid"], "{key}");
+    }
+}
+
+#[test]
+fn a_stored_value_that_is_no_choice_is_never_named() {
+    // `gantt` is not one of the choices of the setting: whatever the settings hand back, the notice must not carry a `value`
+    let program = program(choice(&["board", "list"]), Some("gantt"));
+    let mut v = views(Some(&program), Some(setting(KEY)));
+    // no child is named `board`, so the default does not open either and the notices are raised
+    v.children.remove(0);
+    let said = v.mounted().start_notices();
+    assert_ne!(said, Vec::<Coded>::new());
+    for c in &said {
+        assert!(
+            c.params.iter().all(|(k, val)| k != "value" || val != "gantt"),
+            "{c:?}"
+        );
+    }
+}
+
+#[test]
 fn the_pure_decision_without_an_attribute_says_nothing() {
     assert_eq!(
         start("frame:x", None, None, &names(&["board"])),

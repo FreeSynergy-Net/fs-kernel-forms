@@ -131,6 +131,19 @@ impl FrameRun for SplitRun {
     }
 
     fn mount(&self, frame: &FramePart<'_>, ctx: &Ctx) -> Option<Arc<dyn MountedFrame>> {
+        Some(Arc::new(MountedSplit::of(frame, ctx)))
+    }
+}
+
+struct MountedSplit {
+    axis: Axis,
+    dividers: Vec<Splitter>,
+    scrolls: Vec<Arc<Mutex<ScrollPhysics>>>,
+}
+
+impl MountedSplit {
+    /// The dividers and the scroll states of `frame`, at the places its `sizes` say.
+    fn of(frame: &FramePart<'_>, ctx: &Ctx) -> Self {
         let panes = frame.children.len();
         let axis = Axis::of(frame.info.option("axis")).unwrap_or(Axis::Row);
         let shares = frame
@@ -148,18 +161,12 @@ impl FrameRun for SplitRun {
         let scrolls = (0..panes)
             .map(|_| Arc::new(Mutex::new(ScrollPhysics::default())))
             .collect();
-        Some(Arc::new(MountedSplit {
+        Self {
             axis,
             dividers,
             scrolls,
-        }))
+        }
     }
-}
-
-struct MountedSplit {
-    axis: Axis,
-    dividers: Vec<Splitter>,
-    scrolls: Vec<Arc<Mutex<ScrollPhysics>>>,
 }
 
 /// The first pane of `divider` in a run of `run` pixels: the same sum as the splitter's own, at the position it has NOW.
@@ -229,5 +236,7 @@ impl MountedFrame for MountedSplit {
     }
 }
 
+#[cfg(test)]
+mod drag_bench;
 #[cfg(test)]
 mod tests;

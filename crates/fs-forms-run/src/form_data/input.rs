@@ -143,11 +143,13 @@ mod basic_type_tests {
     }
 
     #[test]
-    fn the_catalog_chooses_a_block_for_the_three_that_have_one() {
+    fn the_catalog_chooses_a_block_for_each_of_the_four() {
         for (basic, block) in [
             (Basic::MultilineText, "field-multiline"),
             (Basic::Whole, "field-whole"),
             (Basic::Duration, "field-duration"),
+            // no own measure block in the catalog (v0.15.1): it answers the text field
+            (Basic::Measure, "field-text"),
         ] {
             assert_eq!(block_of(basic, None), block);
         }

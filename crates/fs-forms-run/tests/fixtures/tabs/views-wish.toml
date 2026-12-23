@@ -1,0 +1,21 @@
+# The sample wish of `views-tabs.toml`: ONE source (1) in the two forms its two views draw: the board takes `cards-in-columns`,
+# the table takes `rows`. Read by `tests/tabs_places.rs` through `SourceSpec::from_wish_text`.
+[sample]
+seed = 5
+anchor = { month = "2026-11", zone = "Europe/Berlin" }
+
+[[sample.set]]
+source = 1
+form = "cards-in-columns@^1.0.0"
+type = "Task"
+count = 5
+distinct = { column = 3, facts = 3 }
+empty = { assignee = 2 }
+
+[[sample.set]]
+source = 1
+form = "rows@^1.0.0"
+type = "Task"
+count = 5
+distinct = { columns = 3, state = 2 }
+empty = { state = 2 }

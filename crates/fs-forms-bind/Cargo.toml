@@ -15,7 +15,7 @@ publish = false
 # The input types are narrow mirrors of the F1b `Resolved` and the F1 accepts/records values; they are replaced by the real
 # crates when `forms_f1_v1` and `layouts_v1` are set.
 [dependencies]
-fs-components-commands = { git = "https://github.com/FreeSynergy-Net/fs-kernel-components", tag = "v0.15.1", version = "0.15.1" }
+fs-components-commands = { git = "https://github.com/FreeSynergy-Net/fs-kernel-components", tag = "v0.16.0", version = "0.16.0" }
 fs-kernel-types = { version = "0.2.6", registry = "freesynergy" }
 sha2 = "0.10"
 
@@ -27,4 +27,4 @@ conformance = ["testing"]
 
 # Self dev-dependency: the integration tests need the test doubles without a feature flag on the command line.
 [dev-dependencies]
-fs-forms-bind = { path = ".", version = "0.20.1", features = ["testing", "conformance"] }
+fs-forms-bind = { path = ".", version = "0.21.0", features = ["testing", "conformance"] }

@@ -2,7 +2,9 @@
 
 Version = tag; all crates of the workspace carry the same version.
 
-## Unreleased
+## 0.21.0
+
+- **Changed (breaking): components pin v0.15.1 -> v0.16.0 (every `fs-kernel-components` dependency); `fs-forms-run` shows the close button with the icon name `WINDOW_CLOSE` (the enum `Glyph` is gone in components 0.16.0) and the host clock goes to the components directly: the stand-in `ClockPort` is removed.** Written with AI help (Claude Sonnet 5.5).
 
 - **Fixed: a command with `access = delete` and only optional parameters still asks, with or without a `revert`** (it never runs at once from a click).
 
@@ -15,7 +17,7 @@ Version = tag; all crates of the workspace carry the same version.
 
 - **Added (breaking): `fs_forms_bind::Basic` carries the four sheet words `multilineText`, `whole`, `duration`, `measure` as variants `MultilineText`, `Whole`, `Duration`, `Measure`** (catalog words `MultilineText`, `Whole`, `Duration`, `Measure`; schema names are the sheet words; `Basic::ALL` has 16 entries). Every exhaustive `match` on `Basic` must be extended. `fs-forms-run` maps them to `BasicType::{MultilineText, Whole, Duration, Measure}` (`Number` stays `Integer`); the declared `measure` dimension is not carried yet (CHECKLIST). Written with AI help (Claude Sonnet 5.5, worker).
 
-- **Changed (breaking): the crate-local `Clock`, `SystemClock`, `FixedClock` and `Moment` of `fs-forms-run` are removed; the host uses `fs_kernel_types::Clock` (`Utc` with milliseconds; `FixedClock::at`), and the `fs-kernel-types` minimum is 0.2.6.** `--sample-now` reads RFC 3339 to the millisecond (finer fractions cut off) and `chrono` is no dependency of `fs-forms-run` any more; `FormRecords` shows its clock in `Debug` as the pinned moment. Written with AI help (Claude Sonnet 5.5, worker).
+- **Changed (breaking): the crate-local `Clock`, `SystemClock`, `FixedClock` and `Moment` of `fs-forms-run` are removed; the host uses `fs_kernel_types::Clock` (`Utc` with milliseconds; `FixedClock::at`), and the `fs-kernel-types` minimum is 0.2.6.** `--sample-now` reads RFC 3339 to the millisecond (finer fractions are cut off, years 0 to 9999 only, a leap second is refused) and `chrono` is no dependency of `fs-forms-run` any more; `FormRecords` shows its clock in `Debug` as the pinned moment. Written with AI help (Claude Sonnet 5.5, worker).
 
 - **Removed (breaking): the module `shim` of `fs-forms-layout` and its five stand-in types (`Coded`, `ErrorCode`, `Utc`, `Reference`, `ObjectId`); every user takes them from `fs-kernel-types` 0.2.5.** Behaviour that changes with the real types: a view owner must be an absolute IRI (`import-invalid` cause `reference-invalid`); a workflow target is a `WorkflowName` (`ActionTarget::Workflow` and the bind `Target::Workflow` are one shape; an IRI or any text that is no name is `import-invalid` cause `workflow-invalid`); the memory store makes UUID-shaped `ObjectId`s; the Display of a code is `Code::to_string` (`key (k=v)`). Written with AI help (Claude Sonnet 5.5, worker).
 

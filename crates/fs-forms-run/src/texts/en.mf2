@@ -188,3 +188,4 @@ kanban-refused-rejected = The data source refused this
 kanban-refused-no-board = There is no board
 kanban-refused-failed = That did not work
 frame-places-unnamed = Tabs that take their names from their children need a name on every child
+frame-active-unknown = The tabs {$frame} could not open the view the setting {$key} names (reason: {$cause}); the next one that fits is open instead.

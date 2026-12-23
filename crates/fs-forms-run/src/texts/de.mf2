@@ -188,3 +188,4 @@ kanban-refused-rejected = Die Datenquelle hat das abgelehnt
 kanban-refused-no-board = Es gibt keine Tafel
 kanban-refused-failed = Das hat nicht geklappt
 frame-places-unnamed = Reiter, die ihre Namen von den Kindern nehmen, brauchen an jedem Kind einen Namen
+frame-active-unknown = Die Reiter {$frame} konnten die Ansicht, die die Einstellung {$key} nennt, nicht öffnen (Grund: {$cause}); stattdessen ist die nächste passende offen.

@@ -23,6 +23,7 @@ pub(crate) fn ctx() -> Ctx {
         views: crate::window_views::WindowViews::default(),
         names: crate::part_names::PartNames::default(),
         referenced: std::sync::Arc::new(crate::referenced::NoReferencedActions),
+        program_settings: None,
         relocalize: crate::window::localized::Relocalize::default(),
         style: Arc::new(|| StyleId::Craft),
         records: Arc::new(NoRecords),

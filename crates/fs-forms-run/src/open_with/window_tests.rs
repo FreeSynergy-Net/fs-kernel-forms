@@ -76,6 +76,7 @@ fn window(port: Arc<dyn OpenWith>) -> (AppWidget, MenuState) {
             (
                 Arc::new(crate::referenced::NoReferencedActions),
                 Arc::new(fs_components_form::secret::NoSecretSink),
+                None,
             ),
         ),
     )

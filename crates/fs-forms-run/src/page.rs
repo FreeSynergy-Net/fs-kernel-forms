@@ -141,11 +141,13 @@ impl Page {
                 frame,
                 name: _,
                 title: _,
+                active,
                 info,
                 children,
             } => {
                 let part = FramePart {
                     elem,
+                    active: active.as_ref(),
                     info,
                     children,
                 };

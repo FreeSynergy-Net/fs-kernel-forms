@@ -5,7 +5,7 @@
 //! Pattern: Anti-corruption mirror (value objects). Replaced by `From<&fs_forms_bind::Plan>` when that crate is pinned.
 
 use fs_components_widgets::states::EmptyState;
-use fs_forms_layout::FrontendKey;
+use fs_forms_layout::{AttrValue, FrontendKey};
 
 use crate::form_at::SourceId;
 
@@ -104,6 +104,8 @@ pub struct PlaceView {
     pub name: Option<String>,
     /// The words of the placement's title (already in the reader's language), if the description gives one.
     pub title: Option<String>,
+    /// The `active` attribute of a frame (a child name, or the key of a setting that names it); `None` on a block or where it is not said.
+    pub active: Option<AttrValue>,
     /// The words below the title (`text` of the placement), if the description gives them.
     pub text: Option<PlaceText>,
     /// Not drawn: every lock (the host draws a `partial-notice` with all of them). Empty = drawn.

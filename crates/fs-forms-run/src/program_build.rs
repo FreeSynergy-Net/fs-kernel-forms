@@ -116,7 +116,11 @@ pub(crate) fn build(
             settings,
             panels,
             switch,
-            (sources.referenced_actions(), sources.secrets()),
+            (
+                sources.referenced_actions(),
+                sources.secrets(),
+                sources.look_settings(),
+            ),
         ),
     ) {
         Ok((w, ..)) => w,

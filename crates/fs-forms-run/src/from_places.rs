@@ -78,6 +78,11 @@ fn frame_view(
         block: f.frame.clone(),
         name: f.name.clone(),
         title: f.title_key.as_deref().map(|k| text(layout, k, lang)),
+        active: f
+            .set
+            .iter()
+            .find(|a| a.v.name == "active")
+            .map(|a| a.v.value.clone()),
         text: None,
         source: SourceId::UNSAID,
         locks,
@@ -91,6 +96,7 @@ fn frame_view(
 
 fn unknown_view(elem: Option<&str>, seq: u32) -> PlaceView {
     PlaceView {
+        active: None,
         name: None,
         place: String::new(),
         seq,
@@ -115,6 +121,7 @@ fn block_view(
     lang: &str,
 ) -> PlaceView {
     PlaceView {
+        active: None,
         elem: elem.map_or_else(String::new, |e| e.as_str().to_owned()),
         source: SourceId::from_layout(layout.doc().source_of(b)),
         place: b.place.clone(),
@@ -149,6 +156,7 @@ fn words_said(layout: &Layout, mut info: PlaceInfo, lang: &str) -> PlaceInfo {
 /// A frontend node: the host does not draw it, the owner of the open frontends opens it (panel here, or a window of its own).
 fn embed_view(e: &EmbedDoc, elem: Option<&str>, seq: u32) -> PlaceView {
     PlaceView {
+        active: None,
         name: None,
         place: e.place.clone(),
         seq,

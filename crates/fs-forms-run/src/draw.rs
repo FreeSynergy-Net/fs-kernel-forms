@@ -98,6 +98,9 @@ pub(crate) struct Ctx {
     pub names: crate::part_names::PartNames,
     /// What the host offers on the records a field refers to (default: nothing).
     pub referenced: Arc<dyn ReferencedActions>,
+    /// The opened settings of the program this window is for, if the host has them (`Sources::look_settings`): what the frames read once
+    /// at the mount (the start child of a `tabs` frame); never written from here.
+    pub program_settings: Option<Arc<fs_settings::Settings>>,
     /// Makes the parts that depend on the language again when the language of the session changed (shared by all pages of a window).
     pub relocalize: crate::window::localized::Relocalize,
 }

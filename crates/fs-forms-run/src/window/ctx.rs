@@ -87,5 +87,6 @@ pub(crate) fn ctx_with_secrets(
         views: crate::window_views::WindowViews::of(view),
         names: crate::part_names::PartNames::default(),
         referenced: Arc::new(NoReferencedActions),
+        program_settings: None,
     }
 }

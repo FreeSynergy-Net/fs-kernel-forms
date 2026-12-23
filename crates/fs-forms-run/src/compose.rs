@@ -11,6 +11,7 @@
 use crate::form_at::SourceId;
 use crate::view::PlaceText;
 use fs_forms_bind::BindCode;
+use fs_forms_layout::AttrValue;
 
 use crate::catalog::Catalog;
 use crate::frame_run::run_of;
@@ -71,6 +72,8 @@ pub enum Node {
         name: Option<String>,
         /// The words of its title (in the reader's language), if the description gives one.
         title: Option<String>,
+        /// Its `active` attribute: which child is open at the start.
+        active: Option<AttrValue>,
         /// Its settings.
         info: PlaceInfo,
         /// What stands in it.
@@ -174,6 +177,7 @@ fn node_of(page: &PageView, p: &PlaceView, catalog: &dyn Catalog) -> Node {
             frame: p.block.clone(),
             name: p.name.clone(),
             title: p.title.clone(),
+            active: p.active.clone(),
             info: p.info.clone(),
             children: nodes_of(page, Some(&p.elem), catalog),
         }

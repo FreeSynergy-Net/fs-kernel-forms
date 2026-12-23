@@ -5,6 +5,7 @@
 
 use crate::form_at::SourceId;
 use crate::view::PlaceText;
+use fs_forms_layout::AttrValue;
 use std::fmt::Write as _;
 
 use fs_components_mf2::Mf2Texts;
@@ -39,6 +40,8 @@ pub(crate) enum Part {
         /// The name among the siblings of a frame that names its children, and the words of the title.
         name: Option<String>,
         title: Option<String>,
+        /// The `active` attribute: which child is open at the start (a name, or the key of a setting).
+        active: Option<AttrValue>,
         info: PlaceInfo,
         children: Vec<Part>,
     },
@@ -162,9 +165,11 @@ pub(crate) fn parts_with(texts: &Mf2Texts, nodes: &[Node], panels: &Panels) -> V
                     frame,
                     name,
                     title,
+                    active,
                     info,
                     children,
                 } => Part::Frame {
+                    active: active.clone(),
                     name: name.clone(),
                     title: title.clone(),
                     place: place.clone(),

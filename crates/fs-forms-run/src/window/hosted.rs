@@ -27,7 +27,11 @@ pub(crate) type Around = (
     Option<Arc<SettingsOpener>>,
     Arc<PanelSlot>,
     Option<Arc<Switch>>,
-    (Arc<dyn ReferencedActions>, Arc<dyn SecretSink>),
+    (
+        Arc<dyn ReferencedActions>,
+        Arc<dyn SecretSink>,
+        Option<Arc<fs_settings::Settings>>,
+    ),
 );
 
 /// [`super::app`] whose line `app.settings` opens the settings with `settings`; `None` keeps it locked.
@@ -54,7 +58,7 @@ pub fn app_hosted(
             settings,
             Arc::default(),
             None,
-            (Arc::new(NoReferencedActions), Arc::new(NoSecretSink)),
+            (Arc::new(NoReferencedActions), Arc::new(NoSecretSink), None),
         ),
     )
     .map(|(widget, ..)| widget)
@@ -86,7 +90,7 @@ pub(crate) fn window_parts(
             None,
             Arc::default(),
             None,
-            (Arc::new(NoReferencedActions), Arc::new(NoSecretSink)),
+            (Arc::new(NoReferencedActions), Arc::new(NoSecretSink), None),
         ),
     )
 }

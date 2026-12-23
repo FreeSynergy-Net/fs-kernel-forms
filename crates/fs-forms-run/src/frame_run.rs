@@ -18,11 +18,14 @@ use crate::view::Coded;
 mod names_from;
 mod places_names;
 mod split;
+mod start_choice;
 mod tabs;
 
 /// A frame as it is drawn: its element id, its settings and its children as parts.
 pub(crate) struct FramePart<'a> {
     pub elem: &'a str,
+    /// The `active` attribute: which child is open at the start.
+    pub active: Option<&'a fs_forms_layout::AttrValue>,
     pub info: &'a PlaceInfo,
     pub children: &'a [Part],
 }
@@ -64,6 +67,18 @@ pub(crate) trait FrameRun: Keyed + Send + Sync {
 pub(crate) trait MountedFrame: Send + Sync {
     /// The frame in `width` x `height`; `child` draws one of its parts.
     fn draw(&self, frame: &FramePart<'_>, ctx: &Ctx, size: (f32, f32), child: &DrawChild) -> Div;
+
+    /// The names and the choice of the frame, for the tests that press a name without a window.
+    #[cfg(test)]
+    fn names(&self) -> Option<Arc<dyn fs_components_core::named_children::NamedChildren>> {
+        None
+    }
+
+    /// What the mount said about the start child, for the tests.
+    #[cfg(test)]
+    fn start_notices(&self) -> Vec<Coded> {
+        Vec::new()
+    }
 }
 
 /// The Null Object: a frame this host has no object for.
@@ -140,4 +155,8 @@ fn set_of<'a>(frame: &'a FrameDoc, name: &str) -> Option<&'a str> {
 #[cfg(test)]
 mod places_tests;
 #[cfg(test)]
+mod start_tests;
+#[cfg(test)]
 mod tests;
+#[cfg(test)]
+mod views_harness;

@@ -21,7 +21,7 @@ use crate::place_info::PlaceInfo;
 use crate::view::Coded;
 
 /// The word of `from` when the description says none (the contract).
-const DEFAULT_FROM: &str = "places";
+pub(super) const DEFAULT_FROM: &str = "places";
 /// The place of the child that says which records give the names.
 const NAMES: &str = "names";
 /// The place of the children that are shown.

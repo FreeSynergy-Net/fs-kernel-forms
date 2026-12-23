@@ -188,6 +188,7 @@ fn first_chosen(source: u32) -> Part {
 /// A tabs frame: the names come from source `names`, the shown tab reads source 1.
 fn tabs(names: u32) -> Part {
     Part::Frame {
+        active: None,
         name: None,
         title: None,
         place: "main".to_owned(),

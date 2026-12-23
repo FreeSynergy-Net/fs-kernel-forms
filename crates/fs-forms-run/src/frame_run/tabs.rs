@@ -11,9 +11,11 @@ use fs_components::blinc::layout::div::{Div, div};
 use fs_components_widgets::named_children::{
     Edge, Keyed, MountedLook, Named, NamedChildren, UNKNOWN_LOOK, looks, resolve,
 };
+use fs_components_words::Localized as _;
 use fs_forms_layout::FrameDoc;
 
-use super::names_from::{LiveNames, source_of_names};
+use super::names_from::{DEFAULT_FROM, LiveNames, source_of_names};
+use super::start_choice;
 use super::{DrawChild, FramePart, FrameRun, MountedFrame, set_of};
 use crate::draw::Ctx;
 use crate::view::Coded;
@@ -56,7 +58,23 @@ impl FrameRun for TabsRun {
     }
 
     fn mount(&self, frame: &FramePart<'_>, ctx: &Ctx) -> Option<Arc<dyn MountedFrame>> {
-        let names = source_of_names(frame.info.option("from")).mount(frame, ctx)?;
+        let from = frame.info.option("from");
+        let names = source_of_names(from).mount(frame, ctx)?;
+        // the start child: read ONCE here (the setting is not followed while the window is open, and a switch is never written back)
+        let start = if from.is_none_or(|w| w == DEFAULT_FROM) {
+            let keys: Vec<String> = names.set().names().into_iter().map(|n| n.key).collect();
+            start_choice::start(
+                frame.elem,
+                frame.active,
+                ctx.program_settings.as_deref(),
+                &keys,
+            )
+        } else {
+            start_choice::Start::default()
+        };
+        if let Some(key) = &start.key {
+            names.set().choose(Some(key));
+        }
         let edge = frame
             .info
             .option("position")
@@ -69,6 +87,7 @@ impl FrameRun for TabsRun {
             edge,
             word,
             look,
+            notices: start.notices,
         }))
     }
 }
@@ -88,10 +107,43 @@ struct MountedTabs {
     edge: Edge,
     word: Option<String>,
     look: Mutex<Look>,
+    /// What the mount said about the start child; shown above the frame as long as the window stands.
+    notices: Vec<Coded>,
 }
 
 impl MountedFrame for MountedTabs {
-    fn draw(
+    fn draw(&self, frame: &FramePart<'_>, ctx: &Ctx, size: (f32, f32), child: &DrawChild) -> Div {
+        let drawn = self.draw_set(frame, ctx, size, child);
+        if self.notices.is_empty() {
+            return drawn;
+        }
+        // what the mount said about the start child stands above the frame, in the language of the window
+        let texts = crate::words::words(&ctx.locale);
+        let lines: Vec<String> = self
+            .notices
+            .iter()
+            .map(|c| crate::parts::line(&texts, c))
+            .collect();
+        let labels = fs_components_widgets::states::Labels::for_locale(&ctx.locale);
+        div()
+            .flex_col()
+            .child(crate::parts::notice(&labels, "", &lines).build())
+            .child(drawn)
+    }
+
+    #[cfg(test)]
+    fn names(&self) -> Option<Arc<dyn NamedChildren>> {
+        Some(self.names.set())
+    }
+
+    #[cfg(test)]
+    fn start_notices(&self) -> Vec<Coded> {
+        self.notices.clone()
+    }
+}
+
+impl MountedTabs {
+    fn draw_set(
         &self,
         frame: &FramePart<'_>,
         ctx: &Ctx,

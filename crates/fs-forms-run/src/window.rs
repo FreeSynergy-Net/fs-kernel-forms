@@ -143,7 +143,7 @@ pub(crate) fn window_hosted(
     comp: &Composition,
     records: Arc<dyn Records>,
     program_style: Arc<dyn StyleSource>,
-    (clock, dates, settings, panels, switch, (referenced, secrets)): Around,
+    (clock, dates, settings, panels, switch, (referenced, secrets, program)): Around,
 ) -> Result<(AppWidget, AfterWrite, PageScopes), AppError> {
     let (sample, down) = (records.is_sample(), records.unavailable());
     let after = AfterWrite::default();
@@ -156,6 +156,7 @@ pub(crate) fn window_hosted(
         ((after.clone(), clock, dates), secrets),
     );
     (ctx.panels, ctx.referenced) = (Arc::clone(&panels), referenced);
+    ctx.program_settings = program;
     let labels = states::Labels::for_locale(locale);
     let title = if view.title.is_empty() {
         texts.plain("host-title")

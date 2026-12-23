@@ -111,6 +111,7 @@ impl Tabs {
     fn part<'a>(&'a self, elem: &'a str, info: &'a PlaceInfo) -> FramePart<'a> {
         FramePart {
             elem,
+            active: None,
             info,
             children: &self.children,
         }

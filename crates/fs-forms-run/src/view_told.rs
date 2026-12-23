@@ -48,6 +48,7 @@ mod tests {
 
     fn place(elem: &str) -> PlaceView {
         PlaceView {
+            active: None,
             name: None,
             place: "main".to_owned(),
             seq: 0,

@@ -180,6 +180,8 @@ impl FormWrite for WriteGate {
 }
 
 #[cfg(test)]
+mod all_optional_tests;
+#[cfg(test)]
 mod answered_tests;
 #[cfg(test)]
 mod ask;

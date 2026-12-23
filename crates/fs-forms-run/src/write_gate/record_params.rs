@@ -7,7 +7,8 @@
 //! Pattern: Tolerant Reader of the declaration (`one_of`) over the Port `Records` (`naming_field`, `prefill`); no new vocabulary.
 
 use super::WriteGate;
-use crate::command_params::{DeclaredCommand, Param};
+use crate::command_params::{DeclaredCommand, Param, StoredFact as _};
+use crate::view::ActionView;
 use fs_components_words::Args;
 
 impl WriteGate {
@@ -26,8 +27,12 @@ impl WriteGate {
             .collect()
     }
 
-    /// The parameters the dialog of `command` asks for `record`: all the module declares except those the record supplies.
+    /// The parameters the dialog of `command` asks for `record`: all the module declares except those the record supplies; none when
+    /// the command runs at once ([`WriteGate::runs_at_once`]).
     pub(super) fn asked_params(&self, command: &str, record: Option<&str>) -> Vec<Param> {
+        if self.params_all_optional(command, record) {
+            return Vec::new();
+        }
         let decl = self.records.command_decl(self.source, command);
         let supplied = Self::supplied_by_record(decl.as_ref(), record);
         self.records
@@ -35,6 +40,36 @@ impl WriteGate {
             .into_iter()
             .filter(|p| !supplied.contains(&p.name))
             .collect()
+    }
+
+    /// Whether the module declares parameters, the command does not create, and EVERY parameter is optional with nothing to show in its field: not required, not one of
+    /// the alternatives (`one_of`, which need a choice), no default and no value in the row. Such a dialog would only ask for what
+    /// the command does without ("empty = all"), so the dialog is not drawn.
+    fn params_all_optional(&self, command: &str, record: Option<&str>) -> bool {
+        let params = self.records.command_params(self.source, command);
+        let decl = self.records.command_decl(self.source, command);
+        // a command that CREATES takes its values from the dialog, however optional they are; one that says nothing of its activity
+        // keeps its dialog too (only what the module declares as not creating may run without asking)
+        let acts = decl
+            .as_ref()
+            .and_then(|d| d.activity.as_deref())
+            .is_some_and(|activity| activity != "Create");
+        let alternatives: Vec<String> = decl.map(|d| d.one_of.concat()).unwrap_or_default();
+        acts && !params.is_empty()
+            && params.iter().all(|p| {
+                !p.required
+                    && !alternatives.contains(&p.name)
+                    && p.default.iter().all(String::is_empty)
+                    && record
+                        .is_none_or(|r| self.records.prefill(self.at(), r, p.fact()).is_empty())
+            })
+    }
+
+    /// Whether choosing the action runs the command at once: its parameters are all optional ([`Self::params_all_optional`]) and
+    /// nothing else asks first (no `confirm`, no destructive command without undo).
+    #[must_use]
+    pub(crate) fn runs_at_once(&self, action: &ActionView, record: Option<&str>) -> bool {
+        self.params_all_optional(&action.command, record) && !self.asks_first(action)
     }
 
     /// The question of the module, asked WITH the variable `$name` (a message of the module with a variable has no text without its value):

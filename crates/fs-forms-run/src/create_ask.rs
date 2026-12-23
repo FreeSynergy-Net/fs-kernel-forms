@@ -133,6 +133,11 @@ impl Question {
             }
             return;
         }
+        // every parameter is optional ("empty = all"): there is nothing to ask, the command runs at once
+        if self.gate.runs_at_once(&self.action, self.record.as_deref()) {
+            let _ = self.submit(&[]);
+            return;
+        }
         let (me, ask) = (self.clone(), self.ask());
         self.overlays.ask(AskRequest {
             origin: self.origin.clone(),
@@ -229,7 +234,7 @@ pub(crate) fn offers(ctx: &Ctx, form: &str, elem: &str) -> Vec<Offer> {
             needs: needs_of(ctx, action.source, &action.command),
             label: action.label.clone(),
             form: gate_form,
-            unaskable: !declared && field.is_empty(),
+            unaskable: !declared && field.is_empty() && !gate.runs_at_once(&action, None),
             question: Question {
                 overlays: ctx.overlays.clone(),
                 gate,

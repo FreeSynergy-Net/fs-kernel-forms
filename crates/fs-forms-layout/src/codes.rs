@@ -155,6 +155,8 @@ codes! {
     PlaceNameInvalid => "place-name-invalid",
     /// `{elem, name, cause}` an attribute that is a setting reference (`{ setting = ... }`): cause = key-invalid (the key has no setting-key form), not-here (only `active` of a frame takes a setting).
     AttrSettingInvalid => "attr-setting-invalid",
+    /// `{elem, place, name, cause}` a pane limit of a child of a `split` frame: cause = unit-unknown (a length not in em, px or %), min-above-max, height-on-row (`min-height`/`max-height` on a row), overflow-unknown, visible-beside-neighbour (`overflow = visible` on a pane that has a neighbour).
+    PaneLimitInvalid => "pane-limit-invalid",
 }
 
 /// The error texts of the layouts interface, German (ADR 0057, `MessageFormat` 2); one line per code: `layout-error-<code> = text`.

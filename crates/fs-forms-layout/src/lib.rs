@@ -18,6 +18,7 @@ mod check_actions;
 mod check_attr_settings;
 mod check_frontend;
 mod check_kinds;
+mod check_pane_limits;
 mod check_places;
 mod check_sources;
 mod check_text;
@@ -39,6 +40,7 @@ mod memory_read;
 mod memory_rebase;
 mod memory_write;
 mod overlay;
+mod pane_limits;
 mod place;
 #[cfg(test)]
 mod place_tests;
@@ -71,6 +73,7 @@ pub use overlay::{
     Cause, Conflict, ElemLock, Field, Op, OpKind, OpName, Overlay, OverlayScope, OverlayState,
     Position, Resolution, Value,
 };
+pub use pane_limits::{Length, Overflow, PANE_LIMIT_NAMES};
 pub use place::{AttrDoc, AttrValue, EmbedDoc, FrameDoc, Leaf, LeafMut, PlaceNode};
 pub use port::{
     LayoutAdmin, LayoutRead, LayoutStore, LayoutWrite, OverlayWrite, PackageLayouts, Pending,

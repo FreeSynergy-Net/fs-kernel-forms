@@ -119,6 +119,9 @@ accepts-error-contract-missing = Das Modul, das die Bahnliste gibt, ist nicht in
 host-toast-undo = Rückgängig
 host-referenced-off = {$action}: nicht möglich – {$why}
 host-referenced-with = {$action} bringt auch Folgendes mit:
+host-referenced-count =
+  .input {$count :number}
+  .match $count one {{Ja gilt für {$count} Name}} * {{Ja gilt für {$count} Namen}}
 host-referenced-refused = Das wurde nicht ausgeführt: Es wurde abgelehnt.
 host-referenced-alone = {$action} bringt nichts weiter mit.
 host-referenced-nothing = Das passt hier nicht: Es wurde nichts ausgeführt.

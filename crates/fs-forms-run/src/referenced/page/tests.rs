@@ -84,6 +84,11 @@ impl ReferencedActions for Fake {
 
 /// The mounted detail page over `port`.
 fn mounted(port: Arc<dyn ReferencedActions>) -> ReferencedPage {
+    mounted_in(port, Locale::english())
+}
+
+/// The mounted detail page over `port`, in the language `locale`.
+fn mounted_in(port: Arc<dyn ReferencedActions>, locale: Locale) -> ReferencedPage {
     let records: Arc<FormRecords> = Arc::new(offer_records());
     let input = crate::block_input::input_for(&*records, ("detail-page", SourceId::UNSAID), &[]);
     let seen = input.clone();
@@ -91,7 +96,7 @@ fn mounted(port: Arc<dyn ReferencedActions>) -> ReferencedPage {
         fs_components_core::form_view::PlaceInfo::default(),
         (fs_components_styles::StyleId::Admin, false),
         Arc::new(|k: &str| k.to_owned()),
-        Locale::english(),
+        locale.clone(),
         Arc::new(fs_components_core::form_write::NoWrite),
         Arc::new(move || seen.clone()),
     );
@@ -102,7 +107,7 @@ fn mounted(port: Arc<dyn ReferencedActions>) -> ReferencedPage {
             records,
             feeds: Arc::default(),
             say: Arc::new(|key: &str| key.to_owned()),
-            locale: Locale::english(),
+            locale,
             after: AfterWrite::default(),
             block: "detail-page".into(),
             source: SourceId::UNSAID,
@@ -281,6 +286,7 @@ fn without_a_port_nothing_is_asked_or_drawn() {
 }
 
 mod confirm;
+mod confirm_count;
 mod footer;
 mod window;
 

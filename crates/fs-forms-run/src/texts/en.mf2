@@ -119,6 +119,9 @@ accepts-error-contract-missing = The module that gives the lane list is not inst
 host-toast-undo = Undo
 host-referenced-off = {$action}: not possible – {$why}
 host-referenced-with = {$action} also brings these with it:
+host-referenced-count =
+  .input {$count :number}
+  .match $count one {{Yes covers {$count} name}} * {{Yes covers {$count} names}}
 host-referenced-refused = That was not done: it was refused.
 host-referenced-alone = {$action} brings nothing else.
 host-referenced-nothing = That did not apply here: nothing was done.

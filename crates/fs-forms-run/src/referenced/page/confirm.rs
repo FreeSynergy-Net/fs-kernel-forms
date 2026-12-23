@@ -90,6 +90,9 @@ impl ReferencedPage {
             .items_center()
             .gap_px(4.0)
             .child(wrapped(None, head, width));
+        if let Some(count) = self.of.count_line(&pending.with, NAMES_IN_SIGHT) {
+            step = step.child(wrapped(None, count, width));
+        }
         let mut names = div().flex_col().items_center();
         for one in pending.with.all() {
             names = names.child(wrapped(None, self.of.read(one.shown()), width));

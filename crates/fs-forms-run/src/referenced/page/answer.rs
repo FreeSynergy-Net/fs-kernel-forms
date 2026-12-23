@@ -30,6 +30,19 @@ impl Window {
         self.about(id, action)
     }
 
+    /// The line under the head of the confirm step that says how many names the yes covers, when more names than `in_sight` are there
+    /// (they scroll, so the count is not to be seen at a glance); `None` otherwise.
+    pub(super) fn count_line(&self, with: &Companions, in_sight: usize) -> Option<String> {
+        let count = with.all().len();
+        (count > in_sight).then(|| {
+            let args = Args::new().count("count", count as u64);
+            self.texts()
+                .say(&TextId::new("host-referenced-count"), &args)
+                .text()
+                .to_owned()
+        })
+    }
+
     /// The sentence `id` about the action `action`.
     pub(super) fn about(&self, id: &str, action: &str) -> String {
         let args = Args::new().text("action", action);

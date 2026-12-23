@@ -4,6 +4,8 @@ Version = tag; all crates of the workspace carry the same version.
 
 ## Unreleased
 
+- **Fixed: a command with `access = delete` and only optional parameters still asks, with or without a `revert`** (it never runs at once from a click).
+
 - **Fixed: a command whose parameters are ALL optional (for example `source.refresh` with only the optional `id`, empty = every source) runs at once** from a menu line or an empty-page button, with no dialog; a required parameter, an alternative of `one_of`, a default, a value of the record or a Create command still asks (`write_gate/record_params.rs`, `create_ask.rs`).
 
 - **Fixed: a refused run at once (empty-page button, all-optional command) is said as a toast with the reason** instead of being dropped.

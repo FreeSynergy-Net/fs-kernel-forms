@@ -7,7 +7,7 @@
 //! Pattern: Tolerant Reader of the declaration (`one_of`) over the Port `Records` (`naming_field`, `prefill`); no new vocabulary.
 
 use super::WriteGate;
-use crate::command_params::{DeclaredCommand, Param, StoredFact as _};
+use crate::command_params::{CommandRisk, DeclaredCommand, Param, StoredFact as _};
 use crate::view::ActionView;
 use fs_components_words::Args;
 
@@ -54,8 +54,11 @@ impl WriteGate {
             .as_ref()
             .and_then(|d| d.activity.as_deref())
             .is_some_and(|activity| activity != "Create");
+        // what removes data (`access = delete`) never runs unasked: a revert only offers "Undo" after a dialog or a question
+        let removes = decl.as_ref().is_some_and(CommandRisk::destroys);
         let alternatives: Vec<String> = decl.map(|d| d.one_of.concat()).unwrap_or_default();
-        acts && !params.is_empty()
+        acts && !removes
+            && !params.is_empty()
             && params.iter().all(|p| {
                 !p.required
                     && !alternatives.contains(&p.name)
@@ -66,7 +69,7 @@ impl WriteGate {
     }
 
     /// Whether choosing the action runs the command at once: its parameters are all optional ([`Self::params_all_optional`]) and
-    /// nothing else asks first (no `confirm`, no destructive command without undo).
+    /// nothing else asks first (no `confirm`; a command that destroys data is never one that runs at once).
     #[must_use]
     pub(crate) fn runs_at_once(&self, action: &ActionView, record: Option<&str>) -> bool {
         self.params_all_optional(&action.command, record) && !self.asks_first(action)

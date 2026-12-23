@@ -24,6 +24,8 @@ pub(crate) enum Part {
         place: String,
         elem: String,
         block: String,
+        /// The name among the siblings of a frame that names its children.
+        name: Option<String>,
         source: SourceId,
         title: Option<String>,
         text: Option<PlaceText>,
@@ -34,6 +36,9 @@ pub(crate) enum Part {
         place: String,
         elem: String,
         frame: String,
+        /// The name among the siblings of a frame that names its children, and the words of the title.
+        name: Option<String>,
+        title: Option<String>,
         info: PlaceInfo,
         children: Vec<Part>,
     },
@@ -135,12 +140,14 @@ pub(crate) fn parts_with(texts: &Mf2Texts, nodes: &[Node], panels: &Panels) -> V
                     place,
                     elem,
                     block,
+                    name,
                     title,
                     text,
                     info,
                     source,
                     ..
                 } => Part::Block {
+                    name: name.clone(),
                     place: place.clone(),
                     elem: elem.clone(),
                     block: block.clone(),
@@ -153,9 +160,13 @@ pub(crate) fn parts_with(texts: &Mf2Texts, nodes: &[Node], panels: &Panels) -> V
                     place,
                     elem,
                     frame,
+                    name,
+                    title,
                     info,
                     children,
                 } => Part::Frame {
+                    name: name.clone(),
+                    title: title.clone(),
                     place: place.clone(),
                     elem: elem.clone(),
                     frame: frame.clone(),

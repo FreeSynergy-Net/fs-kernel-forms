@@ -187,3 +187,4 @@ kanban-refused-unreachable = The data source does not answer
 kanban-refused-rejected = The data source refused this
 kanban-refused-no-board = There is no board
 kanban-refused-failed = That did not work
+frame-places-unnamed = Tabs that take their names from their children need a name on every child

@@ -248,7 +248,7 @@ mod view_tests;
 mod owner_tests;
 
 #[cfg(test)]
-mod place_tests;
+pub(crate) mod place_tests;
 
 #[cfg(test)]
 mod reread_tests;

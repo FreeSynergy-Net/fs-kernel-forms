@@ -187,3 +187,4 @@ kanban-refused-unreachable = Die Datenquelle antwortet nicht
 kanban-refused-rejected = Die Datenquelle hat das abgelehnt
 kanban-refused-no-board = Es gibt keine Tafel
 kanban-refused-failed = Das hat nicht geklappt
+frame-places-unnamed = Reiter, die ihre Namen von den Kindern nehmen, brauchen an jedem Kind einen Namen

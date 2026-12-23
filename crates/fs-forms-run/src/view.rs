@@ -100,6 +100,8 @@ pub struct PlaceView {
     pub block: String,
     /// The source of the description that feeds the placement (`LayoutDoc::source_of`): what a gesture on its records is asked about.
     pub source: SourceId,
+    /// The name of the place among its siblings in a frame that names its children (`BlockDoc::name`).
+    pub name: Option<String>,
     /// The words of the placement's title (already in the reader's language), if the description gives one.
     pub title: Option<String>,
     /// The words below the title (`text` of the placement), if the description gives them.

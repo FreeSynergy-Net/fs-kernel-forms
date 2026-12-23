@@ -17,7 +17,7 @@ use crate::after_write::AfterWrite;
 use crate::place_info::{PlaceInfo, from_set};
 use crate::records::NoRecords;
 
-pub(super) fn ctx() -> Ctx {
+pub(crate) fn ctx() -> Ctx {
     Ctx {
         components: crate::components::Components::standard(),
         views: crate::window_views::WindowViews::default(),

@@ -7,6 +7,7 @@ use crate::parts::Part;
 
 fn block(place: &str) -> Part {
     Part::Block {
+        name: None,
         source: crate::SourceId::UNSAID,
         place: place.to_owned(),
         block: "board".to_owned(),

@@ -225,6 +225,7 @@ pub(super) fn view_of(actions: Vec<ActionView>) -> crate::view::View {
             frame: "workbench".into(),
             locks: Vec::new(),
             places: vec![crate::view::PlaceView {
+                name: None,
                 source: crate::SourceId::UNSAID,
                 place: "main".into(),
                 seq: 0,

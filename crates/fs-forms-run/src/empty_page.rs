@@ -160,6 +160,7 @@ mod tests {
                 info,
                 ..
             } => Part::Block {
+                name: None,
                 source: SourceId::from_layout(n),
                 place,
                 elem,
@@ -198,6 +199,7 @@ mod tests {
 
     fn block(place: &str, block: &str) -> Part {
         Part::Block {
+            name: None,
             source: crate::SourceId::UNSAID,
             place: place.to_owned(),
             elem: format!("block:x/{place}"),

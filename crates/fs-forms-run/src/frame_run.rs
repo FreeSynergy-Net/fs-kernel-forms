@@ -16,6 +16,7 @@ use crate::place_info::PlaceInfo;
 use crate::view::Coded;
 
 mod names_from;
+mod places_names;
 mod split;
 mod tabs;
 
@@ -136,5 +137,7 @@ fn set_of<'a>(frame: &'a FrameDoc, name: &str) -> Option<&'a str> {
         .map(|a| a.v.value.as_str())
 }
 
+#[cfg(test)]
+mod places_tests;
 #[cfg(test)]
 mod tests;

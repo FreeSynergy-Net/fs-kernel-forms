@@ -39,6 +39,8 @@ pub enum Node {
         elem: String,
         /// The block the catalog chose.
         block: String,
+        /// The name of the place among its siblings, when the frame names its children.
+        name: Option<String>,
         /// The source that feeds the placement.
         source: SourceId,
         /// Locks of single slots (the block shows them itself).
@@ -65,6 +67,10 @@ pub enum Node {
         elem: String,
         /// The frame.
         frame: String,
+        /// The name of the place among its siblings, when the frame names its children.
+        name: Option<String>,
+        /// The words of its title (in the reader's language), if the description gives one.
+        title: Option<String>,
         /// Its settings.
         info: PlaceInfo,
         /// What stands in it.
@@ -166,6 +172,8 @@ fn node_of(page: &PageView, p: &PlaceView, catalog: &dyn Catalog) -> Node {
             place,
             elem: p.elem.clone(),
             frame: p.block.clone(),
+            name: p.name.clone(),
+            title: p.title.clone(),
             info: p.info.clone(),
             children: nodes_of(page, Some(&p.elem), catalog),
         }
@@ -174,6 +182,7 @@ fn node_of(page: &PageView, p: &PlaceView, catalog: &dyn Catalog) -> Node {
             place,
             elem: p.elem.clone(),
             block: p.block.clone(),
+            name: p.name.clone(),
             source: p.source,
             slot_locks: p.slot_locks.clone(),
             title: p.title.clone(),

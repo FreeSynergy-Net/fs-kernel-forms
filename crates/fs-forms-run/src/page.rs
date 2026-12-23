@@ -139,6 +139,8 @@ impl Page {
                 place,
                 elem,
                 frame,
+                name: _,
+                title: _,
                 info,
                 children,
             } => {

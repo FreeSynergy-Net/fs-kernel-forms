@@ -18,6 +18,7 @@ use crate::write::fixture::{FakeWriter, data, records};
 
 fn block(place: &str, name: &str, n: u32) -> Part {
     Part::Block {
+        name: None,
         place: place.to_owned(),
         elem: place.to_owned(),
         block: name.to_owned(),
@@ -187,6 +188,8 @@ fn first_chosen(source: u32) -> Part {
 /// A tabs frame: the names come from source `names`, the shown tab reads source 1.
 fn tabs(names: u32) -> Part {
     Part::Frame {
+        name: None,
+        title: None,
         place: "main".to_owned(),
         elem: "frame:tabs".to_owned(),
         frame: "tabs".to_owned(),

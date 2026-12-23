@@ -27,6 +27,7 @@ const SCOPE: &str = "boards";
 
 fn block(place: &str, name: &str, info: PlaceInfo) -> Part {
     Part::Block {
+        name: None,
         place: place.to_owned(),
         elem: format!("block:board/{place}"),
         block: name.to_owned(),

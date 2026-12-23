@@ -1,0 +1,85 @@
+# Fixture of the view switch: ONE tabs frame whose children are two places (two views of the same source 1), named `board` and
+# `table`; the names come from the children (`from = "places"`, the default), the labels from their `title` message keys.
+# Shape of fs-tasks forms/board.toml (source 1 = the tasks provider); a minimal copy, not the file of that program.
+schema = 3
+kind = "frontend"
+id = "board"
+extends = "net.freesynergy.Tasks"
+exec = "fs-forms-run"
+title = "tasks-board-title"
+style = "default"
+
+[[requires]]
+elem = "requires:1"
+contract = "planning@>=0.1.0, <0.2.0"
+
+[[source]]
+elem = "source:1"
+n = 1
+contract = "planning@>=0.1.0, <0.2.0"
+type = "Task"
+scope = "selected-list"
+
+[[page]]
+elem = "page:board"
+page = "board"
+frame = "workbench"
+navigation = "list-detail"
+
+[[page.place]]
+elem = "frame:board/views"
+at = "main"
+frame = "tabs"
+set = { position = "top", look = "tabs" }
+
+[[page.place.place]]
+elem = "block:board/views/board"
+at = "tab"
+name = "board"
+title = "view-board"
+block = "board"
+source = 1
+
+[[page.place.place]]
+elem = "block:board/views/table"
+at = "tab"
+name = "table"
+title = "view-table"
+block = "table"
+source = 1
+
+[[message]]
+elem = "message:tasks-board-title/de"
+key = "tasks-board-title"
+lang = "de"
+text = "Aufgaben"
+
+[[message]]
+elem = "message:tasks-board-title/en"
+key = "tasks-board-title"
+lang = "en"
+text = "Tasks"
+
+[[message]]
+elem = "message:view-board/de"
+key = "view-board"
+lang = "de"
+text = "Tafel"
+
+[[message]]
+elem = "message:view-board/en"
+key = "view-board"
+lang = "en"
+text = "Board"
+
+[[message]]
+elem = "message:view-table/de"
+key = "view-table"
+lang = "de"
+text = "Liste"
+
+[[message]]
+elem = "message:view-table/en"
+key = "view-table"
+lang = "en"
+text = "List"

@@ -88,14 +88,20 @@ fn codes_of(text: &str) -> Vec<String> {
 }
 
 #[test]
-fn names_from_places_is_not_built_yet_and_says_so() {
+fn a_word_of_from_without_an_object_is_not_built_and_says_so() {
+    let text = TEXT.replace(SET, "set = { from = \"sky\" }");
+    assert_eq!(codes_of(&text), ["frame-from-not-built"]);
+}
+
+#[test]
+fn names_from_places_want_a_name_on_every_child_at_tab() {
     for set in [
         "set = { from = \"places\" }",
         "set = { position = \"top\" }",
     ] {
         assert_eq!(
             codes_of(&TEXT.replace(SET, set)),
-            ["frame-from-not-built"],
+            ["frame-places-unnamed"],
             "{set}"
         );
     }
@@ -140,6 +146,7 @@ fn every_code_of_the_frame_has_words_in_both_languages() {
         "frame-records-one-child",
         "frame-records-no-names",
         "frame-from-not-built",
+        "frame-places-unnamed",
         "frame-look-unknown",
         "frame-position-unknown",
     ] {

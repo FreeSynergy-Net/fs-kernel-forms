@@ -1,6 +1,6 @@
 //! Where the names of a tabs frame come from (the setting `from`), one object each. `records`: one name per record of the child at
 //! `names` (an ordinary `select` node: source, scope, `at-start`, `after-removal`), and the ONE child at `tab` shows the chosen one.
-//! `places` (the default of the contract) has no object yet: the frame says so.
+//! `places` (the default of the contract): one name per child at `tab` ([`super::places_names`]). Another word has no object: the frame says so.
 //!
 //! Pattern: Strategy in a Registry ([`NamesFrom`]) with a Null Object (`NotYet`); [`LiveNames`] is the mounted half.
 
@@ -25,7 +25,7 @@ const DEFAULT_FROM: &str = "places";
 /// The place of the child that says which records give the names.
 const NAMES: &str = "names";
 /// The place of the children that are shown.
-const TAB: &str = "tab";
+pub(super) const TAB: &str = "tab";
 
 /// Pattern: Strategy in a Registry - where the names of a set of children come from; [`Keyed::key`] is the word of `from`.
 pub(super) trait NamesFrom: Keyed + Send + Sync {
@@ -54,6 +54,7 @@ pub(super) fn source_of_names(word: Option<&str>) -> &'static dyn NamesFrom {
     let all = ALL.get_or_init(|| {
         let mut all: Registry<dyn NamesFrom> = Registry::new();
         let _ = all.register(Box::new(Records));
+        let _ = all.register(Box::new(super::places_names::Places));
         all
     });
     all.get(word.unwrap_or(DEFAULT_FROM)).unwrap_or(&NotYet)

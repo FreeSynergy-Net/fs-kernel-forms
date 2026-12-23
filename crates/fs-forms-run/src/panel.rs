@@ -12,7 +12,7 @@ use std::sync::Arc;
 use fs_components::blinc::layout::div::{Div, div};
 use fs_components::blinc::layout::text::text;
 use fs_components_app::Surface as _;
-use fs_components_widgets::Glyph;
+use fs_components_styles::icon_names::WINDOW_CLOSE;
 use fs_components_widgets::head_bar::{Press, head_button};
 
 use crate::frontend_cell::FrontendCell;
@@ -109,7 +109,7 @@ pub(crate) fn region(slot: &Arc<PanelSlot>, shown: &[Shown], (width, height): (f
         });
         let button = head_button(
             &format!("{CLOSE_ID}-{at}"),
-            Glyph::Close,
+            WINDOW_CLOSE,
             &slot.close_word(),
             false,
             &press,

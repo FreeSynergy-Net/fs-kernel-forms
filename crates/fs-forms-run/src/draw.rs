@@ -26,7 +26,6 @@ use fs_components_words::{DateNames, Locale};
 
 use crate::after_write::AfterWrite;
 use crate::block_input::{input_for, narrowed};
-use crate::clock_port::ClockPort;
 use crate::components::Components;
 use crate::feed::Feed;
 use crate::page_scope::{HostScope, ScopedWrite};
@@ -176,7 +175,7 @@ pub(crate) fn draw_ctx(
     )
     .with_overlays(ctx.overlays.clone())
     .with_dates(ctx.dates.clone())
-    .with_clock(Arc::new(ClockPort(ctx.clock.clone())))
+    .with_clock(ctx.clock.clone())
     .with_page_scope(ctx.scope.clone());
     ctx.views.lend(made)
 }

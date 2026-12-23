@@ -30,7 +30,6 @@ mod catalog;
 mod changes;
 mod choice_records;
 mod choosers;
-mod clock_port;
 #[cfg(test)]
 mod codes_tests;
 mod columns_use;

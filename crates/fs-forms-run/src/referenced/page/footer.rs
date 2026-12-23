@@ -19,6 +19,17 @@ pub(super) const GAP: f32 = 16.0;
 /// The padding of the footer, in pixels.
 pub(super) const PAD: f32 = 12.0;
 
+/// One sentence of the footer: it takes the width the footer has inside its padding and WRAPS there, so a long sentence (a refusal, a
+/// result) is read to its end and never cut at the edge of the pane.
+pub(super) fn wrapped(id: Option<&str>, line: String, width: f32) -> Div {
+    let inner = (width - 2.0 * PAD).max(0.0);
+    let line = div().w(inner).child(text(line));
+    match id {
+        Some(id) => line.id(id),
+        None => line,
+    }
+}
+
 impl ReferencedPage {
     /// The lines of the menu of the shown record: every command the description binds to it, a locked one with its reason.
     pub(super) fn lines(&self) -> (String, Vec<MenuLine>) {
@@ -114,12 +125,19 @@ impl ReferencedPage {
             };
             buttons = buttons.child(drawn);
         }
+        // while the step of this group waits for its yes, the step stands in the place of the buttons (one consent, not two rows)
+        let waiting = lock(&self.state)
+            .pending
+            .as_ref()
+            .is_some_and(|p| p.group_is(number));
         let mut element = div()
             .flex_col()
             .items_center()
             .gap_px(8.0)
-            .child(div().child(text(&group.heading)))
-            .child(buttons);
+            .child(div().child(text(&group.heading)));
+        if !waiting {
+            element = element.child(buttons);
+        }
         for line in off {
             element = element.child(div().child(text(line)));
         }

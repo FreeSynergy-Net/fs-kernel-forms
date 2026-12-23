@@ -5,9 +5,10 @@
 use std::sync::{Arc, Mutex, Weak};
 
 use fs_components::blinc::layout::div::{Div, div};
-use fs_components::blinc::layout::text::text;
+use fs_components::blinc::layout::widgets::scroll::Scroll;
 use fs_components_widgets::craft::{Look, button};
 
+use super::footer::wrapped;
 use super::{ReferencedPage, State, lock, press};
 use crate::referenced::{Companions, InvokeAction, ReferencedAction};
 use crate::repaint::{BlincRepaint, Repaint as _};
@@ -60,9 +61,22 @@ pub(super) fn dismiss(state: &Mutex<State>, round: u64) {
     BlincRepaint.wake();
 }
 
+impl Pending {
+    /// Whether the step belongs to the group `number`.
+    pub(super) fn group_is(&self, number: usize) -> bool {
+        self.group == number
+    }
+}
+
+/// How many names of the step are in sight at once; more are reached by scrolling inside the step, so the yes and the no under them
+/// stay in the pane.
+const NAMES_IN_SIGHT: usize = 4;
+/// The height of the names in sight (four lines of 22 pixels).
+const NAMES_HEIGHT: f32 = 88.0;
+
 impl ReferencedPage {
     /// The step of the group `number`, when an action of it waits.
-    pub(super) fn confirm_step(&self, number: usize, round: u64) -> Option<Div> {
+    pub(super) fn confirm_step(&self, number: usize, round: u64, width: f32) -> Option<Div> {
         let pending = lock(&self.state).pending.clone()?;
         if pending.group != number {
             return None;
@@ -75,10 +89,22 @@ impl ReferencedPage {
             .flex_col()
             .items_center()
             .gap_px(4.0)
-            .child(div().child(text(head)));
+            .child(wrapped(None, head, width));
+        let mut names = div().flex_col().items_center();
         for one in pending.with.all() {
-            step = step.child(div().child(text(self.of.read(one.shown()))));
+            names = names.child(wrapped(None, self.of.read(one.shown()), width));
         }
+        let many = pending.with.all().len() > NAMES_IN_SIGHT;
+        step = if many {
+            step.child(
+                Scroll::with_physics(Arc::default())
+                    .w(width)
+                    .h(NAMES_HEIGHT)
+                    .content(names),
+            )
+        } else {
+            step.child(names)
+        };
         let weak = || -> Weak<Mutex<State>> { Arc::downgrade(&self.state) };
         let (of, state, invoke) = (self.of.clone(), weak(), pending.invoke.clone());
         // the yes hands over exactly the set drawn here

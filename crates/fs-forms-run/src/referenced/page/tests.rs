@@ -281,6 +281,7 @@ fn without_a_port_nothing_is_asked_or_drawn() {
 }
 
 mod confirm;
+mod footer;
 mod window;
 
 #[test]

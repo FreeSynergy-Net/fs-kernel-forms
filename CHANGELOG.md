@@ -4,6 +4,9 @@ Version = tag; all crates of the workspace carry the same version.
 
 ## Unreleased
 
+- **Fixed: the confirm step of an action that brings other things (install) stays inside the pane**: the step takes the place of the group's first button, and more than four names are scrolled inside the step, so the yes and the no under them are in sight.
+- **Fixed: result, status and step sentences of the detail page wrap at the width of the pane** instead of being clipped at its edge.
+
 - **Added (breaking): `fs_forms_bind::Basic` carries the four sheet words `multilineText`, `whole`, `duration`, `measure` as variants `MultilineText`, `Whole`, `Duration`, `Measure`** (catalog words `MultilineText`, `Whole`, `Duration`, `Measure`; schema names are the sheet words; `Basic::ALL` has 16 entries). Every exhaustive `match` on `Basic` must be extended. `fs-forms-run` maps them to `BasicType::{MultilineText, Whole, Duration, Measure}` (`Number` stays `Integer`); the declared `measure` dimension is not carried yet (CHECKLIST). Written with AI help (Claude Sonnet 5.5, worker).
 
 - **Changed (breaking): the crate-local `Clock`, `SystemClock`, `FixedClock` and `Moment` of `fs-forms-run` are removed; the host uses `fs_kernel_types::Clock` (`Utc` with milliseconds; `FixedClock::at`), and the `fs-kernel-types` minimum is 0.2.6.** `--sample-now` reads RFC 3339 to the millisecond (finer fractions cut off) and `chrono` is no dependency of `fs-forms-run` any more; `FormRecords` shows its clock in `Debug` as the pinned moment. Written with AI help (Claude Sonnet 5.5, worker).

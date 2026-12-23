@@ -92,12 +92,12 @@ fn an_action_that_brings_others_runs_only_on_the_yes() {
         0,
         "the first press runs nothing"
     );
-    assert!(page.confirm_step(0, round).is_some());
+    assert!(page.confirm_step(0, round, 600.0).is_some());
     let _ = page.build(600.0, 400.0);
     yes(&page, round);
     assert_eq!(ran.load(Ordering::SeqCst), 1);
     let now = lock(&page.state).round;
-    assert!(page.confirm_step(0, now).is_none());
+    assert!(page.confirm_step(0, now, 600.0).is_none());
 }
 
 #[test]
@@ -109,7 +109,7 @@ fn a_no_and_a_changed_record_run_nothing() {
     pressed(&page, round, &invoke, Companions::default());
     assert_eq!(ran.load(Ordering::SeqCst), 0);
     let now = lock(&page.state).round;
-    assert!(page.confirm_step(0, now).is_none());
+    assert!(page.confirm_step(0, now, 600.0).is_none());
 
     let (page, ran, round) = asked_to_confirm();
     let mut changed = lock(&page.state).input.clone();

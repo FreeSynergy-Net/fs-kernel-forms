@@ -7,7 +7,6 @@
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 
 use fs_components::blinc::layout::div::{Div, div};
-use fs_components::blinc::layout::text::text;
 use fs_components::blinc::layout::widgets::scroll::{Scroll, ScrollPhysics};
 use fs_components_core::form_read::FormInput;
 use fs_components_core::form_view::{BlincMounted, DrawCtx, Mounted};
@@ -217,21 +216,21 @@ impl BlincMounted for ReferencedPage {
         if !lines.is_empty() {
             below = below.child(self.own_row(&key, &lines, running.is_some()));
             for line in self.off_lines(&lines) {
-                below = below.child(div().child(text(line)));
+                below = below.child(footer::wrapped(None, line, width));
             }
         }
         for (number, group) in groups.iter().enumerate() {
             below = below.child(self.group(number, group, round, running.is_some()));
-            if let Some(step) = self.confirm_step(number, round) {
+            if let Some(step) = self.confirm_step(number, round, width) {
                 below = below.child(step);
             }
         }
         if let Some(action) = running {
             let line = self.of.about("host-referenced-running", &action);
-            below = below.child(div().id("referenced-running").child(text(line)));
+            below = below.child(footer::wrapped(Some("referenced-running"), line, width));
         }
         if let Some(sentence) = said {
-            below = below.child(div().id("referenced-outcome").child(text(sentence)));
+            below = below.child(footer::wrapped(Some("referenced-outcome"), sentence, width));
         }
         let body = Scroll::with_physics(self.scroll.clone())
             .w(width)

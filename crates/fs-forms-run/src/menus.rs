@@ -22,6 +22,7 @@ fn menu_entry(
     item: &MenuItem,
     missing: Option<&Missing>,
     views: &WindowViews,
+    click: Option<&Click>,
 ) -> Option<MenuEntry> {
     match item.state {
         MenuState::Hidden => None, // rights come before "coming": a command she may not run is not shown at all
@@ -41,11 +42,7 @@ fn menu_entry(
                 &item.id,
                 format!("{} ({})", item.label, texts.plain("host-menu-coming")),
             )
-            .disabled_because(texts.plain(if item.needs_record {
-                "host-menu-needs-selection"
-            } else {
-                "host-menu-coming-why"
-            })),
+            .disabled_because(crate::menu_run::grey::reason(texts, click, item)),
         ),
     }
 }
@@ -70,7 +67,7 @@ fn split_menus(
     let window = click.map_or_else(|| WindowViews::of(view), |c| c.ctx.views.clone());
     for item in crate::menu_run::resolved(view, click) {
         let missing = click.and_then(|c| crate::menu_run::missing(view, c, &item));
-        let Some(entry) = menu_entry(texts, &item, missing.as_ref(), &window) else {
+        let Some(entry) = menu_entry(texts, &item, missing.as_ref(), &window, click) else {
             continue;
         };
         if apart && item.is_view() {

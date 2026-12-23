@@ -3,7 +3,7 @@
 //!
 //! Pattern: none (tests).
 
-use std::time::Instant;
+use fs_kernel_types::Monotonic;
 
 use super::drag_bench::{Bench, MOVES, STEP_PIXELS, WIDTH};
 
@@ -24,7 +24,7 @@ fn drag(bench: &mut Bench) -> (Vec<f64>, (usize, usize, usize)) {
         } else {
             -STEP_PIXELS
         };
-        let start = Instant::now();
+        let start = fs_kernel_types::SystemMonotonic::start();
         bench.drag_by(step);
         times.push(start.elapsed().as_secs_f64() * 1000.0);
         let (table, detail, cells) = bench.counts.take();

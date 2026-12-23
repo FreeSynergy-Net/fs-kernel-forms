@@ -5,7 +5,8 @@
 
 use std::sync::Arc;
 use std::sync::atomic::{AtomicUsize, Ordering};
-use std::time::Instant;
+
+use fs_kernel_types::Monotonic;
 
 use super::drag_bench::{Bench, Counts};
 use crate::SourceId;
@@ -77,7 +78,7 @@ fn records_reads_per_divider_move_over_the_real_grid_and_detail_blocks() {
     let mut bench = Bench::of(&ctx, &painter, counts.clone());
     reads.store(0, Ordering::Relaxed);
     let moves = 100;
-    let start = Instant::now();
+    let start = fs_kernel_types::SystemMonotonic::start();
     for n in 0..moves {
         bench.drag_by(if n % 2 == 0 { 4.0 } else { -4.0 });
     }

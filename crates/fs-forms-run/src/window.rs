@@ -12,7 +12,6 @@ use fs_components_widgets::states;
 use fs_components_words::{Locale, Localized};
 
 use crate::after_write::AfterWrite;
-use crate::clock::Clock;
 use crate::compose::Composition;
 use crate::draw::Ctx;
 use crate::history::{Edit, edit_menu_for};
@@ -23,6 +22,7 @@ use crate::repaint::BlincRepaint;
 use crate::standard::Host;
 use crate::style::{StyleCell, StyleSource};
 use crate::view::View;
+use fs_kernel_types::Clock;
 
 mod component_words;
 mod ctx;

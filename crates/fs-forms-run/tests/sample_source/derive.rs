@@ -7,12 +7,11 @@
 
 use fs_forms_run::{FormAt, SourceId};
 use fs_kernel_interfaces::object::CommandKey;
-use fs_kernel_types::CheckedName as _;
+use fs_kernel_types::{CheckedName as _, Clock};
 use std::{path::Path, sync::Arc};
 
 use fs_forms_run::{
-    CatalogBlockForms, Clock, Coded, Described, FormData, Records, SideItem, Sources, UndoState,
-    Want,
+    CatalogBlockForms, Coded, Described, FormData, Records, SideItem, Sources, UndoState, Want,
 };
 use fs_forms_testdata::SampleSpec;
 use fs_kernel_decision::RequestAnswer;

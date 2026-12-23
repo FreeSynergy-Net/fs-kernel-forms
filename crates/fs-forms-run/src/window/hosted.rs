@@ -10,7 +10,6 @@ use fs_components_mf2::{DateData, Mf2Texts, NoDates};
 use fs_components_words::Locale;
 
 use crate::after_write::AfterWrite;
-use crate::clock::{Clock, SystemClock};
 use crate::compose::Composition;
 use crate::open_with::Switch;
 use crate::panel_slot::PanelSlot;
@@ -19,6 +18,7 @@ use crate::referenced::{NoReferencedActions, ReferencedActions};
 use crate::settings_open::SettingsOpener;
 use crate::style::{StyleCell, StyleSource};
 use crate::view::View;
+use fs_kernel_types::{Clock, SystemClock};
 
 /// What a window gets from around it: its clock, the date data, the way to the settings and the slot of its panels.
 pub(crate) type Around = (

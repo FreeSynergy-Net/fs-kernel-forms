@@ -2532,7 +2532,6 @@ name = "fs-forms-run"
 version = "0.20.1"
 dependencies = [
  "blinc_recorder",
- "chrono",
  "fs-components",
  "fs-components-app",
  "fs-components-calendar-grid",

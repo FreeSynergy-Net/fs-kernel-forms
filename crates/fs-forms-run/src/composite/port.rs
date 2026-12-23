@@ -10,7 +10,6 @@ use fs_kernel_interfaces::module::RevisionToken;
 use fs_objects::UndoState;
 
 use super::{CompositeRecords, read};
-use crate::clock::{Clock, SystemClock};
 use crate::command_params::{DeclaredCommand, Param};
 use crate::form_at::{FormAt, SourceId};
 use crate::form_data::{FormData, FormRow};
@@ -18,6 +17,7 @@ use crate::module_words::ModuleWords;
 use crate::names::Names;
 use crate::records::{Records, SideItem, refused};
 use crate::view::Coded;
+use fs_kernel_types::{Clock, SystemClock};
 
 /// The code of a question no part serves.
 const NOBODY: &str = "form-source-unknown";

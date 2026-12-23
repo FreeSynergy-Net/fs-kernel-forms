@@ -19,10 +19,10 @@ pub use crate::records_refusal::{accepted, code_of_answer, field_of, refused, re
 use fs_kernel_interfaces::module::RevisionToken;
 use fs_objects::UndoState;
 
-use crate::clock::{Clock, SystemClock};
 use crate::form_at::{FormAt, SourceId};
 use crate::form_data::FormData;
 use crate::view::Coded;
+use fs_kernel_types::{Clock, SystemClock};
 
 pub use crate::side_item::SideItem;
 

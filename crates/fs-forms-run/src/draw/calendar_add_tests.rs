@@ -155,7 +155,7 @@ pub(super) fn window_over(
         Arc::new(crate::style::StyleCell::default()),
         (
             AfterWrite::default(),
-            Arc::new(crate::clock::SystemClock),
+            Arc::new(fs_kernel_types::SystemClock),
             Arc::new(fs_components_mf2::NoDates),
         ),
     );

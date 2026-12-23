@@ -14,11 +14,11 @@ use fs_objects::UndoState;
 use super::port::{ChangeSink, Link};
 use super::shared::Shared;
 use crate::changes::ChangeCounter;
-use crate::clock::Clock;
 use crate::form_at::{FormAt, SourceId};
 use crate::form_data::FormData;
 use crate::records::{Records, SideItem};
 use crate::repaint::Repaint;
+use fs_kernel_types::Clock;
 
 /// What the own `watch` of a view does: read the cache again (once per revision) and count the generation of THIS view.
 pub(super) struct GripSink {

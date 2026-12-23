@@ -144,7 +144,8 @@ fn sample_now_comes_with_sample_data_and_is_read_as_rfc_3339() {
     )) else {
         panic!("not a window");
     };
-    let want: fs_forms_run::Moment = "2026-11-25T09:00:00Z".parse().expect("rfc3339");
+    let want: fs_kernel_types::Utc =
+        fs_kernel_types::Utc::parse("2026-11-25T09:00:00Z").expect("rfc3339");
     assert_eq!(
         c.sample_now,
         Some(want),

@@ -4,6 +4,8 @@ Version = tag; all crates of the workspace carry the same version.
 
 ## Unreleased
 
+- **Changed (breaking): the crate-local `Clock`, `SystemClock`, `FixedClock` and `Moment` of `fs-forms-run` are removed; the host uses `fs_kernel_types::Clock` (`Utc` with milliseconds; `FixedClock::at`), and the `fs-kernel-types` minimum is 0.2.6.** `--sample-now` reads RFC 3339 to the millisecond (finer fractions cut off) and `chrono` is no dependency of `fs-forms-run` any more; `FormRecords` shows its clock in `Debug` as the pinned moment. Written with AI help (Claude Sonnet 5.5, worker).
+
 - **Removed (breaking): the module `shim` of `fs-forms-layout` and its five stand-in types (`Coded`, `ErrorCode`, `Utc`, `Reference`, `ObjectId`); every user takes them from `fs-kernel-types` 0.2.5.** Behaviour that changes with the real types: a view owner must be an absolute IRI (`import-invalid` cause `reference-invalid`); a workflow target is a `WorkflowName` (`ActionTarget::Workflow` and the bind `Target::Workflow` are one shape; an IRI or any text that is no name is `import-invalid` cause `workflow-invalid`); the memory store makes UUID-shaped `ObjectId`s; the Display of a code is `Code::to_string` (`key (k=v)`). Written with AI help (Claude Sonnet 5.5, worker).
 
 - **Changed (behaviour, breaking): an empty author is refused (was: the service's own person)**; the layouts service accepts only its own person as wire author (`unknown{what=author}`), proven by a raw-wire row in `tests/rpc_service.rs`. Written with AI help (Claude Sonnet 5.5, worker).

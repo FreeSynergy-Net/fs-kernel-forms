@@ -9,8 +9,8 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use std::thread::JoinHandle;
 use std::time::Duration;
 
-use crate::clock::{Clock, SystemClock};
 use fs_components_app::{AppWidget, follow_settings};
+use fs_kernel_types::{Clock, SystemClock};
 use fs_settings::{Pace, Settings};
 
 /// The timer that asks the settings for changes while the window is open; it ends when this is dropped.
@@ -39,7 +39,7 @@ impl LookFollow {
             let began = clock.now();
             pace.window_opened();
             while !flag.load(Ordering::Relaxed) {
-                let now = u64::try_from((clock.now() - began).num_milliseconds()).unwrap_or(0);
+                let now = u64::try_from(clock.now().millis() - began.millis()).unwrap_or(0);
                 pace.tick(now, &settings);
                 std::thread::sleep(Duration::from_millis(Pace::MIN_MS));
             }

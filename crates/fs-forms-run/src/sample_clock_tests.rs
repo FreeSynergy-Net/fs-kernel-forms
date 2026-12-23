@@ -13,7 +13,6 @@ use fs_kernel_types::Zone;
 
 use crate::after_write::AfterWrite;
 use crate::args::{Command, parse};
-use crate::clock::{Clock, FixedClock, Moment, SystemClock};
 use crate::described::Described;
 use crate::feed::Want;
 use crate::form_data::FormRecords;
@@ -23,6 +22,7 @@ use crate::style::StyleCell;
 use crate::view::{Coded, View};
 use crate::window::ctx_of;
 use crate::words::words;
+use fs_kernel_types::{Clock, FixedClock, SystemClock, Utc};
 
 /// What the starter's adapter does with a sample set: the clock of the records is the "now" of the set, in UTC.
 struct Events;
@@ -59,18 +59,20 @@ impl Sources for Events {
             .expect("a fixed set has a now");
         Ok(Arc::new(FormRecords {
             provider: "fake".to_owned(),
-            clock: Some(Arc::new(FixedClock::new(now))),
+            clock: Some(Arc::new(FixedClock::at(Utc::from_millis(
+                now.timestamp_millis(),
+            )))),
             ..FormRecords::default()
         }))
     }
 }
 
-fn moment(text: &str) -> Moment {
-    text.parse().expect("rfc3339")
+fn moment(text: &str) -> Utc {
+    Utc::parse(text).expect("rfc3339")
 }
 
 /// The "now" the context of a window shows for these words of the command line.
-fn now_of(words_text: &str) -> Moment {
+fn now_of(words_text: &str) -> Utc {
     let mut all = vec!["--description".to_owned(), "x.toml".to_owned()];
     all.extend(words_text.split_whitespace().map(str::to_owned));
     let Ok(Command::Window(c)) = parse(&all) else {
@@ -132,7 +134,7 @@ fn an_offset_of_the_switch_is_an_instant_like_any_other() {
 #[test]
 fn without_sample_data_the_view_reads_the_system_clock() {
     let got = now_of("");
-    assert!(got > moment("2026-01-01T00:00:00Z"), "{got}");
+    assert!(got > moment("2026-01-01T00:00:00Z"), "{got:?}");
     assert!(
         got <= SystemClock.now(),
         "the system clock does not run backwards"

@@ -10,12 +10,12 @@ use fs_components_words::Locale;
 
 use super::localized;
 use crate::after_write::AfterWrite;
-use crate::clock::Clock;
 use crate::draw::Ctx;
 use crate::records::Records;
 use crate::referenced::NoReferencedActions;
 use crate::style::{StyleSource, resolve};
 use crate::view::View;
+use fs_kernel_types::Clock;
 
 /// What a window gets from around it for its context: the hook after a write, the clock and the date data.
 type Dated = (AfterWrite, Arc<dyn Clock>, Arc<dyn DateData>);

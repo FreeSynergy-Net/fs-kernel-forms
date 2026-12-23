@@ -112,7 +112,7 @@ fn window(answer: Result<(), &'static str>) -> (AppWidget, Arc<Spy>) {
         Arc::new(NoRecords),
         style,
         (
-            Arc::new(crate::clock::SystemClock),
+            Arc::new(fs_kernel_types::SystemClock),
             Arc::new(NoDates),
             Some(Arc::new(opener)),
             slot,

@@ -38,7 +38,7 @@ fn window(fake: Arc<RescopeFake>) -> super::PageScopes {
         fake,
         Arc::new(StyleCell::default()),
         (
-            Arc::new(crate::clock::SystemClock),
+            Arc::new(fs_kernel_types::SystemClock),
             Arc::new(fs_components_mf2::NoDates),
         ),
     )

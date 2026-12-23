@@ -26,7 +26,6 @@ use fs_components_words::{DateNames, Locale};
 
 use crate::after_write::AfterWrite;
 use crate::block_input::{input_for, narrowed};
-use crate::clock::Clock;
 use crate::clock_port::ClockPort;
 use crate::components::Components;
 use crate::feed::Feed;
@@ -37,6 +36,7 @@ use crate::records::Records;
 use crate::referenced::ReferencedActions;
 use crate::view::ActionView;
 use crate::write_gate::WriteGate;
+use fs_kernel_types::Clock;
 
 mod compositions;
 pub(crate) mod mounts;

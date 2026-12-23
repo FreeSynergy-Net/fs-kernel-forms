@@ -68,7 +68,7 @@ fn window(port: Arc<dyn OpenWith>) -> (AppWidget, MenuState) {
         Arc::new(NoRecords),
         Arc::new(StyleCell::default()),
         (
-            Arc::new(crate::clock::SystemClock),
+            Arc::new(fs_kernel_types::SystemClock),
             Arc::new(NoDates),
             None,
             Arc::default(),

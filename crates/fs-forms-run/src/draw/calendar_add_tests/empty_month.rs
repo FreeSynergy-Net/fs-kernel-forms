@@ -36,7 +36,7 @@ fn month() -> fs_components_app::AppWidget {
         Arc::new(records(&Arc::new(FakeWriter::default()))),
         Arc::new(crate::style::StyleCell::default()),
         (
-            Arc::new(crate::clock::SystemClock),
+            Arc::new(fs_kernel_types::SystemClock),
             Arc::new(fs_components_mf2::NoDates),
         ),
     )

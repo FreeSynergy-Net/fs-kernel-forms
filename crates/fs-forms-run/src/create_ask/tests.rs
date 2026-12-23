@@ -95,7 +95,7 @@ pub(super) fn ctx_with(skip: Option<&str>) -> Ctx {
         mounts: Arc::default(),
         after_write: AfterWrite::default(),
         feeds: Arc::default(),
-        clock: Arc::new(crate::clock::SystemClock),
+        clock: Arc::new(fs_kernel_types::SystemClock),
         dates: date_names(&NoDates, &Locale::english()),
         overlays: Arc::new(fs_components_app::BlincOverlays::new(Arc::new(
             |k: &str| k.to_owned(),

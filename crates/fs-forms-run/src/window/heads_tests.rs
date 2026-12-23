@@ -51,9 +51,9 @@ fn the_window_answers_the_heads_of_its_view_through_the_context() {
     use std::sync::Arc;
 
     use crate::after_write::AfterWrite;
-    use crate::clock::SystemClock;
     use crate::records::NoRecords;
     use crate::view::View;
+    use fs_kernel_types::SystemClock;
 
     let locale = Locale::english();
     let ctx = |view: &View| {

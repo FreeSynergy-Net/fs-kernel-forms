@@ -17,11 +17,11 @@ use std::sync::{Arc, PoisonError, RwLock};
 use fs_forms_bind::ModuleForm;
 use fs_kernel_decision::RequestAnswer;
 
-use crate::clock::{Clock, SystemClock};
 use crate::form_at::{FormAt, SourceId};
 use crate::records::{Records, SideItem};
 use crate::view::Coded;
 use crate::write::{WireRow, Writer};
+use fs_kernel_types::{Clock, SystemClock};
 
 pub use fs_components_core::form_read::FormRow;
 
@@ -85,7 +85,7 @@ impl FormData {
 }
 
 /// The records of a connected module, by form.
-#[derive(Clone, Debug, Default)]
+#[derive(Clone, Default)]
 pub struct FormRecords {
     /// The provider named by the service; `fake` is made-up data (the window then says "Sample data").
     pub provider: String,
@@ -110,6 +110,24 @@ pub struct FormRecords {
     pub declared: Vec<crate::command_params::DeclaredCommand>,
     /// The dialogs that are open and the carried values each holds from its opening (the revision of the record the reader saw).
     pub dialogs: crate::OpenDialogs,
+}
+
+/// `fs_kernel_types::Clock` is no `Debug`: the clock is shown as the moment it is pinned to (`None` = the system clock).
+impl std::fmt::Debug for FormRecords {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("FormRecords")
+            .field("provider", &self.provider)
+            .field("forms", &self.forms)
+            .field("writer", &self.writer)
+            .field("fresh", &self.fresh)
+            .field("stale", &self.stale)
+            .field("problems", &self.problems)
+            .field("clock", &self.clock.as_ref().map(|c| c.pinned()))
+            .field("module_words", &self.module_words)
+            .field("declared", &self.declared)
+            .field("dialogs", &self.dialogs)
+            .finish()
+    }
 }
 
 impl Records for FormRecords {

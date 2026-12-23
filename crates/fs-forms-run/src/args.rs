@@ -63,7 +63,7 @@ pub struct Config {
     pub sample_data: bool,
     /// The "now" of the view (`--sample-now`, RFC 3339); only together with `sample_data`, never a default. `None` = the data say it
     /// (sample data: their own moment) or the system clock (real data).
-    pub sample_now: Option<crate::clock::Moment>,
+    pub sample_now: Option<fs_kernel_types::Utc>,
     /// The record (AS2 id) the frontend opens with (`--scope`); how a record reaches a program that already runs.
     pub scope: Option<Reference>,
     /// The page to show first.
@@ -173,12 +173,10 @@ pub fn parse(words: &[String]) -> Result<Command, String> {
     })
 }
 
-fn parse_moment(text: &str) -> Result<crate::clock::Moment, String> {
-    chrono::DateTime::parse_from_rfc3339(text)
-        .map(|m| m.with_timezone(&chrono::Utc))
-        .map_err(|_| {
-            format!("--sample-now wants an RFC 3339 date-time (2026-11-25T09:00:00Z), not {text}")
-        })
+fn parse_moment(text: &str) -> Result<fs_kernel_types::Utc, String> {
+    fs_kernel_types::Utc::parse(text).map_err(|_| {
+        format!("--sample-now wants an RFC 3339 date-time (2026-11-25T09:00:00Z), not {text}")
+    })
 }
 
 fn parse_size(text: &str) -> Result<(u32, u32), String> {

@@ -11,12 +11,12 @@ use fs_components_words::Locale;
 
 use super::ctx_of;
 use crate::after_write::AfterWrite;
-use crate::clock::SystemClock;
 use crate::components::Components;
 use crate::records::NoRecords;
 use crate::style::StyleCell;
 use crate::view::View;
 use crate::words::words;
+use fs_kernel_types::SystemClock;
 
 #[test]
 fn the_context_of_a_window_says_its_words_in_the_other_language_and_falls_back_to_english() {

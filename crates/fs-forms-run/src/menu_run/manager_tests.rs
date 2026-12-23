@@ -17,7 +17,6 @@ use fs_components_words::Locale;
 use super::tests::click;
 use super::{Click, resolved, run};
 use crate::after_write::AfterWrite;
-use crate::clock::SystemClock;
 use crate::command_params::{DeclaredCommand, declared, param};
 use crate::form_data::FormData;
 use crate::link::LayoutLink;
@@ -28,6 +27,7 @@ use crate::window::ctx_of;
 use crate::words::words;
 use crate::write::fixture::data_with;
 use crate::{FormAt, SourceId, file::FileLink};
+use fs_kernel_types::SystemClock;
 
 // the command words of the test fill
 const LINES: [&str; 2] = ["person.profile.update", "person.profile.delete"];

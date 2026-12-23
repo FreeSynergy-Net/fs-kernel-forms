@@ -11,7 +11,6 @@ use fs_components_form::secret::{NoSecretSink, SecretSink};
 use fs_components_mf2::{DateData, Mf2Texts, NoDates};
 
 use crate::args::Config;
-use crate::clock::{Clock, FixedClock, SystemClock};
 use crate::components::Components;
 use crate::described::Described;
 use crate::feed::Want;
@@ -23,6 +22,7 @@ use crate::referenced::{NoReferencedActions, ReferencedActions};
 use crate::settings_open::SettingsPort;
 use crate::settings_reach::SettingsReach;
 use crate::view::{Coded, View};
+use fs_kernel_types::{Clock, FixedClock, SystemClock};
 
 /// What the window draws from, and what it must say about it.
 pub struct Opened {
@@ -215,7 +215,7 @@ pub fn open(
 /// `--sample-now` (the parser lets it through only with `--sample-data`) wins; else the data say what "now" is.
 fn clock_of(c: &Config, records: &dyn Records) -> Arc<dyn Clock> {
     match c.sample_now {
-        Some(moment) if c.sample_data => Arc::new(FixedClock::new(moment)),
+        Some(moment) if c.sample_data => Arc::new(FixedClock::at(moment)),
         _ => records.clock(),
     }
 }

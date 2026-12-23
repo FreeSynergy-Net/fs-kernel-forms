@@ -1,4 +1,4 @@
-//! A view reads the time only through the port `Clock` (`src/clock.rs`): no direct read of the wall clock anywhere else in the host.
+//! A view reads the time only through the port `Clock` (`fs_kernel_types::SystemClock`): no direct read of the wall clock anywhere else in the host.
 //!
 //! Test: reads the sources of this crate. Mutant: a `SystemTime::now()` in `src/draw.rs` -> red, and it names the file.
 //! (Second fence: `clippy.toml` of this crate bans `SystemTime::now`; the exception is `SystemClock` only. Instant, Utc and Local stay with this test.)
@@ -32,9 +32,6 @@ fn only_the_system_clock_reads_the_wall_clock() {
     assert!(files.len() > 20, "the sources were found");
     let mut found = Vec::new();
     for file in files {
-        if file.file_name().is_some_and(|n| n == "clock.rs") {
-            continue;
-        }
         let text = std::fs::read_to_string(&file).expect("read");
         for (n, line) in text.lines().enumerate() {
             let code = line.split("//").next().unwrap_or_default();

@@ -11,12 +11,12 @@ use fs_components_styles::StyleId;
 use fs_components_words::Locale;
 
 use crate::after_write::AfterWrite;
-use crate::clock::SystemClock;
 use crate::records::NoRecords;
 use crate::style::StyleSource;
 use crate::view::View;
 use crate::window::ctx_of;
 use crate::words::words;
+use fs_kernel_types::SystemClock;
 
 /// A style source that counts its questions.
 struct Spy(Arc<AtomicUsize>);

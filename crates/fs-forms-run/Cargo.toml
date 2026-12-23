@@ -64,8 +64,6 @@ fs-objects = { version = "0.5.1", registry = "freesynergy" }
 tokio = { version = "1", features = ["rt", "sync", "net", "time"] }
 # The scope of a record inside a `WindowId` (RFC 3986 percent-encoding; no encoder of our own).
 percent-encoding = "2.3"
-# "now" of a view: `Moment` is an instant in UTC; the real clock is `SystemTime` (no `clock` feature, no second zone reader), the parser is for `--sample-now`.
-chrono = { version = "0.4", default-features = false, features = ["std"] }
 
 # Test seams of the real owner (`HostWindows::press_confirm`, `module_form`): they confirm for the person from code, so NO shipped build
 # enables this feature; only the tests below do, through the dev-dependency on this crate itself (the style of `fs-forms-bind`).

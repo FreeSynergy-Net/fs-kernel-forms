@@ -10,7 +10,6 @@ use fs_kernel_types::ProviderName;
 use fs_objects::UndoState;
 
 use crate::by_kind_records::with_kinds;
-use crate::clock::Clock;
 use crate::form_at::{FormAt, SourceId};
 use crate::form_data::{FormData, FormRecords};
 use crate::kind_forms::KindForms;
@@ -19,6 +18,7 @@ use crate::records::{Records, SideItem};
 use crate::view::Coded;
 use crate::write::fixture::{FakeWriter, REMOVE, data, first, records};
 use fs_kernel_decision::RequestAnswer;
+use fs_kernel_types::Clock;
 
 struct Nothing;
 impl ModuleFormOpener for Nothing {

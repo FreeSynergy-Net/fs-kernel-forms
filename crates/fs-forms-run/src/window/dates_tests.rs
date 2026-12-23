@@ -11,11 +11,11 @@ use fs_components_words::{Locale, Weekday, Width};
 
 use super::ctx_of;
 use crate::after_write::AfterWrite;
-use crate::clock::SystemClock;
 use crate::records::NoRecords;
 use crate::style::StyleCell;
 use crate::view::View;
 use crate::words::words;
+use fs_kernel_types::SystemClock;
 
 fn names_in(dates: Arc<dyn fs_components_mf2::DateData>) -> (String, String) {
     let locale = Locale::parse("de").expect("a locale");

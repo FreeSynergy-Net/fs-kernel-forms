@@ -9,10 +9,10 @@ use std::sync::{Arc, Mutex, PoisonError};
 use fs_components_app::AppWidget;
 use fs_components_words::Locale;
 
-use crate::clock::Clock;
 use crate::compose::HostState;
 use crate::history::Edit;
 use crate::words::words;
+use fs_kernel_types::Clock;
 
 /// What the title and the status line of a window are made from (besides the language).
 pub(crate) struct Wording {

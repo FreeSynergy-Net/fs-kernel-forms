@@ -33,7 +33,7 @@ pub(super) fn ctx() -> Ctx {
         mounts: Arc::default(),
         after_write: AfterWrite::default(),
         feeds: Arc::default(),
-        clock: Arc::new(crate::clock::SystemClock),
+        clock: Arc::new(fs_kernel_types::SystemClock),
         dates: date_names(&NoDates, &Locale::english()),
         overlays: Arc::new(fs_components_app::BlincOverlays::new(Arc::new(
             |k: &str| k.to_owned(),
@@ -108,9 +108,9 @@ fn two_places_of_one_block_keep_each_its_mount_over_a_rebuild() {
 
 #[test]
 fn the_clock_of_the_host_arrives_at_the_component() {
-    let moment = "2025-11-25T09:00:00Z".parse().expect("rfc3339");
+    let moment = fs_kernel_types::Utc::parse("2025-11-25T09:00:00Z").expect("rfc3339");
     let ctx = Ctx {
-        clock: Arc::new(crate::clock::FixedClock::new(moment)),
+        clock: Arc::new(fs_kernel_types::FixedClock::at(moment)),
         ..ctx()
     };
     let got = draw_ctx(

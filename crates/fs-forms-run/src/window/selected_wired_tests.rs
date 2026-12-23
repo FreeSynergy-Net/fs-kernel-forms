@@ -87,7 +87,7 @@ fn window_of(bound: bool, source_scope: Option<&str>) -> (AppWidget, super::Page
         )),
         Arc::new(StyleCell::default()),
         (
-            Arc::new(crate::clock::SystemClock),
+            Arc::new(fs_kernel_types::SystemClock),
             Arc::new(fs_components_mf2::NoDates),
         ),
     )

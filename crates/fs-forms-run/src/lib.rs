@@ -30,7 +30,6 @@ mod catalog;
 mod changes;
 mod choice_records;
 mod choosers;
-mod clock;
 mod clock_port;
 #[cfg(test)]
 mod codes_tests;
@@ -175,7 +174,6 @@ pub use block_forms::CatalogBlockForms;
 pub use blocks::Blocks;
 pub use catalog::{Catalog, TestCatalog};
 pub use changes::{ChangeCounter, ChangeWatch};
-pub use clock::{Clock, FixedClock, Moment, SystemClock};
 pub use command_params::{Access, Choice, DeclaredCommand, Param, ParamKind, declared, param};
 pub use components::Components;
 pub use compose::{Composition, HostState, Node, ScreenTree, compose};

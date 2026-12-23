@@ -13,11 +13,11 @@ use fs_components_words::{Locale, Localized};
 
 use super::{ctx_of, menu_click};
 use crate::after_write::AfterWrite;
-use crate::clock::SystemClock;
 use crate::compose::{Composition, HostState, ScreenTree};
 use crate::records::NoRecords;
 use crate::view::View;
 use crate::words::words;
+use fs_kernel_types::SystemClock;
 
 const BOARD: &str = "urn:uuid:11111111-1111-1111-1111-111111111111";
 

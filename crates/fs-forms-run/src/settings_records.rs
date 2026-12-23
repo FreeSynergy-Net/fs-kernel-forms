@@ -14,7 +14,6 @@ use fs_kernel_decision::RequestAnswer;
 use fs_kernel_interfaces::module::RevisionToken;
 use fs_objects::UndoState;
 
-use crate::clock::Clock;
 use crate::command_params::DeclaredCommand;
 use crate::form_at::{FormAt, SourceId};
 use crate::form_data::{FormData, FormRow};
@@ -22,6 +21,7 @@ use crate::from_layout::said;
 use crate::records::{Records, SideItem, refused};
 use crate::settings_reach::SettingsReach;
 use crate::view::{Coded, View};
+use fs_kernel_types::Clock;
 
 /// The contract the description names for its source (`settings@>=0.1, <0.2`): the name part.
 const CONTRACT: &str = "settings";

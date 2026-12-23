@@ -10,7 +10,6 @@ use fs_components_words::Locale;
 
 use super::{Click, resolved};
 use crate::after_write::AfterWrite;
-use crate::clock::SystemClock;
 use crate::file::FileLink;
 use crate::link::LayoutLink;
 use crate::menus::program_menus;
@@ -19,6 +18,7 @@ use crate::view::{MenuItem, MenuState, View};
 use crate::window::ctx_of;
 use crate::words::words;
 use crate::write::fixture::{FakeWriter, data, records};
+use fs_kernel_types::SystemClock;
 
 pub(super) const MAKE: &str = "event.create";
 

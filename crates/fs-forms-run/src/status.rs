@@ -7,9 +7,9 @@ use fs_components_app::{AppWidget, Status};
 use fs_components_mf2::Mf2Texts;
 use fs_components_words::{Args, TextId, Words};
 
-use crate::clock::Clock;
 use crate::compose::{Composition, HostState};
 use crate::records::Records;
+use fs_kernel_types::Clock;
 
 /// Sets the status line of `app` from the composition and the records it shows (open and frontend switch alike).
 pub(crate) fn set_status_line(
@@ -72,7 +72,7 @@ fn sample_said(texts: &Mf2Texts, clock: &dyn Clock) -> String {
     texts
         .say(
             &TextId::new("host-status-sample-pinned"),
-            &Args::new().date("day", day.timestamp()),
+            &Args::new().date("day", day.millis().div_euclid(1000)),
         )
         .text()
         .to_owned()
@@ -117,9 +117,9 @@ pub(crate) fn status(
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::clock::{FixedClock, SystemClock};
     use crate::words::words;
     use fs_components_words::Locale;
+    use fs_kernel_types::{FixedClock, SystemClock};
 
     fn info(s: &Status) -> &str {
         match s {
@@ -149,7 +149,8 @@ mod tests {
 
     #[test]
     fn a_pinned_day_of_sample_data_is_said_and_a_running_clock_says_no_day() {
-        let pinned = FixedClock::new("2026-11-16T08:00:00Z".parse().expect("rfc3339"));
+        let pinned =
+            FixedClock::at(fs_kernel_types::Utc::parse("2026-11-16T08:00:00Z").expect("rfc3339"));
         for (lang, said) in [("en", "pinned"), ("de", "feste")] {
             let texts = words(&Locale::from_posix(lang).expect("a locale"));
             let line = status(&texts, HostState::Ready, &[], Some(&pinned), None);

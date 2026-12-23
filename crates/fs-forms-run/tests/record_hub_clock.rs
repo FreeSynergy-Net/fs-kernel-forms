@@ -5,18 +5,17 @@
 
 use std::sync::Arc;
 
-use fs_forms_run::{
-    Clock, FakeModule, FixedClock, FormRecords, HoldCounts, Module, Moment, RecordHub, RecordKey,
-    Records,
-};
+use fs_kernel_types::{Clock, FixedClock, Utc};
 
-fn moment() -> Moment {
-    "2026-11-25T09:00:00Z".parse().expect("rfc3339")
+use fs_forms_run::{FakeModule, FormRecords, HoldCounts, Module, RecordHub, RecordKey, Records};
+
+fn moment() -> Utc {
+    Utc::parse("2026-11-25T09:00:00Z").expect("rfc3339")
 }
 
 #[test]
 fn the_clock_of_the_records_reaches_the_view_through_the_hub() {
-    let fixed: Arc<dyn Clock> = Arc::new(FixedClock::new(moment()));
+    let fixed: Arc<dyn Clock> = Arc::new(FixedClock::at(moment()));
     let made = FakeModule::new(
         Arc::new(HoldCounts::default()),
         Box::new(move |_| {

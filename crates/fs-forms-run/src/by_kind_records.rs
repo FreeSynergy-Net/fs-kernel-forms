@@ -11,7 +11,6 @@ use fs_kernel_interfaces::forms::{MARK_CHANNEL, MarkKey};
 use fs_kernel_types::{CheckedName as _, ProviderName};
 use fs_objects::UndoState;
 
-use crate::clock::Clock;
 use crate::form_at::FormAt;
 use crate::form_data::FormData;
 use crate::kind_forms::KindForms;
@@ -19,6 +18,7 @@ use crate::other_form::{ModuleFormOpener, OtherForm};
 use crate::records::{Records, SideItem};
 use crate::view::Coded;
 use fs_kernel_decision::RequestAnswer;
+use fs_kernel_types::Clock;
 
 /// The records of a window over `inner`: the same, plus the module forms of `kinds` opened through `opener`.
 pub(crate) struct ByKindRecords {

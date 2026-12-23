@@ -4,7 +4,8 @@
 //!
 //! Pattern: Cache (time-boxed, cleared by writes) over the port `Records::wire_page`.
 
-use crate::{Moment, WireRow};
+use crate::WireRow;
+use fs_kernel_types::Utc;
 use std::collections::HashMap;
 use std::sync::{Arc, Mutex, PoisonError};
 
@@ -15,14 +16,14 @@ type Page = Option<Arc<Vec<WireRow>>>;
 
 /// The answers read lately, by source number and scope.
 #[derive(Default)]
-pub(super) struct Pages(Mutex<HashMap<(u32, String), (Moment, Page)>>);
+pub(super) struct Pages(Mutex<HashMap<(u32, String), (Utc, Page)>>);
 
 impl Pages {
     /// The page of `scope` of source `n`: kept, or read by `read` now (`None` = the module gives none).
     pub(super) fn of(
         &self,
         (n, scope): (u32, &str),
-        now: Moment,
+        now: Utc,
         read: impl FnOnce() -> Option<Vec<WireRow>>,
     ) -> Page {
         let key = (n, scope.to_owned());
@@ -31,7 +32,7 @@ impl Pages {
             .lock()
             .unwrap_or_else(PoisonError::into_inner)
             .get(&key)
-            .filter(|(at, _)| (now - *at).num_seconds() < KEEP)
+            .filter(|(at, _)| (now.millis() - at.millis()) < KEEP * 1000)
         {
             return page.clone();
         }

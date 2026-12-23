@@ -23,7 +23,8 @@ fn a_fixed_set_gives_its_now_to_the_records() {
         .clock()
         .now();
     // 09:00 in Berlin on 16 November 2026 (winter time)
-    let want: fs_forms_run::Moment = "2026-11-16T08:00:00Z".parse().expect("rfc3339");
+    let want: fs_kernel_types::Utc =
+        fs_kernel_types::Utc::parse("2026-11-16T08:00:00Z").expect("rfc3339");
     assert_eq!(now, want);
 }
 
@@ -32,8 +33,6 @@ fn a_generated_set_keeps_the_system_clock() {
     let now = records_of(wish("count = 3\n")).clock().now();
     assert_ne!(
         now,
-        "2026-11-16T08:00:00Z"
-            .parse::<fs_forms_run::Moment>()
-            .expect("rfc3339")
+        fs_kernel_types::Utc::parse("2026-11-16T08:00:00Z").expect("rfc3339")
     );
 }

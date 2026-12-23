@@ -12,13 +12,13 @@ use fs_kernel_interfaces::module::RevisionToken;
 use fs_kernel_types::ProviderName;
 use fs_objects::UndoState;
 
-use crate::clock::Clock;
 use crate::command_params::Param;
 use crate::form_at::{FormAt, SourceId};
 use crate::form_data::FormData;
 use crate::records::{Records, SideItem};
 use crate::view::Coded;
 use fs_kernel_decision::RequestAnswer;
+use fs_kernel_types::Clock;
 use pages::Pages;
 use shape::Shape;
 

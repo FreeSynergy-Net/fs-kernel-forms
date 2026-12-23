@@ -89,7 +89,7 @@ pub(crate) fn build(
             eprintln!("fs-forms-run: {e}");
             shown = Some(e.clone());
             let none: Arc<dyn crate::records::Records> = Arc::new(crate::records::NoRecords);
-            let system: Arc<dyn crate::clock::Clock> = Arc::new(crate::clock::SystemClock);
+            let system: Arc<dyn fs_kernel_types::Clock> = Arc::new(fs_kernel_types::SystemClock);
             (View::default(), failure(&e), none, system)
         }
     };

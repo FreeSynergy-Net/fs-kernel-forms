@@ -2,6 +2,10 @@
 
 Version = tag; all crates of the workspace carry the same version.
 
+## 0.22.1
+
+- **Changed (dependency): the components pins move from tag v0.16.0 to v0.16.1.** The divider of the splitter follows the pointer (installer drag), a toast stays at least 3 s. Written with AI help (Claude Sonnet 5.5, worker).
+
 ## 0.22.0
 
 - **Tests: the coding layout is drawn and checked** (`tests/fixtures/coding/coding-layout.toml`, `tests/coding_layout.rs`): a sidebar (`split` row), the code editor above a `tabs` frame with `position = "bottom"` and the child names `runs` and `workflows`. One test reads, strictly checks and composes it; one drawn test (offscreen) pins sidebar left of the editor, editor above the tab row, the names at the bottom edge of their frame, no pane clipped. The rig `drawn_common` can open a description at any path over records made per source. Written with AI help (Claude Sonnet 5.5).

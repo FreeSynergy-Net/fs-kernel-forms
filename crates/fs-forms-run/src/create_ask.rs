@@ -135,7 +135,10 @@ impl Question {
         }
         // every parameter is optional ("empty = all"): there is nothing to ask, the command runs at once
         if self.gate.runs_at_once(&self.action, self.record.as_deref()) {
-            let _ = self.submit(&[]);
+            // a refusal is said where the person looks (a toast), never dropped: no dialog stands to show it
+            if let Err(refused) = self.submit(&[]) {
+                self.overlays.toast(&refused.reason, false);
+            }
             return;
         }
         let (me, ask) = (self.clone(), self.ask());

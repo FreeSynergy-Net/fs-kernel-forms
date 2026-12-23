@@ -75,6 +75,10 @@ impl RowSource for Table {
 }
 
 fn pane(name: &str) -> Part {
+    pane_with(name, PlaceInfo::default())
+}
+
+pub(super) fn pane_with(name: &str, info: PlaceInfo) -> Part {
     Part::Block {
         name: Some(name.to_owned()),
         place: "pane".to_owned(),
@@ -83,7 +87,7 @@ fn pane(name: &str) -> Part {
         source: SourceId::UNSAID,
         title: None,
         text: None,
-        info: PlaceInfo::default(),
+        info,
     }
 }
 
@@ -135,6 +139,16 @@ impl Bench {
 
     /// The split drawn by `painter` for the panes `list` and `detail`.
     pub(super) fn of(ctx: &Ctx, painter: &DrawChild, counts: Arc<Counts>) -> Self {
+        Self::with_panes(ctx, painter, counts, &[pane("list"), pane("detail")])
+    }
+
+    /// The same split with the given panes (the first two, `list` and `detail`, with limits of their own).
+    pub(super) fn with_panes(
+        ctx: &Ctx,
+        painter: &DrawChild,
+        counts: Arc<Counts>,
+        children: &[Part],
+    ) -> Self {
         toolkit();
         fs_components::blinc::theme::ThemeState::init_default();
         fs_components_widgets::live::set_min_gap_ms(0);
@@ -143,12 +157,11 @@ impl Bench {
         });
         fs_components::blinc::layout::init_text_measurer();
         let info = from_set([("axis", "row"), ("sizes", "60 40")]);
-        let children = vec![pane("list"), pane("detail")];
         let part = FramePart {
             elem: ELEM,
             active: None,
             info: &info,
-            children: &children,
+            children,
         };
         let mounted = MountedSplit::of(&part, ctx);
         let drawn = mounted.draw(&part, ctx, (WIDTH, HEIGHT), painter);

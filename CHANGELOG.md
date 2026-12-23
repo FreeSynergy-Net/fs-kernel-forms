@@ -2,6 +2,10 @@
 
 Version = tag; all crates of the workspace carry the same version.
 
+## Unreleased
+
+- **Added: pane limits of a `split` (cut pane-limits-and-drag-perf, ruled 23.12.2026, pane-limits part only).** A child of a `split` may say `min-width`, `max-width` (row) or `min-height`, `max-height` (column) in `em`, `px` or `%` of the frame, and `overflow` = `auto | scroll | hidden | visible`. The divider never goes below a minimum or above a maximum, also on a window resize (a `%` limit is re-clamped when the frame is drawn again), a stored position that breaks a limit is clamped, never refused, and when the minima of both sides do not fit the divider stops at the first pane's minimum. Without a limit the old 10 % floor stays. New load check code `pane-limit-invalid` `{elem, place, name, cause}` (unknown overflow word, unknown unit, min above max, height limit on a row, `overflow = visible` beside a neighbour: M1); it names the pane, never the value. `overflow` drives the pane's scrollbar (`auto`, `scroll` = always, `hidden` = never). New public items in `fs-forms-layout`: `Length`, `Overflow`, `PANE_LIMIT_NAMES`, `LayoutCode::PaneLimitInvalid`. Not in this change: drag perf, a table column minimum, the contract keys in `sets` of `split` (components).
+
 ## 0.22.0
 
 - **Tests: the coding layout is drawn and checked** (`tests/fixtures/coding/coding-layout.toml`, `tests/coding_layout.rs`): a sidebar (`split` row), the code editor above a `tabs` frame with `position = "bottom"` and the child names `runs` and `workflows`. One test reads, strictly checks and composes it; one drawn test (offscreen) pins sidebar left of the editor, editor above the tab row, the names at the bottom edge of their frame, no pane clipped. The rig `drawn_common` can open a description at any path over records made per source. Written with AI help (Claude Sonnet 5.5).

@@ -11,8 +11,9 @@ use fs_components::blinc::layout::div::{Div, div};
 use fs_components::blinc::layout::widgets::scroll::{Scroll, ScrollPhysics};
 use fs_components_widgets::named_children::Keyed;
 use fs_components_widgets::splitter::{self, Splitter};
-use fs_forms_layout::FrameDoc;
+use fs_forms_layout::{FrameDoc, Overflow};
 
+use self::limits::PaneLimit;
 use super::{DrawChild, FramePart, FrameRun, MountedFrame, set_of};
 use crate::draw::Ctx;
 use crate::parts::Part;
@@ -29,8 +30,6 @@ const DIVIDER: &str = "frame-split-divider";
 
 /// The thickness of the splitter's divider (`view::BAR` there, 8 px; the module does not export it).
 const BAR: f32 = 8.0;
-/// No pane can be dragged below this share (percent) of what its divider divides.
-const LEAST: f64 = 10.0;
 /// One press of an arrow key, in percent.
 const STEP: f64 = 5.0;
 
@@ -51,12 +50,13 @@ impl Axis {
         }
     }
 
-    fn divider(self, name: &str, share: f64) -> Splitter {
+    /// A divider at `share` percent that can be moved between `least` and `most` percent.
+    fn divider(self, name: &str, share: f64, (least, most): (f64, f64)) -> Splitter {
         let make = match self {
             Self::Row => Splitter::new,
             Self::Column => Splitter::stacked,
         };
-        make(name, share, LEAST, 100.0 - LEAST, STEP)
+        make(name, share, least, most, STEP)
     }
 
     /// `(width, height)` as `(along the axis, across it)`, and back.
@@ -137,7 +137,11 @@ impl FrameRun for SplitRun {
 
 struct MountedSplit {
     axis: Axis,
+    /// Where each divider stands, kept across drawings.
     dividers: Vec<Splitter>,
+    limits: Vec<PaneLimit>,
+    name: String,
+    elem: String,
     scrolls: Vec<Arc<Mutex<ScrollPhysics>>>,
 }
 
@@ -152,11 +156,15 @@ impl MountedSplit {
             .and_then(|t| Shares::read(t, panes))
             .unwrap_or_else(|| Shares::even(panes));
         let name = crate::words::words(&ctx.locale).plain(DIVIDER);
+        // These keep where each divider stands (any share from 0 to 100); the dividers that are drawn take the limits of the
+        // panes for the size they are drawn in, and report every move here.
         let dividers = (0..panes.saturating_sub(1))
-            .map(|n| {
-                axis.divider(&name, shares.of_rest(n))
-                    .id(&format!("{}-{n}", frame.elem))
-            })
+            .map(|n| axis.divider(&name, shares.of_rest(n), (0.0, 100.0)))
+            .collect();
+        let limits = frame
+            .children
+            .iter()
+            .map(|c| PaneLimit::of(c, axis))
             .collect();
         let scrolls = (0..panes)
             .map(|_| Arc::new(Mutex::new(ScrollPhysics::default())))
@@ -164,6 +172,9 @@ impl MountedSplit {
         Self {
             axis,
             dividers,
+            limits,
+            name,
+            elem: frame.elem.to_owned(),
             scrolls,
         }
     }
@@ -179,7 +190,13 @@ fn first_of(divider: &Splitter, run: f32) -> f32 {
 /// One drawing of a split: what the closures of the splitters keep, so a moved divider can draw its panes again.
 struct Drawing {
     axis: Axis,
+    /// Where the dividers stand (see `MountedSplit`).
     dividers: Vec<Splitter>,
+    limits: Vec<PaneLimit>,
+    name: String,
+    elem: String,
+    /// The length of the whole frame along the axis: what a `%` limit is a share of.
+    whole: f64,
     scrolls: Vec<Arc<Mutex<ScrollPhysics>>>,
     panes: Vec<Part>,
     child: DrawChild,
@@ -192,8 +209,15 @@ impl Drawing {
         let (Some(part), Some(scroll)) = (self.panes.get(n), self.scrolls.get(n)) else {
             return div();
         };
+        let overflow = self.limits.get(n).and_then(|l| l.overflow);
+        let scroll = Scroll::with_physics(scroll.clone());
+        let scroll = match overflow {
+            Some(Overflow::Scroll) => scroll.scrollbar_always(),
+            Some(Overflow::Hidden) => scroll.scrollbar_hidden(),
+            _ => scroll.scrollbar_auto(),
+        };
         div().w(width).h(height).child(
-            Scroll::with_physics(scroll.clone())
+            scroll
                 .w(width)
                 .h(height)
                 .content((self.child)(part, width, height)),
@@ -202,10 +226,21 @@ impl Drawing {
 
     /// The panes from `n` on, in `along` x `across`.
     fn from(self: Arc<Self>, n: usize, along: f32, across: f32) -> Div {
-        let Some(divider) = self.dividers.get(n).cloned() else {
+        let Some(kept) = self.dividers.get(n).cloned() else {
             return self.pane(n, along, across);
         };
         let run = (along - BAR).max(1.0);
+        // The limits of the panes make the range of this divider for THIS run: a window resize draws again and clamps a `%` limit,
+        // a position that now breaks a limit is clamped, never refused.
+        let range = limits::range(&self.limits, n, f64::from(run), self.whole, f64::from(BAR));
+        let divider = self
+            .axis
+            .divider(&self.name, kept.position(), range)
+            .id(&format!("{}-{n}", self.elem))
+            .on_move({
+                let kept = kept.clone();
+                move |percent| kept.set(percent)
+            });
         let (one, rest) = (self.clone(), self.clone());
         let (at_one, at_rest) = (divider.clone(), divider.clone());
         let built = divider.build(
@@ -228,6 +263,10 @@ impl MountedFrame for MountedSplit {
         Arc::new(Drawing {
             axis: self.axis,
             dividers: self.dividers.clone(),
+            limits: self.limits.clone(),
+            name: self.name.clone(),
+            elem: self.elem.clone(),
+            whole: f64::from(along),
             scrolls: self.scrolls.clone(),
             panes: frame.children.to_vec(),
             child: child.clone(),
@@ -240,6 +279,9 @@ impl MountedFrame for MountedSplit {
 mod drag_bench;
 #[cfg(test)]
 mod drag_rows;
+mod limits;
+#[cfg(test)]
+mod limits_rows;
 #[cfg(test)]
 mod real_block_bench;
 #[cfg(test)]

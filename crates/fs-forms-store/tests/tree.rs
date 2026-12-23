@@ -155,21 +155,3 @@ fn the_engine_takes_the_tree_and_refuses_a_node_without_its_parent() {
         assert!(insert(&open().await, &twice).await.is_err());
     });
 }
-
-/// A setting reference has no column in the tables: the layout is refused on its way to rows, never stored as text.
-#[test]
-fn a_setting_reference_is_refused_on_the_way_to_rows() {
-    let mut places = cases().remove(2).1;
-    let PlaceNode::Frame(f) = &mut places[0].v else {
-        panic!("a frame first")
-    };
-    f.set.push(it(
-        "attr:main/active",
-        AttrDoc {
-            name: "active".into(),
-            value: AttrValue::Setting("program.tasks.start-view".into()),
-        },
-    ));
-    let err = to_rows(&layout(places, vec![]), &meta()).expect_err("refused");
-    assert_eq!(err.code(), LayoutCode::ExportFailed);
-}

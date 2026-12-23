@@ -66,7 +66,7 @@ pub(crate) fn pages(layout: &Layout, id: &Cell, rows: &mut Rows) -> Result<(), C
                 .set("title_key", opt_text(b.v.title_key.as_ref()))
                 .set("text_key", opt_text(b.v.text_key.as_ref()))
                 .push_into(rows);
-            attr_rows(&b.v.set, "block", &elem(b), id, rows)?;
+            attr_rows(&b.v.set, "block", &elem(b), id, rows);
             for bd in &b.v.bindings {
                 let key = |r: RowBuilder<'static>| {
                     r.set("layout", id.clone())

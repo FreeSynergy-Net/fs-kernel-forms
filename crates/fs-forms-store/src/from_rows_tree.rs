@@ -41,7 +41,10 @@ pub(crate) fn attrs(rows: &Rows, id: &str, kind: &str, owner: &str) -> Vec<Item<
         .map(|r| {
             let a = AttrDoc {
                 name: r.text("name").unwrap_or_default(),
-                value: AttrValue::Text(r.text("value").unwrap_or_default()),
+                value: match r.text("value_kind").as_deref() {
+                    Some("setting") => AttrValue::Setting(r.text("value").unwrap_or_default()),
+                    _ => AttrValue::Text(r.text("value").unwrap_or_default()),
+                },
             };
             item(r, a)
         })
@@ -80,8 +83,8 @@ pub(crate) fn places(
             let name = r.text("name").unwrap_or_default();
             let v = if r.text("kind").as_deref() == Some("frame") {
                 PlaceNode::Frame(FrameDoc {
-                    name: None,
-                    title_key: None,
+                    name: r.text("child_name"),
+                    title_key: r.text("title_key"),
                     place,
                     frame: name,
                     set,
@@ -112,7 +115,7 @@ fn block(
         .map(|b| binding_from(rows, b, &t::NODE_SCHEME, &at))
         .collect();
     BlockDoc {
-        name: None,
+        name: r.text("child_name"),
         place,
         block: name,
         source: r.uint("source"),

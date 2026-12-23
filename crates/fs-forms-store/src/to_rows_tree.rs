@@ -3,7 +3,7 @@
 //!
 //! Pattern: Adapter (model to rows), recursive over the Composite `PlaceNode`; pre-order, so a parent row always comes before its children.
 
-use fs_forms_layout::{AttrDoc, Item, LayoutCode, PlaceNode};
+use fs_forms_layout::{AttrDoc, AttrValue, Item, LayoutCode, PlaceNode};
 use fs_kernel_types::coded::Coded;
 
 use crate::rows::{Cell, RowBuilder, Rows, int, opt_int, opt_text, text};
@@ -15,20 +15,19 @@ fn seq(n: usize) -> Cell {
     int(u32::try_from(n).unwrap_or(u32::MAX))
 }
 
-/// The attributes of one owner (`block` of the flat list or `node` of the tree), in the order of the description.
+/// The attributes of one owner (`block` of the flat list or `node` of the tree), in the order of the description; a setting
+/// reference is a row of its own kind (`value_kind`), never a text.
 pub(crate) fn attr_rows(
     set: &[Item<AttrDoc>],
     owner_kind: &str,
     owner: &Cell,
     id: &Cell,
     rows: &mut Rows,
-) -> Result<(), Coded<LayoutCode>> {
+) {
     for (n, a) in set.iter().enumerate() {
-        // the table holds a text; a setting reference has no column and is refused, never stored as text
-        let Some(value) = a.v.value.as_text() else {
-            return Err(Coded::new(LayoutCode::ExportFailed)
-                .with_text("file", "")
-                .with_text("kind", "attr-setting"));
+        let (kind, value) = match &a.v.value {
+            AttrValue::Text(value) => ("text", value),
+            AttrValue::Setting(key) => ("setting", key),
         };
         RowBuilder::new(&t::ATTR)
             .set("layout", id.clone())
@@ -37,10 +36,10 @@ pub(crate) fn attr_rows(
             .set("owner", owner.clone())
             .set("seq", seq(n))
             .set("name", text(&a.v.name))
+            .set("value_kind", text(kind))
             .set("value", text(value))
             .push_into(rows);
     }
-    Ok(())
 }
 
 /// The children of one parent (`None` = the frame of the page), then their children, depth first.
@@ -63,9 +62,12 @@ pub(crate) fn node_rows(
                     .with_text("kind", "place-node-not-supported-yet"));
             }
         };
-        let (source, title, body) = block.map_or((None, None, None), |b| {
-            (b.source, b.title_key.as_ref(), b.text_key.as_ref())
-        });
+        let (source, body) = block.map_or((None, None), |b| (b.source, b.text_key.as_ref()));
+        let (child, title) = match &it.v {
+            PlaceNode::Block(b) => (b.name.as_ref(), b.title_key.as_ref()),
+            PlaceNode::Frame(f) => (f.name.as_ref(), f.title_key.as_ref()),
+            _ => (None, None),
+        };
         RowBuilder::new(&t::NODE)
             .set("layout", id.clone())
             .set("elem", me.clone())
@@ -78,8 +80,9 @@ pub(crate) fn node_rows(
             .set("source", opt_int(source))
             .set("title_key", opt_text(title))
             .set("text_key", opt_text(body))
+            .set("child_name", opt_text(child))
             .push_into(rows);
-        attr_rows(set, "node", &me, id, rows)?;
+        attr_rows(set, "node", &me, id, rows);
         match &it.v {
             PlaceNode::Frame(f) => node_rows(&f.children, Some(&me), id, page, rows)?,
             _ => {

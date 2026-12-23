@@ -69,7 +69,11 @@ impl Inputs {
 pub(crate) fn localized(texts: &Mf2Texts, locale: &Locale, from: &Inputs) -> Localized {
     // the words of the components are asked by key while drawing; they are read once per language, from the host's own MF2 files
     let said = SayChain::new(
-        component_words(texts, &from.components, &from.heads),
+        component_words(
+            texts,
+            &from.components,
+            &crate::enum_words::resolve(&from.heads, &from.records.forms()),
+        ),
         from.records.module_words().map(|m| m.in_locale(locale)),
     )
     .backed_by(locale);

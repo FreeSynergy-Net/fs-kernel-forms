@@ -9,8 +9,9 @@ use fs_forms_layout::Layout;
 
 use crate::form_data::FormData;
 
-/// The prefixes a head word may have, with the key a component asks for them (`channel-label` is asked as `channel.label`).
-const PREFIXES: [&str; 2] = ["channel", "field"];
+/// The prefixes a head word may have, with the key a component asks for them (`channel-label` is asked as `channel.label`). `enum-` words
+/// wait for the split by `enum_words` (the flat rest `package-state-not-ours` is cut by the choices of the forms).
+const PREFIXES: [&str; 3] = ["channel", "field", "enum"];
 
 /// The key a component asks for a message key of a head, `None` when the message is no head word.
 fn asked(key: &str) -> Option<String> {
@@ -66,6 +67,7 @@ pub(crate) fn unknown(heads: &[(String, String)], forms: &[FormData]) -> Vec<Str
     };
     heads
         .iter()
+        .filter(|(key, _)| !key.starts_with("enum."))
         .filter(|(key, _)| {
             key.split_once('.')
                 .is_some_and(|(kind, name)| !named(kind, name))
@@ -87,6 +89,11 @@ mod tests {
         assert_eq!(asked("channel-label").as_deref(), Some("channel.label"));
         assert_eq!(asked("field-created").as_deref(), Some("field.created"));
         assert_eq!(asked("field-last-seen").as_deref(), Some("field.last-seen"));
+        // an enum word waits for the split by the choices of the forms (`enum_words`)
+        assert_eq!(
+            asked("enum-package-state-not-ours").as_deref(),
+            Some("enum.package-state-not-ours")
+        );
         for no in [
             "channel-",
             "field",

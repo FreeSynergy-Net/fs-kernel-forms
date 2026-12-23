@@ -53,6 +53,11 @@ pub(crate) fn ctx_with_secrets(
             "fs-forms-run: the description has a head word `{key}` that names no channel or field of the forms offered"
         );
     }
+    for key in crate::enum_words::unresolved(&view.heads, &records.forms()) {
+        eprintln!(
+            "fs-forms-run: the description has an enum word `{key}` that names no choice of any field of the forms offered"
+        );
+    }
     let inputs = Arc::new(localized::Inputs::of(
         view,
         (Arc::clone(&records), program_style.clone()),

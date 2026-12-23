@@ -45,6 +45,7 @@ mod detail_buttons;
 mod draw;
 mod drawn_places;
 mod empty_page;
+mod enum_words;
 mod error;
 mod feed;
 mod file;

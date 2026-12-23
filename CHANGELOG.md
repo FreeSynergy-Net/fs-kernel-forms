@@ -2,6 +2,10 @@
 
 Version = tag; all crates of the workspace carry the same version.
 
+## Unreleased
+
+- **Added: the words of a choice field are shown as text, not raw.** A description gives `[[message]] key = "enum-<type>-<field>-<word>"` (the title-case word) and `key = "enum-<type>-<field>-<word>-meaning"` (one line for a tooltip or detail); `<type>` is the lower-case type name, `<field>` and `<word>` are as the module lists them in the field's `choices` (hyphens kept: `enum-package-state-not-ours`). The host splits the key by the choices of the forms and hands the sentence to the components as `enum.<type>.<field>.<word>` (and `.meaning`). A word without a sentence is not handed out (the component shows the raw word, never an empty cell); a key that names no choice is said in the log. Cells need the components to ask these keys (components card). Written with AI help (Claude Sonnet 5.5).
+
 ## 0.22.0
 
 - **Tests: the coding layout is drawn and checked** (`tests/fixtures/coding/coding-layout.toml`, `tests/coding_layout.rs`): a sidebar (`split` row), the code editor above a `tabs` frame with `position = "bottom"` and the child names `runs` and `workflows`. One test reads, strictly checks and composes it; one drawn test (offscreen) pins sidebar left of the editor, editor above the tab row, the names at the bottom edge of their frame, no pane clipped. The rig `drawn_common` can open a description at any path over records made per source. Written with AI help (Claude Sonnet 5.5).

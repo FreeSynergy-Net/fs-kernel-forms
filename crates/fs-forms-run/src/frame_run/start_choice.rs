@@ -83,10 +83,10 @@ fn from_setting(frame: &str, key: &str, settings: Option<&Settings>, names: &[St
     let stored_unknown = || {
         let mut c = said(frame, "value-unknown", ("key", key));
         // the stored value is named only when it is one the setting declares
-        if let Some(Value::Choice(v)) = settings.get(&parsed).map(|e| e.value) {
-            if choices.contains(&v) {
-                c = c.with("value", &v);
-            }
+        if let Some(Value::Choice(v)) = settings.get(&parsed).map(|e| e.value)
+            && choices.contains(&v)
+        {
+            c = c.with("value", &v);
         }
         c
     };

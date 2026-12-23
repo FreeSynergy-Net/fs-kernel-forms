@@ -65,7 +65,7 @@ fn an_unset_setting_opens_its_declared_default_without_a_word() {
     let program = program(choice(&["board", "list"]), None);
     let v = views(Some(&program), Some(setting(KEY)));
     assert_eq!(v.draw(), ["board"]);
-    assert!(v.mounted().start_notices().is_empty());
+    assert_eq!(v.mounted().start_notices(), Vec::<Coded>::new());
 }
 
 #[test]
@@ -89,10 +89,8 @@ fn a_value_no_child_has_falls_back_to_the_default_then_says_so() {
 fn no_child_for_the_value_nor_the_default_opens_the_first_child_with_two_notices() {
     let program = program(choice(&["board", "list", "table"]), Some("table"));
     let mut v = views(Some(&program), Some(setting(KEY)));
-    v.children.retain(|c| c.place() == "tab");
-    v.children.truncate(0);
-    let only_list = Views::new().children.remove(1);
-    v.children.push(only_list);
+    // only the child `list` stands in the frame
+    v.children.remove(0);
     assert_eq!(v.draw(), ["list"]);
     assert_eq!(
         causes(&v.mounted().start_notices()),
@@ -154,7 +152,7 @@ fn m2_the_notice_names_the_frame_and_the_key_never_a_stored_value() {
     // no child is named `board` so that the notice is raised
     v.children.remove(0);
     let said = v.mounted().start_notices();
-    assert!(!said.is_empty());
+    assert_ne!(said, Vec::<Coded>::new());
     for c in &said {
         assert_eq!(c.code, ACTIVE_UNKNOWN);
         assert!(
@@ -255,6 +253,6 @@ fn a_setting_that_changes_while_the_window_is_open_is_not_followed() {
 fn the_pure_decision_without_an_attribute_says_nothing() {
     assert_eq!(
         start("frame:x", None, None, &names(&["board"])),
-        Default::default()
+        super::start_choice::Start::default()
     );
 }

@@ -28,6 +28,7 @@ fn binding(n: u32, source: Option<u32>) -> Item<BindingDoc> {
 
 fn lanes_doc() -> fs_forms_layout::LayoutDoc {
     let block = BlockDoc {
+        name: None,
         place: "main".into(),
         block: "cards-in-columns".into(),
         source: Some(1),

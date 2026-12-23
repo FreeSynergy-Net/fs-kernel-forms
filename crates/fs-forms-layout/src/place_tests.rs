@@ -16,6 +16,7 @@ fn it<T>(e: &str, v: T) -> Item<T> {
 }
 fn blk(e: &str) -> Item<PlaceNode> {
     let b = BlockDoc {
+        name: None,
         place: "panel".into(),
         block: "b".into(),
         source: None,
@@ -28,6 +29,8 @@ fn blk(e: &str) -> Item<PlaceNode> {
 }
 fn page() -> PageDoc {
     let frame = FrameDoc {
+        name: None,
+        title_key: None,
         place: "side".into(),
         frame: "split".into(),
         set: vec![it(

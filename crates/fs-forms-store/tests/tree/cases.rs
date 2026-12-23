@@ -28,6 +28,7 @@ pub fn block(e: &str, place: &str, name: &str, attrs: &[(&str, &str)]) -> Item<P
     it(
         &format!("block:{e}"),
         PlaceNode::Block(BlockDoc {
+            name: None,
             place: place.into(),
             block: name.into(),
             source: None,
@@ -48,6 +49,8 @@ pub fn frame(
     it(
         &format!("frame:{e}"),
         PlaceNode::Frame(FrameDoc {
+            name: None,
+            title_key: None,
             place: place.into(),
             frame: name.into(),
             set: set(e, attrs),
@@ -193,6 +196,7 @@ pub fn cases() -> Vec<Case> {
         it(
             &format!("block:{e}"),
             BlockDoc {
+                name: None,
                 place: place.into(),
                 block: "sidebar".into(),
                 source: None,

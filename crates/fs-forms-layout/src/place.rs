@@ -52,6 +52,10 @@ pub struct FrameDoc {
     pub place: String,
     /// Frame name in the component catalog.
     pub frame: String,
+    /// The name of this place among its siblings, as for `BlockDoc::name`.
+    pub name: Option<String>,
+    /// MF2 key of the title (the label of the child in a frame that names its children).
+    pub title_key: Option<String>,
     /// Attributes, unique by name.
     pub set: Vec<Item<AttrDoc>>,
     /// Children, in order.

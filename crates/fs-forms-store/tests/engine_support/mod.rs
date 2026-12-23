@@ -95,6 +95,7 @@ pub fn full_doc() -> LayoutDoc {
         it("scheme:a/1", "https".to_owned()),
     ]);
     let block = BlockDoc {
+        name: None,
         place: "main".into(),
         block: "board".into(),
         source: Some(1),

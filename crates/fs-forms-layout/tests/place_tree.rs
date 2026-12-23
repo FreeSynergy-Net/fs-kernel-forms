@@ -18,6 +18,7 @@ fn codes<T>(r: Result<T, Vec<Coded<LayoutCode>>>) -> Vec<LayoutCode> {
 
 fn blk(place: &str, name: &str) -> Item<PlaceNode> {
     let b = BlockDoc {
+        name: None,
         place: place.into(),
         block: name.into(),
         source: None,
@@ -46,6 +47,8 @@ fn tree_doc() -> LayoutDoc {
         value: "row".into(),
     };
     let side = FrameDoc {
+        name: None,
+        title_key: None,
         place: "side".into(),
         frame: "split".into(),
         set: vec![Item {

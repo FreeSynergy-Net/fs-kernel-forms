@@ -60,3 +60,5 @@ layout-error-fill-op-conflict = Line {$line}: change {$op} of the fill cannot be
 layout-error-fill-param-unused = Line {$line}: the value for {$param} is not used: the word is gone after the changes of the fill.
 layout-error-form-by-kind-invalid = {$command}: the form for the kind {$mark} does not fit ({$cause}).
 layout-error-vault-word-forbidden = {$elem}: the word {$word} belongs to the vault only; a description, workflow or run may not name it.
+layout-error-place-name-twice = {$elem}: two children of the frame {$frame} are named {$name}.
+layout-error-place-name-invalid = {$elem}: the child at the place {$place} of the frame {$frame} has an empty name.

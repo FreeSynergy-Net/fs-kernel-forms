@@ -123,6 +123,9 @@ pub struct BlockDoc {
     pub block: String,
     /// Source number: counts from 1 (`source = N` = the N-th `[[source]]`); the same numbers in `fs-forms-bind` and `fs-forms-run`.
     pub source: Option<u32>,
+    /// The name of this place among its siblings in a frame whose children are chosen by name (the `tabs` frame, `from = "places"`):
+    /// the choice word a setting may name. `None` on a place that is not such a child.
+    pub name: Option<String>,
     /// MF2 key of the title.
     pub title_key: Option<String>,
     /// MF2 key of the text.

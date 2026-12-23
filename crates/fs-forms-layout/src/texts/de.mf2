@@ -60,3 +60,5 @@ layout-error-fill-op-conflict = Zeile {$line}: Änderung {$op} der Füllung läs
 layout-error-fill-param-unused = Zeile {$line}: Der Wert für {$param} wird nicht gebraucht: Das Wort ist nach den Änderungen der Füllung nicht mehr da.
 layout-error-form-by-kind-invalid = {$command}: das Formular für die Art {$mark} passt nicht ({$cause}).
 layout-error-vault-word-forbidden = {$elem}: das Wort {$word} gehört allein dem Tresor; eine Beschreibung, ein Workflow oder ein Lauf darf es nicht nennen.
+layout-error-place-name-twice = {$elem}: Zwei Kinder des Rahmens {$frame} heißen {$name}.
+layout-error-place-name-invalid = {$elem}: Das Kind am Platz {$place} des Rahmens {$frame} hat einen leeren Namen.

@@ -119,6 +119,8 @@ fn frame_node(id: &str) -> Item<PlaceNode> {
         elem: Some(eid(id)),
         line: 0,
         v: PlaceNode::Frame(FrameDoc {
+            name: None,
+            title_key: None,
             place: "main".into(),
             frame: "workbench".into(),
             set: vec![],

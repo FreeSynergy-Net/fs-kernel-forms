@@ -47,6 +47,8 @@ fn node(f: &mut Fields<'_>, cx: &mut Ctx<'_>) -> PlaceNode {
     let set = attrs(f, cx);
     match (block, frame) {
         (None, Some(frame)) => PlaceNode::Frame(FrameDoc {
+            name: f.str(cx, "name"),
+            title_key: f.str(cx, "title"),
             place,
             frame,
             set,
@@ -59,6 +61,7 @@ fn node(f: &mut Fields<'_>, cx: &mut Ctx<'_>) -> PlaceNode {
                 cx.bad_at(f.line(), "place-block-and-frame", "frame");
             }
             PlaceNode::Block(BlockDoc {
+                name: f.str(cx, "name"),
                 place,
                 block: block.unwrap_or_default(),
                 source: f.uint(cx, "source"),

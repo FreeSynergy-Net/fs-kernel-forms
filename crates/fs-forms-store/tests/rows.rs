@@ -52,6 +52,7 @@ fn layout() -> Layout {
         role: "input".into(),
     };
     let block = BlockDoc {
+        name: None,
         place: "main".into(),
         block: "board".into(),
         source: Some(1),

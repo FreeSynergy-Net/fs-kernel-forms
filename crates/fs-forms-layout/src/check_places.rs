@@ -110,9 +110,48 @@ fn level(
             }
         }
     }
+    names(frame, kids, out);
     for k in kids {
         if let PlaceNode::Frame(f) = &k.v {
             level(&f.frame, elem(k), &f.children, catalog, out);
+        }
+    }
+}
+
+/// The `name` of a child place: only blocks and frames carry one.
+fn child_name(n: &PlaceNode) -> Option<&Option<String>> {
+    match n {
+        PlaceNode::Block(b) => Some(&b.name),
+        PlaceNode::Frame(f) => Some(&f.name),
+        PlaceNode::Frontend(_) => None,
+    }
+}
+
+/// The names of the children of one frame: a name is not empty, one name stands once.
+fn names(frame: &str, kids: &[Item<PlaceNode>], out: &mut Problems) {
+    let mut seen: Vec<&str> = Vec::new();
+    for k in kids {
+        let Some(name) = child_name(&k.v) else {
+            continue;
+        };
+        if name.as_deref().is_some_and(str::is_empty) {
+            out.push(
+                Coded::new(LayoutCode::PlaceNameInvalid)
+                    .with_text("elem", elem(k).to_string())
+                    .with_text("frame", frame.to_string())
+                    .with_text("place", k.v.place().to_string()),
+            );
+        }
+        if let Some(n) = name.as_deref().filter(|n| !n.is_empty()) {
+            if seen.contains(&n) {
+                out.push(
+                    Coded::new(LayoutCode::PlaceNameTwice)
+                        .with_text("elem", elem(k).to_string())
+                        .with_text("frame", frame.to_string())
+                        .with_text("name", n.to_string()),
+                );
+            }
+            seen.push(n);
         }
     }
 }

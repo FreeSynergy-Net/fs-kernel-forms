@@ -39,6 +39,7 @@ pub(crate) fn read_block(b: w::block::Reader<'_>) -> R<BlockDoc> {
         .map(read_binding)
         .collect::<R<Vec<_>>>()?;
     Ok(BlockDoc {
+        name: None,
         place: txt(b.get_place())?,
         block: txt(b.get_block())?,
         source: (b.get_source() != 0).then(|| b.get_source()),
@@ -64,6 +65,8 @@ pub(crate) fn read_places(
                 Ok(item(
                     elem(f.get_elem())?,
                     PlaceNode::Frame(FrameDoc {
+                        name: None,
+                        title_key: None,
                         place: txt(f.get_place())?,
                         frame: txt(f.get_frame())?,
                         set: read_attrs(f.get_set())?,

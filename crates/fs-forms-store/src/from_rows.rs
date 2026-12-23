@@ -177,6 +177,7 @@ fn block(rows: &Rows, id: &str, page: &str, b: &RowReader<'_>) -> Item<BlockDoc>
     item(
         b,
         BlockDoc {
+            name: None,
             place,
             block: b.text("block").unwrap_or_default(),
             source: b.uint("source"),

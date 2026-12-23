@@ -33,6 +33,7 @@ pub(super) fn attr(e: Option<&str>, name: &str, value: &str) -> Item<AttrDoc> {
 
 pub(super) fn block(e: Option<&str>, place: &str, set: Vec<Item<AttrDoc>>) -> Item<PlaceNode> {
     let b = BlockDoc {
+        name: None,
         place: place.into(),
         block: "list".into(),
         source: Some(2),
@@ -53,6 +54,8 @@ pub(super) fn frame(
     it(
         e,
         PlaceNode::Frame(FrameDoc {
+            name: None,
+            title_key: None,
             place: place.into(),
             frame: "split".into(),
             set,

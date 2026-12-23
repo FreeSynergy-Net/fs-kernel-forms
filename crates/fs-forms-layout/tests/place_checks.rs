@@ -55,6 +55,7 @@ fn codes(r: Result<Layout, Vec<Coded<LayoutCode>>>) -> Vec<LayoutCode> {
 
 fn blk(place: &str, name: &str) -> Item<PlaceNode> {
     bare(PlaceNode::Block(BlockDoc {
+        name: None,
         place: place.into(),
         block: name.into(),
         source: None,
@@ -72,6 +73,8 @@ fn attr(name: &str) -> Item<AttrDoc> {
 }
 fn frame(place: &str, name: &str, kids: Vec<Item<PlaceNode>>) -> Item<PlaceNode> {
     bare(PlaceNode::Frame(FrameDoc {
+        name: None,
+        title_key: None,
         place: place.into(),
         frame: name.into(),
         set: vec![],

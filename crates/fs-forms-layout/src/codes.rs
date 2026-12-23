@@ -149,6 +149,10 @@ codes! {
     FormByKindInvalid => "form-by-kind-invalid",
     /// `{elem, word}` V8: a description names a word only the vault door may say (`introduce`, `lease`, `show-once`; the list is the one of `fs-interfaces`); `elem` is the element that names it (empty when the item has none).
     VaultWordForbidden => "vault-word-forbidden",
+    /// `{elem, frame, name}` two children of one frame carry the same `name`.
+    PlaceNameTwice => "place-name-twice",
+    /// `{elem, frame, place}` a child place of a frame has a `name` that is empty.
+    PlaceNameInvalid => "place-name-invalid",
 }
 
 /// The error texts of the layouts interface, German (ADR 0057, `MessageFormat` 2); one line per code: `layout-error-<code> = text`.

@@ -25,6 +25,7 @@ fn block(e: (&'static str, Tree), b: &BlockDoc) -> Tree {
     if let Some(s) = b.source {
         q.push(("source", int(s)));
     }
+    opt(&mut q, "name", b.name.as_ref());
     opt(&mut q, "title", b.title_key.as_ref());
     opt(&mut q, "text", b.text_key.as_ref());
     set(&b.set, &mut q);
@@ -68,6 +69,8 @@ fn node(i: &Item<PlaceNode>) -> Result<Tree, Coded<LayoutCode>> {
                 ("at", Tree::s(&f.place)),
                 ("frame", Tree::s(&f.frame)),
             ];
+            opt(&mut q, "name", f.name.as_ref());
+            opt(&mut q, "title", f.title_key.as_ref());
             set(&f.set, &mut q);
             let kids = f.children.iter().map(node).collect::<Result<_, _>>()?;
             q.push(("place", Tree::Arr(kids)));

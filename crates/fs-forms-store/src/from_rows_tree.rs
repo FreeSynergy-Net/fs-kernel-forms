@@ -80,6 +80,8 @@ pub(crate) fn places(
             let name = r.text("name").unwrap_or_default();
             let v = if r.text("kind").as_deref() == Some("frame") {
                 PlaceNode::Frame(FrameDoc {
+                    name: None,
+                    title_key: None,
                     place,
                     frame: name,
                     set,
@@ -110,6 +112,7 @@ fn block(
         .map(|b| binding_from(rows, b, &t::NODE_SCHEME, &at))
         .collect();
     BlockDoc {
+        name: None,
         place,
         block: name,
         source: r.uint("source"),

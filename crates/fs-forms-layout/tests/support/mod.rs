@@ -68,6 +68,7 @@ pub fn doc(frontend: &str) -> LayoutDoc {
         source: None,
     };
     let block = BlockDoc {
+        name: None,
         place: "main".into(),
         block: "board".into(),
         source: None,

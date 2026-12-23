@@ -78,6 +78,10 @@ fn no_normal_dependency_leads_to_a_program_the_core_or_the_server() {
                 || rest.starts_with("records") // brought by fs-components-catalog (record shapes, no program)
                 || rest.starts_with("trusted-path") // brought by fs-rpc v0.1.0 (WH2, trust check of the socket path; on Windows in the graph), no program
                 || rest.starts_with("object-model") // brought by fs-objects 0.1 (the object model library, no program)
+                || rest == "tiles" // brought by fs-components-form 0.16.0 (the map package port `TileSource`; a library, no program)
+                || rest == "kernel-license" // brought by the fs-components 0.16.0 line (the licence library: names and checks of licences, no program)
+                || rest == "geo" // brought by fs-tiles (places and tile coordinates; a library, no program)
+                || rest == "delivery" // brought by fs-tiles (the delivery of tile bytes; a library, no program)
                 || rest.starts_with("objects"); // brought by fs-rpc
             assert!(
                 !rest.starts_with("modules-"),

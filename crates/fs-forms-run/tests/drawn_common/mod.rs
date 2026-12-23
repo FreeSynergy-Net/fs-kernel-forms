@@ -4,12 +4,13 @@
 //! Pattern: Facade over `Headless` (surface), the host's composition and the sample module.
 
 use std::path::Path;
+use std::sync::Arc;
 use std::sync::{Mutex, MutexGuard, PoisonError};
 
 use blinc_recorder::{CapturedFrame, Headless, ScreenshotExporter};
 use fs_components::blinc::theme::{ColorScheme, ThemeState};
 use fs_components_words::Locale;
-use fs_forms_run::{Blocks, FileLink, LayoutLink, app_with, compose, words};
+use fs_forms_run::{Blocks, FileLink, LayoutLink, Records, app_with, compose, words};
 use fs_forms_testdata::SourceSpec;
 
 use crate::sample_source::records_may;
@@ -25,22 +26,36 @@ pub struct Drawn {
 impl Drawn {
     /// The window of `forms/<name>.toml`, whose module may run `may`; `None` without a graphics adapter.
     pub fn open(name: &str, may: &[&str]) -> Option<Self> {
+        let path = format!("{}/../../forms/{name}.toml", env!("CARGO_MANIFEST_DIR"));
+        Self::open_file(&path, name, |text| {
+            records_may(
+                SourceSpec::from_wish_text(text).expect("the wish reads"),
+                may,
+            )
+        })
+    }
+
+    /// The window of the description at `path` (`name` only marks the special cases of the released files), over the records
+    /// `records` makes of the text of the description.
+    pub fn open_file(
+        path: &str,
+        name: &str,
+        records: impl FnOnce(&str) -> Arc<dyn Records>,
+    ) -> Option<Self> {
         let one = ONE.lock().unwrap_or_else(PoisonError::into_inner);
         if !Headless::available() {
             eprintln!("skipped: no graphics adapter");
             return None;
         }
-        let path = format!("{}/../../forms/{name}.toml", env!("CARGO_MANIFEST_DIR"));
-        let mut text = std::fs::read_to_string(&path).expect("the description");
+        let mut text = std::fs::read_to_string(path).expect("the description");
         if name == "people/P-F4-kontakte" {
             text = crate::unmarked::contacts(&text);
         }
-        let source = SourceSpec::from_wish_text(&text).expect("the wish reads");
         let loc = Locale::from_posix("en").expect("a locale");
-        let view = FileLink::new(&path, "en").resolve("", "").expect("reads");
+        let view = FileLink::new(path, "en").resolve("", "").expect("reads");
         let view = view.with_components(fs_forms_run::Components::standard());
         let comp = compose(&view, &Blocks::standard());
-        let records = records_may(source, may);
+        let records = records(&text);
         let app = app_with(&words(&loc), &loc, &view, &comp, records).expect("a window");
         let mut ui = Headless::new(1000, 760).expect("a surface");
         let bundle = fs_components::blinc::cn::cn_bundle().with_css(app.styles());

@@ -4,6 +4,8 @@ Version = tag; all crates of the workspace carry the same version.
 
 ## Unreleased
 
+- **Tests: the coding layout is drawn and checked** (`tests/fixtures/coding/coding-layout.toml`, `tests/coding_layout.rs`): a sidebar (`split` row), the code editor above a `tabs` frame with `position = "bottom"` and the child names `runs` and `workflows`. One test reads, strictly checks and composes it; one drawn test (offscreen) pins sidebar left of the editor, editor above the tab row, the names at the bottom edge of their frame, no pane clipped. The rig `drawn_common` can open a description at any path over records made per source. Written with AI help (Claude Sonnet 5.5).
+
 - **Tests: mutant pass over the start choice of a view switch** (`frame_run/start_choice.rs`, 14 hand mutations, 12 killed at once; an added test kills the survivor `key-invalid` reported as `foreign-key`; the other survivor, naming a stored value without the choice guard, is equivalent because the settings only hand back declared choices, and its test pins the behaviour).
 
 - **Changed (breaking, tables): `forms_node` gets the column `child_name` and a frame may hold `title_key`; `forms_attr` gets the required column `value_kind` (`text` or `setting`).** A layout with a view switch (children with a `name` and a title key, `active` as a setting reference) is stored and read back unchanged; a setting reference is a row of kind `setting`, never text. No migration step (the data of the earlier cut is not rescued). The wire (`fs-layouts-rpc`) still refuses a setting reference and does not carry the child's name and title: its schema (`fs-kernel-interfaces`) needs the fields first (CHECKLIST). Written with AI help (Claude Sonnet 5.5).

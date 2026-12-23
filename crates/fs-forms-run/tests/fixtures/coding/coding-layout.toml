@@ -1,0 +1,152 @@
+# Fixture of the coding layout (shape of the coming program fs-code, forms only): a SIDEBAR on the left (a `grid` list), the EDITOR in the
+# centre (block `code-editor`), and a BOTTOM TAB ROW (frame `tabs`, `position = "bottom"`) whose names `runs` and `workflows` come from
+# the children (`from = "places"`). Frames: a `split` row (sidebar | right), the right a `split` column (editor over tabs).
+# Stand-ins as in `tabs/views-tabs.toml`: the contract `planning` and type `Task` carry the made-up sample data; not a real program file.
+schema = 4
+kind = "frontend"
+id = "coding"
+extends = "net.freesynergy.Tasks"
+exec = "fs-forms-run"
+title = "coding-title"
+style = "default"
+
+[[requires]]
+elem = "requires:1"
+contract = "planning@>=0.1.0, <0.2.0"
+
+[[source]]
+elem = "source:1"
+n = 1
+contract = "planning@>=0.1.0, <0.2.0"
+type = "Task"
+scope = "files"
+
+[[source]]
+elem = "source:2"
+n = 2
+contract = "planning@>=0.1.0, <0.2.0"
+type = "Task"
+scope = "urn:fs-sample:single-record@1.3.0:1"
+
+[[source]]
+elem = "source:3"
+n = 3
+contract = "planning@>=0.1.0, <0.2.0"
+type = "Task"
+scope = "runs"
+
+[[source]]
+elem = "source:4"
+n = 4
+contract = "planning@>=0.1.0, <0.2.0"
+type = "Task"
+scope = "workflows"
+
+[[page]]
+elem = "page:coding"
+page = "coding"
+frame = "workbench"
+navigation = "list-detail"
+
+[[page.place]]
+elem = "frame:coding/split"
+at = "main"
+frame = "split"
+set = { axis = "row", sizes = "25 75" }
+
+[[page.place.place]]
+elem = "block:coding/sidebar"
+at = "pane"
+block = "grid"
+source = 1
+set = { columns = "title" }
+
+[[page.place.place]]
+elem = "frame:coding/right"
+at = "pane"
+frame = "split"
+set = { axis = "column", sizes = "70 30" }
+
+[[page.place.place.place]]
+elem = "block:coding/editor"
+at = "pane"
+block = "code-editor"
+source = 2
+title = "coding-editor"
+
+[[page.place.place.place]]
+elem = "frame:coding/bottom"
+at = "pane"
+frame = "tabs"
+set = { from = "places", position = "bottom", look = "tabs" }
+
+[[page.place.place.place.place]]
+elem = "block:coding/bottom/runs"
+at = "tab"
+name = "runs"
+title = "coding-runs"
+block = "grid"
+source = 3
+set = { columns = "title" }
+
+[[page.place.place.place.place]]
+elem = "block:coding/bottom/workflows"
+at = "tab"
+name = "workflows"
+title = "coding-workflows"
+block = "grid"
+source = 4
+set = { columns = "title" }
+
+[[message]]
+elem = "message:coding-title/en"
+key = "coding-title"
+lang = "en"
+text = "Coding"
+
+[[message]]
+elem = "message:coding-editor/en"
+key = "coding-editor"
+lang = "en"
+text = "Editor"
+
+[[message]]
+elem = "message:coding-runs/en"
+key = "coding-runs"
+lang = "en"
+text = "Runs"
+
+[[message]]
+elem = "message:coding-workflows/en"
+key = "coding-workflows"
+lang = "en"
+text = "Workflows"
+
+[sample]
+seed = 5
+anchor = { month = "2026-11", zone = "Europe/Berlin" }
+
+[[sample.set]]
+source = 1
+form = "rows@^1.0.0"
+type = "Task"
+count = 6
+
+[[sample.set]]
+source = 2
+form = "single-record@^1.2.0"
+type = "Task"
+full = true
+fields = ["title"]
+
+[[sample.set]]
+source = 3
+form = "rows@^1.0.0"
+type = "Task"
+count = 4
+
+[[sample.set]]
+source = 4
+form = "rows@^1.0.0"
+type = "Task"
+count = 3

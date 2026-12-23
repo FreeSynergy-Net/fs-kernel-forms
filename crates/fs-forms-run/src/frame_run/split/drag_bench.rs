@@ -7,15 +7,16 @@
 
 use std::sync::Arc;
 use std::sync::atomic::{AtomicUsize, Ordering};
-use std::time::Instant;
 
 use fs_components::blinc::layout::div::{Div, div};
+use fs_components::blinc::layout::event_router::{EventRouter, MouseButton};
 use fs_components::blinc::layout::prelude::RenderTree;
 use fs_components::blinc::layout::text;
 use fs_components_widgets::{Column, ColumnWidth, ListPosition, ListView, Row, RowSource};
 
 use super::MountedSplit;
 use crate::SourceId;
+use crate::draw::Ctx;
 use crate::draw::mounts::tabs_tests::toolkit;
 use crate::draw::place_tests::ctx as tests_ctx;
 use crate::frame_run::{DrawChild, FramePart, MountedFrame};
@@ -23,12 +24,12 @@ use crate::parts::Part;
 use crate::place_info::{PlaceInfo, from_set};
 
 const ELEM: &str = "frame:installer/split";
-const WIDTH: f32 = 1000.0;
+pub(super) const WIDTH: f32 = 1000.0;
 const HEIGHT: f32 = 640.0;
 const COLUMNS: usize = 8;
 const ROWS: usize = 30;
-const MOVES: usize = 100;
-const STEP_PIXELS: f64 = 4.0;
+pub(super) const MOVES: usize = 100;
+pub(super) const STEP_PIXELS: f32 = 4.0;
 
 /// What one move cost, counted by the fixture.
 #[derive(Default)]
@@ -120,11 +121,20 @@ pub(super) struct Bench {
     pub(super) tree: RenderTree,
     pub(super) divider: fs_components_widgets::splitter::Splitter,
     pub(super) counts: Arc<Counts>,
+    router: EventRouter,
+    at: (f32, f32),
     _keep: Div,
 }
 
 impl Bench {
     pub(super) fn new(with_table: bool) -> Self {
+        let counts = Arc::new(Counts::default());
+        let painter = painter(&counts, with_table);
+        Self::of(&tests_ctx(), &painter, counts)
+    }
+
+    /// The split drawn by `painter` for the panes `list` and `detail`.
+    pub(super) fn of(ctx: &Ctx, painter: &DrawChild, counts: Arc<Counts>) -> Self {
         toolkit();
         fs_components::blinc::theme::ThemeState::init_default();
         fs_components_widgets::live::set_min_gap_ms(0);
@@ -132,7 +142,6 @@ impl Bench {
             fs_components::blinc::layout::check_stateful_deps(ids);
         });
         fs_components::blinc::layout::init_text_measurer();
-        let ctx = tests_ctx();
         let info = from_set([("axis", "row"), ("sizes", "60 40")]);
         let children = vec![pane("list"), pane("detail")];
         let part = FramePart {
@@ -141,17 +150,60 @@ impl Bench {
             info: &info,
             children: &children,
         };
-        let mounted = MountedSplit::of(&part, &ctx);
-        let counts = Arc::new(Counts::default());
-        let drawn = mounted.draw(&part, &ctx, (WIDTH, HEIGHT), &painter(&counts, with_table));
+        let mounted = MountedSplit::of(&part, ctx);
+        let drawn = mounted.draw(&part, ctx, (WIDTH, HEIGHT), painter);
         let mut tree = RenderTree::from_element(&drawn);
         tree.compute_layout(WIDTH, HEIGHT);
         let split = mounted.dividers.first().cloned().expect("a divider");
-        Self {
+        let grip = tree
+            .query_by_id("frame:installer/split-0-grip")
+            .expect("the grip of the divider");
+        let bounds = tree.get_absolute_bounds(grip).expect("laid out");
+        let at = (
+            bounds.x + bounds.width / 2.0,
+            bounds.y + bounds.height / 2.0,
+        );
+        let mut bench = Self {
             tree,
             divider: split,
             counts,
+            router: EventRouter::new(),
+            at,
             _keep: drawn,
+        };
+        let events = bench.router.on_mouse_move(&bench.tree, at.0, at.1);
+        bench.send(events, at);
+        let events = bench
+            .router
+            .on_mouse_down(&bench.tree, at.0, at.1, MouseButton::Left);
+        bench.send(events, at);
+        bench.frame();
+        bench.counts.take();
+        bench
+    }
+
+    /// What a window does with the events of the router: each goes to its element with the pointer and the element's rectangle.
+    fn send(
+        &mut self,
+        events: Vec<(fs_components::blinc::layout::LayoutNodeId, u32)>,
+        (x, y): (f32, f32),
+    ) {
+        for (node, event) in events {
+            match self.tree.get_absolute_bounds(node) {
+                Some(b) => self.tree.dispatch_event_with_local(
+                    node,
+                    event,
+                    x,
+                    y,
+                    x - b.x,
+                    y - b.y,
+                    b.x,
+                    b.y,
+                    b.width,
+                    b.height,
+                ),
+                None => self.tree.dispatch_event(node, event, x, y),
+            }
         }
     }
 
@@ -163,90 +215,20 @@ impl Bench {
         self.tree.compute_layout(WIDTH, HEIGHT);
     }
 
-    /// Move the divider by `pixels` (positive = right) as the drag handler does, and draw the frame.
-    pub(super) fn drag_by(&mut self, pixels: f64) {
-        let run = f64::from(WIDTH - super::BAR);
-        self.divider
-            .set(self.divider.position() + pixels / run * 100.0);
+    /// Move the pointer by `pixels` (positive = right) with the divider held, as a drag does, and draw the frame.
+    pub(super) fn drag_by(&mut self, pixels: f32) {
+        self.at.0 += pixels;
+        let events = self.router.on_mouse_move(&self.tree, self.at.0, self.at.1);
+        self.send(events, self.at);
         self.frame();
     }
-}
 
-fn percentile(sorted: &[f64], percent: usize) -> f64 {
-    sorted[(sorted.len() * percent)
-        .div_ceil(100)
-        .clamp(1, sorted.len())
-        - 1]
-}
-
-/// The moves of a drag; the wall time of each in ms (sorted) and the sum of what ran: table builds, detail builds, cells.
-fn drag(bench: &mut Bench) -> (Vec<f64>, (usize, usize, usize)) {
-    bench.counts.take();
-    let (mut times, mut sum) = (Vec::new(), (0, 0, 0));
-    for n in 0..MOVES {
-        let step = if n % 2 == 0 {
-            STEP_PIXELS
-        } else {
-            -STEP_PIXELS
-        };
-        let start = Instant::now();
-        bench.drag_by(step);
-        times.push(start.elapsed().as_secs_f64() * 1000.0);
-        let (table, detail, cells) = bench.counts.take();
-        // a move draws at most the two panes of the divider: never the frame again, never a pane twice
-        assert!(
-            table <= 1 && detail <= 1,
-            "{table} table, {detail} detail builds in one move"
-        );
-        sum = (sum.0 + table, sum.1 + detail, sum.2 + cells);
-    }
-    times.sort_by(f64::total_cmp);
-    (times, sum)
-}
-
-/// Prints the numbers of the CHANGELOG: `cargo test -p fs-forms-run --lib drag_speed -- --nocapture`.
-#[test]
-fn drag_speed_of_the_split_divider() {
-    for (what, with_table) in [("table + detail", true), ("empty list + detail", false)] {
-        let (times, sum) = drag(&mut Bench::new(with_table));
-        #[allow(clippy::cast_precision_loss)]
-        let per = |n: usize| n as f64 / MOVES as f64;
-        println!(
-            "DRAG-BENCH ({what}) {MOVES} moves of {STEP_PIXELS} px: median {:.3} ms, p95 {:.3} ms per move; per move: list builds {:.2}, detail builds {:.2}, cells asked of the source {:.1}",
-            percentile(&times, 50),
-            percentile(&times, 95),
-            per(sum.0),
-            per(sum.1),
-            per(sum.2)
-        );
-    }
-}
-
-#[test]
-fn a_drag_move_builds_the_two_panes_once_each_and_nothing_else() {
-    let (_, sum) = drag(&mut Bench::new(true));
-    assert_eq!(sum.0, MOVES, "the list is built once per move");
-    assert_eq!(sum.1, MOVES, "the detail is built once per move");
-}
-
-#[test]
-fn after_a_drag_each_pane_shows_its_final_size() {
-    let mut bench = Bench::new(true);
-    for _ in 0..10 {
-        bench.drag_by(STEP_PIXELS);
-    }
-    let run = WIDTH - super::BAR;
-    #[allow(clippy::cast_possible_truncation)]
-    let first = run * (bench.divider.position() / 100.0) as f32;
-    for (id, expected) in [
-        ("frame:installer/split-0-first", first),
-        ("frame:installer/split-0-second", run - first),
-    ] {
-        let node = bench.tree.query_by_id(id).unwrap_or_else(|| panic!("{id}"));
-        let width = bench.tree.get_bounds(node).expect("laid out").width;
-        assert!(
-            (width - expected).abs() < 0.6,
-            "{id}: {width} px, the divider says {expected} px"
-        );
+    /// Let the divider go: the panes are drawn at the size they have.
+    pub(super) fn release(&mut self) {
+        let events = self
+            .router
+            .on_mouse_up(&self.tree, self.at.0, self.at.1, MouseButton::Left);
+        self.send(events, self.at);
+        self.frame();
     }
 }

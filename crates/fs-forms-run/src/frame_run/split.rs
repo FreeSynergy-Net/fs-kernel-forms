@@ -239,4 +239,8 @@ impl MountedFrame for MountedSplit {
 #[cfg(test)]
 mod drag_bench;
 #[cfg(test)]
+mod drag_rows;
+#[cfg(test)]
+mod real_block_bench;
+#[cfg(test)]
 mod tests;

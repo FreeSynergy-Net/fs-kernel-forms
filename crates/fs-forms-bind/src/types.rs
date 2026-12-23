@@ -42,6 +42,14 @@ pub enum Basic {
     Link,
     /// Image (needs a scheme list per use).
     Image,
+    /// Text of several lines (`multilineText` of the sheet).
+    MultilineText,
+    /// Whole number from 0 up (`whole` of the sheet).
+    Whole,
+    /// Span of time (`duration` of the sheet).
+    Duration,
+    /// Number with a unit, `<decimal> <unit canonical>` (`measure` of the sheet; the declared dimension is not carried yet, see CHECKLIST.md).
+    Measure,
     /// A basic this version does not know.
     Unknown,
 }
@@ -61,7 +69,7 @@ impl Role {
 
 impl Basic {
     /// Every basic this version knows, in the order of the enum (`Unknown` is no word and is not in the list).
-    pub const ALL: [Basic; 12] = [
+    pub const ALL: [Basic; 16] = [
         Basic::Text,
         Basic::Email,
         Basic::Phone,
@@ -74,6 +82,10 @@ impl Basic {
         Basic::Keywords,
         Basic::Link,
         Basic::Image,
+        Basic::MultilineText,
+        Basic::Whole,
+        Basic::Duration,
+        Basic::Measure,
     ];
 
     /// The word the form catalog (`Art::allowed_basics` of `fs-interfaces`) uses for this basic: the ONE place that says it.
@@ -93,6 +105,10 @@ impl Basic {
             Basic::Keywords => Some("Keywords"),
             Basic::Link => Some("Link"),
             Basic::Image => Some("Image"),
+            Basic::MultilineText => Some("MultilineText"),
+            Basic::Whole => Some("Whole"),
+            Basic::Duration => Some("Duration"),
+            Basic::Measure => Some("Measure"),
             Basic::Unknown => None,
         }
     }
@@ -123,6 +139,10 @@ impl Basic {
             Basic::Keywords => "keywords",
             Basic::Link => "link",
             Basic::Image => "image",
+            Basic::MultilineText => "multilineText",
+            Basic::Whole => "whole",
+            Basic::Duration => "duration",
+            Basic::Measure => "measure",
             Basic::Unknown => "unknown",
         }
     }

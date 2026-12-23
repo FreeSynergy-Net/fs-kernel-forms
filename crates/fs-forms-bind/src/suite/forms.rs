@@ -93,6 +93,10 @@ fn type_set(m: Matcher<'_>, f: &[FormDef]) -> Result<(), String> {
         (Basic::DateTime, true),
         (Basic::Bool, true),
         (Basic::Image, false),
+        (Basic::MultilineText, false),
+        (Basic::Whole, false),
+        (Basic::Duration, false),
+        (Basic::Measure, false),
     ] {
         let got = m(f, &facts(basic), &[tree_component()]);
         if in_set {

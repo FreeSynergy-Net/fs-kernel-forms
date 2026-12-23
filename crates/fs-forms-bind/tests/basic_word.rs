@@ -48,8 +48,29 @@ fn the_list_holds_every_variant_but_unknown() {
             | Basic::Reference
             | Basic::Keywords
             | Basic::Link
-            | Basic::Image => {}
+            | Basic::Image
+            | Basic::MultilineText
+            | Basic::Whole
+            | Basic::Duration
+            | Basic::Measure => {}
             Basic::Unknown => panic!("Unknown is not in ALL"),
         }
     }
+}
+
+#[test]
+fn the_four_sheet_words_are_carried() {
+    for (basic, word, name) in [
+        (Basic::MultilineText, "MultilineText", "multilineText"),
+        (Basic::Whole, "Whole", "whole"),
+        (Basic::Duration, "Duration", "duration"),
+        (Basic::Measure, "Measure", "measure"),
+    ] {
+        assert!(Basic::ALL.contains(&basic), "{word} is in ALL");
+        assert_eq!(basic.word(), Some(word));
+        assert_eq!(Basic::from_word(word), basic);
+        assert_eq!(basic.name(), name, "the schema name is the sheet word");
+        assert!(!basic.has_schemes());
+    }
+    assert_eq!(Basic::from_word("multilineText"), Basic::Unknown);
 }

@@ -41,6 +41,10 @@ fn basic_type(basic: Basic) -> BasicType {
         Basic::Keywords => BasicType::Keywords,
         Basic::Link => BasicType::Link,
         Basic::Image => BasicType::Image,
+        Basic::MultilineText => BasicType::MultilineText,
+        Basic::Whole => BasicType::Whole,
+        Basic::Duration => BasicType::Duration,
+        Basic::Measure => BasicType::Measure,
         Basic::Unknown => BasicType::Unknown,
     }
 }
@@ -118,4 +122,39 @@ fn asked_label(data: &FormData, name: &str) -> String {
     Some(label_of(data, name))
         .filter(|l| !l.is_empty())
         .unwrap_or_else(|| format!("field.{name}"))
+}
+
+#[cfg(test)]
+mod basic_type_tests {
+    use super::*;
+
+    #[test]
+    fn the_four_sheet_words_map_to_their_basic_types() {
+        assert_eq!(basic_type(Basic::MultilineText), BasicType::MultilineText);
+        assert_eq!(basic_type(Basic::Whole), BasicType::Whole);
+        assert_eq!(basic_type(Basic::Duration), BasicType::Duration);
+        assert_eq!(basic_type(Basic::Measure), BasicType::Measure);
+    }
+
+    #[test]
+    fn number_stays_an_integer_and_unknown_stays_unknown() {
+        assert_eq!(basic_type(Basic::Number), BasicType::Integer);
+        assert_eq!(basic_type(Basic::Unknown), BasicType::Unknown);
+    }
+
+    #[test]
+    fn the_catalog_chooses_a_block_for_the_three_that_have_one() {
+        for (basic, block) in [
+            (Basic::MultilineText, "field-multiline"),
+            (Basic::Whole, "field-whole"),
+            (Basic::Duration, "field-duration"),
+        ] {
+            assert_eq!(block_of(basic, None), block);
+        }
+        assert_eq!(
+            block_of(Basic::Measure, None),
+            "",
+            "no measure block in the catalog yet"
+        );
+    }
 }

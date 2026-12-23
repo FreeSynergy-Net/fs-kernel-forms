@@ -90,6 +90,10 @@ impl Catalog for TestCatalog {
             (Basic::Bool, _, _) => "field-bool",
             (Basic::Link, _, _) => "field-link",
             (Basic::Image, _, _) => "field-image",
+            (Basic::MultilineText, _, _) => "field-multiline",
+            (Basic::Whole, _, _) => "field-whole",
+            (Basic::Duration, _, _) => "field-duration",
+            (Basic::Measure, _, _) => "field-measure",
             (Basic::Text | Basic::Unknown, _, _) => "field-text",
         };
         name.to_owned()

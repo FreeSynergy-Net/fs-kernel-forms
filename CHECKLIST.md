@@ -2,6 +2,7 @@
 
 These are the open items for this repo, moved here from the program checklist.
 
+- [ ] `measure` field: the declared dimension (`FieldDescription::dimension`) has no place in `fs_forms_bind::FieldDesc` yet, so `input.rs` builds a `measure` field without it (free unit); add the attribute to `FieldDesc` and carry it through `basic_type`/`block_of` when the sheet reader delivers it. The block catalog (fs-components v0.15.1) has no `measure` block either (`block_of` answers empty).
 - [ ] Move `look_follow.rs` from the deprecated `fs_components_app::follow_look` to `follow_settings` with the session surroundings (LA-1 forms work, C5), then delete the two `#[allow(deprecated)]`.
 - [ ] The component pins are git tag + version (old stock): move them to registry-only when the index serves fs-kernel-components 0.12.1.
 - [ ] Fill op `move` is still refused (`field-unknown`, `fs-forms-layout` `apply.rs`); `insert` works for a menu entry and an action since 0.9.0. Also open: `insert` through an overlay and over the wire (no body on the wire; layouts.capnp).

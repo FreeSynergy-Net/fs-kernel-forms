@@ -20,7 +20,7 @@ fs-kernel-interfaces = { version = "0.8.6", registry = "freesynergy" }
 fs-events = { package = "fs-kernel-events", version = "0.8.0", registry = "freesynergy" }
 # The fixed sample of the contract `person_directory_v1` (same rev: one fs-interfaces in the graph); the adapter `PersonDirectorySample` copies nothing from it.
 fs-person-directory = { package = "fs-kernel-person-directory", version = "0.8.0", registry = "freesynergy" }
-fs-kernel-types = { version = "0.2.5", registry = "freesynergy" }
+fs-kernel-types = { version = "0.2.6", registry = "freesynergy" }
 fs-objects = { version = "0.5.1", registry = "freesynergy" }
 fs-jscalendar = { version = "0.2", registry = "freesynergy" }
 # Text fillers (titles, words): no word lists of our own. Pinned EXACTLY: the lists change between versions, the golden test

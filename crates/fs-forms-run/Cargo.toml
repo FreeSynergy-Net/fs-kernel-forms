@@ -52,7 +52,7 @@ fs-kernel-interfaces = { version = "0.8.6", registry = "freesynergy" }
 # is the one of the contract, the host holds no copy of these types.
 fs-module = { package = "fs-kernel-module", version = "0.8.0", registry = "freesynergy" }
 # `InterfaceVersion` (V-1, fs-types rev cf1b18d7 = v0.0.8, the same rev as fs-components): the one reader of "name@x.y.z"; the block catalog answers `draws(&InterfaceVersion)`.
-fs-kernel-types = { version = "0.2.5", registry = "freesynergy" }
+fs-kernel-types = { version = "0.2.6", registry = "freesynergy" }
 fs-forms-bind = { path = "../fs-forms-bind", version = "0.20.1" }
 fs-rpc = { version = "0.14.4", registry = "freesynergy" }
 # `RequestAnswer` (= `Ruling<Accepted, Refusal>`): what `Records` answers a request with (R2a); the host no longer exposes the answer type of a component.

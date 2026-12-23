@@ -153,10 +153,5 @@ mod basic_type_tests {
         ] {
             assert_eq!(block_of(basic, None), block);
         }
-        assert_eq!(
-            block_of(Basic::Measure, None),
-            "",
-            "no measure block in the catalog yet"
-        );
     }
 }

@@ -1,12 +1,9 @@
 //! The host's rules, without a window (Zielfall tasks-board: pages board, list, detail of `PLAN-forms-host.md` 3.1).
 //!
-//! Tests: H-K3 (a source that is missing locks the part with its code and text, the rest runs), H-K14 (Tab order = `seq`), "nothing
-//! is dropped" (every lock of the plan is in the tree), the catalog decides what is built (H-K2: the host never picks a block),
-//! the failures that end the host or are shown, the words.
+//! Tests: H-K3 (a source that is missing locks the part with its code and text, the rest runs), H-K14 (Tab order = `seq`), "nothing is dropped" (every lock of the plan is in the tree), the catalog decides what is built (H-K2: the host never picks a block), the failures that end the host or are shown, the words.
 //!
 //! Mutants (each makes the named test fail): M1 a locked placement is left out -> `a_missing_source_locks_the_part_and_the_rest_runs`;
-//! M2 a block the catalog does not build is drawn anyway -> `a_block_that_is_not_built_is_locked_with_its_code`; M3 order by creation ->
-//! `tab_order_is_seq`; M4 a page lock is dropped -> `every_lock_of_the_plan_is_in_the_tree`; M5 an empty plan is `Ready` ->
+//! M2 a block the catalog does not build is drawn anyway -> `a_block_that_is_not_built_is_locked_with_its_code`; M3 order by creation -> `tab_order_is_seq`; M4 a page lock is dropped -> `every_lock_of_the_plan_is_in_the_tree`; M5 an empty plan is `Ready` ->
 //! `a_plan_without_pages_is_refused_and_said`; M6 `layout-missing` ends the process -> `the_connection_errors_end_and_the_layout_errors_show`;
 //! M7 a code without a sentence is dropped -> `window::tests::a_code_without_a_sentence_is_shown_as_its_code`.
 

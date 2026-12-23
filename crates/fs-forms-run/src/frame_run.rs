@@ -155,6 +155,8 @@ fn set_of<'a>(frame: &'a FrameDoc, name: &str) -> Option<&'a str> {
 #[cfg(test)]
 mod places_tests;
 #[cfg(test)]
+mod settings_double;
+#[cfg(test)]
 mod start_tests;
 #[cfg(test)]
 mod tests;

@@ -1,10 +1,9 @@
 //! One screen of the window: the parts of a page laid out in the regions of its frame. The frame `workbench` has a `side` strip
 //! beside the `main` area (block contract: parts `side` and `main`); a part whose placement is named `side` stands in the strip,
-//! every other part in the main area. A wide part takes the full width of its region and scrolls sideways where it is wider
-//! (the board does so itself); the main area scrolls down.
+//! every other part in the main area. A wide part takes the full width of its region and scrolls sideways where it is wider (the board
+//! does so itself); the main area scrolls down.
 //!
-//! Pattern: Adapter (the parts of the composition in, the elements of `fs-components` out). The split is a pure function
-//! ([`split`]), so the rule of the regions is testable without a window.
+//! Pattern: Adapter (the parts of the composition in, the elements of `fs-components` out). The split is a pure function ([`split`]), so the rule of the regions is testable without a window.
 
 use std::sync::{Arc, Mutex};
 
@@ -139,11 +138,10 @@ impl Page {
                 place,
                 elem,
                 frame,
-                name: _,
-                title: _,
                 active,
                 info,
                 children,
+                ..
             } => {
                 let part = FramePart {
                     elem,

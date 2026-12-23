@@ -155,18 +155,15 @@ pub struct MenuItem {
     pub id: String,
     /// The words of the entry (already in the reader's language, from the layout's MF2).
     pub label: String,
-    /// What it does now. The description only NAMES an entry; [`crate::menu_run::resolved`] sets `Enabled` from the facts at the time
-    /// the menu is made (a command the page may run and a click that does something), so a layout alone says `Coming`.
+    /// What it does now: the description only NAMES an entry, [`crate::menu_run::resolved`] sets `Enabled` from the facts when the menu is made.
     pub state: MenuState,
-    /// The title of the menu the entry stands in (in the reader's language, from the `[[message]]` of its `label`); empty = the
-    /// description names none and the window shows the word of the host.
+    /// The title of the menu the entry stands in (reader's language, from the `[[message]]` of its `label`); empty = the word of the host.
     pub group: String,
     /// The command key the entry calls; `None` = the entry is a view of the description, not a command.
     pub command: Option<String>,
     /// The entry works on a selection (`on = "selected"`): open only while the page in front has a choice in the scope its command binds ([`crate::menu_run`]).
     pub needs_record: bool,
-    /// The scope of the source the entry calls (`[[source]] scope = "boards"`, a word of the host is none): the record a line of a
-    /// selection works on is the choice in this scope when its command binds no scope of its own (`menu_run::chosen_record`).
+    /// The scope of the source the entry calls (`[[source]] scope = "boards"`; a host word is none): a line of a selection works on the choice in it.
     pub source_scope: Option<String>,
     /// The source the entry calls (`source =` of the line); [`SourceId::UNSAID`] for a view line and a menu made by hand.
     pub source: SourceId,
@@ -214,8 +211,7 @@ pub struct ActionView {
     /// The action asks the reader first (`confirm` of the description is `confirm` or `choice`): the gate builds the question (`ask_of`)
     /// and carries the gesture out only after the reader answered (`Gesture::answered`), else `confirm-needed`.
     pub confirm: bool,
-    /// The words of the action in the language of the reader, from the messages of the description under the key of the command (dots as
-    /// dashes: `person-profile-create`): the label of its button and the title of its question; empty = none was made (a test).
+    /// The words of the action in the language of the reader (messages under the key of the command, dots as dashes); empty = none was made (a test).
     pub label: String,
     /// The hint of the field of its question (`<key>-placeholder`).
     pub hint: String,

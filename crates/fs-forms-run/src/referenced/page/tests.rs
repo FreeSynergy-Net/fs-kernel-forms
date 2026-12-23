@@ -119,19 +119,6 @@ fn mounted_in(port: Arc<dyn ReferencedActions>, locale: Locale) -> ReferencedPag
     }
 }
 
-/// The component below: draws nothing.
-struct Blank;
-
-impl Mounted for Blank {
-    fn refresh(&self, _input: FormInput) {}
-}
-
-impl BlincMounted for Blank {
-    fn build(&self, _width: f32, _height: f32) -> Div {
-        div()
-    }
-}
-
 fn first_enabled(page: &ReferencedPage) -> (Arc<dyn InvokeAction>, u64) {
     let (groups, round) = page.groups();
     match groups[0].actions[0].state() {
@@ -285,6 +272,8 @@ fn without_a_port_nothing_is_asked_or_drawn() {
     assert!(lock(&page.state).said.is_none());
 }
 
+mod blank;
+use blank::Blank;
 mod confirm;
 mod confirm_count;
 mod footer;

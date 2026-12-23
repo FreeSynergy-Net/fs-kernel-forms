@@ -58,7 +58,11 @@ pub(crate) fn cause(click: Option<&Click>, item: &MenuItem) -> Cause {
 /// The command's own text for its grey state: the id of its declared label plus `.grey`; `None` = the module says none.
 fn own(click: &Click, item: &MenuItem) -> Option<String> {
     let command = item.command.as_deref()?;
-    let label = click.ctx.records.command_decl(item.source, command)?.label?;
+    let label = click
+        .ctx
+        .records
+        .command_decl(item.source, command)?
+        .label?;
     let id = format!("{label}.grey");
     let said = click.ctx.say.say(&id);
     (said != id).then_some(said)

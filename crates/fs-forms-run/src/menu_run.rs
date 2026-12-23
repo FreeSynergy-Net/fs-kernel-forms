@@ -252,11 +252,11 @@ pub(crate) fn run(items: &[MenuItem], click: &Click, id: &str) -> bool {
     true
 }
 
-pub(crate) mod grey;
 #[cfg(test)]
 mod click_tests;
 #[cfg(test)]
 mod delete_ask_tests;
+pub(crate) mod grey;
 #[cfg(test)]
 mod grey_tests;
 #[cfg(test)]

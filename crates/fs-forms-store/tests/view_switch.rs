@@ -103,12 +103,20 @@ fn a_setting_reference_survives_the_rows() {
     let PlaceNode::Frame(tabs) = &back.doc().pages[0].v.places[0].v else {
         panic!("a frame")
     };
-    let active = tabs.set.iter().find(|a| a.v.name == "active").expect("active");
+    let active = tabs
+        .set
+        .iter()
+        .find(|a| a.v.name == "active")
+        .expect("active");
     assert_eq!(
         active.v.value.as_setting(),
         Some("program.tasks.start-view")
     );
-    let position = tabs.set.iter().find(|a| a.v.name == "position").expect("position");
+    let position = tabs
+        .set
+        .iter()
+        .find(|a| a.v.name == "position")
+        .expect("position");
     assert_eq!(position.v.value.as_text(), Some("top"));
     // the red side: the same row read as a text is another layout
     let mut broken = rows.clone();

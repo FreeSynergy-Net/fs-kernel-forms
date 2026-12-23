@@ -255,7 +255,11 @@ fn a_key_of_this_program_with_a_bad_shape_is_key_invalid_not_foreign() {
     for key in ["program.tasks.Bad Key", "program.tasks."] {
         let v = views(Some(&program), Some(setting(key)));
         assert_eq!(v.draw(), ["board"], "{key}");
-        assert_eq!(causes(&v.mounted().start_notices()), ["key-invalid"], "{key}");
+        assert_eq!(
+            causes(&v.mounted().start_notices()),
+            ["key-invalid"],
+            "{key}"
+        );
     }
 }
 
@@ -270,7 +274,9 @@ fn a_stored_value_that_is_no_choice_is_never_named() {
     assert_ne!(said, Vec::<Coded>::new());
     for c in &said {
         assert!(
-            c.params.iter().all(|(k, val)| k != "value" || val != "gantt"),
+            c.params
+                .iter()
+                .all(|(k, val)| k != "value" || val != "gantt"),
             "{c:?}"
         );
     }

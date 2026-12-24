@@ -2,6 +2,10 @@
 
 Version = tag; all crates of the workspace carry the same version.
 
+## Unreleased
+
+- **Fixed: a window over several modules reads the other modules again after an accepted write.** The composite of `fs-forms-run` re-read only the part that was written to; a page that depends on another module (the installed packages follow the offers of the module catalog) kept showing the old state until the program was restarted. After an accepted `invoke`, `invoke_made`, `invoke_command`, `invoke_command_made` or `invoke_command_expecting`, every OTHER part is read again (a part that fails keeps its old state and says so by `stale`); a refused write reads nothing. Test row `composite_records.rs` (`an_accepted_write_makes_the_other_parts_read_again_and_a_refused_one_does_not`). Written with AI help (Claude Sonnet 5.5).
+
 ## 0.22.3
 
 - **Fixed: the first drawing of a `workbench` page with a strip overflowed the stack of a Windows main thread (1 MB) in a debug build** (found by the starter's Windows picture tests on 0.22.2; Linux was fine). The splitter of `fs-components-widgets` draws its two panes inside its own `build`, and in a debug build that function keeps a frame of about 54 KB, so the whole drawing of the page ran below it. The page now draws the two panes first and hands them to the splitter (later drawings after a drag call the same functions again), and `Page::body` is split into small functions (its frame went from about 24 KB to 0.2 KB; the page without a strip uses 10 KB less too). Measured on Linux in a debug build (stack below the page entry at the deepest part of the drawing): 71 KB before the divider, 152 KB in 0.22.2, 77 KB now. A card for the components lane: the debug frame of `Splitter::build`. Written with AI help (Claude Sonnet 5.5).

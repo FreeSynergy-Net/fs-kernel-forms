@@ -40,6 +40,28 @@ impl CompositeRecords {
     }
 }
 
+impl CompositeRecords {
+    /// A write of the part of `at` was accepted: the OTHER parts read again, because what they show may depend on what the part
+    /// now says (the installed packages follow the offers of the catalog). A refused write changes nothing and reads nothing; a part
+    /// that fails to read keeps its old state and says so itself ([`Records::stale`]).
+    fn others_read_after(&self, at: FormAt<'_>, answer: &RequestAnswer) {
+        if !matches!(answer, fs_kernel_decision::Ruling::Yes(_)) {
+            return;
+        }
+        let Some(written) = self.of_form(at) else {
+            return;
+        };
+        for h in self.held().iter().filter(|h| h.id != written.id) {
+            let now = h.records.changed();
+            let _ = h.records.reread();
+            let mut parts = self.parts.write().unwrap_or_else(PoisonError::into_inner);
+            if let Some(kept) = parts.held.iter_mut().find(|k| k.id == h.id) {
+                kept.read_at = Some(now);
+            }
+        }
+    }
+}
+
 impl Records for CompositeRecords {
     fn side(&self) -> Vec<SideItem> {
         self.held().iter().flat_map(|h| h.records.side()).collect()
@@ -182,7 +204,9 @@ impl Records for CompositeRecords {
         record: Option<&str>,
         values: &[(String, String)],
     ) -> RequestAnswer {
-        self.written(at, |a| a, |r| r.invoke(at, channel, record, values))
+        let answer = self.written(at, |a| a, |r| r.invoke(at, channel, record, values));
+        self.others_read_after(at, &answer);
+        answer
     }
     fn invoke_made(
         &self,
@@ -191,11 +215,13 @@ impl Records for CompositeRecords {
         record: Option<&str>,
         values: &[(String, String)],
     ) -> (RequestAnswer, Option<String>) {
-        self.written(
+        let done = self.written(
             at,
             |a| (a, None),
             |r| r.invoke_made(at, channel, record, values),
-        )
+        );
+        self.others_read_after(at, &done.0);
+        done
     }
     fn invoke_command(
         &self,
@@ -204,7 +230,9 @@ impl Records for CompositeRecords {
         record: Option<&str>,
         args: &[(String, String)],
     ) -> RequestAnswer {
-        self.written(at, |a| a, |r| r.invoke_command(at, command, record, args))
+        let answer = self.written(at, |a| a, |r| r.invoke_command(at, command, record, args));
+        self.others_read_after(at, &answer);
+        answer
     }
     fn invoke_command_made(
         &self,
@@ -213,11 +241,13 @@ impl Records for CompositeRecords {
         record: Option<&str>,
         args: &[(String, String)],
     ) -> (RequestAnswer, Option<String>) {
-        self.written(
+        let done = self.written(
             at,
             |a| (a, None),
             |r| r.invoke_command_made(at, command, record, args),
-        )
+        );
+        self.others_read_after(at, &done.0);
+        done
     }
 
     fn invoke_command_expecting(
@@ -228,11 +258,13 @@ impl Records for CompositeRecords {
         args: &[(String, String)],
         expect: Option<&RevisionToken>,
     ) -> (RequestAnswer, Option<String>) {
-        self.written(
+        let done = self.written(
             at,
             |a| (a, None),
             |r| r.invoke_command_expecting(at, command, record, args, expect),
-        )
+        );
+        self.others_read_after(at, &done.0);
+        done
     }
 
     fn history(&self) -> UndoState {

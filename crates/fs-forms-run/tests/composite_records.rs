@@ -140,3 +140,22 @@ fn a_change_reads_only_the_part_that_changed() {
     assert_eq!(planning.reads.load(Ordering::SeqCst), 1);
     assert_eq!(board.reads.load(Ordering::SeqCst), 2);
 }
+
+#[test]
+fn an_accepted_write_makes_the_other_parts_read_again_and_a_refused_one_does_not() {
+    let (_log, planning, board) = pair();
+    let w = window(&planning, &board);
+    assert_eq!(
+        w.invoke_command(at(1), "c", None, &[]),
+        fs_forms_run::accepted()
+    );
+    // the part written to reads itself (its own commit); the OTHER one is read by the composite
+    assert_eq!(planning.reads.load(Ordering::SeqCst), 0);
+    assert_eq!(board.reads.load(Ordering::SeqCst), 1);
+    let _ = w.invoke(at(2), "c", None, &[]);
+    assert_eq!(planning.reads.load(Ordering::SeqCst), 1);
+    // a source nobody serves is refused: nothing is read
+    assert_ne!(w.invoke(at(9), "c", None, &[]), fs_forms_run::accepted());
+    assert_eq!(planning.reads.load(Ordering::SeqCst), 1);
+    assert_eq!(board.reads.load(Ordering::SeqCst), 1);
+}

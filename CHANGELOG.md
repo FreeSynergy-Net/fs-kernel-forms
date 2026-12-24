@@ -2,7 +2,7 @@
 
 Version = tag; all crates of the workspace carry the same version.
 
-## Unreleased
+## 0.22.2
 
 - **Added: a movable divider between the `workbench` side strip and the main area** (the splitter of `fs-components-widgets`, named by the word `frame-split-divider`, step 5 %). The strip starts at 220 px, is never under 120 px, the main area never under 320 px; with no room for both there is no strip and no divider. The share is kept for the session across page rebuilds (not yet per person). The text of a notice in a narrow strip is still cut at the strip's edge: it needs a change in `PartialNotice` of fs-components-core (card for the components lane). Written with AI help (Claude Sonnet 5.5).
 

@@ -124,7 +124,7 @@ fn the_side_list_stands_beside_the_board_not_above_it_light_and_dark() {
         ) else {
             return;
         };
-        // the strip (x 0..220 of a 1000 px window: with sample records the window has one page, so the shell shows no navigation): the list is in its top
+        // the strip (x 0..220 of a 1000 px window, then the 8 px divider, the main area from x 228: with sample records the window has one page, so the shell shows no navigation): the list is in its top
         // part, nothing below it
         assert!(
             !uniform(&p, 40..100, 70..180),
@@ -141,7 +141,7 @@ fn the_side_list_stands_beside_the_board_not_above_it_light_and_dark() {
         );
         // the board is not shifted: its first column is at the left edge of the main area, not far right of it
         assert!(
-            uniform(&p, 221..240, 130..700),
+            uniform(&p, 229..248, 130..700),
             "{scheme}: nothing of the board left of its own padding"
         );
         // the board fills the height of the main area: the lower edge of its columns is near the bottom (a board of a fixed 380 px
@@ -153,15 +153,15 @@ fn the_side_list_stands_beside_the_board_not_above_it_light_and_dark() {
         // the board is a grid of cards (fs-components P5): the frame of the grid starts 24 px from the main area (its first column head
         // text 18 px further), not 96 px; the frame edge is drawn, and nothing is drawn between the main area and it
         assert!(
-            !uniform(&p, 242..248, 70..470),
+            !uniform(&p, 250..256, 70..470),
             "{scheme}: the frame of the grid starts 24 px (not 96) from the main area"
         );
         assert!(
-            !uniform(&p, 256..300, 90..110),
+            !uniform(&p, 264..308, 90..110),
             "{scheme}: the first column head is in the frame"
         );
         assert!(
-            uniform(&p, 221..242, 60..700),
+            uniform(&p, 229..250, 60..700),
             "{scheme}: nothing left of the frame of the grid"
         );
     }

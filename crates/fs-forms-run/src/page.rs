@@ -29,12 +29,8 @@ use crate::view::PlaceText;
 const WORKBENCH: &str = "workbench";
 /// The placement that stands in the strip.
 const SIDE: &str = "side";
-/// The width of the strip (the side list), in pixels; a narrower window gives the main area at least [`MIN_MAIN`].
-const SIDE_W: f32 = 220.0;
-/// The main area is never narrower than this; below it the strip gives way.
-const MIN_MAIN: f32 = 320.0;
-/// The padding of a region.
-const PAD: f32 = 24.0;
+/// The name of the divider, for who cannot see it (the word of the frame `split`).
+const DIVIDER: &str = "frame-split-divider";
 
 /// The parts of one page, by region.
 #[derive(Clone, Debug, PartialEq, Eq, Default)]
@@ -57,15 +53,6 @@ pub(crate) fn split(frame: &str, parts: &[Part]) -> Regions {
         }
     }
     out
-}
-
-/// The widths of the strip and of the main area for a window of `width`; no strip when there is none to show.
-pub(crate) fn widths(width: f32, has_side: bool) -> (f32, f32) {
-    if !has_side {
-        return (0.0, width);
-    }
-    let side = SIDE_W.min((width - MIN_MAIN).max(0.0));
-    (side, width - side)
 }
 
 /// `drawn` with the identity of its part, on its own box (no box more: the layout stays); a box that has a name keeps it.
@@ -249,20 +236,6 @@ impl Page {
         }
         row.child(panel::region(&self.ctx.panels, &shown, (beside, height)))
     }
-
-    /// The page itself: the strip and the main area.
-    fn body(&self, width: f32, height: f32) -> Div {
-        let regions = split(&self.frame, &self.parts);
-        let (side_w, main_w) = widths(width, !regions.side.is_empty());
-        let mut row = div().flex_row().w(width).h(height);
-        if side_w > 0.0 {
-            row = row.child(
-                self.region(&regions.side, side_w, height)
-                    .class("fs-forms-side"),
-            );
-        }
-        row.child(self.region(&regions.main, main_w, height))
-    }
 }
 
 impl Surface for Page {
@@ -278,12 +251,13 @@ impl Surface for Page {
 
     fn styles(&self) -> String {
         format!(
-            "{}{}{}{}{}{}{}.fs-forms-side {{ flex-shrink: 0; border-right-width: 1px; border-right-color: var(--border); background: var(--surface); }}\n",
+            "{}{}{}{}{}{}{}{}.fs-forms-side {{ flex-shrink: 0; border-right-width: 1px; border-right-color: var(--border); background: var(--surface); }}\n",
             fs_components_workbenches::people::styles(),
             states::STYLES,
             fs_components_widgets::disabled::STYLES,
             panel::STYLES,
             fs_components_widgets::dialogs::STYLES,
+            fs_components_widgets::splitter::STYLES,
             fs_components_app::ASK_STYLES,
             // the sheets of the widgets this page shows (the board has its own); the window reads its sheet once, so a window
             // that takes panels carries every sheet from the start
@@ -296,5 +270,10 @@ impl Surface for Page {
     }
 }
 
+mod body;
+mod strip;
+use strip::{MIN_MAIN, PAD, STEP, limits, run_of, start_share, widths};
+#[cfg(test)]
+mod strip_tests;
 #[cfg(test)]
 mod tests;

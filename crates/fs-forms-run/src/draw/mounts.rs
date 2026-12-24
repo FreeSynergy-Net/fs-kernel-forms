@@ -4,6 +4,8 @@
 
 use std::sync::{Arc, LockResult, Mutex, MutexGuard, PoisonError};
 
+use fs_components_widgets::splitter::Splitter;
+
 use super::Slot;
 use crate::frame_run::{FramePart, MountedFrame, run_of};
 use crate::place_info::PlaceInfo;
@@ -16,12 +18,24 @@ type KeptFrame = (String, PlaceInfo, Arc<dyn MountedFrame>);
 pub(crate) struct Mounts {
     blocks: Mutex<Vec<Slot>>,
     frames: Mutex<Vec<KeptFrame>>,
+    /// Where the divider of the `workbench` strip stands: kept over a rebuild, for the session (nothing in settings).
+    strip: Mutex<Option<Splitter>>,
 }
 
 impl Mounts {
     /// The components of the blocks.
     pub(crate) fn lock(&self) -> LockResult<MutexGuard<'_, Vec<Slot>>> {
         self.blocks.lock()
+    }
+
+    /// The divider of the strip: the kept one, else a new one at `share` percent (any share from 0 to 100; the drawn divider takes
+    /// the limits of the window it is drawn in).
+    pub(crate) fn strip(&self, name: &str, share: f64) -> Splitter {
+        self.strip
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner)
+            .get_or_insert_with(|| Splitter::new(name, share, 0.0, 100.0, 1.0))
+            .clone()
     }
 
     /// The kept frame of `(element, settings)`, else a new one of the frame `name`.

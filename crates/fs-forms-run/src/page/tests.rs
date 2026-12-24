@@ -2,7 +2,8 @@
 //!
 //! Pattern: Specification (a pure function over example parts).
 
-use super::{MIN_MAIN, SIDE_W, split, widths};
+use super::split;
+use super::strip::{BAR, LEAST_W, MIN_MAIN, SIDE_W, limits, run_of, start_share, widths};
 use crate::parts::Part;
 
 fn block(place: &str) -> Part {
@@ -42,10 +43,32 @@ fn a_locked_side_stays_in_the_strip_and_another_frame_has_no_strip() {
 }
 
 #[test]
-fn the_strip_gives_way_in_a_narrow_window_and_the_widths_add_up() {
-    assert_eq!(widths(1000.0, false), (0.0, 1000.0));
-    assert_eq!(widths(1000.0, true), (SIDE_W, 1000.0 - SIDE_W));
-    let (side, main) = widths(400.0, true);
-    assert!((side - 80.0).abs() < f32::EPSILON && (main - MIN_MAIN).abs() < f32::EPSILON);
-    assert_eq!(widths(100.0, true), (0.0, 100.0));
+fn the_strip_starts_at_its_width_and_gives_way_in_a_narrow_window_and_the_widths_add_up() {
+    assert_eq!(widths(1000.0, false, 20.0), (0.0, 1000.0));
+    let start = start_share(run_of(1000.0));
+    let (side, main) = widths(1000.0, true, start);
+    assert!((side - SIDE_W).abs() < 0.01, "{side}");
+    assert!((side + main + BAR - 1000.0).abs() < 0.01);
+    // a window that has room for the main area and a strip of less than the start width squeezes the strip
+    let (side, main) = widths(450.0, true, start_share(run_of(450.0)));
+    assert!((main - MIN_MAIN).abs() < 0.01 && (side + main + BAR - 450.0).abs() < 0.01);
+    // no room for both: no strip, the main area has the whole window
+    assert_eq!(
+        widths(300.0, true, start_share(run_of(300.0))),
+        (0.0, 300.0)
+    );
+}
+
+#[test]
+fn a_share_the_person_sets_is_held_to_the_least_strip_and_the_least_main_area() {
+    let run = run_of(1000.0);
+    let (least, most) = limits(run);
+    let (side, _) = widths(1000.0, true, 0.0);
+    assert!((side - LEAST_W).abs() < 0.01, "{side}");
+    let (side, main) = widths(1000.0, true, 100.0);
+    assert!(
+        (main - MIN_MAIN).abs() < 0.01 && side > SIDE_W,
+        "{side} {main}"
+    );
+    assert!(least < start_share(run) && start_share(run) < most);
 }

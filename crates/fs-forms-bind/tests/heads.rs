@@ -170,6 +170,27 @@ fn an_unknown_head_source_is_a_slot_lock() {
     assert_eq!(code_of(&l), "layout-error-source-unknown");
 }
 
+/// The source numbers count from 1: 0 and the number after the last source (two sources here) are unknown, 1 and 2 are not.
+#[test]
+fn the_head_source_edges_are_zero_and_the_length_plus_one() {
+    let f = facts(true, vec![entry("rows", 1, "Lane")]);
+    for n in [0, 3] {
+        let l = lanes_slot(&build(&lanes_layout(Some(n)), &f))
+            .lock
+            .expect("slot lock");
+        assert_eq!(code_of(&l), "layout-error-source-unknown", "source {n}");
+    }
+    for n in [1, 2] {
+        let p = build(&lanes_layout(Some(n)), &f);
+        let lock = lanes_slot(&p).lock;
+        assert!(
+            lock.as_ref()
+                .is_none_or(|l| code_of(l) != "layout-error-source-unknown"),
+            "source {n} exists"
+        );
+    }
+}
+
 #[test]
 fn the_digest_takes_the_heads_only_when_they_are_set() {
     let f = facts(true, vec![entry("rows", 1, "Lane")]);

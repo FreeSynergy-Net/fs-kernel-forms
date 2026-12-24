@@ -124,7 +124,7 @@ impl BindBench {
             });
         }
         let mut set_cols = cmd("setColumns", false, false, false);
-        set_cols.source = 0;
+        set_cols.source = 1;
         r.menu[1].children.push(MenuIn {
             elem: "m-cols".into(),
             kind: MenuKind::Command {

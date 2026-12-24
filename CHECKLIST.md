@@ -3,20 +3,13 @@
 These are the open items for this repo, moved here from the program checklist.
 
 - [ ] `measure` field: the declared dimension (`FieldDescription::dimension`) has no place in `fs_forms_bind::FieldDesc` yet, so `input.rs` builds a `measure` field without it (free unit); add the attribute to `FieldDesc` and carry it through `basic_type`/`block_of` when the sheet reader delivers it. The block catalog (fs-components v0.15.1) has no own `measure` block (it answers `field-text`); an own block is a card for fs-components.
-- [ ] Move `look_follow.rs` from the deprecated `fs_components_app::follow_look` to `follow_settings` with the session surroundings (LA-1 forms work, C5), then delete the two `#[allow(deprecated)]`.
+- [x] 25.12.2026 Move `look_follow.rs` from the deprecated `fs_components_app::follow_look` to `follow_settings` with the session surroundings, then delete the two `#[allow(deprecated)]`. Done: `crates/fs-forms-run/src/look_follow.rs` calls `follow_settings(app, &settings, crate::session_surroundings())`; no `follow_look` and no `#[allow(deprecated)]` is left in `crates/`.
 - [ ] The component pins are git tag + version (old stock): move them to registry-only when the index serves fs-kernel-components 0.12.1.
 - [ ] Fill op `move` is still refused (`field-unknown`, `fs-forms-layout` `apply.rs`); `insert` works for a menu entry and an action since 0.9.0. Also open: `insert` through an overlay and over the wire (no body on the wire; layouts.capnp).
-- [ ] Open flow phase 1: window id with record, WhenOpen as data, decide and Opened, before the next stage and the scope style rule.
-- [ ] Host windows should only provide the window and the instance hand-over with the scope option.
-- [ ] Cut the in_parent and style-of-parent options and replace them with per-element theme fallback.
-- [ ] Switch the frontend during a run per area (tabs and split), add the frontend-switch picture, and finish the non-must cards.
 - [ ] Two open() paths (FakeWindows, HostWindows) should share one core; fresh() runs under the open lock, a deadlock risk once a real module answers synchronously.
 - [ ] The one-pane layout is blank without a notice when the source serves no grouped fields.
-- [ ] Forms offers the settings page as a template; fs-settings becomes a fill without copy.
-- [ ] State column filled from the value layer; lands with the next forms release and starter pin.
 - [ ] The starter implements `OpenWith` (the fs-forms-run port, released in 0.7.1); until then the other-frontend lines stay locked "not finished yet".
 - [ ] A theme setting the host applies and shows (today the host only reads dark or light from `ThemeState`, and a program window hides `theme.*`); needs the components and settings side.
-- [ ] Picture test: change a setting (theme or frontend), the picture changes; proves the settings page has an effect.
 - [ ] Free panels (everything in a window is a panel; side, in flow, docked, floating, own window): frames `flow` and `dock` are in the contract but have no run object (only `split`, `tabs`); build them as registered frame objects.
 - [ ] Free panels: a floating panel (moves above the page, own size) as a frame kind or a placement, not a separate mechanism.
 - [ ] Free panels: the person arranges panels at run time (drag to dock, split, float, tear out into an own window) and the arrangement is kept per person as data; today only the author's description arranges them.
@@ -28,17 +21,12 @@ These are the open items for this repo, moved here from the program checklist.
 - [ ] The wall clock can step back (NTP): the negative difference of the look pace becomes 0 and the pace restarts; keep the maximum so time never runs backwards.
 - [ ] First act (v0.8.2): not proven in a real launch loop (form in a real window, repaint after the swap to the program, menus and keys inside the host, close during the form); acceptance is one real run in the starter's channel run.
 - [ ] First act: launch sequencing, window swap and `set_title` belong in `fs-components-app` (card for C4); today the title stays the form's title after the swap (0.8.3: the title of the form window is the module's text for the command, `ModuleFormSession::title_text`; the swap still keeps it).
-- [ ] First act: confirm that the click closure runs synchronously (the swap to the program must not race the form's last write).
-- [ ] First act: `use_style_of` is not re-applied at the swap from the form to the program.
-- [ ] `RecordKey` accepts a `provider:` prefix (today a bare id only).
-- [ ] The `FakeWindows` helpers sit behind the `testing` feature, not in the normal build.
-- [ ] Edit-mode fields are not yet offered by `HostWindows`.
 - [ ] Record mode (`FormMode::Record`, forms without a `create` channel, e.g. `ai-settings@1.0`): `window_owner/host/build.rs` `of_host` draws no rows yet (`undrawable` refuses it); it must draw the rows with one Confirm per row and call `ModuleFormSession::confirm_row`.
 - [ ] Record mode: the record key of `OpenModuleForm.record` is a bare `String`; a typed `RecordKey` (parse once at the edge, with the `provider:` prefix card above) replaces it.
 - [ ] Wording: "the starter's repaint card" in the CHANGELOG names the card by its old title; use the checklist line's title.
 - [ ] Run 5/6 (C1): the other window's list does not refresh after a save by another window (run 6: two `--new-instance` windows, `q5.png`); (the named refusal text for `form-source-conflict` in the dialog is done in 0.8.3: `create_ask.rs` `Question::submit` -> `ask_refused_said`, 2026-12-14). Pull path exists: a window re-reads when `Records::changed()` grows (`changes.rs:67` `ChangeWatch::read_if_grew`), the counter is fed by the hub link's watch (`record_hub/port.rs:35` `Link::watch`: "the one record this view shows", sink `record_hub/grip.rs:54`). A LIST page has no single record to watch, so the open question is whether the list scope is watched at all (hub, forms: small if a missing `watch(scope)` for the list) or whether the real `Module::connect` body of the starter never delivers the other window's change (starter, C1). Not decided without a two-window run with the hub traced; owner: forms first (check the list scope), then C1 starter.
 - [ ] Text ids as objects (§7a.7): `ModuleFormPage::title`, `PageRow::label` are `String` and `SayWith::say(&str)` / `Say` closures are old stock; make them `TextId` so `ModuleSaid` callers no longer wrap at the edge (`module_form/session.rs` wraps once per call today).
-- [ ] Module form notices (§7a.7/8): `ModuleFormSession::lines` says the refusal notice by `texts.plain(&code)` only, so a module's own notice text does not go through the chain host -> module -> shared fallback like the title; route notices through `ModuleSaid`.
+- [x] 25.12.2026 Module form notices (§7a.7/8): `ModuleFormSession::lines` says the refusal notice by `texts.plain(&code)` only, so a module's own notice text does not go through the chain host -> module -> shared fallback like the title; route notices through `ModuleSaid`. Done: `crates/fs-forms-run/src/module_form/session/words.rs` `lines` says the refusal notice by `ModuleSaid::refusal` (`module_form/said.rs`), the chain host, module, shared fallback; test `a_refusal_with_a_sentence_of_the_host_or_the_module_is_that_sentence`.
 - [ ] First act (run 6, finding 3, owner C4 components `fs-components-app`): Tab, Ctrl+T and F10 do nothing in the first window. The window has no menu bar and no focusable element: `crates/fs-forms-run/src/first_window.rs` `HostSurface::bar` returns `None` while `Step::First` (the host passes no `menus`), and the shell's key path (`fs-components-app/src/key_events.rs`, `menu_view.rs:4` "Tab reaches the bar") has nothing to reach; the form's two buttons are `named_action`s of `EmptyState` without a tab order. Needed: a tab order over the buttons of `EmptyState` (C4) and then forms passes the program menu to the first window (below).
 - [ ] First act (run 6, finding 2, owners C4 + forms): no program menu in the first window. Forms could build the menus for `HostSurface::bar` (`first_window.rs`, the `_menus` argument is ignored) only after the shell hands `menus` for a screen with `Surface::bar` (`fs-components-app/src/surface.rs:28` default `None`); do it when C4 offers it.
 - [ ] First act (run 6, finding 4, owner C4): theme swap is not possible in the first window: there is no control and no key (see Ctrl+T above); `LookFollow` starts only after the swap to the program (`first_window.rs` `program()` -> `maker.follow`), so the form stays in the start look. Forms can start the follower on the host at construction when C4 gives the shortcut/control; today it needs the starter's `Sources::look_settings` (C1) opened before the form.
@@ -69,7 +57,7 @@ These are the open items for this repo, moved here from the program checklist.
 - [ ] N2 (§7a.10): `FRAME_HEIGHT` and `LEAST_BODY` in `crates/fs-forms-run/src/form_body/fields.rs` are fixed sizes in code; they belong to the style (data) or the dialog reports the height of its frame (fs-components).
 - [ ] Open module form, `Record` page (rows with their own command): not drawn by `HostWindows` yet (`host-notice-module-form-edit-unsupported`).
 - [ ] 16.12. (a) Orders channel: wire in the host: a head click sends the module `sort` command (asc/desc/none). (b) Divider sizes: `split.rs` writes `sizes` to a per-view setting on divider move and reads it before the description default (pane key in the settings catalog = C1). Evidence c4/chk/ANSWER.md.
-- [ ] 16.12. Template doc (b9 N1): say once in the manager template doc that a word used only by an action is dropped silently by the expander (`drop_unfilled_actions`).
+- [x] 25.12.2026 16.12. Template doc (b9 N1): say once in the manager template doc that a word used only by an action is dropped silently by the expander (`drop_unfilled_actions`). Done: `crates/fs-forms-exchange/templates/manager.toml` (header comment, line 7) says a word only an action uses is dropped silently by the expander; the rule is at `crates/fs-forms-layout/src/template/expand.rs` `drop_unfilled_actions`.
 - [ ] 16.12. People window feedback (user): typed fields: the create/edit dialog draws a field by the contract TYPE of the param (email/phone/date/multiline), with placeholder/ghost text ("name@example.org") and soft validation per kind; needs the module's command params to carry the type (person card: commands.toml says `text`). USER RULE (1000 times): every value/primitive/widget is an OBJECT that knows how it is shown: Date/DateTime/Duration (and email, phone, address, ...) are typed VALUE OBJECTS built ONCE in fs-types / the value-kind base (CUT-component-and-value-kinds), carrying their own display (short/long, locale + format from settings inside the object); the module hands the typed value, the host/component asks the object to show itself; never the host formatting a string. Stored typed in the database (typed columns), the edge makes the object once.
 - [ ] 16.12. Pinned records (advisors YES, generic list feature): forms maps the optional row channels `pinned` (+ optional order, optional `pinned-label` text object) to the `Pins` capability of list/table/tiles (C4 proposes the contract slot name); pinned rows sit above the list, outside paging and sort, are moved not drawn twice, search/filter applies, first in keyboard order, same row commands; at most N shown (N data). Person serves pinned = the profile that describes me. A badge (icon by name) only in addition.
 - [ ] 16.12. Child window: "Neue Person..." (every create/edit dialog) as a separate movable window grouped with the main window (minimize together; transient-for): host/window-layer feature for all programs: ask C1/C4 what the Blinc window API can do.
@@ -114,7 +102,6 @@ These are the open items for this repo, moved here from the program checklist.
 - [ ] 21.12. Breadcrumb host block is not built · The breadcrumb widget exists in fs-components-widgets, but the host binding is missing (host-error-block-not-built block=breadcrumb)
 - [ ] 21.12. Breaking words to land with forms 0.11.0 · three branches (module command words tests, single-record sample, canvas binding with slot commands and create word) with cards N1 to N3
 - [ ] 21.12. Calendar all-day test possibly flaky · test may be flaky on Windows or randomly; watch in CI
-- [ ] 21.12. Calendar date-while (components tag dependency) · date-while commit d411e688 local only; needs rebase onto main before push and the components tag
 - [ ] 21.12. Calendar dateTime field, empty=keep and events contract rebase · forms must read the dateTime field and the empty=keep attribute, and rebase the events contract
 - [ ] 21.12. Calendar drag in the month view · Drag works through a bound description action plus a host fix; the forms side silently sent an empty update before (fixed in c7d3067); the module side is still open (started)
 - [ ] 21.12. Calendar faults b2ac1eb · calendar faults review YES, lands with pin commit
@@ -129,11 +116,9 @@ These are the open items for this repo, moved here from the program checklist.
 - [ ] 21.12. Cards-in-columns header choices not resolved · Header choice ids of the cards-in-columns view (step.column.machine, person, ai) are not resolved through the module word lists
 - [ ] 21.12. Centre the rest on very wide screens · On very wide screens the remaining space is centred
 - [ ] 21.12. CHANGELOG line for command lookup and cleared revert missing · The release-note line for the command lookup and the cleared-revert type is missing
-- [ ] 21.12. CHANGELOG names a card by its old title · The CHANGELOG entry names the starter's repaint card by its old title; use the title of the checklist line.
 - [ ] 21.12. Changelog nit on SettingsView · The changelog calls SettingsView deprecated while 0.7.0 does not; fix at the next changelog touch
 - [ ] 21.12. Check set values against the contract · The contract check K20 must also check the values of set (view and variant), not only the keys
 - [ ] 21.12. Checks of the edges fixes in a real window · No real window click run, no picture, no CI (organisation outage) and no Windows build for the two edge fixes
-- [ ] 21.12. Child window grouped with the main window · The "create person" dialog (and every create or edit dialog) should be a separate movable window grouped with the main window (minimize together, transient for it); this is a window-layer feature for all programs, to check against what the window API can do.
 - [ ] 21.12. Chooser by value kind and stopgap mark in forms · Forms choose components by value kind, including whole kinds, show the stopgap mark, and bind through `FormBinding` (CV-9); acceptance test with a test module whose new kind shows at once with the stopgap mark (CV-10)
 - [ ] 21.12. Chooser fetches a proof for a sees parameter · host asks the owner for a proof on the person's own link and sends it beside the command; run seats and bots get none
 - [ ] 21.12. Clippy conflict between check and windows on fs-forms-simple run.rs:27 · check excludes fs-forms-simple while windows runs pedantic; one way to satisfy both still to find
@@ -169,11 +154,9 @@ These are the open items for this repo, moved here from the program checklist.
 - [ ] 21.12. Delegate functions go in B2 (K-P3), select's own scope (S1), calendar all-day test possibly flaky · Three small follow-ups from the review
 - [ ] 21.12. Delete old pin branches after landing · Delete forms-070-pin, -r2 and -r3 (people and groups), expect-host-r2, carried-value and e2e-expect-proof once the owners tags are done
 - [ ] 21.12. DescriptionMissing shares the code layout-missing and its text is wrong for a missing path · own code and text for missing description
-- [ ] 21.12. Destructive actions have no confirm step · Destructive actions without companions (for example uninstall) have no confirm step.
 - [ ] 21.12. Dialog branch B2 (forms and tasks branches, not landed): overlays inside the window owner, "New" dialog on the command dialog, words, people and tasks menu actions · Still open: pictures for row menu, edit and delete; edit through the ask step; menu slot on the grid and card; dark flag at runtime; clear mapping; notice text shows through the overlay. (started)
 - [ ] 21.12. Dialog branch dialog-b1-r2 (not landed): gate for menu lines and answers; still open: pin to the newest components, then the dialog parts (parameter details, danger, revert, one-of choices), layout fields and groups for actions, window overlays, picture, and about 17 record methods without defaults (about one hour of mechanical work) · Work in progress on the forms repo; each step must land on main. (started)
 - [ ] 21.12. Dialog field for mention text · Mention text field mapped to the registry choice
-- [ ] 21.12. Dialog uses preset style admin and neutral date names · The open module form's dialog uses the preset style "admin" and neutral date names, not the program style or a date package.
 - [ ] 21.12. Display choice in frontend description · The frontend description chooses how a value is shown (value mapped to label or variant, for example priority P0 to P3) and lanes group by a named channel; the draft was accepted on 24 Nov (lookup table and group-by via the message format match, when and severity); bundle 1b (about 510 minutes) runs after A5 bundle 1; plus the packer packs description texts. (started)
 - [ ] 21.12. Dock stage 2: the person splits an area · Not built, not scheduled; stage 1 is drawing
 - [ ] 21.12. Does collected-as-property hold in practice · Open: after the first real use (mode step 5), does collecting changes as a property of edit mode hold, or do programs need both at once (decision needed)
@@ -189,7 +172,6 @@ These are the open items for this repo, moved here from the program checklist.
 - [ ] 21.12. Empty readable column source overwrites module choices · intended or not; document or test (decision needed)
 - [ ] 21.12. Empty-state text is never drawn · The host draws only the title of an empty-state block, so the program's sentence is put into the title; a real text field should be drawn
 - [x] 23.12.2026 (done 21.12., see the C-4 line above) English fallback texts in the place words file (C-4) · English fallback texts are hard-coded; replace by text objects
-- [ ] 21.12. Enter with empty required field: error shown nowhere and the form falls back · After Enter with a required field empty the error appears nowhere and the form falls back; reproduce this path and show the error
 - [ ] 21.12. Enum match candidates to objects · 26 kind-A, 4 kind-C; menu kinds, layout place kinds (16 matches) and the stored word tables
 - [ ] 21.12. Escape closes menu and panel together · Escape is a window shortcut, not only when focus is in the panel, so one Escape also closes an open menu; a decision is needed (decision needed)
 - [ ] 21.12. Everything in a window is a panel · One abstraction: every panel (side, flowing, docked, floating, own window) is the same panel; a panel from another program is no special case
@@ -199,14 +181,10 @@ These are the open items for this repo, moved here from the program checklist.
 - [ ] 21.12. Field types in many enums (family F1) · one object per field type in one registry; components, forms and settings ask it
 - [ ] 21.12. Field-groups block for settings (F5) · F5 after landing components field-groups-2 57a8c376; settings_list to fields-in-groups instead of table; reason locked sentence
 - [ ] 21.12. Fields-in-groups: the words value.flag and reason are written in the .mf2 files but never read; the host Say call does not bind the shared texts · Make the Say chain fall back to TEXTS before the real host test.
-- [ ] 21.12. Fill operation "move" refused · The fill operation "move" is refused with the error field-unknown, while insert already works for menu entries and actions since 0.9.0; insert through an overlay and over the wire is still open.
 - [ ] 21.12. First-act name step (FA-3) · after the first step, open the person profile form with the describes-me relation, skippable; needs starter pass-through; explaining sentence uses a shared text for now
-- [ ] 21.12. First-act real launch loop not proven · the first-act window was not run in a real launch loop; acceptance is one real run in starter run 5
 - [ ] 21.12. First-start and settings polish · Reset confirm word, first-start focus, required fields and title, empty states per program, settings in three views
-- [ ] 21.12. First-start me form opened by the module · the first-start window must open the person module's me form even without a program description; the host-side open path (OpenModuleForm) was built in 0.8.1 and 0.8.2
 - [ ] 21.12. First-start setup: keyboard focus, required message, window title · On the keyboard-only first-start run: the name field has no focus on open, "This field is required." stays while typing, and the window title stayed "Set up this installation" after confirm
 - [ ] 21.12. Fixed block-kind lists in code (frame and state blocks, sidebar special case) · Move to a role field per block in the contract catalog; host asks the catalog
-- [ ] 21.12. Fixed frame height and minimum body in code · FRAME_HEIGHT and LEAST_BODY in form_body/fields.rs are fixed sizes in code; they belong to the style data (design rule 10) or the dialog should report its frame height.
 - [ ] 21.12. Fixture hash of the settings module not on GitHub · The fixture hash of the settings module is not on GitHub; repin the comment
 - [ ] 21.12. Flag not drawn in all-day dialog (unchecked) · A earlier stock note said no switch is drawn for the all-day flag; not verified
 - [ ] 21.12. Flaky forms run test · add a shared test lock around build and play for the forms-run tests (test k5_tests…one_board_is_chosen…) and make the assertion diagnostic
@@ -219,7 +197,7 @@ These are the open items for this repo, moved here from the program checklist.
 - [ ] 21.12. Form scene@1.0.0 into forms.txt with channel names · Draft exists; channel names are step-3 work
 - [ ] 21.12. Form source secret channels never through invoke, page, watch or changes · FormSource channels that carry a secret must never go through invoke, page, watch or changes; a secret field writes straight to the vault; a canary test checks the change history and a file
 - [ ] 21.12. Form text rows become one object per meaning · Change form text rows from one row per key per language to one entry with a common reference, a language map, or a reason; the same change closes the open card about the forms language chain (one resolver instead of eight direct environment reads)
-- [ ] 21.12. Form write module header ADR reference wrong · The header of form_write.rs cites "ADR 0077 section 3.3" wrongly
+- [x] 25.12.2026 21.12. Form write module header ADR reference wrong · The header of form_write.rs cites "ADR 0077 section 3.3" wrongly Obsolete: no `form_write*` file exists under `crates/` and `grep -rn "ADR 0077" crates` finds nothing.
 - [ ] 21.12. Formats form and raw view · A form of formats over the catalog query and one read-only raw component with a fixed mark, drawn for all programs (F-7, with the exchange function set)
 - [ ] 21.12. Forms 0.11.0 bundle held for components 0.9.1 · the bundle commit waits for the components release with the canvas block, is re-pinned, and ships as one forms release; a canvas action row test follows
 - [ ] 21.12. Forms 0.11.0 bundle needs its tag row · a bundle of six commits, with a components pin and a changelog break for 0.11.0, needs range diffs and a tag row
@@ -242,7 +220,6 @@ These are the open items for this repo, moved here from the program checklist.
 - [ ] 21.12. Forms host depends on the kanban component by name · Eight uses of its answer type and layout types; move to the decision crate and the board capability; drop the dependency
 - [ ] 21.12. Forms host draws install and uninstall actions for a referred package record · Enabled or disabled with the reason; port by the forms owner after the first start works
 - [ ] 21.12. Forms host: ask the module text key files.cmd.<name> instead of the dashed key, so the toolbar message copies can go · Affects fs-files, fs-draw and fs-marketplace.
-- [ ] 21.12. Forms host: entering a folder (activate on the list) must open the scope the answer names
 - [ ] 21.12. Forms host: the detail page needs a command slot for the release button
 - [ ] 21.12. Forms logic in objects refactor (about four packages) · Free functions check_* and validate_*, element kind matched in four files, menu kind declared twice; the first refactoring step is taken when a crate is touched; breaking moves ride 0.7.0
 - [ ] 21.12. Forms part of the RF-3 and FT-3 cuts: five crates leave fs-kernel-forms · Five crates move out after MW-1, MW-2 and FT-3 (decisions and surveys cut).
@@ -254,7 +231,7 @@ These are the open items for this repo, moved here from the program checklist.
 - [ ] 21.12. Forms release cards · checklist cards for the copied fixture, frontend menu rows showing raw identifiers, and the installer findings
 - [ ] 21.12. Forms row shows what else gets installed (value "with", gate K1) · Step 1; required before any requires lines (started)
 - [ ] 21.12. Forms run asks the closed view list (R2b) · After the registry tag, the forms run asks the registry instead of the closed list
-- [ ] 21.12. Forms run cannot show data after fixture removal · Since the fixture removal, the forms run with sample data shows no data for the board and list (only "loads and draws"); real pictures with data need the starter or the sample host; the form report test depends on a frozen form; the forms bin has git dependencies without version
+- [ ] 21.12. Forms run cannot show data after fixture removal · Since the fixture removal, the forms run with sample data shows no data for the board and list (only "loads and draws"); real pictures with data need the starter or the sample host; the form report test depends on a frozen form
 - [ ] 21.12. Forms runner mounts the SceneMount block (take it out of the no-view list) and builds the menu from the form description
 - [ ] 21.12. Forms S3-9 package C review follow-ups · Review items: a window cycle leaks on repeated app creation; the undo message overwrites the status hint (priority decision needed); a probe with a real key in a real window is missing; lane switch in swimlanes is display only; panels do not reset the window menu; every write rebuilds (check focus in a real window); the undo button in the note versus the app undo; sample data has one editor only; the local format check differs from CI. Package C landed on main.
 - [ ] 21.12. Forms sample rows for the data window · the sample rows of fs-data show Books via the fixed source table.books; the counting sample waits for the starter re-pin (started)
@@ -266,21 +243,15 @@ These are the open items for this repo, moved here from the program checklist.
 - [ ] 21.12. forms-060-port without review · Branch forms-060-port 572187a6 waits for a review; the forms port to the 0.6.0 contract
 - [ ] 21.12. Forms-exchange hand-written keys · The exchange module reads and writes hand-written string keys; use one field description for reading and writing
 - [ ] 21.12. Frame split: month view with a due list beside it · Show a month with a due list beside it in the split frame
-- [ ] 21.12. Free panels: arrangement at run time kept per person · The person rearranges panels at run time (drag to dock, split, float, tear out into an own window) and the arrangement is kept per person as data; today only the author's description arranges them.
-- [ ] 21.12. Free panels: floating panel · A floating panel (moves above the page, has its own size) should be a frame kind or a placement, not a separate mechanism.
-- [ ] 21.12. Free panels: frames flow and dock have no run object · The frames "flow" and "dock" are in the contract but have no run object (only "split" and "tabs" exist); build them as registered frame objects.
 - [ ] 21.12. Frontend node kind is refused in store, wire, host · the third place node kind is refused at three layers, so a frontend cannot be stored or sent yet
 - [ ] 21.12. Frontend preview on a read-only narrowed seat · preview runs under a permit profile narrowing the previewing person's own seat, with sample data for others' frontends; full security review required
-- [ ] 21.12. Frontend switch per area: the chooser exists; three things are new: lift the same-program limit, chooser at each area, rows from all installed programs · The limit is the host notice for other programs in the window owner; the wire for the embedded layout node is missing
 - [ ] 21.12. Frontends are built like the reference programs · When a reference program has more features, our frontend gets them too (1:1 copy of the function set, not of the code)
 - [ ] 21.12. Frontends explain their coverage · A frontend declares which share of the data and actions it covers; 100 percent means an admin frontend is possible
 - [ ] 21.12. fs-forms 0.0.13: bind Range becomes InterfaceReq, and FormRef separated for module version and component need (S4), before the V-6 gate own-version-type goes hard; then fs-starter is pinned again
 - [ ] 21.12. fs-forms-bin uses an old git revision of fs-kernel-types · The Cargo dependency on fs-kernel-types points to an old git revision; move it to the landed head or a registry pin once the objects crate is landed under its new name.
-- [ ] 21.12. fs-forms-bind goes to the registry · fs-forms-bind may be published only after fs-components-commands comes from the registry on both sides; until then no forms crate is published.
-- [ ] 21.12. Further windows get no port for live changes · Windows opened as further windows (HostWindows) get no port, so a change made elsewhere is not re-read until the page changes.
 - [ ] 21.12. Galleries blocker: module pictures do not reach the screen · No blob call in forms (branch forms-split-frame) or in the starter main; the lightbox expects a path or address; stock file STOCK-galleries-2026-12-08.md (G1 to G6, 3D-0 to 3D-3)
 - [ ] 21.12. Generic slot-command adapter for sending · One adapter turns slot gestures into bound command firing; decimals travel as text; an undeclared command must not break the window
-- [ ] 21.12. Gesture bundle leftovers · Test for from_layout confirms (confirm, choice, none); must_use on ExitCode in fs-forms-simple run.rs (Rust 1.100); wire check for at in layouts-rpc (pin wave of fs-interfaces); remove old channel path G8; confirm dialog in the fire path instead of confirm-unsupported; open actions over fire; local release checkout differs from pinned SHA (always gate with the pinned SHA)
+- [ ] 21.12. Gesture bundle leftovers · Test for from_layout confirms (confirm, choice, none); must_use on ExitCode in fs-forms-simple run.rs (Rust 1.100); remove old channel path G8; confirm dialog in the fire path instead of confirm-unsupported; open actions over fire; local release checkout differs from pinned SHA (always gate with the pinned SHA)
 - [ ] 21.12. Gesture words and trigger variants to deprecate · gesture words move to the components contract; trigger variants are deprecated in a 0.10.x patch before removal in 0.11.0
 - [ ] 21.12. Group forms bind the commands · create, search, rename, delete, member add/role/remove; invitations (form 4) stay a card
 - [ ] 21.12. Group menu labels for member add, role and remove · Missing labels for member.add, role and remove in the forms menu; the menu fix waits for a datum from the starter run
@@ -297,7 +268,7 @@ These are the open items for this repo, moved here from the program checklist.
 - [ ] 21.12. Host rule for the view menu · The view menu becomes one radio line per view entry; frontend lines appear only for real other frontends, with their title text
 - [ ] 21.12. Host should keep the writer's result and read workflow of an action · The host throws away the writer result (Writer::invoke); fs-forms should read the workflow named on an action
 - [ ] 21.12. Host side of record forms · window owner and host build must open record forms by kind (of_host); typed record key still open
-- [ ] 21.12. Host texts for job failure codes missing · forms has no sentence for the three job codes (failed, cancelled, unfinished), so a press on a referred record shows only the code
+- [x] 25.12.2026 21.12. Host texts for job failure codes missing · forms has no sentence for the three job codes (failed, cancelled, unfinished), so a press on a referred record shows only the code Done: `crates/fs-forms-run/src/texts/en.mf2` and `de.mf2` have `host-reason-host-job-failed`, `host-reason-host-job-cancelled`, `host-reason-host-job-unfinished`; test `every_code_the_host_emits_has_a_sentence_in_english_and_german` (`codes_tests.rs`).
 - [ ] 21.12. Host windows provide only window and instance hand-over · Host windows should provide only the window and the instance hand-over, with the scope option, and nothing more.
 - [ ] 21.12. Host: edit dialog prefilled from the single record when the row lacks the field (H1+) · When the row does not carry the field, the edit dialog takes its values from the single record of the same id
 - [ ] 21.12. Host: write-value Clear removes the field (person.update) · A cleared pre-filled field goes as WriteArg with Clear and the host maps it to removal or null; WriteValue is non_exhaustive so the host needs a wildcard arm
@@ -310,7 +281,6 @@ These are the open items for this repo, moved here from the program checklist.
 - [ ] 21.12. Installer offer row at 800 by 500 needs scrolling · at 800 by 500 the action row needs scrolling and a long reason line is cut at the pane edge
 - [ ] 21.12. Installer step I-5c commands in forms: no command written in I-F1 to I-F4
 - [ ] 21.12. Instance registry per record key · Several records of the same frontend need one instance per record key (multiton, a registry), and the module stays the only source of truth
-- [ ] 21.12. Interim copy of trigger words · an interim copy of the trigger words with a card that ends at the next forms release, when the trigger enum and words move into components data
 - [ ] 21.12. Item-reference field (IO-1 and IO-2) · IO-1 reference-field branch rebuilt as r2 with FieldDescription target; IO-2 gap: components field info has no type slot, and the form data refs field breaks the starter (started)
 - [ ] 21.12. Kept split does not rebuild when pane count changes (K-S1) and no test for divider or three panes (K-S3) · Split frame bugs found in review
 - [ ] 21.12. Kit row "forms.json filters = maker keys" belongs in fs-module beside condition_kit.rs, not built
@@ -324,9 +294,7 @@ These are the open items for this repo, moved here from the program checklist.
 - [ ] 21.12. Level-2 watch path must read the change counter · the starter's watch path only bumps the counter; forms must re-read on it (card for forms)
 - [ ] 21.12. Limit of 16 values drops columns silently · the limits.values setting of 16 drops columns without any message
 - [ ] 21.12. Linked forms refresh on a module change · A write in one open form refreshes every other open form showing the same record; a form with unsaved input gets a "changed by someone else" choice, never a silent overwrite (FF-1, frame side; the door may need a change event from the person's module)
-- [ ] 21.12. Look pixel test never runs · The look_pictures test asserts light and dark differ for every style, including the Craft style; no adapter runs the picture test locally or in CI; add an exception or close the Craft card first
-- [ ] 21.12. LookFollow applies the theme off the UI thread · LookFollow applies the theme off the UI thread and nothing requests a redraw, so the window may not update; apply on the UI thread or request a redraw after applying.
-- [ ] 21.12. LookFollow clock · Inject the clock into LookFollow (card N1) and handle the wall clock stepping back, keeping the maximum so time never runs backwards (card N2)
+- [ ] 21.12. Look pixel test never runs · The look_pictures test asserts light and dark differ for every style, including the Craft style; no adapter runs the picture test locally or in CI; add an exception or close the Craft card first; the token test look_live covers resolved tokens only
 - [ ] 21.12. LS-8 F3: fs-forms-testdata module/sample.rs does not compile against interfaces 32a5122f (shim used in ls8/forms, command_of returns None)
 - [ ] 21.12. Manager Edit-menu update and delete cannot open until the list reports its choice (MT-2) · Card for the MT-2 step
 - [ ] 21.12. Manager template content as data · list and detail split with create, update and delete menus, empty state and help
@@ -335,7 +303,6 @@ These are the open items for this repo, moved here from the program checklist.
 - [ ] 21.12. Mark must be checked when binding (KC-d, MUST before any release that fills mark) · The forms host calls the mark check when binding, so an AI entry cannot appear unmarked; must be done before any program release that fills mark
 - [ ] 21.12. Me form has no input field · The first-start me form has no input field and its window title shows the raw command id (person.cmd.me-create)
 - [ ] 21.12. Menu code writes the wrong rule in a comment and shows raw ids (bug) · The menu module comment says other views are other frontends; the frontend menu greys the view line and labels frontend rows with raw ids
-- [ ] 21.12. Menu kind exists twice and should be one · one menu kind in the layout crate, bind uses it, can go first
 - [ ] 21.12. Menu on selected (rename and delete) · host-menu-selected landed d334c89a; menu source fallback 170c4068 landed; task.delete remains locked as no source scope (started)
 - [ ] 21.12. Menu with extras (overlay, search, shared menu) · draft in the befehle plan checked and worked out: extras as an overlay over the reference description that can be switched off, one identical menu entry for the shared scaffold and forms items, a marker for program-specific extras, command search, example texts with a Word-like add-on and "share the area"; reference editors and desktops named
 - [ ] 21.12. Missing program name on description start: run.rs:195 passes empty extends; fill from the loaded main description
@@ -344,7 +311,6 @@ These are the open items for this repo, moved here from the program checklist.
 - [ ] 21.12. Mode records as profiles of subject mode · Decided: mode records are profiles of subject mode, read through a port, shipped read and edit first; a person can add or lock modes without code
 - [ ] 21.12. Mode trait, port and decorator (mode step 1) · Interface first: a State trait Mode, a port Modes, a Moded decorator over Records, and default methods closed/reason, so behaviour with edit only stays identical
 - [ ] 21.12. Modes section in layout words and blueprint check · The layout gets a modes block with scope, offered keys and start mode; blueprint check refuses unknown keys and bad starts
-- [ ] 21.12. Module form notices bypass the module's text chain · ModuleFormSession::lines shows the refusal notice only through texts.plain(code), so a module's own notice does not go through the fallback chain host, module, shared set; route notices through ModuleSaid.
 - [ ] 21.12. Module provider and open-module-form usage card · the starter implements the Modules provider lookup; the open-module-form usage is documented in the changelog
 - [ ] 21.12. More fields and yield in the layout · Fields that do not fit go behind a "more" expander in the detail page, and a yield step in the layout.
 - [ ] 21.12. Mounted forms when one part reconnects · Open question: how mounted forms are kept when one module connects again; not read yet (decision needed)
@@ -356,7 +322,7 @@ These are the open items for this repo, moved here from the program checklist.
 - [ ] 21.12. Names chain and reference names (RN-3 and later) · rebase the reference-name chain onto the release line, then the RN-3b and RN-3c steps and the page type field (started)
 - [ ] 21.12. Names port gap · the names port is only called by its own test kit; the grip and shared hub still use a port that gives no names
 - [ ] 21.12. Narrow second month view with cut buttons · month side view cut buttons, min width or sidebar; check description C-F1
-- [ ] 21.12. Next fs-kernel-forms tag must say v0.2.0 has no release page · Notes say in one sentence that v0.2.0 has no release page; text stays in the CHANGELOG.
+- [x] 25.12.2026 21.12. Next fs-kernel-forms tag must say v0.2.0 has no release page · Notes say in one sentence that v0.2.0 has no release page; text stays in the CHANGELOG. Done: `CHANGELOG.md` says "v0.2.0 has no release page (GitHub length limit of release text)" and points to the CHANGELOG.
 - [ ] 21.12. No documents form folder · The forms repository has no folder for texts or documents
 - [x] 22.12. Old surveys crates still pin an old tally version · The Forms core pins fs-tally 0.0.1 while 0.1.0 is out; this disappears with the move
 - [ ] 21.12. One atomic commit at the end of a multi-step form · The last step sends the module's one create or update command with all arguments and the expected revision; a refusal keeps the person on the step the reason points to
@@ -371,7 +337,6 @@ These are the open items for this repo, moved here from the program checklist.
 - [ ] 21.12. Open targets not walked · open targets are not walked in the V8 change, and an empty element in form_by_kind
 - [ ] 21.12. Open-items screen with word diff · Show base, ours and theirs of each conflict with a word diff component, both sources and versions, the pattern check result and the packages that use the text
 - [ ] 21.12. Outcome observer for opened module forms · the starter learns the outcome (confirmed, cancelled, refused with a code) through an observer, not a blocking call
-- [ ] 21.12. Outcome toast after a referred-record action · When a page is left or changed while a command runs, the window shows no outcome; add an outcome toast for the window.
 - [ ] 21.12. Overlay insert carries no element content (OV-1) · A fill cannot add a column because the overlay insert has no element content; to be done after MT-4a, before MT-4b only if a fill needs it
 - [ ] 21.12. Overlay stack shared per process · The overlay stack is per process, not per window; scope overlays per window before the window-open mode
 - [ ] 21.12. Overlay store, blocks and extends research (forms backlog research step 0) · the forms overlay store is served by the forms service; blocks are Rust structs, not TOML files; "extends" is only checked for non-empty, with no inheritance merge code
@@ -394,14 +359,11 @@ These are the open items for this repo, moved here from the program checklist.
 - [ ] 21.12. People screens: 404 for scope and single-record · people descriptions returned 404 for scope all and single-record, and the month side bar needed a minimum width; fixed in the people module, pictures to repeat (started)
 - [ ] 21.12. Per-step check is a read function · Next checks the arguments with a read-only check function of the records set, answering with a ruling; a module without the check declares it away and decides at the end (FF-3, pilot planning)
 - [ ] 21.12. Person forms: version range too narrow · the forms require person below 0.1.0; the new-button, search binding and update/delete rows are missing
-- [ ] 21.12. Person reference picker shown for a text parameter · A text parameter named "describes" is drawn as a person reference picker because the record field of the same name is a reference, and no module answers, so the person sees the raw code ref-no-owner; the sentence now shows (0.12.0), but the command dialog's field kind still needs confirming with the released program. (started)
 - [ ] 21.12. Person special case in chooser tests · the chooser and its tests pick the person picker for a Person target; this special case must go
-- [ ] 21.12. Phone card needs phone icon by freedesktop name · Basic::Phone plus mappings; icon must be a freedesktop name from an external set, missing icon becomes a card
-- [ ] 21.12. Picture test of look styles never runs · The picture test look_pictures in fs-kernel-forms 0.8.0 runs nowhere (no graphics adapter locally or in CI), so the pixel proof per style and scheme is unproven; the token test look_live covers resolved tokens only.
+- [x] 25.12.2026 21.12. Phone card needs phone icon by freedesktop name · Basic::Phone plus mappings; icon must be a freedesktop name from an external set, missing icon becomes a card Done: `crates/fs-forms-bind/src/types.rs` has `Basic::Phone`; the mappings are in `fs-forms-bind/src/testing.rs` (`field-phone`) and `fs-forms-testdata/src/content/jscontact.rs` (`phones` to `Basic::Phone`).
 - [ ] 21.12. Picture test: a setting change changes the picture · Change a setting (theme or frontend) and check that the picture changes, which proves the settings page has an effect.
 - [ ] 21.12. Pin the new components in forms · One-line pin change
 - [ ] 21.12. Pin wave 10 host cards for calendars · Host uses real weekday and month names via DateDir and names blob (not NoDates); PlaceInfo.options must reach the host (view.week-start never arrives); fs.shell.week-start as Unicode locale setting; time zone of the view in DrawCtx; calendar-grid contract sets for view and week start; calendar frontend descriptions do not yet bind bars-in-time
-- [ ] 21.12. Pinned records in lists and tables · Forms maps the optional "pinned" row channel to the pins capability of list, table and tiles; pinned rows sit above the list, outside paging and sort, and are not drawn twice; at most N are shown (N is data).
 - [ ] 21.12. Pinning test asserts the wrong view behaviour · A click-test pins the greyed view line and the frontend switch; replace it with radio lines where a click switches without a rebuild
 - [ ] 21.12. Place word for modes and mode switch · a place names the modes in which it is shown; a registry entry lists offered modes as a switch line; until the mode cut lands the template ships without these words
 - [ ] 21.12. Plan locks carry no slot name · locks from the plan still shut every slot; the changelog must say so until a card is done
@@ -411,7 +373,7 @@ These are the open items for this repo, moved here from the program checklist.
 - [ ] 21.12. Presentation program sample data · form description and sample data so that the presentation program shows three objects (document, picture, task) with the sample flag
 - [ ] 21.12. Priority arrows direction question · open user question: should arrow up make a task more important (lower number in RFC 8984); recommendation yes (decision needed)
 - [ ] 21.12. Privacy of reload-failed log lines · the log writes all parameters, including the reason text which can contain a user's name; decide to log only codes and module, or document (decision needed)
-- [ ] 21.12. Proof and door: OE-3 proof table (fs-kernel-rpc) · proof table with two test rows (T1 bot seat, T2 empty audience) before landing; OE-3 step B built, review queued
+- [x] 25.12.2026 21.12. Proof and door: OE-3 proof table (fs-kernel-rpc) · proof table with two test rows (T1 bot seat, T2 empty audience) before landing; OE-3 step B built, review queued Done in fs-kernel-rpc: the rows T1 and T2 are in `crates/fs-rpc/src/guarded/proofs/kit_tests/floor.rs`.
 - [ ] 21.12. Question form question@1.0.0 in the forms list · the one question form (Yes / No / Later plus remember) is in the interface forms list
 - [ ] 21.12. Quick-add "+ Add card" sends no board when there are two or more boards, so the write is refused · write_gate/fire.rs:185-188 passes only the channel values; page scope board must be bound on gestures too
 - [ ] 21.12. Quick-add argument mismatch in calendar grid · quick-add args label,start,end,all-day versus command field title; prefill unchecked
@@ -421,11 +383,9 @@ These are the open items for this repo, moved here from the program checklist.
 - [ ] 21.12. Reasoned refusal instead of a bare false · the permission answers return a bool, so a control closed by mode would say "not finished yet"; add a reasoned question with default methods
 - [ ] 21.12. Recipe capability key in interfaces (step TP-3) · the recipe capability needs a key in the interfaces contract before the recipes program can pass its Windows run
 - [ ] 21.12. Reconnect hook after service replacement · when a running service is replaced, forms gets a Disconnected link error; it needs a reconnect port that asks for a fresh link and watches once
-- [ ] 21.12. Record forms host side · Host side of record forms (of_host in window_owner/host/build.rs) and typed RecordKey are still missing
 - [ ] 21.12. Record key is source plus id · selection, open, gestures and history carry the source number; ids of two modules colliding are two records
 - [ ] 21.12. Record menus, activate, edit and delete wiring · the open items were row menu, activate, edit and delete, and removing the open channel from TaskRow; the menu and dialog parts landed later, the edit and delete wiring is still open (started)
 - [ ] 21.12. Record mode tests F1 and F7 · Two tests owed on the record-mode branch: a read command with the field as its only parameter must not make the row editable; a field mapped by two channels shows two rows (started)
-- [ ] 21.12. Record page of a module form is not drawn · The record page (rows with their own command) is not drawn by HostWindows yet and shows the unsupported notice.
 - [ ] 21.12. RecordKey range for providers · Provider keys use the prefix provider:<name> so they cannot clash with program AppStream ids
 - [ ] 21.12. Records part failure code (MW-2) · keep returning an error when all parts fail and give RecordsPart::failed a stable code, never a raw cause
 - [ ] 21.12. Records rescope not in RecordHub · rescope still missing in the RecordHub; known old gap
@@ -434,12 +394,8 @@ These are the open items for this repo, moved here from the program checklist.
 - [ ] 21.12. Reference field picked twice · The reference-fields code repeats the form pick of the lanes placement; the placed value should carry the form data
 - [ ] 21.12. Reference values decorated with names before drawing · a per-window object asks the name port once per target and marks every reference value; a value without a target shows an unknown-kind reason; never written into stored data
 - [ ] 21.12. Reference-action port for the installer · port the referenced actions into the run crate (actions by type and record, enabled or disabled with reason, invoke); the Open action comes from the starter
-- [ ] 21.12. Refusal keeps only its code · A refusal keeps only its code, so the module's own sentence from the door is dropped; carry the sentence in the Refusal and show it first.
 - [ ] 21.12. Refused-text words and kanban prefix (step R2) · forms-run asks for refused words with the component prefix, so the starter needs a kanban prefix; after step R2 the words come from the component package and the prefix goes; step R2a landed
 - [ ] 21.12. Registry instead of views · After the R2b step, forms run uses a registry instead of views(), SHEETS and LanePlan; the kanban refused prefix goes then
-- [ ] 21.12. Registry publishing of fs-forms-bind · Goes to the registry once fs-components-commands comes from the registry on both sides; until then no forms crate is published
-- [ ] 21.12. Release 0.7.0 of forms and registry entry · forms 0.7.0 has no registry entry wanted; open card to put the ten forms packages into the registry with a full review (decision needed)
-- [ ] 21.12. Remember divider sizes per view · A divider move writes sizes to a per-view setting and reads it before the description default; the pane key sits in the settings catalog
 - [ ] 21.12. Remove special case for sample connection and duplicate grouping logic · Sources::connect_sample (ignores the wants) is a special case to remove at step 4b; the duplicated grouping check in heads_of and needs goes to LayoutDoc::groupings(); clarify why feeds_of serves only the first grouping while needs serves all
 - [ ] 21.12. Remove the forms binding's own basic type list · The forms binding's basic list, the word table in the menu code and the grouping type go; binding by key (FT-3)
 - [ ] 21.12. Remove the in_parent and style-of-parent options · Cut these two options and replace them with a theme fallback per element.
@@ -450,7 +406,6 @@ These are the open items for this repo, moved here from the program checklist.
 - [ ] 21.12. Replace the forms git-tag link to components with a registry pin · Forms takes components by git tag v0.8.1 because Blinc is not on crates.io; the exception ends when Blinc is published
 - [ ] 21.12. Replay crate used by forms run behind a play feature · The replay test-support crate is used in non-test code behind a play feature that stays off by default; move it behind a dev path once the play mode has its own module
 - [ ] 21.12. Replay follow-ups from review · Replay review: the comment on the settle step must be honest, an empty steps file gives a hint on stderr, GPU tests without an adapter must not end green as skipped (GPU is mandatory in the picture profile), the ignore text names a card, and the key names need one table merged with the keyboard types crate at the shortcut base type.
-- [ ] 21.12. Replay lets undeclared commands pass · While a steps replay plays, the person_only check lets a command through that the module does not declare; refuse it, and undo (step_back) is not checked either.
 - [ ] 21.12. Required words and delete confirmation in Edit menu (MT-1b, delete-confirm) · MT-1b is built (branch templates-words a1a7700c, review with the objects refactor): a word left unused by the fill's operations gives error fill-param-unused; delete asks for confirmation also in the Edit menu; review open (started)
 - [ ] 21.12. Required-field toast and form-source fallback · toast for empty required fields, fallback text when a form source rejects, empty-state refresh, and a reference picker for text parameters
 - [ ] 21.12. Review cards for G8b column dialog path · S1: the column dialog path described() has no positive test (mutant survives) or the path is removed; S2: CHANGELOG note about lane should be honest (lane no longer written, result same); S3: test name fire_tests.rs:75 misleading; S4: described() compares channel name with command without at (disappears with G8b)
@@ -471,7 +426,7 @@ These are the open items for this repo, moved here from the program checklist.
 - [ ] 21.12. Sample data must go through the same binding · The sample-data option bypasses the binding (a fixed host sample set shows although the binding says only due); sample data must run as a source through the same form and binding, with the package bringing its own sample source.
 - [ ] 21.12. Sample forms use bare channel words, declared as kind.word · behaviour through the guarded admit-by-key path and the module conformance may differ at run time; the sample forms should get dotted channel names and the join fallback removed; tests were not run
 - [ ] 21.12. Sample host for the vault: add a named fixed or fields sample source (Secret, Retention, AuditEntry are unknown to the sample host) in fs-forms-testdata · The vault views only show a structure proof today.
-- [ ] 21.12. Sample source for groups in forms testdata · A fixed sample source for groups in fs-forms-testdata (KARTEN.md section 7)
+- [x] 25.12.2026 21.12. Sample source for groups in forms testdata · A fixed sample source for groups in fs-forms-testdata (KARTEN.md section 7) Done: `crates/fs-forms-testdata/src/fixed/rows_sample.rs` has the fixed source `groups.sample` (data `crates/fs-forms-testdata/data/groups-sample.toml`), registered in `fixed/registry.rs`.
 - [ ] 21.12. Save as a commit profile · Saving is the database commit; when it writes is the commit of the edit mode profile (at once today)
 - [ ] 21.12. Scheme cards from the third scheme review · Weight scheme words in the store generator; test the file link with limits; make scheme policy equality independent of order; document that any-valid is an instance policy and the lower bound applies
 - [ ] 21.12. Scope "opened" for a window opened with an id · A window opened with an id binds the one-object scope to it (CR-6, ten minutes of stock reading first)
@@ -491,10 +446,8 @@ These are the open items for this repo, moved here from the program checklist.
 - [ ] 21.12. Settings panel tests · picture run and tests at the end only
 - [ ] 21.12. Settings parts take a scope · the settings form port gets a scope instead of the ask; the old ask and its classes go at the next breaking version
 - [ ] 21.12. Settings real window and second window not checked · Opening the second window, the head button and Ctrl+comma were not clicked in a real window; gates were not run like CI
-- [ ] 21.12. Settings texts fs.* and ASK_TEXTS fallback · texts setting-group and value.flag in .mf2 are read only once host say falls back to ASK_TEXTS; field-groups tooltip "not changeable yet"
 - [ ] 21.12. Settings window opened by the host windows is locked · Windows opened by the HostWindows type (not used by the starter) show the settings line locked
 - [ ] 21.12. Settings window uses default style and no date data · The settings window does not get the program's style or date data
-- [ ] 21.12. Settings-view deprecation wording · the changelog calls SettingsView deprecated, but version 0.7.0 does not; fix at the next changelog touch
 - [ ] 21.12. Several modules in one window · one window draws several modules; the port takes the source number, the composite routes, and undo follows the part that wrote
 - [ ] 21.12. Several records open at once in forms · Forms offers tabs and split areas for several records to all programs; a split area can hold a whole instance
 - [ ] 21.12. Shower template as data · the shower template file with its parameters is data in the form exchange crate; a test fill must run
@@ -513,7 +466,6 @@ These are the open items for this repo, moved here from the program checklist.
 - [ ] 21.12. Stage 6 window work: S6-3 and S6-7 (panel and window in the real HostWindows) landed in fs-forms main 4cf2eb54; the box stays open until S6-4, S6-7b and S6-8 and a real settings form exist (current pictures are placeholders) (started)
 - [ ] 21.12. Stale notice not cleared by later good read or status line · notice host-notice-data-reload only overwritten by next status; set_status_line ignores stale; menu undo does not fire hook
 - [ ] 21.12. Starter frontend-id mapping · the starter's frontend id becomes or wraps the frontend reference, and the starter looks the frontend up in a known list and passes it on
-- [ ] 21.12. Starter must implement the OpenWith trait · the OpenWith trait is in forms; the starter implements it so the frontend-switch lines become real switches; until then the lines stay locked
 - [ ] 21.12. State column filled from the value layer · The state column is filled from the value layer; it lands with the next forms release and the starter pin.
 - [ ] 21.12. Status line ignores the stale flag on frontend switch · a rebuild or frontend switch drops the warning while the data is still stale
 - [ ] 21.12. Step checks give no oracle about other people's data · A step check judges only the person's own input; questions such as "this address is taken" are answered only by the final commit with the same refusal; kit row: unknown and foreign records give the same answer
@@ -530,21 +482,19 @@ These are the open items for this repo, moved here from the program checklist.
 - [ ] 21.12. Tags v0.1.0 and v0.2.0 differ from origin · the local tags differ from origin tags, with no release or registry entry for the local commits (decision needed)
 - [ ] 21.12. Tasks [sample] for board, list and day, and strict layout test · sample data for board-plain, list and day, stricter layout test for fs-tasks, edit dialog against real planning
 - [ ] 21.12. Tear-out of a panel into a separate window · needs a multi-window capability of the toolkit; until then a layer inside the window and a notice
-- [ ] 21.12. Template doc: silently dropped action words · The manager template doc should say that a word used only by an action is dropped silently by the expander (drop_unfilled_actions).
 - [ ] 21.12. Template fill with several templates · a fill may name several templates in order; a word declared by both gets one value; the same element in both is refused; the mode words follow the mode cut
-- [ ] 21.12. Template type review follow-ups · TemplateId, ParamName, ParamValue, private fields, Template::declares/expand, Fill::value still to build before templates-data may land
+- [x] 25.12.2026 21.12. Template type review follow-ups · TemplateId, ParamName, ParamValue, private fields, Template::declares/expand, Fill::value still to build before templates-data may land Done: `crates/fs-forms-layout/src/template_names.rs` has `TemplateId`, `ParamName`, `ParamValue` (private fields, parsed once); `Template::declares` (`template.rs`), `Template::expand` (`template/expand.rs`) and `Fill::value` (`template/fill.rs`) exist.
 - [ ] 21.12. Test catalog shows labels as keys · In the panel pictures the setting labels show as raw keys because the test fixture has no words
 - [ ] 21.12. Test data for groups and writes cleanup · Group test data has a fixed source 1 and ignores other sources; defaults block duplicated; missing error tests; group parity only checks depths with thresholds; movable and second depend on an every-second-sentence pattern; two negative asserts check only prefixed names; old sample files to delete after the starter step; forms text wrong parent declaration; tree cases have no siblings; root without parent not caught; commands missing in the map; allow for excess bools goes with the parity test
 - [ ] 21.12. Test data review 4a (K1 to K8) · Items: remove the special case for naming channels (two rules become one, later a catalog marker); replace the hand-written block table with the catalog; the builder reads relations from the form itself; time-zone, color and state of cards-in-columns are only text and need a proper kind; test "needs keep the highest minor" checks nothing; the exchange reader rejects the sample marker; distinct plus empty can empty the pool value; only the default seed is tested
 - [ ] 21.12. Test data review 4a second round (K9 to K11) · Fixture copies have an English header without renewal hint; block-unknown test checks only "block missing" not "slot missing"; CHANGELOG lacks the German section for package 4a
 - [ ] 21.12. Tests for the canvas binding · Fake module tests: slot to command, yes/no/pending mapping, unbound slot refused, stale revision refused, payload text unchanged
 - [ ] 21.12. Text claims a missing owner names port · The text for a reference without owner is untrue without the names port; reword in English and German before the tag
-- [ ] 21.12. Text ids instead of bare strings for page titles and labels · ModuleFormPage::title and PageRow::label are bare Strings and the say callbacks take &str; make them TextId so callers stop wrapping at the edge (design rule 7).
 - [ ] 21.12. Text object for every readable string in touched files · rule: convert bare user-visible strings in touched files to text objects in the same go; checks later
 - [ ] 21.12. Text objects instead of bare English fallback texts · English fallback texts in place_words.rs ("Thing", "Board", "Not here") should become named text objects of the shared set, with the English variant inside (design rule 8).
 - [ ] 21.12. Text rows branch TX-4 stays a branch · the text rows change belongs to the 0.7.0 line, stays a branch; the type is FormWords after K1; waits for the capnp package in interfaces (started)
 - [ ] 21.12. Theme loading via --style, --color-scheme, --icon-set · theme-worte built (409 tests), but CSS theme not effective until components P7/P8 (Look::of, set_style_named, stack_bundle); rebase on main pending
-- [ ] 21.12. Theme registry reader in forms run · run.rs:175 always loads admin; --style NAME through the registry
+- [x] 25.12.2026 21.12. Theme registry reader in forms run · run.rs:175 always loads admin; --style NAME through the registry Done: `crates/fs-forms-run/src/args.rs` reads `--style NAME` (`StyleId::from_name`) into `Config.style`, and `program_build.rs` uses it (`Admin` only when none is given).
 - [ ] 21.12. Toolbar placement for the surface tools · A toolbar place in the arrangement of the form (`[[menu]] at = "toolbar"`), with the state `on = "selected"` reused; the host hands the surface's tools to a tools place (CR-2, after the forms port)
 - [ ] 21.12. Trait items for opening module forms · the request, mode, outcome and no-op outcome as an additive release, with default methods
 - [ ] 21.12. Trait review changes for the node kind interface · frame parameters come from the component contract, a typed catalog name instead of a string, owned shapes for host kinds, a bound on word count, overlay ops checked by shape
@@ -552,10 +502,8 @@ These are the open items for this repo, moved here from the program checklist.
 - [ ] 21.12. Tree with depth (parent) in the catalog · not needed for stage 1; flat list is enough
 - [ ] 21.12. Trigger word lists differ between forms (7) and components (5) · one source list in the component catalog; the two extra forms words are either added with a reason or dropped, decided in LM-2 (decision needed)
 - [ ] 21.12. Two MenuKind types and OpKind target matched in 4 files · one object per kind (two MenuKind types in fs-forms-layout and fs-forms-bind; OpKind::target in three places)
-- [ ] 21.12. Two open paths should share one core · The fake-window open path and the host-window open path should share one core; fresh() runs under the open lock, which is a deadlock risk once a real module answers synchronously.
 - [ ] 21.12. Two placements of one block with same source share the first feed · Two placements of the same block and same source with different head bindings share the first feed (Feed has no element id); same for slot locks
 - [ ] 21.12. Two places for calendar views must match byte-for-byte · until decision, calendar view changes go in both fs-forms and fs-calendars, cmp in every request
-- [ ] 21.12. Typed record key · the record key is still a plain string; make it a typed key
 - [ ] 21.12. Undo answer shown only as toast · undo response from overlay dropped; status line change in history answer
 - [ ] 21.12. Undo from the menu does not fire the reload hook · a failed reload after undo stays silent
 - [ ] 21.12. Undo through the app undo · Undo must go through app.undo and target the step itself; a retention rule must be data before persons ship; no general human-only rule on step back
@@ -566,7 +514,6 @@ These are the open items for this repo, moved here from the program checklist.
 - [ ] 21.12. View lines show "coming soon" unless a placement names them (bug) · The menu resolver enables a view line only when a placement of the same description has that view; a click on a view line does nothing
 - [ ] 21.12. View record per place in the forms store · Shared view state by capability and parked state by component name, handed over on mount and taken back on switch; replaces component-local stores such as `LayoutStore` (CV-17)
 - [ ] 21.12. Views branch in forms (one frontend per program) · M1 drawn run red fixed on review r3; landing order: first the D4 head with pin v0.5.6, then the views and settings chain rebased and pinned to v0.6.0 (started)
-- [ ] 21.12. Wall clock stepping back breaks the look pace · If the wall clock steps back (NTP correction), the negative difference of the look pace becomes 0 and the pace restarts; keep the maximum so time never runs backwards.
 - [ ] 21.12. Where program and window words live · Open: whether program-level and window-level mode words belong in the layout document or the manifest (decision needed)
 - [ ] 21.12. Whether the arrangement is readable from the settings program · one package checks whether a reset view is needed there, as a view not a copy (decision needed)
 - [ ] 21.12. Whole number mapped to the wrong basic type · The forms binding writes number as the integer basic type while the component ask kind has no basic type for number
@@ -582,12 +529,12 @@ These are the open items for this repo, moved here from the program checklist.
 - [ ] 21.12. Zoom per panel, never the whole window · Zoom factor per panel with a self-description (none, steps or continuous), zoom in, out and reset on the focused or hovered panel; the window-wide zoom commands are dropped; an em factor in the draw context.
 - [ ] 21.12. Figures step F5: parameter panel with slider, and forms figure-edit and figure-list version 1.0.0
 - [ ] 21.12. Forms is itself a toolkit · Status line in the list of programs
-- [ ] 21.12. Forms run build script: relative path ../fs-interfaces must not land · Make a real dependency (revision equals main SHA of fs-interfaces), needed files via the crate instead of a path assumption; must-point in the bundle review
+- [x] 25.12.2026 21.12. Forms run build script: relative path ../fs-interfaces must not land · Make a real dependency (revision equals main SHA of fs-interfaces), needed files via the crate instead of a path assumption; must-point in the bundle review Obsolete: no `build.rs` exists at a crate root of `crates/` and no Cargo.toml has a path to `../fs-interfaces`.
 - [ ] 21.12. Select at-start=first with a stale selection in scope · When the selection in scope has no matching option, nothing is chosen today; the fix should pick the first option, decided and tested
 - [ ] 21.12. Select at-start=first with after-removal=none: re-attaching restarts the selection · When the host attaches the field again, the first option is chosen again
 - [ ] 21.12. Select none: a choice made during loading is overwritten on the first read · A value that comes into scope while the field is loading is overwritten when it is first read; not tested yet
 - [ ] 21.12. Surfaces chooser (finder): extend the existing frontend layout command instead of a new build; three steps: lift the rule "only frontends of the same program", chooser per part of the window, rows from all installed programs; needs embedded frontend node in layouts and a query "who supplies what" across all packages · Open: whose OAuth and SCIM access a foreign frontend uses
-- [ ] 21.12. Text: no German or English text for three forms host notices · Host notices module-not-installed, module-too-old and source-module-not-declared have no text; a clickable catalog offer needs a notice action in forms · proposed repo: fs-kernel-forms
+- [x] 25.12.2026 21.12. Text: no German or English text for three forms host notices · Host notices module-not-installed, module-too-old and source-module-not-declared have no text; a clickable catalog offer needs a notice action in forms · proposed repo: fs-kernel-forms Done: `crates/fs-forms-run/src/texts/en.mf2` and `de.mf2` have `host-notice-module-not-installed`, `host-notice-module-too-old`, `host-notice-source-module-not-declared`; test `a_missing_or_old_module_is_said_in_plain_words_with_its_name_in_both_languages` (`parts/line_tests.rs`).
 - [ ] 21.12. Wasm32 probe: forms run crate not checked yet
 - [ ] 21.12. Activate through ask_of for row click · FireRow::activate fires without ask_of; route it through Overlays::ask.
 - [ ] 21.12. All-day and event range (0.2) · Landed on forms main; open item: the AskField date flag. (started)
@@ -604,15 +551,12 @@ These are the open items for this repo, moved here from the program checklist.
 - [ ] 21.12. Delete dialog shows an id field next to the question · The delete dialog shows the id field beside the question; it should not.
 - [ ] 21.12. Draw the split frame in the forms run layer · Use the same frame registry as tabs, with no docking or resize memory.
 - [ ] 21.12. Empty column acceptance in a real window · Check empty columns, stale delete and column selection in a real window after the pin.
-- [ ] 21.12. Empty list shows no action button with sample data · The create action is hidden when the list gives no create channel; a locked-with-hint state is a components card.
-- [ ] 21.12. Empty sources button, raw column headers and describe pickers · Add an empty-sources or offers button and a page notice, replace raw column headers with readable ones, and draw describe fields as a picker (found in a user test).
 - [ ] 21.12. Empty state and create in forms · The host should draw the empty state when there are zero rows and offer a create button; waits for the empty-places contract and the person create commands.
 - [ ] 21.12. Empty-state data for the catalog · The shower template needs an optional empty-state action for the catalog's empty state; components and forms must agree on it.
 - [ ] 21.12. Every empty list says why and offers the first step · General rule for all empty lists; the guided workflow comes later.
 - [ ] 21.12. Exchange formats as a strategy only at a third format · Toml and Json in the exchange API stay as they are until a third format exists.
 - [ ] 21.12. Fact names: host part of the one-fact-three-names decision · The host fills a dialog through the fact name, never by spelling; a kit row checks it.
 - [ ] 21.12. FieldShown must be non-exhaustive and the Cargo repository field fixed · The public type FieldShown needs the non_exhaustive attribute (otherwise adding a variant is a breaking change); the Cargo repository field must point to the FreeSynergy-Net organisation.
-- [ ] 21.12. First-act polish · Title from the command text key, an explaining-sentence hook, conflict text and value label. (started)
 - [ ] 21.12. Fixed test data review follow-ups · Eight follow-ups: the generated identifier is stored instead of the source identifier, the recurrence identifier is missing, double conflict checks, clock rule in the lint config, a builder file of exactly 300 lines to split before the next change, the events contract version range to check against events 0.3.0, a comment on the viewer, and no all-day events in the module suite; also clock port follow-ups F4a, F5, F6, F7.
 - [ ] 21.12. Form by kind for person AI settings · A form-by-kind table maps the person update command to the AI settings form; host wiring (module form opener in the starter, window host) is still missing.
 - [ ] 21.12. Form place strategy for settings · The form opener decides where a form appears: window, panel in the window, or floating later.
@@ -623,7 +567,6 @@ These are the open items for this repo, moved here from the program checklist.
 - [ ] 21.12. Forms host side for record revision · The forms host must send the person record revision back on update and delete; then check that the settings and people dialogs save.
 - [ ] 21.12. Forms language chain ignores FS_LANG, LANGUAGE and the language setting · session_locale() ignores the chain; switch to the single resolve function in the components words crate, with a test.
 - [ ] 21.12. Forms look scheme as breaking Config.scheme · The look scheme is a breaking 0.8.0 change (Config.scheme). (started)
-- [ ] 21.12. Forms Param.source and a module choices adapter · Map Param.source to AskSource and add a ModuleChoices adapter.
 - [ ] 21.12. Forms run: check paths that leave their folder and the "not installed" window · Once the door packages are finished, read the forms run tool to check whether a path in a description can leave its folder and whether the "not installed" window is right.
 - [ ] 21.12. Choosers hard-code which blocks report a choice · The contract needs a key so choosers ask the block catalog instead; needed before the components 0.4.0 tag.
 - [ ] 21.12. Forms text rows and text channel · Forms gets text rows, the text channel may carry a line, the session locale resolves through the text object, and module words give readable values; needs a wire review.
@@ -638,7 +581,6 @@ These are the open items for this repo, moved here from the program checklist.
 - [ ] 21.12. Menu slot missing on grid, detail page, tile grid and board card · The row menu is not wired on these places; a contract change is needed.
 - [ ] 21.12. Modes for all programs in scaffold and forms · Read and edit modes for every program; build after the multi-window and several-sources work. (started)
 - [ ] 21.12. Open-module-form cards · Edit-mode fields in host windows (field input components); a refused result ends the session; fake window helpers move behind the testing feature; the record key range needs a provider prefix.
-- [ ] 21.12. Orders channel: a column head click sends the sort command · A click on a column head should send the module's sort command (ascending, descending, none); the host does not wire this yet.
 - [ ] 21.12. Panel as a uniform layer · Everything in a window is a panel (in the flow, docked, at an edge, floating, or its own window); each panel has a zoom attribute, edge panels slide in and out; arrangement lock plus a right to change the arrangement.
 - [ ] 21.12. Panel checks not done in a real window · Two stacked panels were never drawn, Escape with an open dialog or menu was not checked in a real window, the no-rows sentence was not pictured, and no full review was done.
 - [ ] 21.12. People frontend fixes · Remove the special case for the preview name, take field order per kind from the module catalog, fix the surname shown twice, a wrong comment on the facts, a wrong tiles version (1.0.0 vs 1.1.0), scope "own" ignored by the fixed source, a missing picture, and storing created people writes vendor properties instead of emails and phones; also birthday, organisation, title, notes, contexts and a search box with no place in the workbench.
@@ -647,7 +589,6 @@ These are the open items for this repo, moved here from the program checklist.
 - [ ] 21.12. Bare primitives in forms public types · Public forms types still use bare primitives and need typed objects; needs a design review.
 - [ ] 21.12. AI marking and visible add/edit buttons in people · The people sample kind, marks and toolbar binding are still open.
 - [ ] 21.12. Reason field as a parameter instead of text · WriteRefused{field} is currently text `field=<name>`; it should be a real parameter (WriteRefused::at_field). (started)
-- [ ] 21.12. Record mode draws no rows · Forms without a create channel (record mode, for example ai-settings@1.0) draw no rows yet; they must draw the rows with one Confirm per row and call the session's confirm_row.
 - [ ] 21.12. Refused create shows the raw code form-source-rejected, no reason sentence · Saving a new person is refused with a raw code; every dialog needs a fallback sentence plus the module's reason; the starter must attach the module of every type so names resolve. (started)
 - [ ] 21.12. Release run of the forms tag v0.2.0 is red · The release job for the library step failed; not yet investigated.
 - [ ] 21.12. Reload problem is not written to the window's problem list · The error branch of the writer reload should be logged to the window's problem list, not silently accepted.

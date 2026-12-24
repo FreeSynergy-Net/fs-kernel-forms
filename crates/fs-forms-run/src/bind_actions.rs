@@ -57,7 +57,7 @@ pub(crate) fn from_binds(
                 open: None,
                 confirm: false,
                 label: label(&key),
-                hint: label(&format!("{key}-placeholder")),
+                hint: label(&crate::words::placeholder_id(&key)),
             });
         }
     }

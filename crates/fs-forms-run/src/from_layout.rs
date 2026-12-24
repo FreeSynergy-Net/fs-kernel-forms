@@ -145,7 +145,7 @@ pub fn view_of(layout: &Layout, lang: &str) -> View {
                     open: None,
                     confirm: a.v.asks(),
                     label: text(layout, &key, lang),
-                    hint: text(layout, &format!("{key}-placeholder"), lang),
+                    hint: text(layout, &crate::words::placeholder_id(&key), lang),
                 })
             }
             // `open` is carried out by the window owner (`HostWindows::open_embed`), no command of a module

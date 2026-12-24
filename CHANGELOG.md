@@ -4,6 +4,8 @@ Version = tag; all crates of the workspace carry the same version.
 
 ## Unreleased
 
+- **Fixed: a text that spans several lines in the word files no longer shows up as a word id.** A continuation line with an `=` of its own was read as an id by the list of host reasons and channel names; only lines that start in the first column count now. The `{key}-placeholder` word rule is spelled in one place.
+
 ## 0.22.4
 
 - **Fixed: a window over several modules reads the other modules again after an accepted write.** The composite of `fs-forms-run` re-read only the part that was written to; a page that depends on another module (the installed packages follow the offers of the module catalog) kept showing the old state until the program was restarted. After an accepted `invoke`, `invoke_made`, `invoke_command`, `invoke_command_made` or `invoke_command_expecting`, every OTHER part is read again (a part that fails keeps its old state and says so by `stale`); a refused write reads nothing. Test row `composite_records.rs` (`an_accepted_write_makes_the_other_parts_read_again_and_a_refused_one_does_not`). Written with AI help (Claude Sonnet 5.5).

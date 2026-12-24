@@ -10,6 +10,7 @@ use crate::types::{HiddenReason, Limits, RecordPage, RecordView};
 
 /// What a field slot shows for one record.
 #[derive(Clone, Debug, PartialEq, Eq)]
+#[non_exhaustive]
 pub enum FieldShown {
     /// The value text (exactly one value).
     Value(String),

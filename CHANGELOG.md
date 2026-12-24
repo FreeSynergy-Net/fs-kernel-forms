@@ -2,6 +2,10 @@
 
 Version = tag; all crates of the workspace carry the same version.
 
+## 0.22.3
+
+- **Fixed: the first drawing of a `workbench` page with a strip overflowed the stack of a Windows main thread (1 MB) in a debug build** (found by the starter's Windows picture tests on 0.22.2; Linux was fine). The splitter of `fs-components-widgets` draws its two panes inside its own `build`, and in a debug build that function keeps a frame of about 54 KB, so the whole drawing of the page ran below it. The page now draws the two panes first and hands them to the splitter (later drawings after a drag call the same functions again), and `Page::body` is split into small functions (its frame went from about 24 KB to 0.2 KB; the page without a strip uses 10 KB less too). Measured on Linux in a debug build (stack below the page entry at the deepest part of the drawing): 71 KB before the divider, 152 KB in 0.22.2, 77 KB now. A card for the components lane: the debug frame of `Splitter::build`. Written with AI help (Claude Sonnet 5.5).
+
 ## 0.22.2
 
 - **Added: a movable divider between the `workbench` side strip and the main area** (the splitter of `fs-components-widgets`, named by the word `frame-split-divider`, step 5 %). The strip starts at 220 px, is never under 120 px, the main area never under 320 px; with no room for both there is no strip and no divider. The share is kept for the session across page rebuilds (not yet per person). The text of a notice in a narrow strip is still cut at the strip's edge: it needs a change in `PartialNotice` of fs-components-core (card for the components lane). Written with AI help (Claude Sonnet 5.5).

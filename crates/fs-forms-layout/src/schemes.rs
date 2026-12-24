@@ -23,7 +23,7 @@ pub const NEVER_ALLOWED: &[&str] = &["javascript", "vbscript", "data", "file", "
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 enum Allowed {
-    /// Exactly these names (canonical lower case, no doubles).
+    /// Exactly these names (canonical lower case, no doubles, sorted: two policies with the same names are equal in any order).
     Listed(Arc<[Box<str>]>),
     /// Every name that is a valid scheme and not on the floor: for readers of data a writer already checked.
     AnyValid,
@@ -36,14 +36,15 @@ pub struct SchemePolicy(Allowed);
 
 impl Default for SchemePolicy {
     fn default() -> Self {
-        Self(Allowed::Listed(
-            DEFAULT_ALLOWED.iter().map(|s| Box::from(*s)).collect(),
-        ))
+        let mut names: Vec<Box<str>> = DEFAULT_ALLOWED.iter().map(|s| Box::from(*s)).collect();
+        names.sort_unstable();
+        Self(Allowed::Listed(names.into()))
     }
 }
 
 impl SchemePolicy {
-    /// A policy of exactly these names (ASCII case-insensitive, stored lower case, doubles dropped).
+    /// A policy of exactly these names (ASCII case-insensitive, stored lower case and sorted, doubles dropped); equality of two
+    /// policies does not depend on the order the names were given in.
     ///
     /// # Errors
     /// `scheme-bad{scheme}` for the first name that is not an RFC 3986 scheme.
@@ -64,11 +65,15 @@ impl SchemePolicy {
                 out.push(lower.into());
             }
         }
+        out.sort_unstable();
         Ok(Self(Allowed::Listed(out.into())))
     }
 
     /// The policy of a reader: the writer (instance, service) already decided which schemes are listed, so every valid name passes
     /// except the fixed floor. Grammar and floor still hold; only the list is not asked again.
+    ///
+    /// This is an instance policy, not a default for writers: it widens what a reader accepts, and the lower bound (the fixed
+    /// floor `NEVER_ALLOWED`) still applies to it, so `javascript`, `data`, `file` and the others stay refused.
     #[must_use]
     pub fn any_valid() -> Self {
         Self(Allowed::AnyValid)

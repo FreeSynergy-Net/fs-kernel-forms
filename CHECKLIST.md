@@ -430,7 +430,7 @@ These are the open items for this repo, moved here from the program checklist.
 - [ ] 21.12. Sample host for the vault: add a named fixed or fields sample source (Secret, Retention, AuditEntry are unknown to the sample host) in fs-forms-testdata · The vault views only show a structure proof today.
 - [x] 25.12.2026 21.12. Sample source for groups in forms testdata · A fixed sample source for groups in fs-forms-testdata (KARTEN.md section 7) Done: `crates/fs-forms-testdata/src/fixed/rows_sample.rs` has the fixed source `groups.sample` (data `crates/fs-forms-testdata/data/groups-sample.toml`), registered in `fixed/registry.rs`.
 - [ ] 21.12. Save as a commit profile · Saving is the database commit; when it writes is the commit of the edit mode profile (at once today)
-- [ ] 21.12. Scheme cards from the third scheme review · Weight scheme words in the store generator; test the file link with limits; make scheme policy equality independent of order; document that any-valid is an instance policy and the lower bound applies
+- [ ] 21.12. Scheme cards from the third scheme review · Weight scheme words in the store generator; test the file link with limits
 - [ ] 21.12. Scope "opened" for a window opened with an id · A window opened with an id binds the one-object scope to it (CR-6, ten minutes of stock reading first)
 - [ ] 21.12. Scope of the opened host word and object IRIs · the module's scope parser must tell an object IRI from its own scope words; open card for the documents module
 - [ ] 21.12. Search and survey forms replacement · the survey and decision cut uses forms as their form part; the forms part for the survey module waits for the module repository

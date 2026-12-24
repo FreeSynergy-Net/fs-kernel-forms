@@ -17,6 +17,7 @@ Version = tag; all crates of the workspace carry the same version.
 - **Changed: a description that is not at the given path has its own code, `description-missing`, and its own sentence.** It shared the code `layout-missing` and the sentence "This program has no layout for this frontend", which is wrong for a path that holds nothing. `layout-missing` stays for a program without a layout for the asked frontend. Both are still shown in the window and do not end the host.
 
 - **Fixed: a text that spans several lines in the word files no longer shows up as a word id.** A continuation line with an `=` of its own was read as an id by the list of host reasons and channel names; only lines that start in the first column count now. The `{key}-placeholder` word rule is spelled in one place.
+- **Changed (behaviour, layout): two `SchemePolicy` values with the same listed names are equal in any order.** The listed names are stored sorted (they are lower-cased and deduplicated already); `allows` never depended on the order. The doc of `SchemePolicy::any_valid` now says that it is an instance policy for readers and that the fixed lower bound (`NEVER_ALLOWED`) still applies to it.
 - **Changed (breaking, bind): the enum `FieldShown` is `#[non_exhaustive]`.** A caller outside `fs-forms-bind` needs a wildcard arm, so a new variant is no longer a breaking change. No crate of this workspace matches the enum outside bind. Test `field_shown_open`.
 
 ## 0.22.4

@@ -117,3 +117,17 @@ fn the_reader_policy_asks_only_grammar_and_floor() {
     assert!(p.allows("mailto") && p.allows("tel") && p.allows("ssh"));
     assert!(!p.allows("javascript") && !p.allows("1x") && !p.allows("a b"));
 }
+
+/// Two policies that name the same schemes are equal, whatever the order, the case or the doubles.
+#[test]
+fn policy_equality_ignores_order_case_and_doubles() {
+    let a = SchemePolicy::listed(["https", "ssh"]).unwrap();
+    assert_eq!(a, SchemePolicy::listed(["ssh", "https"]).unwrap());
+    assert_eq!(a, SchemePolicy::listed(["SSH", "https", "ssh"]).unwrap());
+    assert_ne!(a, SchemePolicy::listed(["https"]).unwrap());
+    assert_eq!(
+        SchemePolicy::default(),
+        SchemePolicy::listed(["ssh", "http", "https"]).unwrap()
+    );
+    assert_ne!(a, SchemePolicy::any_valid());
+}

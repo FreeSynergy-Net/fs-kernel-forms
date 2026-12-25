@@ -2,7 +2,9 @@
 
 Version = tag; all crates of the workspace carry the same version.
 
-## Unreleased
+## Unreleased (BREAKING)
+
+- **Release note: the release that carries `FieldShown` as `#[non_exhaustive]` (bind) and `Fill::expand` / `Template::join` / the code `fill-element-twice` (layout) is BREAKING.** `LayoutCode` is `#[non_exhaustive]` already (declared by its macro), so the new code needs no change from a caller that matches it with a wildcard arm; a caller that matches `FieldShown` must add one. The version number is chosen with the release.
 
 - **Added: the layout check refuses two actions that bind the same command at the same slot of a place (`action-invalid`, cause `action-ask-ambiguous`).** The write gate already refused such an entry as `gesture-ambiguous` when the reader picked it; now the description is refused at load, so the fault is found before anyone clicks.
 

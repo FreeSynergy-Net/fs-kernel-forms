@@ -69,7 +69,7 @@ impl FixedSource for CalendarsSample {
         }
         Ok(FixedSlice {
             objects,
-            declared: module_form(form, &*content, &ctx, "Calendar"),
+            declared: module_form(form, &*content, &ctx, "Calendar")?,
             ctx,
             names: Names::new(),
         })

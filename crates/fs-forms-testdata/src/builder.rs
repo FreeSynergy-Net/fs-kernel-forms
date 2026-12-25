@@ -192,7 +192,7 @@ impl SampleBuilder {
             set.objects.push(object);
         }
         set.declared
-            .push(module_form(form, &*content, &ctx, &wish.data_type));
+            .push(module_form(form, &*content, &ctx, &wish.data_type)?);
         set.slices.push(Slice {
             form: key,
             data_type: wish.data_type.clone(),

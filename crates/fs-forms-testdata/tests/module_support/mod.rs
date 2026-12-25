@@ -242,7 +242,9 @@ pub fn bars_declared(set: &SampleSet) -> impl Iterator<Item = &fs_forms_bind::Mo
 
 /// The calendar with the commands of the bars declared.
 pub fn calendar_module(forbid: Vec<Forbid>) -> SampleModule {
-    module(&calendar(true, 1, forbid)).declare(&bars_with_writes())
+    module(&calendar(true, 1, forbid))
+        .declare(&bars_with_writes())
+        .expect("the form declares")
 }
 
 pub const MOVE: [(&str, &str); 3] = [

@@ -102,8 +102,8 @@ fn objects(form: &Form, window: Span) -> Result<Vec<StoredObject>, Failure> {
 
 /// What the module declares: the label channel reads `title`, the many-valued channel the three columns; a channel the data never fill
 /// is not declared (no empty `state`).
-fn declared(form: &Form, ctx: &ContentCtx) -> ModuleForm {
-    let mut declared = module_form(form, &*content::for_type(TYPE), ctx, TYPE);
+fn declared(form: &Form, ctx: &ContentCtx) -> Result<ModuleForm, Failure> {
+    let mut declared = module_form(form, &*content::for_type(TYPE), ctx, TYPE)?;
     let label = label_of(form).map(|c| c.name.clone());
     let keeps = |channel: &str| {
         form.channel(channel).is_some_and(|c| {
@@ -129,7 +129,7 @@ fn declared(form: &Form, ctx: &ContentCtx) -> ModuleForm {
                 .insert(0, (LABEL.to_owned(), fs_forms_bind::Basic::Text));
         }
     }
-    declared
+    Ok(declared)
 }
 
 impl FixedSource for TableBooksSample {
@@ -155,7 +155,7 @@ impl FixedSource for TableBooksSample {
         };
         Ok(FixedSlice {
             objects: objects(form, *window)?,
-            declared: declared(form, &ctx),
+            declared: declared(form, &ctx)?,
             ctx,
             names: Names::new(),
         })

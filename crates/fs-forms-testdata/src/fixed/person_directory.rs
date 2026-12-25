@@ -137,7 +137,7 @@ impl FixedSource for PersonDirectorySample {
             fields: Vec::new(),
         };
         let declared: ModuleForm =
-            module_form(form, &*content::for_type("Profile"), &ctx, "Profile");
+            module_form(form, &*content::for_type("Profile"), &ctx, "Profile")?;
         Ok(FixedSlice {
             objects: objects(form, *window)?,
             declared,

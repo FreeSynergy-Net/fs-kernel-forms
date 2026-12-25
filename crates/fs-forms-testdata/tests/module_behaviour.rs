@@ -169,7 +169,9 @@ fn the_provider_says_test_data() {
 
 #[test]
 fn every_command_channel_is_declared_and_a_change_carries_the_instant_of_its_stamp() {
-    let m = module(&calendar(false, 0, Vec::new())).declare(&bars_with_writes());
+    let m = module(&calendar(false, 0, Vec::new()))
+        .declare(&bars_with_writes())
+        .expect("the form declares");
     let form = bars_with_writes();
     // A bare channel is declared as `<kind>.<channel>` (the kind in lower case: a command key has no upper case).
     let channels: std::collections::BTreeSet<String> = form

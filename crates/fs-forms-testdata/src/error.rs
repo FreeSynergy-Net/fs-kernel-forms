@@ -58,6 +58,9 @@ pub enum SampleCode {
     FixedType,
     /// `{channel, key}`: a text channel holds an IRI and the set carries no display name for it; the IRI is never shown instead.
     NameMissing,
+    /// `{what}`: a command channel is no command key, or a table kind is no kind name, or the declared keys are not unique: the sample
+    /// description cannot be declared to a module.
+    KeyBad,
 }
 
 impl ErrorCode for SampleCode {
@@ -88,6 +91,7 @@ impl ErrorCode for SampleCode {
         Self::FixedConflict,
         Self::FixedType,
         Self::NameMissing,
+        Self::KeyBad,
     ];
 
     fn as_str(self) -> &'static str {
@@ -117,6 +121,7 @@ impl ErrorCode for SampleCode {
             Self::FixedConflict => "fixed-conflict",
             Self::FixedType => "fixed-type",
             Self::NameMissing => "name-missing",
+            Self::KeyBad => "key-bad",
         }
     }
 }

@@ -44,7 +44,7 @@ impl SampleModule {
     pub fn new(set: &SampleSet) -> Result<Self, Failure> {
         let tables = project::tables(set)?;
         Ok(Self {
-            declared: declared::declaration(&tables),
+            declared: declared::declaration(&tables)?,
             store: RefCell::new(Store::new(tables)),
             rules: SampleRules::new(set.forbid.clone()),
             feed: RefCell::new(Vec::new()),
@@ -53,16 +53,18 @@ impl SampleModule {
 
     /// Runs the commands of the table with the key of `form` from `form` instead of the catalog's declaration (for a declaration
     /// the pinned catalog does not carry yet, e.g. the `writes` of a newer minor). The data stay as they are.
-    #[must_use]
-    pub fn declare(mut self, form: &Form) -> Self {
+    ///
+    /// # Errors
+    /// `key-bad` when a command channel of `form` is no command key.
+    pub fn declare(mut self, form: &Form) -> Result<Self, Failure> {
         let key = form.key();
         for t in &mut self.store.borrow_mut().tables {
             if t.key == key {
                 t.form = form.clone();
             }
         }
-        self.declared = declared::declaration(&self.store.borrow().tables);
-        self
+        self.declared = declared::declaration(&self.store.borrow().tables)?;
+        Ok(self)
     }
 
     /// The table the key (`name@x.y.z`, or the short `name@x.y`; the patch does not count) names.
@@ -168,7 +170,8 @@ impl ModuleRead for SampleModule {
     async fn page(&self, _cx: &Context, q: PageQuery) -> Result<Page, Refusal> {
         let store = self.store.borrow();
         let table = &store.tables[Self::table_of(&store.tables, &q.form)?];
-        let (on_record, on_set) = declared::offered(&table.form, &table.kind);
+        let (on_record, on_set) = declared::offered(&table.form, &table.kind)
+            .map_err(|_| refuse("key-bad", 500, SampleCode::KeyBad))?;
         let mut alive: Vec<_> = table.recs.iter().filter(|r| r.alive).collect();
         if form_name(&q.form) == Some(SINGLE_RECORD) {
             alive = one_record(alive, &q.scope)?;

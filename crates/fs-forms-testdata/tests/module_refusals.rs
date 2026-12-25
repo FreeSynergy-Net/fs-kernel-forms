@@ -17,11 +17,13 @@ fn what_the_declaration_does_not_say_is_refused_with_a_code_never_guessed() {
     let text = "bars-in-time@1.1.0 | Bars in time | planned | without writes\n\
         > items | records | ! | 1\n> start | time | ! | 1\n> end | time | ! | 1\n> label | text | ! | 1\n> lane | text | - | 0..1\n\
         > move | command | - | 0..1\n";
-    let plain = module(&calendar(false, 0, Vec::new())).declare(
-        &fs_kernel_interfaces::forms::parse(text)
-            .expect("parses")
-            .remove(0),
-    );
+    let plain = module(&calendar(false, 0, Vec::new()))
+        .declare(
+            &fs_kernel_interfaces::forms::parse(text)
+                .expect("parses")
+                .remove(0),
+        )
+        .expect("the form declares");
     let key = page(&plain, BARS).records[0].id.clone();
     let r = refused(run(apply(&plain, call("move", Some(&key), &MOVE))));
     assert_eq!(
@@ -139,7 +141,8 @@ fn rights_are_everything_except_what_the_spec_forbids() {
         0,
         vec![Forbid::on("move", &keys[1]), Forbid::everywhere("create")],
     ))
-    .declare(&bars_with_writes());
+    .declare(&bars_with_writes())
+    .expect("the form declares");
     let who = cx("p");
     let may = |cmd: &str, rec: Option<&str>| {
         m.rules()

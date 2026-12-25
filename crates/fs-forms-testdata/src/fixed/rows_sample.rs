@@ -228,14 +228,14 @@ impl RowsSample {
     /// What the module declares: the label channel reads the label field, the many-valued channel the columns; a channel the data never
     /// fill (`state`, `layer`) is not declared (the generator would map it to a field of its own and the host check would say
     /// `form-basic-mismatch`).
-    fn declared(&self, form: &Form, ctx: &ContentCtx) -> ModuleForm {
+    fn declared(&self, form: &Form, ctx: &ContentCtx) -> Result<ModuleForm, Failure> {
         let fields = self.single_of(form).map_or(self.fields, |s| s.fields);
         let mut declared = module_form(
             form,
             &*content::for_type(self.data_type),
             ctx,
             self.data_type,
-        );
+        )?;
         let label = label_of(form).map(|c| c.name.clone());
         let keeps = |channel: &str| {
             form.channel(channel).is_some_and(|c| {
@@ -254,7 +254,7 @@ impl RowsSample {
                 .map
                 .insert(0, (label.clone(), vec![self.label.to_owned()]));
         }
-        declared
+        Ok(declared)
     }
 }
 
@@ -285,7 +285,7 @@ impl FixedSource for RowsSample {
         };
         Ok(FixedSlice {
             objects: self.objects(*window)?,
-            declared: self.declared(form, &ctx),
+            declared: self.declared(form, &ctx)?,
             ctx,
             names: Names::new(),
         })

@@ -128,7 +128,9 @@ fn passes_the_rules(make: impl Fn(Vec<Forbid>) -> SampleSet) {
     let forbid = keys[1].clone();
     let set = make(vec![Forbid::on("move", &forbid)]);
     let fields = fields_of(&set);
-    let module = module(&set).declare(&bars_with_writes());
+    let module = module(&set)
+        .declare(&bars_with_writes())
+        .expect("the form declares");
     let (one, two) = connect(module);
     let fx = Fx {
         one,

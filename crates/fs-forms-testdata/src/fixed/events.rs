@@ -154,7 +154,7 @@ impl FixedSource for EventsSample {
         }
         Ok(FixedSlice {
             objects,
-            declared: module_form(form, &*content, &ctx, "Event"),
+            declared: module_form(form, &*content, &ctx, "Event")?,
             ctx,
             names: names(&data),
         })

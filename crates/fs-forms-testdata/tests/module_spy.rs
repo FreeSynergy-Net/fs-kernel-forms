@@ -36,7 +36,9 @@ const MOVE: [(&str, &str); 3] = [
 
 #[test]
 fn nothing_goes_out_but_what_the_feed_tells_in_process() {
-    let m = module(&calendar(true, 1, Vec::new())).declare(&bars_with_writes());
+    let m = module(&calendar(true, 1, Vec::new()))
+        .declare(&bars_with_writes())
+        .expect("the form declares");
     let heard = Rc::new(RefCell::new(Vec::new()));
     let spy = Rc::clone(&heard);
     m.feed(Box::new(move |c| {

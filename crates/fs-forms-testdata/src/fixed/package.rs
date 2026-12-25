@@ -232,7 +232,7 @@ impl FixedSource for PackageRecords {
                 &made,
             )?);
         }
-        let declared: ModuleForm = module_form(form, &*content, &ctx, &self.doc.r#type);
+        let declared: ModuleForm = module_form(form, &*content, &ctx, &self.doc.r#type)?;
         Ok(FixedSlice {
             objects,
             declared,

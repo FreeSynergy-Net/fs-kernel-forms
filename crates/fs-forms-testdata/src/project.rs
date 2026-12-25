@@ -84,7 +84,7 @@ pub fn tables(set: &SampleSet) -> Result<Vec<Table>, Failure> {
                 .find(|d| same_form(d, &slice.form))
                 .map_or_else(Vec::new, |d| d.map.clone());
             // A command channel is bound to the key the module declares for it (`move` -> `task.move`): that is what a window sends.
-            crate::assemble::map_command_channels(&mut map, form, &slice.data_type);
+            crate::assemble::map_command_channels(&mut map, form, &slice.data_type)?;
             let recs = set
                 .rows(&slice.form)?
                 .into_iter()

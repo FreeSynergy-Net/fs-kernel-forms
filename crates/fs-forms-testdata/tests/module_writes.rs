@@ -22,7 +22,9 @@ fn strange() -> Form {
 }
 
 fn strange_module() -> fs_forms_testdata::SampleModule {
-    module(&calendar(false, 0, Vec::new())).declare(&strange())
+    module(&calendar(false, 0, Vec::new()))
+        .declare(&strange())
+        .expect("the form declares")
 }
 
 #[test]

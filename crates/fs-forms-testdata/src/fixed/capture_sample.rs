@@ -96,8 +96,8 @@ fn objects(form: &Form, window: Span) -> Result<Vec<StoredObject>, Failure> {
 
 /// What the module declares: the map of the module for the channels the form has (a channel the form lacks is left out), the records and
 /// command channels as the generator maps them.
-fn declared(form: &Form, ctx: &ContentCtx) -> ModuleForm {
-    let mut declared = module_form(form, &*content::for_type(TYPE), ctx, TYPE);
+fn declared(form: &Form, ctx: &ContentCtx) -> Result<ModuleForm, Failure> {
+    let mut declared = module_form(form, &*content::for_type(TYPE), ctx, TYPE)?;
     // The generator maps EVERY channel of the form to a field of its own (`size`, `summary`, `state`, `progress` of `tiles`); this data has no
     // such fields, and a mapped channel whose field the module does not list is `form-basic-mismatch`. An optional channel the data do
     // not fill is left unmapped (honest: nothing is made up); only the records and command channels stay.
@@ -115,7 +115,7 @@ fn declared(form: &Form, ctx: &ContentCtx) -> ModuleForm {
         }
     }
     declared.fields = FIELDS.iter().map(|(f, b)| ((*f).to_owned(), *b)).collect();
-    declared
+    Ok(declared)
 }
 
 impl FixedSource for CaptureSample {
@@ -141,7 +141,7 @@ impl FixedSource for CaptureSample {
         };
         Ok(FixedSlice {
             objects: objects(form, *window)?,
-            declared: declared(form, &ctx),
+            declared: declared(form, &ctx)?,
             ctx,
             names: Names::new(),
         })

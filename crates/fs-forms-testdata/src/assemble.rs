@@ -195,7 +195,14 @@ pub fn map_records_channels(map: &mut Vec<(String, Vec<String>)>, form: &Form, d
 
 /// The key a command channel is bound to: the key the module declares for it (`move` -> `task.move`), what a window sends. A channel
 /// that is a command key itself stays; a bare word is joined with the kind of the data (`data_type`, else the name of the form).
-pub fn map_command_channels(map: &mut Vec<(String, Vec<String>)>, form: &Form, data_type: &str) {
+///
+/// # Errors
+/// `key-bad` when a command channel is no command key.
+pub fn map_command_channels(
+    map: &mut Vec<(String, Vec<String>)>,
+    form: &Form,
+    data_type: &str,
+) -> Result<(), Failure> {
     let kind = if data_type.is_empty() {
         &form.name
     } else {
@@ -206,25 +213,29 @@ pub fn map_command_channels(map: &mut Vec<(String, Vec<String>)>, form: &Form, d
         .iter()
         .filter(|c| c.arts.first() == Some(&Art::Command))
     {
-        let key = crate::module::declared::command_key_of(kind, &channel.name).to_string();
+        let key = crate::module::declared::command_key_of(kind, &channel.name)?.to_string();
         match map.iter_mut().find(|(c, _)| *c == channel.name) {
             Some((_, fields)) => *fields = vec![key],
             None => map.push((channel.name.clone(), vec![key])),
         }
     }
+    Ok(())
 }
 
 /// What a module declares for the records of `form` stored with `content`: the form, the type and the map channel -> field.
+///
+/// # Errors
+/// `key-bad` when a command channel of the form is no command key.
 pub fn module_form(
     form: &Form,
     content: &dyn content::Content,
     ctx: &ContentCtx,
     data_type: &str,
-) -> ModuleForm {
+) -> Result<ModuleForm, Failure> {
     let (mut map, fields) = content.map(ctx, form);
     map_records_channels(&mut map, form, data_type);
-    map_command_channels(&mut map, form, data_type);
-    ModuleForm {
+    map_command_channels(&mut map, form, data_type)?;
+    Ok(ModuleForm {
         form: FormRef {
             name: form.name.clone(),
             major: u32::try_from(form.version.major).unwrap_or(0),
@@ -233,5 +244,5 @@ pub fn module_form(
         data_type: data_type.to_owned(),
         map,
         fields,
-    }
+    })
 }

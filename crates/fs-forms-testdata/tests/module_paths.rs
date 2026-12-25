@@ -24,7 +24,12 @@ fn every_path_is_a_declared_field(set: &SampleSet) {
         fields.iter().any(|f| f == TITLE),
         "the fixture names a field apart from its channel"
     );
-    let p = page(&module(set).declare(&bars_with_writes()), BARS);
+    let p = page(
+        &module(set)
+            .declare(&bars_with_writes())
+            .expect("the form declares"),
+        BARS,
+    );
     assert_ne!(p.total, Some(0), "the page has records");
     for r in &p.records {
         for v in &r.values {
@@ -56,7 +61,9 @@ fn every_path_of_every_value_of_the_fixed_events_is_a_declared_field() {
 
 #[test]
 fn a_write_by_field_path_round_trips_and_a_channel_name_is_no_path() {
-    let m = module(&calendar(false, 0, Vec::new())).declare(&bars_with_writes());
+    let m = module(&calendar(false, 0, Vec::new()))
+        .declare(&bars_with_writes())
+        .expect("the form declares");
     let key = page(&m, BARS).records[0].id.clone();
     let when = [
         ("start", "2026-05-12T10:00:00+02:00"),
@@ -89,7 +96,9 @@ fn two_fields_of_one_channel_in_a_call_are_a_duplicate() {
             }
         }
     }
-    let m = module(&set).declare(&bars_with_writes());
+    let m = module(&set)
+        .declare(&bars_with_writes())
+        .expect("the form declares");
     let when = [
         ("start", "2026-05-12T10:00:00+02:00"),
         ("end", "2026-05-12T11:00:00+02:00"),

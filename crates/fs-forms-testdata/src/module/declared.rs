@@ -8,6 +8,7 @@ use fs_kernel_interfaces::module::{CommandFacts, Declaration};
 use fs_kernel_interfaces::object::{CommandKey, KindKey, KindName};
 use fs_kernel_types::CheckedName as _;
 
+use crate::error::{Failure, SampleCode, fail};
 use crate::project::{Table, data_channels};
 
 /// How a command runs, read from its declaration.
@@ -63,10 +64,14 @@ pub fn shape(form: &Form, channel: &Channel) -> Shape {
 
 /// The commands (as the keys the module declares, `task.move`) a person may be offered on a record (`changes`) or on the set (`creates`):
 /// only those that have an effect here, and those whose effect the form does not say (offered on both).
-#[must_use]
-pub fn offered(form: &Form, kind: &str) -> (Vec<String>, Vec<String>) {
+///
+/// # Errors
+/// `key-bad` when a command channel of the form is no command key.
+pub fn offered(form: &Form, kind: &str) -> Result<(Vec<String>, Vec<String>), Failure> {
     let kind = if kind.is_empty() { &form.name } else { kind };
-    let key = |c: &fs_kernel_interfaces::forms::Channel| command_key_of(kind, &c.name).to_string();
+    let key = |c: &fs_kernel_interfaces::forms::Channel| {
+        command_key_of(kind, &c.name).map(|k| k.to_string())
+    };
     let (mut on_record, mut on_set) = (Vec::new(), Vec::new());
     for c in form
         .channels
@@ -74,43 +79,42 @@ pub fn offered(form: &Form, kind: &str) -> (Vec<String>, Vec<String>) {
         .filter(|c| c.arts.first() == Some(&Art::Command))
     {
         match shape(form, c) {
-            Shape::Changes(_) => on_record.push(key(c)),
-            Shape::Creates(_) => on_set.push(key(c)),
+            Shape::Changes(_) => on_record.push(key(c)?),
+            Shape::Creates(_) => on_set.push(key(c)?),
             // The form does not say where it works: it is offered where a person can ask (the module decides when it is applied);
             // a command that is declared as writing nothing (`remove`) stays unoffered.
             Shape::Unknown => {
-                on_record.push(key(c));
-                on_set.push(key(c));
+                let key = key(c)?;
+                on_record.push(key.clone());
+                on_set.push(key);
             }
             Shape::Nothing => {}
         }
     }
-    (on_record, on_set)
+    Ok((on_record, on_set))
 }
 
 /// The key a command channel is declared under: the channel itself when it is a command key (`card.move`), else `<kind>.<channel>` with
 /// the kind in lower case (`Task` -> `task.create`): a command key has no upper case and needs a dot.
 ///
-/// # Panics
-/// Never for a channel name of a sample form and a kind name; a name that makes no key is a fault of the sample description.
-#[must_use]
-pub fn command_key_of(kind_word: &str, channel: &str) -> CommandKey {
+/// # Errors
+/// `key-bad` (`what` = the channel) when the name makes no command key: a fault of the sample description, told and not a panic.
+pub fn command_key_of(kind_word: &str, channel: &str) -> Result<CommandKey, Failure> {
     CommandKey::parse(channel)
         .or_else(|_| {
             KindKey::parse(&kind_word.to_ascii_lowercase())
                 .and_then(|kind| CommandKey::of(&kind, channel))
         })
-        .expect("a command channel is a command key")
+        .map_err(|_| fail(SampleCode::KeyBad, "what", channel))
 }
 
 /// What the module declares (`ModuleRead::declared`): EVERY command channel of its forms, also one without an effect here, so that
 /// its refusal stays the module's `unsupported` and not the wrapper's `unknown-command`. A key that two forms have is declared
 /// once, by the first table. No command is for people only (a form does not say that) and none is a read word.
 ///
-/// # Panics
-/// Never: the channel names are command keys and the table kinds kind names (parsed here, once), the keys are unique here, and kind and activity are not empty.
-#[must_use]
-pub fn declaration(tables: &[Table]) -> Declaration {
+/// # Errors
+/// `key-bad` when a command channel is no command key, a table kind is no kind name, or the declared keys do not make a declaration.
+pub fn declaration(tables: &[Table]) -> Result<Declaration, Failure> {
     let mut facts: Vec<CommandFacts> = Vec::new();
     for table in tables {
         for channel in &table.form.channels {
@@ -122,7 +126,7 @@ pub fn declaration(tables: &[Table]) -> Declaration {
             } else {
                 &table.kind
             };
-            let key = command_key_of(kind_word, &channel.name);
+            let key = command_key_of(kind_word, &channel.name)?;
             if facts.iter().any(|f| f.key == key) {
                 continue;
             }
@@ -138,11 +142,12 @@ pub fn declaration(tables: &[Table]) -> Declaration {
             } else {
                 &table.kind
             };
-            let kind = KindName::parse(kind).expect("a table kind is a kind name");
+            let kind = KindName::parse(kind)
+                .map_err(|_| fail(SampleCode::KeyBad, "what", kind.as_str()))?;
             facts.push(CommandFacts::new(key, kind, activity));
         }
     }
-    Declaration::of(facts).expect("unique keys with a kind and an activity")
+    Declaration::of(facts).map_err(|_| fail(SampleCode::KeyBad, "what", "declaration"))
 }
 
 #[cfg(test)]
@@ -163,8 +168,10 @@ mod tests {
                     .map(|c| (f, c))
             })
             .expect("a form with a command without a writes column");
-        let (on_record, _) = offered(form, "Task");
-        let key = command_key_of("Task", &channel.name).to_string();
+        let (on_record, _) = offered(form, "Task").expect("a catalog form declares");
+        let key = command_key_of("Task", &channel.name)
+            .expect("a catalog channel is a key")
+            .to_string();
         assert!(
             on_record.contains(&key),
             "offered on a record: {on_record:?}"

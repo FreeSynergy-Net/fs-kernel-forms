@@ -12,14 +12,20 @@ use crate::tables as t;
 
 /// A stored reference that is no absolute IRI any more: the rows were changed behind the store's back.
 fn broken_reference(table: &str, problems: &mut Vec<Coded<LayoutCode>>) {
+    broken_row(
+        table,
+        "a stored reference or workflow name is invalid",
+        problems,
+    );
+}
+
+/// A stored value that no longer reads: named, never replaced by a default without a word.
+fn broken_row(table: &str, what: &str, problems: &mut Vec<Coded<LayoutCode>>) {
     problems.push(
         Coded::new(LayoutCode::StoreBroken)
             .with_text("file", "forms.db")
             .with_text("cause", "rows")
-            .with_text(
-                "detail",
-                format!("{table}: a stored reference or workflow name is invalid"),
-            ),
+            .with_text("detail", format!("{table}: {what}")),
     );
 }
 
@@ -46,14 +52,24 @@ pub(crate) fn actions(
                     }
                 }
             };
+            let trigger = r.text("trigger").and_then(|w| Words::from_word(&w));
+            if trigger.is_none() {
+                broken_row(
+                    "forms_action",
+                    "the stored trigger is missing or unknown",
+                    problems,
+                );
+            }
+            let at = r.text("at").and_then(|e| {
+                let parsed = fs_forms_layout::ElemId::parse(&e).ok();
+                if parsed.is_none() {
+                    broken_row("forms_action", "the stored `at` is no element id", problems);
+                }
+                parsed
+            });
             let a = ActionDoc {
-                trigger: r
-                    .text("trigger")
-                    .and_then(|w| Words::from_word(&w))
-                    .unwrap_or(fs_forms_layout::Trigger::Button),
-                at: r
-                    .text("at")
-                    .and_then(|e| fs_forms_layout::ElemId::parse(&e).ok()),
+                trigger: trigger.unwrap_or(fs_forms_layout::Trigger::Button),
+                at,
                 target,
                 confirm: r.text("confirm").and_then(|w| Words::from_word(&w)),
             };

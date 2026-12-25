@@ -4,6 +4,8 @@ Version = tag; all crates of the workspace carry the same version.
 
 ## Unreleased
 
+- **Fixed: stored rows that no longer read are named, not replaced.** An action row whose `at` is no element id, or whose trigger is missing or unknown, used to read as an action without `at` or as a button, without a word. It is now a coded `store-broken` problem naming the column.
+
 - **Fixed: a text that spans several lines in the word files no longer shows up as a word id.** A continuation line with an `=` of its own was read as an id by the list of host reasons and channel names; only lines that start in the first column count now. The `{key}-placeholder` word rule is spelled in one place.
 
 ## 0.22.4

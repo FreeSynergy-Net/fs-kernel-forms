@@ -51,6 +51,10 @@ impl CatalogRules for Cat {
 }
 
 fn action(at: Option<&str>, trigger: Trigger) -> Item<ActionDoc> {
+    named_action(at, trigger, "card.move")
+}
+
+fn named_action(at: Option<&str>, trigger: Trigger, command: &str) -> Item<ActionDoc> {
     let mut a = item(
         "action:x",
         ActionDoc {
@@ -58,7 +62,7 @@ fn action(at: Option<&str>, trigger: Trigger) -> Item<ActionDoc> {
             at: at.map(|e| ElemId::parse(e).expect("id")),
             target: ActionTarget::Command {
                 source: 1,
-                command: "card.move".into(),
+                command: command.into(),
             },
             confirm: None,
         },
@@ -186,7 +190,8 @@ fn a_slot_that_is_no_command_slot_is_refused() {
 #[test]
 fn more_actions_than_the_repeat_of_the_slot_are_refused() {
     let a = |n: &str| {
-        let mut x = action(Some(MAIN), Trigger::Menu);
+        // one command per action: the same command twice is the ambiguity rule, tested apart
+        let mut x = named_action(Some(MAIN), Trigger::Menu, &format!("card.{n}"));
         x.elem = Some(ElemId::parse(n).expect("id"));
         x
     };
@@ -200,13 +205,46 @@ fn more_actions_than_the_repeat_of_the_slot_are_refused() {
     );
     // `drop` takes one
     let d = |n: &str| {
-        let mut x = action(Some(MAIN), Trigger::Drop);
+        let mut x = named_action(Some(MAIN), Trigger::Drop, &format!("card.{n}"));
         x.elem = Some(ElemId::parse(n).expect("id"));
         x
     };
     assert_eq!(
         causes(vec![d("action:1"), d("action:2")]),
         ["repeat-exceeded:drop"]
+    );
+}
+
+#[test]
+fn two_actions_for_one_command_at_one_slot_are_ambiguous_and_two_commands_are_not() {
+    let at = |n: &str, command: &str, trigger: Trigger| {
+        let mut x = named_action(Some(MAIN), trigger, command);
+        x.elem = Some(ElemId::parse(n).expect("id"));
+        x
+    };
+    // `menu` takes two actions: two different commands are two entries
+    assert_eq!(
+        causes(vec![
+            at("action:1", "card.move", Trigger::Menu),
+            at("action:2", "card.drop", Trigger::Menu)
+        ]),
+        Vec::<String>::new()
+    );
+    // the same command twice cannot be told apart when the reader picks it
+    assert_eq!(
+        causes(vec![
+            at("action:1", "card.move", Trigger::Menu),
+            at("action:2", "card.move", Trigger::Menu)
+        ]),
+        ["action-ask-ambiguous:menu"]
+    );
+    // the same command at two different slots is no ambiguity
+    assert_eq!(
+        causes(vec![
+            at("action:1", "card.move", Trigger::Menu),
+            at("action:2", "card.move", Trigger::QuickAdd)
+        ]),
+        Vec::<String>::new()
     );
 }
 

@@ -5,11 +5,11 @@
 //!
 //! Pattern: Specification (one pure rule set over actions and catalog); the catalog is the Strategy [`CatalogRules`].
 
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 
 use crate::check::CatalogRules;
 use crate::codes::LayoutCode;
-use crate::doc::{LayoutDoc, Trigger};
+use crate::doc::{ActionTarget, LayoutDoc, Trigger};
 use crate::ids::ElemId;
 use crate::words::Words;
 use fs_kernel_types::coded::Coded;
@@ -37,6 +37,9 @@ pub(crate) fn check_actions(doc: &LayoutDoc, catalog: &dyn CatalogRules, out: &m
         .filter_map(|l| l.elem.as_ref().map(|e| (e, l.v.block.as_str())))
         .collect();
     let mut used: HashMap<(&ElemId, Trigger), u32> = HashMap::new();
+    // (place, slot, command) already bound once: a second action for the same command at the same slot cannot be told apart when the
+    // reader picks that entry (the write gate refuses it as `gesture-ambiguous`), so it is refused at load
+    let mut named: HashSet<(&ElemId, Trigger, &str)> = HashSet::new();
     for a in &doc.actions {
         let elem = a.elem.as_ref().map_or("", ElemId::as_str);
         let Some(at) = &a.v.at else {
@@ -75,6 +78,15 @@ pub(crate) fn check_actions(doc: &LayoutDoc, catalog: &dyn CatalogRules, out: &m
                     bad(elem, "repeat-exceeded")
                         .with_text("block", (*block).to_string())
                         .with_text("slot", slot.to_string()),
+                );
+            }
+            if let ActionTarget::Command { command, .. } = &a.v.target
+                && !named.insert((at, a.v.trigger, command.as_str()))
+            {
+                out.push(
+                    bad(elem, "action-ask-ambiguous")
+                        .with_text("slot", slot.to_string())
+                        .with_text("command", command.clone()),
                 );
             }
         }

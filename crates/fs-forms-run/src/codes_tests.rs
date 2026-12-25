@@ -86,6 +86,7 @@ fn codes() -> BTreeSet<String> {
         "layouts-unreachable",
         "layouts-contract-missing",
         "layout-missing",
+        "description-missing",
         "layout-unreadable",
         "layout-store",
         "layout-ambiguous",

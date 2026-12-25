@@ -4,6 +4,7 @@ host-error-no-socket = No socket of the forms server is known; the starter must 
 host-error-layouts-unreachable = The forms server does not answer
 host-error-layouts-contract-missing = The forms server does not offer the layouts this host speaks
 host-error-layout-missing = This program has no layout for this frontend
+host-error-description-missing = No description was found at the place that was looked at
 host-error-layout-store = The store of layouts is in emergency mode
 host-error-frontend-unknown = No description carries this frontend
 host-error-layout-ambiguous = Several frontends are described and none was chosen (choose one with --frontend)

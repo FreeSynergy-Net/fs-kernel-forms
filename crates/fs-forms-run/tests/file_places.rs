@@ -85,7 +85,7 @@ fn nothing_in_any_place_is_one_coded_answer_that_names_them() {
     let link = FileLink::new(&w.program, "en").with_frontend_places([gone.clone()]);
     for asked in ["", "board"] {
         let e = link.resolve("", asked).unwrap_err();
-        assert_eq!(e.code(), "layout-missing", "{e}");
+        assert_eq!(e.code(), "description-missing", "{e}");
         let text = e.to_string();
         assert!(text.contains(&gone.display().to_string()), "{text}");
         assert!(text.contains(&w.program.display().to_string()), "{text}");
@@ -94,7 +94,7 @@ fn nothing_in_any_place_is_one_coded_answer_that_names_them() {
     fs::remove_file(w.program.join("scaffold.toml")).unwrap();
     fs::remove_file(w.program.join("forms/list.toml")).unwrap();
     let e = link.resolve("", "").unwrap_err();
-    assert_eq!(e.code(), "layout-missing", "{e}");
+    assert_eq!(e.code(), "description-missing", "{e}");
 }
 
 #[test]

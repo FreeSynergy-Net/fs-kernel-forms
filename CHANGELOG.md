@@ -6,6 +6,8 @@ Version = tag; all crates of the workspace carry the same version.
 
 - **Fixed: stored rows that no longer read are named, not replaced.** An action row whose `at` is no element id, or whose trigger is missing or unknown, used to read as an action without `at` or as a button, without a word. It is now a coded `store-broken` problem naming the column.
 
+- **Changed: a description that is not at the given path has its own code, `description-missing`, and its own sentence.** It shared the code `layout-missing` and the sentence "This program has no layout for this frontend", which is wrong for a path that holds nothing. `layout-missing` stays for a program without a layout for the asked frontend. Both are still shown in the window and do not end the host.
+
 - **Fixed: a text that spans several lines in the word files no longer shows up as a word id.** A continuation line with an `=` of its own was read as an id by the list of host reasons and channel names; only lines that start in the first column count now. The `{key}-placeholder` word rule is spelled in one place.
 
 ## 0.22.4

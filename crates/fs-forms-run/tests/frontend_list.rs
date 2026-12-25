@@ -106,5 +106,5 @@ fn an_empty_folder_is_still_missing_not_ambiguous() {
     fs::remove_file(d.join("forms/board.toml")).unwrap();
     fs::remove_file(d.join("forms/board-wip.toml")).unwrap();
     let e = FileLink::new(&d, "en").load("", "").unwrap_err();
-    assert_eq!(e.code(), "layout-missing");
+    assert_eq!(e.code(), "description-missing");
 }

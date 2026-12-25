@@ -91,7 +91,9 @@ impl FormData {
     }
 
     /// Whether an empty text is a value of the channel: a channel of art text takes it (`lane`: the lane is taken away); an empty
-    /// reference is no reference (a place `after`/`before` without a neighbour).
+    /// reference is no reference (a place `after`/`before` without a neighbour). Only a channel whose arts are exactly `[Text]` takes it:
+    /// a channel that offers text next to another art (a reference, a number) is not asked to read an empty text as that other art, so
+    /// its empty text is no value, the same as an empty reference.
     fn takes_empty(&self, channel: &str) -> bool {
         self.definition()
             .and_then(|f| f.channel(channel))

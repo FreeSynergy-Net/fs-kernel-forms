@@ -3,7 +3,7 @@
 //! The places are asked in order, the program folder last. `scaffold.toml` is the program's and is read from its folder only; the
 //! relative path it names is looked up in every place and the first place that HAS the file decides (a broken file there is said,
 //! the program's copy is not taken instead). In the `forms/` folders a file hides the file of the same name in a later place and a
-//! frontend id hides the same id in a later place. Nothing found anywhere is one answer, `layout-missing`, that names every place.
+//! frontend id hides the same id in a later place. Nothing found anywhere is one answer, `description-missing`, that names every place.
 //!
 //! Pattern: Composite (several layout places, one answer) - deviation: the places are folders, not a tree.
 
@@ -28,7 +28,7 @@ fn present(path: &Path) -> Result<bool, HostError> {
     }
 }
 
-/// `layout-missing` naming everything that was looked at (one path stays as it is).
+/// `description-missing` naming everything that was looked at (one path stays as it is).
 fn missing_in(looked: &[PathBuf]) -> HostError {
     if let [one] = looked {
         return missing(one);

@@ -6,8 +6,8 @@
 //!
 //! The rule for the arguments (one method, [`FormData::args_of`]): for every channel the command writes, the value of the gesture is taken;
 //! without one, only when the gesture does not name the channel at all, the current value of the record (its context, e.g. `lane` = the lane stays);
-//! a channel the gesture names with an EMPTY text is sent as an empty text (`lane`: the lane is taken away), a required one is missing; the
-//! a named empty reference (a place without neighbour) is no value, and a place is never in the record; a channel that has neither is left out. A channel the
+//! a channel the gesture names with an EMPTY text is sent as an empty text (`lane`: the lane is taken away), a required one is missing; a
+//! named empty reference (a place without neighbour) is no value, and a place is never in the record; a channel that has neither is left out. A channel the
 //! gesture must deliver (`!`) without a value ends the call BEFORE it is sent (`form-write-missing`): the module is never asked.
 //!
 //! Of these only what the command declares is sent ([`declared`]).

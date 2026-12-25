@@ -1,6 +1,6 @@
 //! Reading a description from disk: a blueprint folder (`scaffold.toml` names the file), a folder of `forms/*.toml`, or one file.
 //! The host knows no program: the path decides, nothing is built in. A description that is missing or unreadable is a
-//! [`HostError`] that the window shows (`host-error-layout-missing`, `host-error-layout-unreadable`), never an empty window.
+//! [`HostError`] that the window shows (`host-error-description-missing`, `host-error-layout-unreadable`), never an empty window.
 //!
 //!
 //! Next to the program folder there may be frontend places (`frontends/<program>/` of the frontend packages): see `file_places`.

@@ -72,13 +72,13 @@ fn one_file_must_be_the_frontend_and_the_program_that_was_asked_for() {
     assert!(link.resolve("", "").is_ok(), "no word asks for nothing");
     assert_eq!(
         link.resolve("", "other").unwrap_err().code(),
-        "layout-missing"
+        "description-missing"
     );
     assert_eq!(
         link.resolve("net.freesynergy.Other", "board")
             .unwrap_err()
             .code(),
-        "layout-missing"
+        "description-missing"
     );
 }
 

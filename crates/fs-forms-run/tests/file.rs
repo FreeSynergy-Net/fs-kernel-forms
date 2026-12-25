@@ -105,7 +105,7 @@ fn a_missing_description_is_an_error_never_an_empty_view() {
     let d = dir("none");
     let gone = d.join("not-there");
     let e = resolve(&gone, "").unwrap_err();
-    assert_eq!(e.code(), "layout-missing");
+    assert_eq!(e.code(), "description-missing");
     assert!(
         e.params()
             .iter()
@@ -117,10 +117,13 @@ fn a_missing_description_is_an_error_never_an_empty_view() {
         "[frontend]\nlayout = \"forms/x.toml\"\n",
     )
     .unwrap();
-    assert_eq!(resolve(&d, "").unwrap_err().code(), "layout-missing");
+    assert_eq!(resolve(&d, "").unwrap_err().code(), "description-missing");
     // an empty folder
     let empty = dir("empty");
-    assert_eq!(resolve(&empty, "").unwrap_err().code(), "layout-missing");
+    assert_eq!(
+        resolve(&empty, "").unwrap_err().code(),
+        "description-missing"
+    );
     assert!(!e.fatal(), "it is shown in the window, not ended");
 }
 

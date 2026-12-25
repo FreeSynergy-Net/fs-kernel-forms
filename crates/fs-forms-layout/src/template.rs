@@ -5,6 +5,7 @@
 
 mod expand;
 mod fill;
+mod join;
 
 pub use fill::Fill;
 

@@ -63,3 +63,4 @@ layout-error-vault-word-forbidden = {$elem}: das Wort {$word} gehört allein dem
 layout-error-place-name-twice = {$elem}: Zwei Kinder des Rahmens {$frame} heißen {$name}.
 layout-error-place-name-invalid = {$elem}: Das Kind am Platz {$place} des Rahmens {$frame} hat einen leeren Namen.
 layout-error-attr-setting-invalid = {$elem}: Der Wert von {$name} ist als Einstellung nicht zulässig ({$cause}).
+layout-error-fill-element-twice = Zeile {$line}: Die Vorlage {$template} benutzt das Element {$elem} ({$kind}), das eine davor genannte Vorlage schon benutzt.

@@ -155,6 +155,8 @@ codes! {
     PlaceNameInvalid => "place-name-invalid",
     /// `{elem, name, cause}` an attribute that is a setting reference (`{ setting = ... }`): cause = key-invalid (the key has no setting-key form), not-here (only `active` of a frame takes a setting).
     AttrSettingInvalid => "attr-setting-invalid",
+    /// `{elem, kind, template, line}` a fill names several templates and the template `template` uses an element id that an earlier one uses already.
+    FillElementTwice => "fill-element-twice",
 }
 
 /// The error texts of the layouts interface, German (ADR 0057, `MessageFormat` 2); one line per code: `layout-error-<code> = text`.

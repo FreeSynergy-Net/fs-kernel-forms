@@ -87,17 +87,16 @@ pub(crate) fn expand_fill(
             errs,
         },
     )?;
-    templates
-        .find(fill.uses())
-        .map_err(|c| vec![c])
-        .and_then(|t| t.expand(&fill))
+    fill.expand(templates)
         .map_err(|all| all.into_iter().map(|c| with_line(c, cx)).collect())
 }
 
 /// The model knows no lines of `uses` and of `[param]`: they are looked up in the file.
 fn with_line(c: Coded<LayoutCode>, cx: &Ctx<'_>) -> Coded<LayoutCode> {
     let needle = match c.code() {
-        LayoutCode::FillTemplateUnknown | LayoutCode::FillTemplateVersion => "uses".to_owned(),
+        LayoutCode::FillTemplateUnknown
+        | LayoutCode::FillTemplateVersion
+        | LayoutCode::FillElementTwice => "uses".to_owned(),
         LayoutCode::FillParamMissing => "[param]".to_owned(),
         LayoutCode::FillParamUnknown | LayoutCode::FillParamUnused => {
             text_param(&c, "param").unwrap_or_default().to_owned()

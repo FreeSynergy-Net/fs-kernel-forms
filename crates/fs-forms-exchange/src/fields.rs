@@ -91,6 +91,28 @@ impl<'a> Fields<'a> {
             None
         }
     }
+    /// A text, or a list of texts, under one key (`uses = "a"` or `uses = ["a", "b"]`); a list that is empty or holds a non-text is
+    /// reported (`type`), as is a value of another type. `None` when the key is not there.
+    pub(crate) fn texts(&mut self, cx: &mut Ctx<'_>, key: &str) -> Option<Vec<String>> {
+        let got = match self.take(key)? {
+            Tree::Str(s) => Some(vec![s.clone()]),
+            Tree::Arr(a) if !a.is_empty() => a
+                .iter()
+                .map(|t| {
+                    if let Tree::Str(s) = t {
+                        Some(s.clone())
+                    } else {
+                        None
+                    }
+                })
+                .collect(),
+            _ => None,
+        };
+        if got.is_none() {
+            cx.bad_at(self.line, "type", key);
+        }
+        got
+    }
     pub(crate) fn req_str(&mut self, cx: &mut Ctx<'_>, key: &str) -> String {
         if !self.has_list(key) {
             cx.bad_at(self.line, "key-missing", "");

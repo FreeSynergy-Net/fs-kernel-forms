@@ -63,3 +63,4 @@ layout-error-vault-word-forbidden = {$elem}: the word {$word} belongs to the vau
 layout-error-place-name-twice = {$elem}: two children of the frame {$frame} are named {$name}.
 layout-error-place-name-invalid = {$elem}: the child at the place {$place} of the frame {$frame} has an empty name.
 layout-error-attr-setting-invalid = {$elem}: the value of {$name} is not allowed as a setting ({$cause}).
+layout-error-fill-element-twice = Line {$line}: the template {$template} uses the element {$elem} ({$kind}) that a template named before it uses already.

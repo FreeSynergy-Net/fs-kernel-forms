@@ -94,11 +94,18 @@ fn params(f: &mut Fields<'_>, cx: &mut Ctx<'_>) -> Vec<ParamDecl> {
 /// A fill.
 pub(crate) fn fill(root: &Tree, cx: &mut Ctx<'_>) -> Option<Fill> {
     let mut f = head(root, cx, "fill")?;
-    let text = f.req_str(cx, "uses");
-    let uses = TemplateRef::parse(&text);
-    if uses.is_none() {
-        cx.errs
-            .push(Coded::new(LayoutCode::RangeInvalid).with_text("text", text.clone()));
+    if !f.has_list("uses") {
+        cx.bad_at(f.line(), "key-missing", "uses");
+    }
+    // `uses = "a@range"` or `uses = ["a@range", "b@range"]`: several templates are joined in this order
+    let mut uses = Vec::new();
+    for text in f.texts(cx, "uses").unwrap_or_default() {
+        match TemplateRef::parse(&text) {
+            Some(r) => uses.push(r),
+            None => cx
+                .errs
+                .push(Coded::new(LayoutCode::RangeInvalid).with_text("text", text)),
+        }
     }
     let key = FrontendKey {
         frontend: f.req_str(cx, "id"),
@@ -119,7 +126,11 @@ pub(crate) fn fill(root: &Tree, cx: &mut Ctx<'_>) -> Option<Fill> {
     let sample = sample(&mut f, cx);
     let kinds = form_by_kind(&mut f, cx);
     f.done(cx);
-    let mut fill = Fill::new(uses?, key, ops, messages, sample).with_form_by_kind(kinds);
+    let mut named = uses.into_iter();
+    let mut fill = Fill::new(named.next()?, key, ops, messages, sample).with_form_by_kind(kinds);
+    for next in named {
+        fill = fill.then_uses(next);
+    }
     for (name, value) in values {
         fill.give(name, value);
     }

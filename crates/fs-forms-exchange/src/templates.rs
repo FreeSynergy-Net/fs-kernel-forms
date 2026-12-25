@@ -22,7 +22,7 @@ macro_rules! template_files {
 }
 
 /// Every embedded template.
-const EMBEDDED: Files = template_files!("manager.toml", "shower.toml");
+const EMBEDDED: Files = template_files!("creator.toml", "manager.toml", "shower.toml");
 
 /// Pattern: Virtual Proxy – a registry that reads its files at the first `find`, so a description that is no fill never reads
 /// them and a broken template cannot stop it.

@@ -146,7 +146,7 @@ These are the open items for this repo, moved here from the program checklist.
 - [ ] 21.12. Contract 0.7.0 known to forms and starter · Forms must know contract 0.7.0 for the day-start option; the calendar form needs the compact variant; the host must pass all option keys; the starter needs a new pin; a version pin in a test stays at 0.6.0
 - [ ] 21.12. Create command's context parameter can take a stale choice · The context parameter of a create can still take a stale choice
 - [ ] 21.12. Create dialog draws flags as checkboxes and multi-line text as text areas · sends typed values; refusals shown at the field
-- [ ] 21.12. Creator template as a third template file · `creator.toml` joins the shared template registry; a fill copies it and fills the declared words; the surface, tools and format places are declared here (CR-4, template data)
+- [x] 21.12. Creator template as a third template file · `creator.toml` joins the shared template registry; a fill copies it and fills the declared words; the surface, tools and format places are declared here (CR-4, template data)
 - [ ] 21.12. Dark flag fixed false in window · dark-mode flag read only at window start, set false; overlay style to be asked at open time
 - [ ] 21.12. Date and time picked but field keeps placeholder (calendars bug 1) · A picked date or time is stored, but the field keeps its placeholder until Save redraws the form
 - [ ] 21.12. Date-and-time block names · the block names field-multiline and field-date-time may grow into field-multiline-text when the key form is used (decision needed)

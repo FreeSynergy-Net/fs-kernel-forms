@@ -1,0 +1,123 @@
+# The creator template: ONE object open in a surface (a text, a drawing ...), the tools of the surface in the side strip, the format commands in a bar above.
+# Pattern: Prototype - a program's fill copies this file and gives the words of `[[param]]` their values; deviations are `[[op]]`.
+# A template names no module, no program and has no sample data. Cut: creator template, section 2 (CR-4).
+# Three places carry the work: the SURFACE (`{surface-block}`, the block that edits the data shape), the TOOLS (the side strip: the
+# surface's own tools, the fill lists none) and the FORMAT bar (module commands of the object: a fill adds them with `[[op]] insert`; it
+# is empty here). Edit, undo and the clipboard are the host's, never in a template. The elements carry the prefix `creator`, so a fill
+# may join this template with the shower (`uses = [shower, creator]`): the words `title`, `contract`, `type` and `one-scope` are then
+# ONE value each. The mode words (read / edit) come with the mode cut.
+schema = 4
+kind = "template"
+id = "creator"
+version = "1.0.0"
+exec = "fs-forms-run"
+title = "{title}"
+style = "default"
+
+[[param]]
+name = "title"
+doc = "message key of the window title"
+[[param]]
+name = "contract"
+doc = "contract range of the module, for example name@>=1.0, <2.0"
+[[param]]
+name = "type"
+doc = "data type of the object"
+[[param]]
+name = "surface-block"
+doc = "block of the surface that edits the object, for example code-editor (the module must serve its form)"
+[[param]]
+name = "one-scope"
+doc = "which object: {selected-list} (the chosen one of a list beside) or opened (the one the window was opened with)"
+
+[[requires]]
+elem = "requires:creator"
+contract = "{contract}"
+
+[[source]]
+elem = "source:creator"
+n = 1
+contract = "{contract}"
+type = "{type}"
+scope = "{one-scope}"
+
+[[menu]]
+elem = "menu:creator-program"
+kind = "standard-program"
+
+[[menu]]
+elem = "menu:creator-format"
+kind = "menu"
+label = "creator-menu-format"
+
+[[menu]]
+elem = "menu:creator-help"
+kind = "standard-help"
+
+[[page]]
+elem = "page:creator"
+page = "creator"
+frame = "workbench"
+navigation = "single"
+
+[[page.place]]
+elem = "block:creator/format"
+at = "toolbar"
+block = "toolbar"
+source = 1
+
+[[page.place]]
+elem = "block:creator/tools"
+at = "side"
+block = "toolbar"
+source = 1
+set = { variant = "vertical" }
+
+[[page.place]]
+elem = "block:creator/surface"
+at = "main"
+block = "{surface-block}"
+source = 1
+
+[[page.place]]
+elem = "block:creator/empty"
+at = "empty"
+block = "empty-state"
+title = "creator-empty-title"
+text = "creator-empty-text"
+
+[[message]]
+elem = "message:creator-menu-format/de"
+key = "creator-menu-format"
+lang = "de"
+text = "Format"
+
+[[message]]
+elem = "message:creator-menu-format/en"
+key = "creator-menu-format"
+lang = "en"
+text = "Format"
+
+[[message]]
+elem = "message:creator-empty-title/de"
+key = "creator-empty-title"
+lang = "de"
+text = "Nichts geöffnet"
+
+[[message]]
+elem = "message:creator-empty-title/en"
+key = "creator-empty-title"
+lang = "en"
+text = "Nothing open"
+
+[[message]]
+elem = "message:creator-empty-text/de"
+key = "creator-empty-text"
+lang = "de"
+text = "Hier ist noch nichts zum Bearbeiten geöffnet."
+
+[[message]]
+elem = "message:creator-empty-text/en"
+key = "creator-empty-text"
+lang = "en"
+text = "Nothing is open for editing here yet."

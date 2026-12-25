@@ -262,3 +262,25 @@ fn a_question_for_an_entry_that_two_actions_claim_is_refused_as_ambiguous() {
         "nothing is sent by asking"
     );
 }
+
+#[test]
+fn an_answered_entry_that_two_actions_claim_is_refused_as_ambiguous_and_runs_nothing() {
+    let w = Arc::new(FakeWriter::default());
+    let g = gate(menu_with_a_second_edit(), &[EDIT, REMOVE], &w);
+    let title = field(&data(), "title");
+    let refused = g
+        .fire(
+            Gesture::menu_entry(EDIT).answered(),
+            Some(&first()),
+            &[text(&title, "New title")],
+        )
+        .unwrap_err();
+    assert_eq!(
+        refused.code, "gesture-ambiguous",
+        "one rule for the question and the answer"
+    );
+    assert!(
+        w.calls.lock().unwrap().is_empty(),
+        "the command never runs once per claiming action"
+    );
+}

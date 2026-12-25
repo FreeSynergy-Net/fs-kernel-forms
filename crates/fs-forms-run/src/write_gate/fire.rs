@@ -83,7 +83,7 @@ impl Way {
 
 impl WriteGate {
     /// The actions of this place for the gesture: none (or an entry no action carries, or an entry at a slot without entries) =
-    /// `gesture-unbound`, several without an entry = `gesture-ambiguous`.
+    /// `gesture-unbound`, several (also several that name the same entry) = `gesture-ambiguous`.
     pub(super) fn actions_of(
         &self,
         gesture: Gesture<'_>,
@@ -97,10 +97,11 @@ impl WriteGate {
             Some(_) if gesture.trigger != trigger::MENU => Vec::new(),
             Some(entry) => here.filter(|a| a.command == entry).collect(),
         };
+        // several actions for one gesture, with or without an entry, are ambiguous: the same refusal as the question (`ask_of`), so that an
+        // answered entry that two actions claim never runs the command twice
         match hits.len() {
             0 => Err(unbound(gesture.trigger, "no-action")),
             1 => Ok(hits),
-            _ if gesture.entry.is_some() => Ok(hits),
             _ => Err(WriteRefused::ambiguous(gesture.trigger)),
         }
     }

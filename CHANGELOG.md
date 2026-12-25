@@ -4,6 +4,8 @@ Version = tag; all crates of the workspace carry the same version.
 
 ## Unreleased
 
+- **Fixed: an answered menu entry that two actions of a place claim no longer runs its command twice.** The question was already refused as ambiguous (`gesture-ambiguous`), but the answer ran the command once for each of the two actions. Now both are refused the same way and nothing is sent; the menu itself still shows the command once.
+
 - **Fixed: stored rows that no longer read are named, not replaced.** An action row whose `at` is no element id, or whose trigger is missing or unknown, used to read as an action without `at` or as a button, without a word. It is now a coded `store-broken` problem naming the column.
 
 - **Changed: a description that is not at the given path has its own code, `description-missing`, and its own sentence.** It shared the code `layout-missing` and the sentence "This program has no layout for this frontend", which is wrong for a path that holds nothing. `layout-missing` stays for a program without a layout for the asked frontend. Both are still shown in the window and do not end the host.

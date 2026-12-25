@@ -10,6 +10,10 @@ use fs_forms_layout::{
 use fs_kernel_types::coded::Coded;
 
 use crate::fields::{Ctx, Fields};
+use crate::keys::{
+    bind as kb, doc, menu as km, message as kmsg, page as kp, requires as kr, source as ks,
+    view as kv,
+};
 use crate::read_action::{action, reference};
 use crate::read_place::places;
 use crate::tree::Tree;
@@ -26,7 +30,7 @@ pub(crate) fn word<W: Words>(f: &mut Fields<'_>, cx: &mut Ctx<'_>, key: &str) ->
 
 /// The `scope` of a source: a host word or a valid scope token; a broken grammar is `import-invalid` `scope-invalid`.
 fn scope(f: &mut Fields<'_>, cx: &mut Ctx<'_>) -> Option<SourceScope> {
-    let w = f.str(cx, "scope")?;
+    let w = f.str(cx, ks::SCOPE)?;
     let got = SourceScope::from_text(&w);
     if got.is_none() {
         cx.bad("scope-invalid", &w);
@@ -56,15 +60,15 @@ pub(crate) fn items<'a, T>(
 
 /// The whole document.
 pub(crate) fn layout_doc(root: &Tree, cx: &mut Ctx<'_>) -> Option<LayoutDoc> {
-    let mut f = Fields::new(root, "schema", cx)?;
-    let format = f.uint(cx, "schema").unwrap_or_else(|| {
-        cx.bad("key-missing", "schema");
+    let mut f = Fields::new(root, doc::SCHEMA, cx)?;
+    let format = f.uint(cx, doc::SCHEMA).unwrap_or_else(|| {
+        cx.bad("key-missing", doc::SCHEMA);
         0
     });
-    if let Some(k) = f.str(cx, "kind")
+    if let Some(k) = f.str(cx, doc::KIND)
         && k != "frontend"
     {
-        cx.bad("type", "kind");
+        cx.bad("type", doc::KIND);
     }
     if (1..fs_forms_layout::FORMAT_MIN).contains(&format) {
         cx.errs.push(
@@ -74,8 +78,8 @@ pub(crate) fn layout_doc(root: &Tree, cx: &mut Ctx<'_>) -> Option<LayoutDoc> {
         );
         return None; // no second reading path: old files are written again, not converted
     }
-    let frontend = f.req_str(cx, "id");
-    let extends = f.req_str(cx, "extends");
+    let frontend = f.req_str(cx, doc::ID);
+    let extends = f.req_str(cx, doc::EXTENDS);
     let key = FrontendKey { extends, frontend };
     let mut doc = body(&mut f, cx, format, key);
     // `[sample]` is handed on as text; its keys are checked by its one reader (`fs-forms-testdata`), not here
@@ -87,16 +91,18 @@ pub(crate) fn layout_doc(root: &Tree, cx: &mut Ctx<'_>) -> Option<LayoutDoc> {
 
 /// The section `[sample]` as TOML text.
 pub(crate) fn sample(f: &mut Fields<'_>, cx: &mut Ctx<'_>) -> Option<String> {
-    f.raw_table(cx, "sample")
-        .map(|t| crate::emit::to_toml(&Tree::obj(vec![("sample", t.clone())])))
+    f.raw_table(cx, doc::SAMPLE)
+        .map(|t| crate::emit::to_toml(&Tree::obj(vec![(doc::SAMPLE, t.clone())])))
 }
 
 /// The `[[message]]` list.
 pub(crate) fn messages(f: &mut Fields<'_>, cx: &mut Ctx<'_>) -> Vec<Item<MessageDoc>> {
-    items(f.list(cx, "message"), "message", cx, |f, cx| MessageDoc {
-        key: f.req_str(cx, "key"),
-        lang: f.req_str(cx, "lang"),
-        message: f.req_str(cx, "text"),
+    items(f.list(cx, doc::MESSAGE), doc::MESSAGE, cx, |f, cx| {
+        MessageDoc {
+            key: f.req_str(cx, kmsg::KEY),
+            lang: f.req_str(cx, kmsg::LANG),
+            message: f.req_str(cx, kmsg::TEXT),
+        }
     })
 }
 
@@ -108,33 +114,33 @@ pub(crate) fn body(
     key: FrontendKey,
 ) -> LayoutDoc {
     let (exec, title_key, style) = (
-        f.req_str(cx, "exec"),
-        f.req_str(cx, "title"),
-        f.str(cx, "style"),
+        f.req_str(cx, doc::EXEC),
+        f.req_str(cx, doc::TITLE),
+        f.str(cx, doc::STYLE),
     );
-    let requires = items(f.list(cx, "requires"), "requires", cx, |f, cx| {
+    let requires = items(f.list(cx, doc::REQUIRES), doc::REQUIRES, cx, |f, cx| {
         RequiresDoc {
-            range: f.req_str(cx, "contract"),
+            range: f.req_str(cx, kr::CONTRACT),
         }
     });
-    let sources = items(f.list(cx, "source"), "source", cx, |f, cx| {
-        let _ = f.uint(cx, "n"); // the number is the position; kept for readers of the file
+    let sources = items(f.list(cx, doc::SOURCE), doc::SOURCE, cx, |f, cx| {
+        let _ = f.uint(cx, ks::N); // the number is the position; kept for readers of the file
         SourceDoc {
-            range: f.req_str(cx, "contract"),
-            data_type: f.req_str(cx, "type"),
+            range: f.req_str(cx, ks::CONTRACT),
+            data_type: f.req_str(cx, ks::TYPE),
             scope: scope(f, cx),
         }
     });
-    let menu = menus(f.list(cx, "menu"), cx);
-    let pages = items(f.list(cx, "page"), "page", cx, |f, cx| PageDoc {
-        page: f.req_str(cx, "page"),
-        frame: f.req_str(cx, "frame"),
-        navigation: word(f, cx, "navigation").unwrap_or(fs_forms_layout::Navigation::Single),
+    let menu = menus(f.list(cx, doc::MENU), cx);
+    let pages = items(f.list(cx, doc::PAGE), doc::PAGE, cx, |f, cx| PageDoc {
+        page: f.req_str(cx, kp::PAGE),
+        frame: f.req_str(cx, kp::FRAME),
+        navigation: word(f, cx, kp::NAVIGATION).unwrap_or(fs_forms_layout::Navigation::Single),
         blocks: Vec::new(),
-        places: places(f.list(cx, "place"), cx),
+        places: places(f.list(cx, kp::PLACE), cx),
     });
-    let actions = items(f.list(cx, "action"), "action", cx, action);
-    let views = items(f.list(cx, "view"), "view", cx, view);
+    let actions = items(f.list(cx, doc::ACTION), doc::ACTION, cx, action);
+    let views = items(f.list(cx, doc::VIEW), doc::VIEW, cx, view);
     LayoutDoc {
         format,
         key,
@@ -154,36 +160,36 @@ pub(crate) fn body(
 }
 
 fn menus(list: &[Tree], cx: &mut Ctx<'_>) -> Vec<Item<MenuDoc>> {
-    items(list, "menu", cx, menu_entry)
+    items(list, doc::MENU, cx, menu_entry)
 }
 
 /// The keys of one menu line (also the `with` table of an `insert` op); its children are read in the same call.
 pub(crate) fn menu_entry(f: &mut Fields<'_>, cx: &mut Ctx<'_>) -> MenuDoc {
-    let kind = word::<MenuKind>(f, cx, "kind").unwrap_or(MenuKind::Menu);
-    let source = f.uint(cx, "source");
-    let command = f.str(cx, "command");
+    let kind = word::<MenuKind>(f, cx, km::KIND).unwrap_or(MenuKind::Menu);
+    let source = f.uint(cx, km::SOURCE);
+    let command = f.str(cx, km::COMMAND);
     MenuDoc {
         kind,
-        label_key: f.str(cx, "label"),
+        label_key: f.str(cx, km::LABEL),
         command: source.zip(command),
-        on: word(f, cx, "on"),
-        shortcut: f.str(cx, "key"),
-        view: f.str(cx, "view"),
-        children: items(f.list(cx, "entries"), "entries", cx, menu_entry),
+        on: word(f, cx, km::ON),
+        shortcut: f.str(cx, km::KEY),
+        view: f.str(cx, km::VIEW),
+        children: items(f.list(cx, km::ENTRIES), km::ENTRIES, cx, menu_entry),
     }
 }
 
 pub(crate) fn binding(f: &mut Fields<'_>, cx: &mut Ctx<'_>) -> BindingDoc {
-    let (slot, nth) = (f.req_str(cx, "slot"), f.uint(cx, "nth").unwrap_or(0));
-    let (field, role) = (f.str(cx, "field"), f.str(cx, "role"));
+    let (slot, nth) = (f.req_str(cx, kb::SLOT), f.uint(cx, kb::NTH).unwrap_or(0));
+    let (field, role) = (f.str(cx, kb::FIELD), f.str(cx, kb::ROLE));
     let (grouping, order, command) = (
-        f.str(cx, "grouping"),
-        f.str(cx, "order"),
-        f.str(cx, "command"),
+        f.str(cx, kb::GROUPING),
+        f.str(cx, kb::ORDER),
+        f.str(cx, kb::COMMAND),
     );
     let (lock, condition) = (
-        f.bool(cx, "lock").unwrap_or(false),
-        f.bool(cx, "condition").unwrap_or(false),
+        f.bool(cx, kb::LOCK).unwrap_or(false),
+        f.bool(cx, kb::CONDITION).unwrap_or(false),
     );
     let from = match (field, grouping, order, command) {
         (Some(path), _, _, _) => BindFrom::Field {
@@ -197,8 +203,8 @@ pub(crate) fn binding(f: &mut Fields<'_>, cx: &mut Ctx<'_>) -> BindingDoc {
         _ if condition => BindFrom::Condition,
         _ => BindFrom::Records,
     };
-    let source = f.uint(cx, "source");
-    let schemes = f.has_list("schemes").then(|| scheme_items(f, cx));
+    let source = f.uint(cx, kb::SOURCE);
+    let schemes = f.has_list(kb::SCHEMES).then(|| scheme_items(f, cx));
     BindingDoc {
         slot,
         nth,
@@ -211,17 +217,20 @@ pub(crate) fn binding(f: &mut Fields<'_>, cx: &mut Ctx<'_>) -> BindingDoc {
 /// Scheme entries are tables `{ elem, scheme }` (format 2) or plain names (format 1).
 fn scheme_items(f: &mut Fields<'_>, cx: &mut Ctx<'_>) -> Vec<Item<String>> {
     let mut out = Vec::new();
-    for t in f.list(cx, "schemes") {
+    for t in f.list(cx, kb::SCHEMES) {
         match t {
             Tree::Str(s) => out.push(Item {
                 elem: None,
                 line: cx.line_of(&format!("\"{s}\"")),
                 v: s.clone(),
             }),
-            Tree::Obj(..) => out.extend(items(std::slice::from_ref(t), "schemes", cx, |f, cx| {
-                f.req_str(cx, "scheme")
-            })),
-            _ => cx.bad("type", "schemes"),
+            Tree::Obj(..) => {
+                let one = std::slice::from_ref(t);
+                out.extend(items(one, kb::SCHEMES, cx, |f, cx| {
+                    f.req_str(cx, kb::SCHEME)
+                }));
+            }
+            _ => cx.bad("type", kb::SCHEMES),
         }
     }
     out
@@ -229,16 +238,16 @@ fn scheme_items(f: &mut Fields<'_>, cx: &mut Ctx<'_>) -> Vec<Item<String>> {
 
 fn view(f: &mut Fields<'_>, cx: &mut Ctx<'_>) -> ViewDoc {
     ViewDoc {
-        view: f.req_str(cx, "view"),
-        block: f.str(cx, "block"),
-        owner: f.str(cx, "owner").and_then(|o| reference(cx, &o)),
-        grouping: f.str(cx, "grouping"),
-        search_kind: f.str(cx, "search"),
+        view: f.req_str(cx, kv::VIEW),
+        block: f.str(cx, kv::BLOCK),
+        owner: f.str(cx, kv::OWNER).and_then(|o| reference(cx, &o)),
+        grouping: f.str(cx, kv::GROUPING),
+        search_kind: f.str(cx, kv::SEARCH),
         filter: None, // filters are not part of this cut: a `filter` key is reported as key-unknown
-        orders: items(f.list(cx, "order"), "order", cx, |f, cx| OrderDoc {
-            by: word(f, cx, "by").unwrap_or(fs_forms_layout::OrderBy::Field),
-            name: f.req_str(cx, "name"),
-            descending: f.bool(cx, "descending").unwrap_or(false),
+        orders: items(f.list(cx, kv::ORDER), kv::ORDER, cx, |f, cx| OrderDoc {
+            by: word(f, cx, kv::order::BY).unwrap_or(fs_forms_layout::OrderBy::Field),
+            name: f.req_str(cx, kv::order::NAME),
+            descending: f.bool(cx, kv::order::DESCENDING).unwrap_or(false),
         }),
     }
 }

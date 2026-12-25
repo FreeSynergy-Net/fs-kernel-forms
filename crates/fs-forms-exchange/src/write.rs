@@ -10,6 +10,10 @@ use fs_forms_layout::{
 use fs_kernel_types::coded::Coded;
 use fs_kernel_types::{BasicValue, CheckedName};
 
+use crate::keys::{
+    self, action as ka, bind as kb, doc, menu as km, message as kmsg, page as kp, requires as kr,
+    source as ks, view as kv,
+};
 use crate::tree::Tree;
 use crate::write_place::places;
 use fs_forms_layout::Words;
@@ -17,7 +21,10 @@ use fs_forms_layout::Words;
 pub(crate) type Pairs = Vec<(&'static str, Tree)>;
 
 pub(crate) fn elem<T>(i: &Item<T>) -> (&'static str, Tree) {
-    ("elem", Tree::s(i.elem.as_ref().map_or("", |e| e.as_str())))
+    (
+        keys::ELEM,
+        Tree::s(i.elem.as_ref().map_or("", |e| e.as_str())),
+    )
 }
 pub(crate) fn int(v: u32) -> Tree {
     Tree::Int(i64::from(v))
@@ -40,76 +47,76 @@ pub(crate) fn layout_tree(l: &Layout, own_views: bool) -> Result<Tree, Coded<Lay
     let d = l.doc();
     let mut p: Pairs = vec![
         (
-            "schema",
+            doc::SCHEMA,
             Tree::Int(i64::from(fs_forms_layout::FORMAT_KNOWN)),
         ),
-        ("kind", Tree::s("frontend")),
-        ("id", Tree::s(&d.key.frontend)),
-        ("extends", Tree::s(&d.key.extends)),
-        ("exec", Tree::s(&d.exec)),
-        ("title", Tree::s(&d.title_key)),
+        (doc::KIND, Tree::s("frontend")),
+        (doc::ID, Tree::s(&d.key.frontend)),
+        (doc::EXTENDS, Tree::s(&d.key.extends)),
+        (doc::EXEC, Tree::s(&d.exec)),
+        (doc::TITLE, Tree::s(&d.title_key)),
     ];
-    opt(&mut p, "style", d.style.as_ref());
+    opt(&mut p, doc::STYLE, d.style.as_ref());
     p.push((
-        "requires",
+        doc::REQUIRES,
         list(&d.requires, |i| {
-            obj(vec![elem(i), ("contract", Tree::s(&i.v.range))])
+            obj(vec![elem(i), (kr::CONTRACT, Tree::s(&i.v.range))])
         }),
     ));
     let sources = d.sources.iter().enumerate().map(|(n, i)| {
         let mut q = vec![
             elem(i),
-            ("n", int(u32::try_from(n + 1).unwrap_or(u32::MAX))),
-            ("contract", Tree::s(&i.v.range)),
-            ("type", Tree::s(&i.v.data_type)),
+            (ks::N, int(u32::try_from(n + 1).unwrap_or(u32::MAX))),
+            (ks::CONTRACT, Tree::s(&i.v.range)),
+            (ks::TYPE, Tree::s(&i.v.data_type)),
         ];
         if let Some(s) = &i.v.scope {
-            q.push(("scope", Tree::s(s.text())));
+            q.push((ks::SCOPE, Tree::s(s.text())));
         }
         obj(q)
     });
-    p.push(("source", Tree::Arr(sources.collect())));
-    p.push(("menu", list(&d.menu, menu)));
+    p.push((doc::SOURCE, Tree::Arr(sources.collect())));
+    p.push((doc::MENU, list(&d.menu, menu)));
     let pages = d.pages.iter().map(page).collect::<Result<Vec<_>, _>>()?;
-    p.push(("page", Tree::Arr(pages)));
+    p.push((doc::PAGE, Tree::Arr(pages)));
     p.push((
-        "action",
+        doc::ACTION,
         list(&d.actions, |i| {
-            let mut q = vec![elem(i), ("trigger", Tree::s(i.v.trigger.word()))];
+            let mut q = vec![elem(i), (ka::TRIGGER, Tree::s(i.v.trigger.word()))];
             if let Some(at) = &i.v.at {
-                q.push(("at", Tree::s(at.as_str())));
+                q.push((ka::AT, Tree::s(at.as_str())));
             }
             match &i.v.target {
                 ActionTarget::Command { source, command } => {
-                    q.push(("source", int(*source)));
-                    q.push(("command", Tree::s(command)));
+                    q.push((ka::SOURCE, int(*source)));
+                    q.push((ka::COMMAND, Tree::s(command)));
                 }
-                ActionTarget::Workflow(w) => q.push(("workflow", Tree::s(w.as_str()))),
-                ActionTarget::Open { elem } => q.push(("open", Tree::s(elem.as_str()))),
+                ActionTarget::Workflow(w) => q.push((ka::WORKFLOW, Tree::s(w.as_str()))),
+                ActionTarget::Open { elem } => q.push((ka::OPEN, Tree::s(elem.as_str()))),
             }
             if let Some(c) = i.v.confirm {
-                q.push(("confirm", Tree::s(c.word())));
+                q.push((ka::CONFIRM, Tree::s(c.word())));
             }
             obj(q)
         }),
     ));
     let views = views_tree(d, own_views)?;
-    p.push(("view", Tree::Arr(views)));
+    p.push((doc::VIEW, Tree::Arr(views)));
     // messages are in (key, lang) order by the invariant of `Layout`
     let msgs = d.messages.iter().map(|i| {
         obj(vec![
             elem(i),
-            ("key", Tree::s(&i.v.key)),
-            ("lang", Tree::s(&i.v.lang)),
-            ("text", Tree::s(&i.v.message)),
+            (kmsg::KEY, Tree::s(&i.v.key)),
+            (kmsg::LANG, Tree::s(&i.v.lang)),
+            (kmsg::TEXT, Tree::s(&i.v.message)),
         ])
     });
-    p.push(("message", Tree::Arr(msgs.collect())));
+    p.push((doc::MESSAGE, Tree::Arr(msgs.collect())));
     if let Some(text) = &d.sample {
-        p.push(("sample", sample_table(text)?));
+        p.push((doc::SAMPLE, sample_table(text)?));
     }
     if !d.form_by_kind.is_empty() {
-        p.push(("form-by-kind", form_by_kind_table(&d.form_by_kind)));
+        p.push((doc::FORM_BY_KIND, form_by_kind_table(&d.form_by_kind)));
     }
     Ok(obj(p))
 }
@@ -126,23 +133,23 @@ fn views_tree(
                 .with_text("file", "")
                 .with_text("kind", "filter-not-supported-yet"));
         }
-        let mut q = vec![elem(v), ("view", Tree::s(&v.v.view))];
+        let mut q = vec![elem(v), (kv::VIEW, Tree::s(&v.v.view))];
         opt(
             &mut q,
-            "owner",
+            kv::OWNER,
             v.v.owner.as_ref().map(BasicValue::canonical).as_ref(),
         );
-        opt(&mut q, "block", v.v.block.as_ref());
-        opt(&mut q, "grouping", v.v.grouping.as_ref());
-        opt(&mut q, "search", v.v.search_kind.as_ref());
+        opt(&mut q, kv::BLOCK, v.v.block.as_ref());
+        opt(&mut q, kv::GROUPING, v.v.grouping.as_ref());
+        opt(&mut q, kv::SEARCH, v.v.search_kind.as_ref());
         q.push((
-            "order",
+            kv::ORDER,
             list(&v.v.orders, |o| {
                 obj(vec![
                     elem(o),
-                    ("by", Tree::s(o.v.by.word())),
-                    ("name", Tree::s(&o.v.name)),
-                    ("descending", Tree::Bool(o.v.descending)),
+                    (kv::order::BY, Tree::s(o.v.by.word())),
+                    (kv::order::NAME, Tree::s(&o.v.name)),
+                    (kv::order::DESCENDING, Tree::Bool(o.v.descending)),
                 ])
             }),
         ));
@@ -175,7 +182,7 @@ fn sample_table(text: &str) -> Result<Tree, Coded<LayoutCode>> {
     match crate::tree::from_toml(text) {
         Ok(Tree::Obj(items, _)) => items
             .into_iter()
-            .find(|(k, _)| k == "sample")
+            .find(|(k, _)| k == doc::SAMPLE)
             .map(|(_, t)| t),
         _ => None,
     }
@@ -188,18 +195,18 @@ fn sample_table(text: &str) -> Result<Tree, Coded<LayoutCode>> {
 
 fn menu(i: &Item<MenuDoc>) -> Tree {
     let m = &i.v;
-    let mut q = vec![elem(i), ("kind", Tree::s(m.kind.word()))];
-    opt(&mut q, "label", m.label_key.as_ref());
+    let mut q = vec![elem(i), (km::KIND, Tree::s(m.kind.word()))];
+    opt(&mut q, km::LABEL, m.label_key.as_ref());
     if let Some((s, c)) = &m.command {
-        q.push(("source", int(*s)));
-        q.push(("command", Tree::s(c)));
+        q.push((km::SOURCE, int(*s)));
+        q.push((km::COMMAND, Tree::s(c)));
     }
     if let Some(o) = m.on {
-        q.push(("on", Tree::s(o.word())));
+        q.push((km::ON, Tree::s(o.word())));
     }
-    opt(&mut q, "key", m.shortcut.as_ref());
-    opt(&mut q, "view", m.view.as_ref());
-    q.push(("entries", list(&m.children, menu)));
+    opt(&mut q, km::KEY, m.shortcut.as_ref());
+    opt(&mut q, km::VIEW, m.view.as_ref());
+    q.push((km::ENTRIES, list(&m.children, menu)));
     obj(q)
 }
 
@@ -207,37 +214,37 @@ fn page(i: &Item<PageDoc>) -> Result<Tree, Coded<LayoutCode>> {
     let p = &i.v;
     Ok(obj(vec![
         elem(i),
-        ("page", Tree::s(&p.page)),
-        ("frame", Tree::s(&p.frame)),
-        ("navigation", Tree::s(p.navigation.word())),
-        ("place", places(p)?),
+        (kp::PAGE, Tree::s(&p.page)),
+        (kp::FRAME, Tree::s(&p.frame)),
+        (kp::NAVIGATION, Tree::s(p.navigation.word())),
+        (kp::PLACE, places(p)?),
     ]))
 }
 
 pub(crate) fn binding(i: &Item<BindingDoc>) -> Tree {
     let b = &i.v;
-    let mut q = vec![elem(i), ("slot", Tree::s(&b.slot)), ("nth", int(b.nth))];
+    let mut q = vec![elem(i), (kb::SLOT, Tree::s(&b.slot)), (kb::NTH, int(b.nth))];
     match &b.from {
         BindFrom::Records => {}
         BindFrom::Field { path, role } => {
-            q.push(("field", Tree::s(path)));
-            q.push(("role", Tree::s(role)));
+            q.push((kb::FIELD, Tree::s(path)));
+            q.push((kb::ROLE, Tree::s(role)));
         }
-        BindFrom::Grouping(g) => q.push(("grouping", Tree::s(g))),
-        BindFrom::Order(o) => q.push(("order", Tree::s(o))),
-        BindFrom::Command(c) => q.push(("command", Tree::s(c))),
-        BindFrom::Lock => q.push(("lock", Tree::Bool(true))),
-        BindFrom::Condition => q.push(("condition", Tree::Bool(true))),
+        BindFrom::Grouping(g) => q.push((kb::GROUPING, Tree::s(g))),
+        BindFrom::Order(o) => q.push((kb::ORDER, Tree::s(o))),
+        BindFrom::Command(c) => q.push((kb::COMMAND, Tree::s(c))),
+        BindFrom::Lock => q.push((kb::LOCK, Tree::Bool(true))),
+        BindFrom::Condition => q.push((kb::CONDITION, Tree::Bool(true))),
     }
     if let Some(n) = b.source {
-        q.push(("source", int(n)));
+        q.push((kb::SOURCE, int(n)));
     }
     if let Some(s) = &b.schemes {
         q.push((
-            "schemes",
+            kb::SCHEMES,
             Tree::Arr(
                 s.iter()
-                    .map(|x| obj(vec![elem(x), ("scheme", Tree::s(&x.v))]))
+                    .map(|x| obj(vec![elem(x), (kb::SCHEME, Tree::s(&x.v))]))
                     .collect(),
             ),
         ));

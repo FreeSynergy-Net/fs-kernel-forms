@@ -6,19 +6,20 @@ use fs_forms_layout::{ActionDoc, ActionTarget};
 use fs_kernel_types::{BasicValue, CheckedName, Reference, WorkflowName};
 
 use crate::fields::{Ctx, Fields};
+use crate::keys::action as k;
 use crate::read::word;
 
 /// The keys of one action (also the `with` table of an `insert` op).
 pub(crate) fn action(f: &mut Fields<'_>, cx: &mut Ctx<'_>) -> ActionDoc {
-    let trigger = word(f, cx, "trigger").unwrap_or(fs_forms_layout::Trigger::Button);
-    let open = f.str(cx, "open");
+    let trigger = word(f, cx, k::TRIGGER).unwrap_or(fs_forms_layout::Trigger::Button);
+    let open = f.str(cx, k::OPEN);
     let (source, command, workflow) = (
-        f.uint(cx, "source"),
-        f.str(cx, "command"),
-        f.str(cx, "workflow"),
+        f.uint(cx, k::SOURCE),
+        f.str(cx, k::COMMAND),
+        f.str(cx, k::WORKFLOW),
     );
     if open.is_some() && (source.is_some() || command.is_some() || workflow.is_some()) {
-        cx.bad("key-twice", "open"); // one target per action
+        cx.bad("key-twice", k::OPEN); // one target per action
     }
     let target = match (source, command, workflow, open) {
         (_, _, _, Some(text)) => open_target(&text, cx),
@@ -32,7 +33,7 @@ pub(crate) fn action(f: &mut Fields<'_>, cx: &mut Ctx<'_>) -> ActionDoc {
         }
     };
     let at = f
-        .str(cx, "at")
+        .str(cx, k::AT)
         .and_then(|s| match fs_forms_layout::ElemId::parse(&s) {
             Ok(e) => Some(e),
             Err(c) => {
@@ -45,7 +46,7 @@ pub(crate) fn action(f: &mut Fields<'_>, cx: &mut Ctx<'_>) -> ActionDoc {
         trigger,
         at,
         target,
-        confirm: word(f, cx, "confirm"),
+        confirm: word(f, cx, k::CONFIRM),
     }
 }
 

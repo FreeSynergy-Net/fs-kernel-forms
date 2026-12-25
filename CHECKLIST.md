@@ -242,7 +242,7 @@ These are the open items for this repo, moved here from the program checklist.
 - [ ] 21.12. Forms tree@1 and members@1 for groups (form catalog) · Groups decision; the group contract form source review still open
 - [ ] 21.12. Forms write-side break note · forms.txt:167 calls a write-side break "Minor"; add the sentence and the 400 hint in the CHANGELOG
 - [ ] 21.12. forms-060-port without review · Branch forms-060-port 572187a6 waits for a review; the forms port to the 0.6.0 contract
-- [ ] 21.12. Forms-exchange hand-written keys · The exchange module reads and writes hand-written string keys; use one field description for reading and writing
+- [x] 21.12. Forms-exchange hand-written keys · The exchange module reads and writes hand-written string keys; use one field description for reading and writing
 - [ ] 21.12. Frame split: month view with a due list beside it · Show a month with a due list beside it in the split frame
 - [ ] 21.12. Frontend node kind is refused in store, wire, host · the third place node kind is refused at three layers, so a frontend cannot be stored or sent yet
 - [ ] 21.12. Frontend preview on a read-only narrowed seat · preview runs under a permit profile narrowing the previewing person's own seat, with sample data for others' frontends; full security review required

@@ -10,13 +10,14 @@ use fs_forms_layout::{
 };
 
 use crate::fields::{Ctx, Fields};
+use crate::keys::place as k;
 use crate::read::{binding, items};
 use crate::tree::Tree;
 
 /// The attributes of a node: the table `set`, every value a string or the table `{ setting = "key" }`; names are unique by the table itself, in byte order of the name.
 fn attrs(f: &mut Fields<'_>, cx: &mut Ctx<'_>) -> Vec<Item<AttrDoc>> {
     let line = f.line();
-    let Some((pairs, _)) = f.table(cx, "set") else {
+    let Some((pairs, _)) = f.table(cx, k::SET) else {
         return Vec::new();
     };
     let mut out = Vec::new();
@@ -49,7 +50,7 @@ fn attr_value(v: &Tree) -> Option<AttrValue> {
     match v {
         Tree::Str(text) => Some(AttrValue::Text(text.clone())),
         Tree::Obj(pairs, _) => match pairs.as_slice() {
-            [(key, Tree::Str(setting))] if key == "setting" => {
+            [(key, Tree::Str(setting))] if key == k::SETTING => {
                 Some(AttrValue::Setting(setting.clone()))
             }
             _ => None,
@@ -59,36 +60,36 @@ fn attr_value(v: &Tree) -> Option<AttrValue> {
 }
 
 fn node(f: &mut Fields<'_>, cx: &mut Ctx<'_>) -> PlaceNode {
-    let place = f.req_str(cx, "at");
-    if f.has_list("frontend") {
+    let place = f.req_str(cx, k::AT);
+    if f.has_list(k::FRONTEND) {
         return PlaceNode::Frontend(embed(f, cx, place));
     }
-    let (block, frame) = (f.str(cx, "block"), f.str(cx, "frame"));
+    let (block, frame) = (f.str(cx, k::BLOCK), f.str(cx, k::FRAME));
     let set = attrs(f, cx);
     match (block, frame) {
         (None, Some(frame)) => PlaceNode::Frame(FrameDoc {
-            name: f.str(cx, "name"),
-            title_key: f.str(cx, "title"),
+            name: f.str(cx, k::NAME),
+            title_key: f.str(cx, k::TITLE),
             place,
             frame,
             set,
-            children: places(f.list(cx, "place"), cx),
+            children: places(f.list(cx, k::PLACE), cx),
         }),
         (block, other) => {
             if block.is_none() {
                 cx.bad_at(f.line(), "key-missing", ""); // neither block nor frame
             } else if other.is_some() {
-                cx.bad_at(f.line(), "place-block-and-frame", "frame");
+                cx.bad_at(f.line(), "place-block-and-frame", k::FRAME);
             }
             PlaceNode::Block(BlockDoc {
-                name: f.str(cx, "name"),
+                name: f.str(cx, k::NAME),
                 place,
                 block: block.unwrap_or_default(),
-                source: f.uint(cx, "source"),
-                title_key: f.str(cx, "title"),
-                text_key: f.str(cx, "text"),
+                source: f.uint(cx, k::SOURCE),
+                title_key: f.str(cx, k::TITLE),
+                text_key: f.str(cx, k::TEXT),
                 set,
-                bindings: items(f.list(cx, "bind"), "bind", cx, binding),
+                bindings: items(f.list(cx, k::BIND), k::BIND, cx, binding),
             })
         }
     }
@@ -96,12 +97,12 @@ fn node(f: &mut Fields<'_>, cx: &mut Ctx<'_>) -> PlaceNode {
 
 /// The places of a page or of a frame, in file order. A frontend node needs its `elem` (the window id is built from it).
 pub(crate) fn places(list: &[Tree], cx: &mut Ctx<'_>) -> Vec<Item<PlaceNode>> {
-    let out = items(list, "place", cx, node);
+    let out = items(list, k::PLACE, cx, node);
     for i in out
         .iter()
         .filter(|i| i.elem.is_none() && matches!(i.v, PlaceNode::Frontend(_)))
     {
-        cx.bad_at(i.line, "key-missing", "elem");
+        cx.bad_at(i.line, "key-missing", crate::keys::ELEM);
     }
     out
 }
@@ -111,7 +112,7 @@ pub(crate) fn places(list: &[Tree], cx: &mut Ctx<'_>) -> Vec<Item<PlaceNode>> {
 /// are reported at once, `set` as an unknown key by `done`.
 fn embed(f: &mut Fields<'_>, cx: &mut Ctx<'_>, place: String) -> EmbedDoc {
     let line = f.line();
-    let key = match f.table(cx, "frontend") {
+    let key = match f.table(cx, k::FRONTEND) {
         Some((pairs, tline)) => {
             let find = |k: &str| {
                 pairs.iter().find_map(|(n, v)| match v {
@@ -121,13 +122,13 @@ fn embed(f: &mut Fields<'_>, cx: &mut Ctx<'_>, place: String) -> EmbedDoc {
             };
             for (n, _) in pairs
                 .iter()
-                .filter(|(n, _)| n != "extends" && n != "frontend")
+                .filter(|(n, _)| n != k::KEY_EXTENDS && n != k::KEY_FRONTEND)
             {
                 cx.bad_at(tline, "key-unknown", n);
             }
-            let (extends, name) = (find("extends"), find("frontend"));
+            let (extends, name) = (find(k::KEY_EXTENDS), find(k::KEY_FRONTEND));
             if extends.is_none() || name.is_none() {
-                cx.bad_at(tline, "key-missing", "frontend");
+                cx.bad_at(tline, "key-missing", k::FRONTEND);
             }
             FrontendKey {
                 extends: extends.unwrap_or_default(),
@@ -142,10 +143,10 @@ fn embed(f: &mut Fields<'_>, cx: &mut Ctx<'_>, place: String) -> EmbedDoc {
     EmbedDoc {
         place,
         key,
-        mode: word_or::<Placement>(f, cx, "mode", "mode-unknown").unwrap_or_default(),
-        shown: word_or::<Shown>(f, cx, "shown", "shown-unknown").unwrap_or_default(),
+        mode: word_or::<Placement>(f, cx, k::MODE, "mode-unknown").unwrap_or_default(),
+        shown: word_or::<Shown>(f, cx, k::SHOWN, "shown-unknown").unwrap_or_default(),
         scope_from: f
-            .str(cx, "scope-from")
+            .str(cx, k::SCOPE_FROM)
             .and_then(|s| match ElemId::parse(&s) {
                 Ok(e) => Some(e),
                 Err(c) => {
@@ -170,13 +171,13 @@ fn word_or<W: Words>(f: &mut Fields<'_>, cx: &mut Ctx<'_>, key: &str, cause: &st
 
 fn user_flags(f: &mut Fields<'_>, cx: &mut Ctx<'_>) -> Vec<String> {
     let line = f.line();
-    f.list(cx, "user")
+    f.list(cx, k::USER)
         .iter()
         .filter_map(|t| {
             if let Tree::Str(s) = t {
                 Some(s.clone())
             } else {
-                cx.bad_at(line, "type", "user");
+                cx.bad_at(line, "type", k::USER);
                 None
             }
         })

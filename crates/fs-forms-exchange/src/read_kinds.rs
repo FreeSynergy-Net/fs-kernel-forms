@@ -5,12 +5,13 @@
 use fs_forms_layout::KindForm;
 
 use crate::fields::{Ctx, Fields};
+use crate::keys::doc;
 use crate::tree::Tree;
 
 /// The section `[form-by-kind."<command>"]`: per command a table of kind word = module form text, as one row each.
 pub(crate) fn form_by_kind(f: &mut Fields<'_>, cx: &mut Ctx<'_>) -> Vec<KindForm> {
     let mut rows = Vec::new();
-    let Some(Tree::Obj(commands, line)) = f.raw_table(cx, "form-by-kind") else {
+    let Some(Tree::Obj(commands, line)) = f.raw_table(cx, doc::FORM_BY_KIND) else {
         return rows;
     };
     for (command, table) in commands {

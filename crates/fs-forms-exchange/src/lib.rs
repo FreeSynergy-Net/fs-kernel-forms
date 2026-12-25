@@ -14,6 +14,9 @@
 mod api;
 mod emit;
 mod fields;
+mod keys;
+#[cfg(test)]
+mod keys_tests;
 mod read;
 mod read_action;
 mod read_fill;

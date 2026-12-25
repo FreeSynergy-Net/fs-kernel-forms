@@ -223,3 +223,42 @@ fn the_host_sentence_for_the_stale_save_exists_in_both_languages() {
         assert_ne!(texts.plain(id), id);
     }
 }
+
+/// The menu of a place with the command `EDIT` named by two actions (the second one asks to confirm).
+fn menu_with_a_second_edit() -> Vec<crate::view::ActionView> {
+    let mut second = action(Some(PLACE), "menu", EDIT);
+    second.label = "Edit again".into();
+    second.confirm = true;
+    let mut actions = menu();
+    actions.push(second);
+    actions
+}
+
+#[test]
+fn one_command_named_by_two_actions_of_a_place_is_one_line_and_the_first_action_words_it() {
+    let w = Arc::new(FakeWriter::default());
+    let g = gate(menu_with_a_second_edit(), &[EDIT, REMOVE], &w);
+    let lines = g.menu_lines(Some(&first()));
+    let names: Vec<_> = lines.iter().map(|l| l.entry.as_str()).collect();
+    assert_eq!(names, [EDIT, REMOVE], "the command is one line, not two");
+    assert_eq!(lines[0].label, "Edit", "the first action words the line");
+    assert_eq!(
+        lines[0].asks,
+        Asks::Fields,
+        "and the first action decides what it asks"
+    );
+}
+
+#[test]
+fn a_question_for_an_entry_that_two_actions_claim_is_refused_as_ambiguous() {
+    let w = Arc::new(FakeWriter::default());
+    let g = gate(menu_with_a_second_edit(), &[EDIT, REMOVE], &w);
+    let refused = g
+        .ask_of(Gesture::menu_entry(EDIT), Some(&first()))
+        .unwrap_err();
+    assert_eq!(refused.code, "gesture-ambiguous");
+    assert!(
+        w.calls.lock().unwrap().is_empty(),
+        "nothing is sent by asking"
+    );
+}

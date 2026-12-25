@@ -193,3 +193,18 @@ fn the_window_path_reads_the_places_the_host_gives() {
     assert_eq!(run_code_in(&args, &NoSources, given), 0);
     assert_eq!(run_code_in(&args, &NoSources, &[]), 1);
 }
+
+#[test]
+fn a_description_that_cannot_be_read_names_no_frontend_and_hides_no_other() {
+    let w = world("unreadable-one");
+    put(&w.front, "board.toml", BOARD);
+    put(&w.program, "list.toml", &with_id("list"));
+    // a file that is no description: `available` skips it (it is said where it is read, by `resolve`), the others stay listed
+    put(&w.program, "broken.toml", "this is [ not toml");
+    assert_eq!(link(&w).available("").unwrap(), ["board", "list"]);
+    assert_eq!(
+        link(&w).resolve("", "broken").unwrap_err().code(),
+        "layout-unreadable",
+        "the problem is said where the file is asked for"
+    );
+}

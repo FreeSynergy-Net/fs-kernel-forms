@@ -82,10 +82,12 @@ impl Loaded {
 }
 
 impl FileLink {
-    /// The ids of all frontends the folder and its frontend places describe for `extends`, sorted.
+    /// The ids of all frontends the folder and its frontend places describe for `extends`, sorted. A description that cannot be read
+    /// names no frontend and is skipped here, so one bad file never hides the others: the problem is said where that description is asked
+    /// for (`resolve`, `load`).
     ///
     /// # Errors
-    /// A folder or a description in it could not be read.
+    /// A folder or a place could not be read, or the single file the link points at could not be read.
     pub fn available(&self, extends: &str) -> Result<Vec<String>, HostError> {
         available(&self.root, &self.frontend_places, &self.limits, extends)
     }

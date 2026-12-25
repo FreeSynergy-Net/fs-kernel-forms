@@ -6,6 +6,8 @@ Version = tag; all crates of the workspace carry the same version.
 
 - **Added: the layout check refuses two actions that bind the same command at the same slot of a place (`action-invalid`, cause `action-ask-ambiguous`).** The write gate already refused such an entry as `gesture-ambiguous` when the reader picked it; now the description is refused at load, so the fault is found before anyone clicks.
 
+- **Changed (breaking for readers of the page): `ModuleFormPage::title` and `PageRow::label` are `TextId`, not `String`.** The words of a module form page are text ids; the session no longer wraps them at the edge on every call. Read the id with `as_str()`.
+
 - **Fixed: an answered menu entry that two actions of a place claim no longer runs its command twice.** The question was already refused as ambiguous (`gesture-ambiguous`), but the answer ran the command once for each of the two actions. Now both are refused the same way and nothing is sent; the menu itself still shows the command once.
 
 - **Fixed: stored rows that no longer read are named, not replaced.** An action row whose `at` is no element id, or whose trigger is missing or unknown, used to read as an action without `at` or as a button, without a word. It is now a coded `store-broken` problem naming the column.

@@ -212,7 +212,7 @@ fn t3_a_confirm_only_form_shows_read_only_rows_and_two_buttons() {
     assert_eq!(fake.open_now().len(), 1);
     let page = fake.module_form(&id).unwrap().page();
     assert_eq!(page.mode, FormMode::Confirm, "no fields: confirm only");
-    assert_eq!(page.title, "me.create");
+    assert_eq!(page.title.as_str(), "me.create");
     assert!(page.rows.len() == 2 && page.rows.iter().all(|r| !r.editable));
     assert_eq!(page.buttons(), [PageButton::Confirm, PageButton::Cancel]);
     // the same form twice is the same window: the second request waits for the end of the first (single instance)

@@ -6,6 +6,7 @@
 
 use super::mode::{FormMode, Served};
 use super::record::RecordRead;
+use fs_components_words::TextId;
 use fs_kernel_interfaces::module::RevisionToken;
 
 use crate::view::Coded;
@@ -16,7 +17,7 @@ pub struct PageRow {
     /// The name of the field (the parameter of the command, or the channel of an existing row).
     pub name: String,
     /// The word id of its label (the module's word, or the name itself).
-    pub label: String,
+    pub label: TextId,
     /// What it holds now.
     pub value: String,
     /// The person may change it (`Edit`, and a `Record` row whose command the record lists in its `may`).
@@ -51,7 +52,7 @@ impl PageButton {
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct ModuleFormPage {
     /// The word id of the title (the label of the create command, else its key).
-    pub title: String,
+    pub title: TextId,
     /// What the form asks of the person.
     pub mode: FormMode,
     /// The rows, in order.
@@ -73,7 +74,7 @@ impl ModuleFormPage {
                 .iter()
                 .map(|p| PageRow {
                     name: p.name.clone(),
-                    label: p.label.clone().unwrap_or_else(|| p.name.clone()),
+                    label: TextId::new(p.label.clone().unwrap_or_else(|| p.name.clone())),
                     value: p.default.first().cloned().unwrap_or_default(),
                     editable: true,
                     command: None,
@@ -90,7 +91,7 @@ impl ModuleFormPage {
                 .iter()
                 .map(|(name, value)| PageRow {
                     name: name.clone(),
-                    label: name.clone(),
+                    label: TextId::new(name.clone()),
                     value: value.clone(),
                     editable: false,
                     command: None,
@@ -99,7 +100,7 @@ impl ModuleFormPage {
                 .collect(),
         };
         Self {
-            title: served.title.clone(),
+            title: TextId::new(served.title.clone()),
             mode: served.mode,
             rows,
             notice: None,

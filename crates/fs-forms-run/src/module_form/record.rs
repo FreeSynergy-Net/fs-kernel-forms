@@ -6,6 +6,7 @@
 //! Pattern: Value Object (one read of one record); the rights stay in the door: `may` is shown, never decided here.
 
 use fs_components_core::form_read::FormRow;
+use fs_components_words::TextId;
 use fs_forms_bind::ModuleForm;
 use fs_kernel_interfaces::module::RevisionToken;
 
@@ -117,7 +118,7 @@ impl RecordRead {
                     .unwrap_or_default();
                 PageRow {
                     name: field.to_owned(),
-                    label: field.to_owned(),
+                    label: TextId::new(field),
                     value: value.to_owned(),
                     editable: command.is_some(),
                     command,

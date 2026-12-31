@@ -12,7 +12,7 @@ use fs_forms_layout::{
 };
 use fs_kernel_types::coded::Coded;
 
-const HEAD: &str = "schema = 3\nkind = \"frontend\"\nid = \"board\"\nextends = \"net.example.Tasks\"\nexec = \"fs-forms-run\"\ntitle = \"t\"\n\n[[page]]\nelem = \"page:board\"\npage = \"board\"\nframe = \"app-window\"\nnavigation = \"single\"\n";
+const HEAD: &str = "format = \"fsf/1\"\nname = \"board\"\ntitle = \"t\"\nextends = \"net.example.Tasks\"\n\n[[page]]\nelem = \"page:board\"\npage = \"board\"\nframe = \"app-window\"\nnavigation = \"single\"\n";
 const TAIL: &str =
     "\n[[message]]\nelem = \"message:t/de\"\nkey = \"t\"\nlang = \"de\"\ntext = \"T\"\n";
 const NODE: &str = "\n[[page.place]]\nelem = \"settings-embed\"\nat = \"panel\"\nfrontend = { extends = \"net.freesynergy.Settings\", frontend = \"settings\" }\nmode = \"panel\"\nshown = \"start\"\n";

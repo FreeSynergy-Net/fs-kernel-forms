@@ -8,12 +8,10 @@ use std::path::Path;
 use fs_forms_exchange::{Format, read_layout, write_layout};
 use fs_forms_layout::{Layout, LayoutCode, Limits, OpenCatalog};
 
-const FILE: &str = r#"schema = 3
-kind = "frontend"
-id = "board"
-extends = "net.example.Tasks"
-exec = "fs-forms-run"
+const FILE: &str = r#"format = "fsf/1"
+name = "board"
 title = "board-title"
+extends = "net.example.Tasks"
 
 [[source]]
 elem = "source:1"
@@ -143,28 +141,30 @@ fn k64_problems_have_codes_and_lines() {
     assert_eq!(e[0].param_text("cause"), Some("utf8"));
     let e = read("schema = [", Format::Toml).unwrap_err();
     assert_eq!(e[0].param_text("cause"), Some("toml"));
-    let three = FILE.replace("exec = ", "a = 1\nb = 2\nc = 3\nexec = ");
+    // the header has ONE reader that returns its first fault; the body keeps collecting every problem
+    let header = FILE
+        .replace("style", "style")
+        .replace("title = ", "a = 1\nb = 2\nc = 3\ntitle = ");
+    assert_eq!(codes(&header).len(), 1);
+    let three = FILE.replacen("[[source]]\n", "[[source]]\na = 1\nb = 2\nc = 3\n", 1);
     assert_eq!(codes(&three).len(), 3);
 }
 
 #[test]
 fn missing_key_and_wrong_format_are_visible() {
-    assert!(codes(&FILE.replace("id = \"board\"\n", "")).contains(&LayoutCode::ImportInvalid));
-    let d = read(&FILE.replace("schema = 3", "schema = 5"), Format::Toml).unwrap();
-    let e = d.check(&OpenCatalog, &Limits::declared()).unwrap_err();
-    assert_eq!(e[0].code(), LayoutCode::FormatNewer);
+    assert!(codes(&FILE.replace("name = \"board\"\n", "")).contains(&LayoutCode::ImportInvalid));
+    let e = read(&FILE.replace("fsf/1", "fsf/2"), Format::Toml).unwrap_err();
+    assert_eq!(e.len(), 1, "only the header problem is reported");
+    assert_eq!(e[0].param_text("cause"), Some("format-wrong"));
 }
 
 #[test]
-fn format_one_and_two_are_refused_as_old() {
-    for old in ["schema = 1", "schema = 2"] {
-        let e = read(&FILE.replace("schema = 3", old), Format::Toml).unwrap_err();
-        assert_eq!(e.len(), 1, "only the format problem is reported");
-        assert_eq!(e[0].code(), LayoutCode::FormatOld);
-        assert_eq!(
-            (e[0].param_text("found"), e[0].param_text("known")),
-            (Some(&old[9..]), Some("3"))
-        );
+fn the_old_header_of_a_frontend_is_refused_by_its_one_reader() {
+    for old in ["schema = 1", "schema = 3", "schema = 4"] {
+        let e = read(&FILE.replace("format = \"fsf/1\"", old), Format::Toml).unwrap_err();
+        assert_eq!(e.len(), 1, "only the header problem is reported");
+        assert_eq!(e[0].code(), LayoutCode::ImportInvalid);
+        assert_eq!(e[0].param_text("cause"), Some("key-unknown"));
     }
 }
 

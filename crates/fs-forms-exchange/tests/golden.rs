@@ -5,12 +5,10 @@ use std::path::Path;
 use fs_forms_exchange::{Format, read_layout, write_layout};
 use fs_forms_layout::{Limits, OpenCatalog};
 
-const UNSORTED: &str = r#"schema = 3
-kind = "frontend"
-id = "board"
-extends = "net.example.Tasks"
-exec = "fs-forms-run"
+const UNSORTED: &str = r#"format = "fsf/1"
+name = "board"
 title = "board-title"
+extends = "net.example.Tasks"
 
 [[page]]
 elem = "page:board"
@@ -71,12 +69,10 @@ lang = "de"
 text = "Eins"
 "#;
 
-const GOLDEN: &str = r#"schema = 4
-kind = "frontend"
-id = "board"
-extends = "net.example.Tasks"
-exec = "fs-forms-run"
+const GOLDEN: &str = r#"format = "fsf/1"
+name = "board"
 title = "board-title"
+extends = "net.example.Tasks"
 
 [[page]]
 elem = "page:board"

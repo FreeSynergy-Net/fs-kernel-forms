@@ -2,11 +2,9 @@
 # centre (block `code-editor`), and a BOTTOM TAB ROW (frame `tabs`, `position = "bottom"`) whose names `runs` and `workflows` come from
 # the children (`from = "places"`). Frames: a `split` row (sidebar | right), the right a `split` column (editor over tabs).
 # Stand-ins as in `tabs/views-tabs.toml`: the contract `planning` and type `Task` carry the made-up sample data; not a real program file.
-schema = 4
-kind = "frontend"
-id = "coding"
+format = "fsf/1"
+name = "coding"
 extends = "net.freesynergy.Tasks"
-exec = "fs-forms-run"
 title = "coding-title"
 style = "default"
 

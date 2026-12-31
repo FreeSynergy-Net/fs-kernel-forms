@@ -4,11 +4,9 @@
 # (fs-components-workbenches 0.0.13, not in this repo), so interactions beyond the menus are UNPROVEN (LISTE-fs-tasks-funktionen-vorher
 # 2026-11-18, uncertainty 1). Blocks whose slots the catalog has not declared yet (accepts = []) are placed WITHOUT bindings; the
 # missing slots are named in ../FEHLENDE-COMPONENTS.md. Nothing is invented here.
-schema = 3
-kind = "frontend"
-id = "classic"
+format = "fsf/1"
+name = "classic"
 extends = "net.freesynergy.Tasks"
-exec = "fs-forms-run"
 title = "tasks-classic-title"
 style = "default"
 

@@ -91,9 +91,33 @@ pub fn read_layout_with(
     match kind_of(&tree) {
         Some("fill") => expand_fill(&tree, &mut cx, templates),
         Some("template") => Err(vec![problem(file, 0, "template-alone")]),
-        _ => {
-            let doc = read::layout_doc(&tree, &mut cx);
-            finish(doc, cx)
+        _ => frontend(&text, &tree, &mut cx, format),
+    }
+}
+
+/// A frontend file (`fsf/1`): its header is read and checked by `fs-format-fsf` ONLY (TOML), the body by the forms reader.
+fn frontend(
+    text: &str,
+    tree: &Tree,
+    cx: &mut Ctx<'_>,
+    format: Format,
+) -> Result<LayoutDoc, Vec<Coded<LayoutCode>>> {
+    let errs = |cx: &mut Ctx<'_>| std::mem::take(&mut cx.errs);
+    if format != Format::Toml {
+        cx.bad("frontend-toml-only", "format");
+        return Err(errs(cx));
+    }
+    match fs_format_fsf::parse_frontend(text) {
+        Ok(header) => {
+            let doc = read::layout_doc(tree, &header, cx);
+            match (doc, cx.errs.is_empty()) {
+                (Some(doc), true) => Ok(doc),
+                _ => Err(errs(cx)),
+            }
+        }
+        Err(error) => {
+            cx.bad(error.fault().word(), error.place());
+            Err(errs(cx))
         }
     }
 }

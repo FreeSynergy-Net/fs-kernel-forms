@@ -71,7 +71,7 @@ pub fn here(name: &str) -> String {
 /// A one-source description with the given blocks (`block = ...` lines of one page).
 pub fn describe(sources: &[&str], places: &[(&str, u32)]) -> String {
     let mut t = String::from(
-        "schema = 4\nkind = \"frontend\"\nid = \"t\"\nextends = \"net.example.T\"\nexec = \"fs-forms-run\"\ntitle = \"t\"\n",
+        "format = \"fsf/1\"\nname = \"t\"\ntitle = \"t\"\nextends = \"net.example.T\"\n",
     );
     for (i, ty) in sources.iter().enumerate() {
         let n = i + 1;

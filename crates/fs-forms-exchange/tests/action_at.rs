@@ -14,12 +14,10 @@ fn file(at: &str) -> String {
 
 fn file_with(at: &str, trigger: &str) -> String {
     format!(
-        r#"schema = 3
-kind = "frontend"
-id = "board"
-extends = "net.example.Tasks"
-exec = "fs-forms-run"
+        r#"format = "fsf/1"
+name = "board"
 title = "board-title"
+extends = "net.example.Tasks"
 
 [[source]]
 elem = "source:1"

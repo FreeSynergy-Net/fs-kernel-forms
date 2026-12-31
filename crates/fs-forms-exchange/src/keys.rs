@@ -6,11 +6,12 @@
 
 /// The `[[…]]` list keys of the document and the keys of its head (frontend, template and fill share `schema` and `kind`).
 pub(crate) mod doc {
-    pub const SCHEMA: &str = "schema";
-    pub const KIND: &str = "kind";
-    pub const ID: &str = "id";
     pub const EXTENDS: &str = "extends";
     pub const EXEC: &str = "exec";
+    /// The frontend header of `fsf/1`: `format`, `name`, `engine` (they replace `schema`, `kind`, `id`, `exec` of a frontend file).
+    pub const FORMAT: &str = "format";
+    pub const NAME: &str = "name";
+    pub const ENGINE: &str = "engine";
     pub const TITLE: &str = "title";
     pub const STYLE: &str = "style";
     pub const REQUIRES: &str = "requires";
@@ -24,11 +25,11 @@ pub(crate) mod doc {
     pub const FORM_BY_KIND: &str = "form-by-kind";
     #[cfg(test)]
     pub const ALL: &[&str] = &[
-        SCHEMA,
-        KIND,
-        ID,
         EXTENDS,
         EXEC,
+        FORMAT,
+        NAME,
+        ENGINE,
         TITLE,
         STYLE,
         REQUIRES,

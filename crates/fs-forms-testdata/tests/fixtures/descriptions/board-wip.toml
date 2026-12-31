@@ -11,11 +11,9 @@
 # Views and menus stay host functions (no [[view]], no view switch). Theme: `style = "board-wip"` (tokens in styles/).
 # Shape (named after the form, not after any model program): columns with count and limit, cards with due chip,
 # priority tag, description mark; view tabs List | Gantt | Table | Kanban; filter button.
-schema = 3
-kind = "frontend"
-id = "board-wip"
+format = "fsf/1"
+name = "board-wip"
 extends = "net.freesynergy.Tasks"
-exec = "fs-forms-run"
 title = "board-wip-title"
 style = "board-wip"
 

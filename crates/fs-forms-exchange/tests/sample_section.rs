@@ -9,12 +9,10 @@ use std::path::Path;
 use fs_forms_exchange::{Format, read_layout, write_layout};
 use fs_forms_layout::{Layout, Limits, OpenCatalog};
 
-const HEAD: &str = r#"schema = 3
-kind = "frontend"
-id = "board"
-extends = "net.example.Tasks"
-exec = "fs-forms-run"
+const HEAD: &str = r#"format = "fsf/1"
+name = "board"
 title = "board-title"
+extends = "net.example.Tasks"
 
 [[source]]
 elem = "source:1"

@@ -12,7 +12,7 @@ use fs_forms_layout::{Limits, OpenCatalog};
 use fs_forms_run::{block_spec, feeds_of, module_forms, view_of, wants_of};
 use lanes_support::{all_forms, records};
 
-const FILE: &str = "schema = 4\nkind = \"frontend\"\nid = \"board\"\nextends = \"net.example.Tasks\"\nexec = \"fs-forms-run\"\ntitle = \"t\"\n\n\
+const FILE: &str = "format = \"fsf/1\"\nname = \"board\"\ntitle = \"t\"\nextends = \"net.example.Tasks\"\n\n\
 [[source]]\nelem = \"source:1\"\nn = 1\ncontract = \"planning@>=0.0.1, <0.1.0\"\ntype = \"Task\"\nscope = \"selected-list\"\n\n\
 [[source]]\nelem = \"source:2\"\nn = 2\ncontract = \"planning@>=0.0.1, <0.1.0\"\ntype = \"Lane\"\nscope = \"SCOPE\"\n\n\
 [[page]]\nelem = \"page:board\"\npage = \"board\"\nframe = \"app-window\"\nnavigation = \"single\"\n\n\

@@ -45,11 +45,9 @@
 # .scratch/woche-11-23/form/BERICHT-p8.md.
 #
 # Theme: style = "office" (the layer of ADR 0074, tokens in styles/office.tokens.json). No colour, size or font in this file.
-schema = 4
-kind = "frontend"
-id = "board-swimlanes"
+format = "fsf/1"
+name = "board-swimlanes"
 extends = "net.freesynergy.Tasks"
-exec = "fs-forms-run"
 title = "board-swimlanes-title"
 style = "office"
 

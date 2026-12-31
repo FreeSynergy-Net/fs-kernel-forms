@@ -4,10 +4,9 @@
 //! Pattern: Adapter (tree to model) with a collecting error list.
 
 use fs_forms_layout::{
-    BindFrom, BindingDoc, FrontendKey, Item, LayoutCode, LayoutDoc, MenuDoc, MenuKind, MessageDoc,
+    BindFrom, BindingDoc, FrontendKey, Item, LayoutDoc, MenuDoc, MenuKind, MessageDoc,
     OrderDoc, PageDoc, RequiresDoc, SourceDoc, SourceScope, ViewDoc,
 };
-use fs_kernel_types::coded::Coded;
 
 use crate::fields::{Ctx, Fields};
 use crate::keys::{
@@ -58,30 +57,47 @@ pub(crate) fn items<'a, T>(
     out
 }
 
-/// The whole document.
-pub(crate) fn layout_doc(root: &Tree, cx: &mut Ctx<'_>) -> Option<LayoutDoc> {
-    let mut f = Fields::new(root, doc::SCHEMA, cx)?;
-    let format = f.uint(cx, doc::SCHEMA).unwrap_or_else(|| {
-        cx.bad("key-missing", doc::SCHEMA);
-        0
-    });
-    if let Some(k) = f.str(cx, doc::KIND)
-        && k != "frontend"
-    {
-        cx.bad("type", doc::KIND);
+/// The engine of every frontend file read here: the one engine that ever ran them (an absent `engine` means it; another one is refused).
+const ONE_ENGINE: &str = "fs-forms-run";
+
+/// The whole document of a frontend file: the header was read and checked by `fs-format-fsf` (`header`); here the header keys are only consumed and
+/// the body is read. A frontend file has no format number: the body is format 4.
+pub(crate) fn layout_doc(
+    root: &Tree,
+    header: &fs_format_fsf::FrontendHeader,
+    cx: &mut Ctx<'_>,
+) -> Option<LayoutDoc> {
+    let mut f = Fields::new(root, doc::FORMAT, cx)?;
+    for key in [
+        doc::FORMAT,
+        doc::NAME,
+        doc::ENGINE,
+        doc::TITLE,
+        doc::EXTENDS,
+        doc::STYLE,
+    ] {
+        let _ = f.str(cx, key); // consumed: the value is the header's, checked by the one reader
     }
-    if (1..fs_forms_layout::FORMAT_MIN).contains(&format) {
-        cx.errs.push(
-            Coded::new(LayoutCode::FormatOld)
-                .with_text("found", format.to_string())
-                .with_text("known", fs_forms_layout::FORMAT_MIN.to_string()),
-        );
-        return None; // no second reading path: old files are written again, not converted
+    if header.engine().is_some_and(|engine| engine != ONE_ENGINE) {
+        cx.bad("engine-unsupported", doc::ENGINE);
+        f.done(cx);
+        return None; // the legacy reader runs the one engine it ever had
     }
-    let frontend = f.req_str(cx, doc::ID);
-    let extends = f.req_str(cx, doc::EXTENDS);
-    let key = FrontendKey { extends, frontend };
-    let mut doc = body(&mut f, cx, format, key);
+    let Some(extends) = header.extends() else {
+        cx.bad("key-missing", doc::EXTENDS);
+        f.done(cx);
+        return None;
+    };
+    let key = FrontendKey {
+        extends: extends.to_owned(),
+        frontend: header.name().as_str().to_owned(),
+    };
+    let head = Head {
+        exec: ONE_ENGINE.to_owned(),
+        title_key: header.title().to_owned(),
+        style: header.style().map(str::to_owned),
+    };
+    let mut doc = body_after_head(&mut f, cx, fs_forms_layout::FORMAT_KNOWN, key, head);
     // `[sample]` is handed on as text; its keys are checked by its one reader (`fs-forms-testdata`), not here
     doc.sample = sample(&mut f, cx);
     doc.form_by_kind = crate::read_kinds::form_by_kind(&mut f, cx);
@@ -106,18 +122,41 @@ pub(crate) fn messages(f: &mut Fields<'_>, cx: &mut Ctx<'_>) -> Vec<Item<Message
     })
 }
 
-/// Everything a frontend and a template share, from `exec` to the messages.
+/// The head values of a description: the engine, the title key and the style.
+pub(crate) struct Head {
+    pub(crate) exec: String,
+    pub(crate) title_key: String,
+    pub(crate) style: Option<String>,
+}
+
+/// Everything a template shares with a frontend, from `exec` to the messages: the head keys are read here.
 pub(crate) fn body(
     f: &mut Fields<'_>,
     cx: &mut Ctx<'_>,
     format: u32,
     key: FrontendKey,
 ) -> LayoutDoc {
-    let (exec, title_key, style) = (
-        f.req_str(cx, doc::EXEC),
-        f.req_str(cx, doc::TITLE),
-        f.str(cx, doc::STYLE),
-    );
+    let head = Head {
+        exec: f.req_str(cx, doc::EXEC),
+        title_key: f.req_str(cx, doc::TITLE),
+        style: f.str(cx, doc::STYLE),
+    };
+    body_after_head(f, cx, format, key, head)
+}
+
+/// The body of a description, from `[[requires]]` to the messages, after its head was read.
+pub(crate) fn body_after_head(
+    f: &mut Fields<'_>,
+    cx: &mut Ctx<'_>,
+    format: u32,
+    key: FrontendKey,
+    head: Head,
+) -> LayoutDoc {
+    let Head {
+        exec,
+        title_key,
+        style,
+    } = head;
     let requires = items(f.list(cx, doc::REQUIRES), doc::REQUIRES, cx, |f, cx| {
         RequiresDoc {
             range: f.req_str(cx, kr::CONTRACT),

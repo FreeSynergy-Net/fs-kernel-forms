@@ -19,7 +19,7 @@ use engine_support::*;
 
 fn lanes_file(scope2: &str, binding: &str) -> String {
     format!(
-        "schema = 4\nkind = \"frontend\"\nid = \"board\"\nextends = \"net.example.Tasks\"\nexec = \"fs-forms-run\"\ntitle = \"t\"\n\n\
+        "format = \"fsf/1\"\nname = \"board\"\ntitle = \"t\"\nextends = \"net.example.Tasks\"\n\n\
 [[source]]\nelem = \"source:1\"\nn = 1\ncontract = \"planning@>=0.0.1, <0.1.0\"\ntype = \"Task\"\nscope = \"selected-list\"\n\n\
 [[source]]\nelem = \"source:2\"\nn = 2\ncontract = \"planning@>=0.0.1, <0.1.0\"\ntype = \"Lane\"\nscope = \"{scope2}\"\n\n\
 [[page]]\nelem = \"page:board\"\npage = \"board\"\nframe = \"app-window\"\nnavigation = \"single\"\n\n\

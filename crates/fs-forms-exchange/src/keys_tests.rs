@@ -11,12 +11,10 @@ use crate::tree::Tree;
 use crate::{Format, read_layout};
 
 /// One description that uses every node and every optional key the writer knows.
-const FILE: &str = r#"schema = 4
-kind = "frontend"
-id = "board"
-extends = "net.example.Tasks"
-exec = "fs-forms-run"
+const FILE: &str = r#"format = "fsf/1"
+name = "board"
 title = "board-title"
+extends = "net.example.Tasks"
 style = "default"
 
 [[requires]]

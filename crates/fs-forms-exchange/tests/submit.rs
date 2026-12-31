@@ -7,12 +7,10 @@ use fs_forms_layout::{ActionDoc, LayoutCode, Limits, OpenCatalog, Trigger};
 
 fn file(trigger: &str) -> String {
     format!(
-        r#"schema = 3
-kind = "frontend"
-id = "board"
-extends = "net.example.Tasks"
-exec = "fs-forms-run"
+        r#"format = "fsf/1"
+name = "board"
 title = "board-title"
+extends = "net.example.Tasks"
 
 [[source]]
 elem = "source:1"
@@ -67,15 +65,15 @@ fn an_unknown_trigger_is_still_an_error() {
 }
 
 #[test]
-fn a_submit_action_in_format_one_is_refused_as_old() {
+fn a_submit_action_under_the_old_header_is_refused() {
     let one = file("submit")
         .lines()
         .filter(|l| !l.starts_with("elem = "))
         .collect::<Vec<_>>()
         .join("\n")
-        .replace("schema = 3", "schema = 1");
+        .replace("format = \"fsf/1\"", "schema = 1");
     assert_eq!(
         read(&one, Format::Toml).unwrap_err(),
-        vec![LayoutCode::FormatOld]
+        vec![LayoutCode::ImportInvalid]
     );
 }

@@ -1,9 +1,7 @@
 # The manager without its frame `split` (not built yet): a list, the chosen record beside it, change and delete in the Edit menu.
-schema = 3
-kind = "frontend"
-id = "list-detail"
+format = "fsf/1"
+name = "list-detail"
 extends = "net.freesynergy.Test"
-exec = "fs-forms-run"
 title = "list-detail-title"
 style = "default"
 

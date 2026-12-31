@@ -4,11 +4,9 @@
 # lives as data in forms.db; this file is imported (Format 3: ids, tree of places `[[page.place]]` with `at`) and is never read at run time.
 # Names (blocks, slots, commands, fields) are NAMES: no code, no expression. Component ids = contract/blocks/*.toml of
 # fs-components (block contract 0.4). Written from the format-1 original by the exchange writer (A5 F6), content unchanged.
-schema = 3
-kind = "frontend"
-id = "board-compact"
+format = "fsf/1"
+name = "board-compact"
 extends = "net.freesynergy.Tasks"
-exec = "fs-forms-run"
 title = "tasks-board-title"
 style = "default"
 

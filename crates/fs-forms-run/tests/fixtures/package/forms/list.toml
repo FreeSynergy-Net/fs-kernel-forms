@@ -1,9 +1,7 @@
 # Fixture of tests/package_host.rs: a neutral list description; the records come from ../sample/Item.toml (the package), not from the generator.
-schema = 4
-kind = "frontend"
-id = "item-list"
+format = "fsf/1"
+name = "item-list"
 extends = "net.example.Items"
-exec = "fs-forms-run"
 title = "item-list-title"
 style = "default"
 

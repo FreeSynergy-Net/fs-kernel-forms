@@ -4,11 +4,9 @@
 # BLOCKED (waits for another task). They are a grouping the PROGRAM provides by name ("standing", unproven: no TypeCatalog yet);
 # the description only names it (rules are never in the description, ADR 0096 point 1). Blocks without declared slots are placed
 # without bindings; see ../FEHLENDE-COMPONENTS.md. Nothing is invented here.
-schema = 3
-kind = "frontend"
-id = "day"
+format = "fsf/1"
+name = "day"
 extends = "net.freesynergy.Tasks"
-exec = "fs-forms-run"
 title = "tasks-day-title"
 style = "default"
 

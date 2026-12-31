@@ -2,11 +2,9 @@
 # embedded by `board-embed`. It draws the forms `tree` and `rows` of its own fake module (the groups data stand in for settings data).
 # forms description of a groups frontend: the group tree beside the member list. IMPORT FORM ONLY (ADR 0096 point 6), like board.toml.
 # Used by the tests of the forms `tree` and `rows` (blocks `tree` and `table`, drawn by channel, `--sample-data`). Format 3 (A5 F6).
-schema = 3
-kind = "frontend"
-id = "settings"
+format = "fsf/1"
+name = "settings"
 extends = "net.freesynergy.Settings"
-exec = "fs-forms-run"
 title = "settings-title"
 style = "default"
 

@@ -46,15 +46,10 @@ pub(crate) fn obj(p: Pairs) -> Tree {
 pub(crate) fn layout_tree(l: &Layout, own_views: bool) -> Result<Tree, Coded<LayoutCode>> {
     let d = l.doc();
     let mut p: Pairs = vec![
-        (
-            doc::SCHEMA,
-            Tree::Int(i64::from(fs_forms_layout::FORMAT_KNOWN)),
-        ),
-        (doc::KIND, Tree::s("frontend")),
-        (doc::ID, Tree::s(&d.key.frontend)),
-        (doc::EXTENDS, Tree::s(&d.key.extends)),
-        (doc::EXEC, Tree::s(&d.exec)),
+        (doc::FORMAT, Tree::s(fs_format_fsf::FORMAT)),
+        (doc::NAME, Tree::s(&d.key.frontend)),
         (doc::TITLE, Tree::s(&d.title_key)),
+        (doc::EXTENDS, Tree::s(&d.key.extends)),
     ];
     opt(&mut p, doc::STYLE, d.style.as_ref());
     p.push((

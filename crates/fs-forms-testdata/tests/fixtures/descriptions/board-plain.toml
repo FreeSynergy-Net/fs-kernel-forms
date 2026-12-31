@@ -8,11 +8,9 @@
 # does not show it (on purpose, not `offen`: the plain board is title and due date only).
 # Channels column-label, after, before are bound by the MODULE (catalog/forms.json), not here (forms/README.md).
 # The description only chooses the trigger and the command key: drop -> card.move, quick-add -> task.create, menu -> task.delete.
-schema = 3
-kind = "frontend"
-id = "board-plain"
+format = "fsf/1"
+name = "board-plain"
 extends = "net.freesynergy.Tasks"
-exec = "fs-forms-run"
 title = "tasks-board-plain-title"
 style = "plain"
 

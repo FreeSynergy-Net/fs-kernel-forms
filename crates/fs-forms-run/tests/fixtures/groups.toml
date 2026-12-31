@@ -1,10 +1,8 @@
 # forms description of a groups frontend: the group tree beside the member list. IMPORT FORM ONLY (ADR 0096 point 6), like board.toml.
 # Used by the tests of the forms `tree` and `rows` (blocks `tree` and `table`, drawn by channel, `--sample-data`). Format 3 (A5 F6).
-schema = 3
-kind = "frontend"
-id = "groups"
+format = "fsf/1"
+name = "groups"
 extends = "net.freesynergy.Groups"
-exec = "fs-forms-run"
 title = "groups-title"
 style = "default"
 

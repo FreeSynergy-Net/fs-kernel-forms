@@ -4,6 +4,8 @@ Version = tag; all crates of the workspace carry the same version.
 
 ## Unreleased (BREAKING)
 
+- **Changed (breaking for every frontend file; AI help, Claude Sonnet 5.5): a frontend file takes the header of format `fsf/1`.** `fs-forms-exchange` reads the header (`format`, `name`, `title`, `extends`, `style`, optional `engine`) ONLY through `fs_format_fsf::parse_frontend`; the old keys `schema`, `kind`, `id`, `exec` are refused (`key-unknown`); an absent `engine` is the one engine this line ever ran (`fs-forms-run`), another one is refused (`engine-unsupported`); a frontend file has no format number (its body is format 4); the writer writes the new header. Templates and fills keep their `schema`/`kind` header. No change to `LayoutDoc`, the store or the wire (`exec` stays inside). JSON frontends are refused (`frontend-toml-only`). All fixtures and test texts are converted.
+
 - **Release note: the release that carries `FieldShown` as `#[non_exhaustive]` (bind) and `Fill::expand` / `Template::join` / the code `fill-element-twice` (layout) is BREAKING.** `LayoutCode` is `#[non_exhaustive]` already (declared by its macro), so the new code needs no change from a caller that matches it with a wildcard arm; a caller that matches `FieldShown` must add one. The version number is chosen with the release.
 
 - **Added: the layout check refuses two actions that bind the same command at the same slot of a place (`action-invalid`, cause `action-ask-ambiguous`).** The write gate already refused such an entry as `gesture-ambiguous` when the reader picked it; now the description is refused at load, so the fault is found before anyone clicks.

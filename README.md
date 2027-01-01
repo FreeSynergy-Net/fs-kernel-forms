@@ -1,3 +1,5 @@
+**OBSOLETE: replaced by the core line (fs-format-fsf, fs-core-component, the engines). Kept only to copy from (the form runner, the survey and poll engine) until those parts are on the core line. Never build on it, never fix it.**
+
 # FreeSynergy Forms — ask, and decide together
 
 **A poll where an anonymous answer really is anonymous, not just labelled that way.**
